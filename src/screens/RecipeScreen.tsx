@@ -1,0 +1,80 @@
+import { useEffect, useRef, useState } from 'react';
+import { IngredientList, type ListSize } from '../components/IngredientList';
+import { Chevron } from '../components/icons';
+import { Footer, Illustration, SetupNote, Title, TopBar, ViewSwitch } from '../components/RecipeParts';
+import { ScaleBar, ScaleJug, Stepper } from '../components/Scale';
+import { StepList } from '../components/StepList';
+import { VesselDefs } from '../components/Vessel';
+import type { Recipe } from '../domain/recipe';
+import { themeStyle } from '../theme/themeStyle';
+import { useLayout } from './useLayout';
+import { useRecipeState, type View } from './useRecipeState';
+
+export function RecipeScreen({ recipe }: { recipe: Recipe }) {
+  const layout = useLayout();
+  const state = useRecipeState(recipe.id);
+  const { scale, pulse, view } = state;
+  const [unfolded, setUnfolded] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const page = useRef<HTMLDivElement>(null);
+  const hasPanel = layout === 'wide' || layout === 'low';
+  const isPhone = layout === 'phone' || layout === 'compact';
+
+  // Changing the view shows its beginning: never below the hero, never halfway down the old text.
+  const lastView = useRef(view);
+  useEffect(() => {
+    if (lastView.current === view) return;
+    lastView.current = view;
+    if (page.current && body.current) page.current.scrollTop = Math.min(page.current.scrollTop, body.current.offsetTop);
+  }, [view]);
+
+  const list = (size: ListSize) => <IngredientList recipe={recipe} scale={scale} pulse={pulse} ticked={state.ticked} onToggle={state.toggle} size={size} />;
+  const steps = <StepList recipe={recipe} scale={scale} pulse={pulse} detailed={view === 'detailed'} />;
+  const scaleProps = { scale, onScale: state.setScale };
+  const setView = (v: View) => state.setView(v);
+
+  const count = recipe.parts.reduce((n, p) => n + p.ingredients.length, 0);
+  const ticked = state.ticked.length;
+
+  const hero = (
+    <header className="hero">
+      <TopBar isSample={recipe.isSample} />
+      <Title recipe={recipe} scale={scale} pulse={pulse} />
+      <Illustration recipe={recipe} />
+      {layout === 'compact' ? <ScaleBar {...scaleProps} /> : <ScaleJug {...scaleProps} size={layout === 'phone' || layout === 'low' ? 'phone' : 'large'} />}
+    </header>
+  );
+  const footer = <Footer recipe={recipe} canReset={state.isChanged} onReset={state.reset} />;
+
+  const content = view === 'items'
+    ? <>{list(isPhone ? 'large' : 'large-wide')}{footer}</>
+    : isPhone
+      ? (
+        <>
+          <button type="button" className="fold" aria-expanded={unfolded} onClick={() => setUnfolded(u => !u)}>
+            <span>{count} מצרכים{ticked > 0 && `, ${ticked} מסומנים`}</span><small>{unfolded ? 'לסגור' : 'להציג'}</small><Chevron up={unfolded} />
+          </button>
+          {unfolded && list('compact')}
+          {steps}
+          {footer}
+        </>
+      )
+      : <div className="columns"><div className="col-items">{list('side')}</div><div className="col-steps">{steps}{footer}</div></div>;
+
+  return (
+    <div className={`app ${hasPanel ? 'app-wide' : ''} app-${layout}`} style={themeStyle(recipe.category)}>
+      <VesselDefs />
+      {hasPanel ? (
+        <>
+          <aside className="panel">{hero}<div className="panel-foot"><Stepper {...scaleProps} /><SetupNote recipe={recipe} scale={scale} /></div></aside>
+          <main className="desk"><div className="desk-body" key={view}>{content}</div><div className="desk-bar"><ViewSwitch view={view} onView={setView} /></div></main>
+        </>
+      ) : (
+        <>
+          <main className="page" ref={page}>{hero}<div className="body" ref={body}><SetupNote recipe={recipe} scale={scale} />{content}</div></main>
+          <div className="dock"><ViewSwitch view={view} onView={setView} /><Stepper {...scaleProps} /></div>
+        </>
+      )}
+    </div>
+  );
+}

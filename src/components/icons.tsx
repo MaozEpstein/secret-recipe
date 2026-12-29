@@ -1,0 +1,15 @@
+const stroke = { fill: 'none', stroke: 'currentColor', strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
+
+export const Back = () => <svg {...stroke} width="25" height="25" viewBox="0 0 24 24" strokeWidth="2.6"><path d="M9 5l7 7-7 7" /></svg>;
+export const Minus = () => <svg {...stroke} width="24" height="24" viewBox="0 0 24 24" strokeWidth="2.8"><path d="M5 12h14" /></svg>;
+export const Plus = () => <svg {...stroke} width="24" height="24" viewBox="0 0 24 24" strokeWidth="2.8"><path d="M5 12h14M12 5v14" /></svg>;
+export const Chevron = ({ up }: { up: boolean }) => (
+  <svg {...stroke} className="chevron" width="20" height="24" viewBox="0 0 20 24" strokeWidth="2.4" style={{ transform: up ? 'rotate(180deg)' : undefined }}><path d="M5 10l5 5 5-5" /></svg>
+);
+export const Tick = ({ on }: { on: boolean }) => (
+  <svg className="tick" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+    {on ? (
+      <><circle cx="13" cy="13" r="12.6" fill="var(--deep)" /><path d="M7.5 13.5l4 4 7.5-8.5" stroke="var(--pop)" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" /></>
+    ) : <circle cx="13" cy="13" r="11.6" stroke="var(--line)" strokeWidth="2" />}
+  </svg>
+);

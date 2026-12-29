@@ -1,0 +1,53 @@
+import { useEffect, useState } from 'react';
+import { clampScale } from '../domain/scaling';
+
+export const VIEWS = [
+  { id: 'items', label: 'מצרכים' },
+  { id: 'short', label: 'קצר' },
+  { id: 'detailed', label: 'מפורט' },
+] as const;
+export type View = (typeof VIEWS)[number]['id'];
+
+interface Saved { scale: number; view: View; ticked: string[] }
+const FRESH: Saved = { scale: 1, view: 'short', ticked: [] };
+
+function load(key: string): Saved {
+  try {
+    const s = JSON.parse(localStorage.getItem(key) ?? 'null') as Partial<Saved> | null;
+    if (!s) return FRESH;
+    return {
+      scale: typeof s.scale === 'number' && s.scale > 0 ? clampScale(s.scale) : FRESH.scale,
+      view: VIEWS.some(v => v.id === s.view) ? s.view! : FRESH.view,
+      ticked: Array.isArray(s.ticked) ? s.ticked.filter(t => typeof t === 'string') : [],
+    };
+  } catch {
+    return FRESH;
+  }
+}
+
+/** Scale, view and ticked ingredients, remembered on this device for each recipe. */
+export function useRecipeState(recipeId: string) {
+  const key = `secret-recipe:${recipeId}`;
+  const [saved, setSaved] = useState(() => load(key));
+  /** Counts scale changes, so that changed amounts can flash; zero until the first change. */
+  const [pulse, setPulse] = useState(0);
+
+  useEffect(() => {
+    try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* private mode: nothing to remember */ }
+  }, [key, saved]);
+
+  const setScale = (scale: number) => {
+    if (scale === saved.scale) return;
+    setSaved(s => ({ ...s, scale }));
+    setPulse(p => p + 1);
+  };
+  return {
+    ...saved,
+    pulse,
+    setScale,
+    setView: (view: View) => setSaved(s => ({ ...s, view })),
+    toggle: (id: string) => setSaved(s => ({ ...s, ticked: s.ticked.includes(id) ? s.ticked.filter(t => t !== id) : [...s.ticked, id] })),
+    reset: () => { setScale(1); setSaved(s => ({ ...s, scale: 1, ticked: [] })); },
+    isChanged: saved.scale !== 1 || saved.ticked.length > 0,
+  };
+}
