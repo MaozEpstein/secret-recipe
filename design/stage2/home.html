@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="he" dir="rtl"><meta charset="utf-8"><title>מסך הבית: שני כיוונים</title>
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/fredoka/index.css">
+<link rel="stylesheet" href="../../node_modules/@fontsource-variable/rubik/index.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+body{font-family:'Rubik Variable',Arial,sans-serif;font-size:17px;line-height:1.35;color:#1b1420;background:#fcfcfd;overflow:hidden;--ink:#1c2450}
+b,h1,h2,h3,.f{font-family:'Fredoka Variable','Rubik Variable',sans-serif}
+.phone{height:100%;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.top{padding:14px 16px 12px;flex:none}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink)}
+.brand img{width:52px;height:52px;border-radius:22%}
+.brand h1{font-size:31px;line-height:1;font-weight:700}
+.brand small{display:block;margin-top:3px;font-size:15px;color:#5b6085}
+.search{display:flex;align-items:center;gap:10px;height:52px;margin-top:13px;padding-inline:16px;border:2.5px solid var(--ink);border-radius:26px;background:#fff;color:#5b6085;font-size:18px}
+.search b{color:var(--ink);font-family:inherit;font-weight:500}
+.search svg{flex:none;color:var(--ink)}
+.chips{display:flex;gap:8px;margin-top:10px}
+.chip{height:44px;padding-inline:15px;display:flex;align-items:center;border-radius:22px;background:#eceef7;color:var(--ink);font-size:16px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--ink);color:#ffd94a}
+
+/* A: the recipe box. Every category is a card standing behind the next one */
+.box{flex:1;min-height:0;position:relative}
+.card{position:relative;margin-top:-22px;border:3px solid var(--deep);border-bottom:0;border-radius:26px 26px 0 0;margin-inline:-3px;background:var(--hero);color:var(--deep);overflow:hidden}
+.card:first-child{margin-top:0}
+.card .tab{display:flex;align-items:center;height:96px;padding:0 19px 20px 0}
+.card h2{font-size:27px;line-height:1.05;font-weight:700;max-width:235px;letter-spacing:-.01em}
+.card .n{font-size:16px;font-weight:500;margin-top:2px}
+.card .art{position:absolute;left:0;top:4px;height:104px;transform:scaleX(-1)}
+.rows{background:#fcfcfd;padding:4px 16px 34px;border-top:3px solid var(--deep)}
+.row{display:grid;grid-template-columns:78px 1fr 20px;align-items:center;gap:12px;height:78px;border-bottom:1px solid color-mix(in srgb,var(--line) 24%,white);color:var(--deep)}
+.th{height:58px;border-radius:16px;background:var(--hero-soft);display:grid;place-items:end center;overflow:hidden}.th img{width:92%;display:block}
+.row b{font-size:21px;font-weight:600;line-height:1.1;display:block}.row small{font-size:15px;color:var(--line)}
+
+/* B: the shelf. Every category is an enamel canister */
+.shelf{display:grid;justify-content:space-around;align-items:end;position:relative;padding:0 10px}
+.plank{height:13px;background:#d99a5b;border-top:3px solid #7a4a1f;border-bottom:3px solid #7a4a1f;margin-inline:-3px}
+.can{position:relative;color:var(--deep)}
+.can .lid{height:15px;margin:0 7px;border:3px solid var(--deep);border-bottom:0;border-radius:12px 12px 0 0;background:var(--hero-soft);position:relative}
+.can .lid:before{content:'';position:absolute;left:50%;top:-14px;width:22px;height:12px;margin-left:-11px;border:3px solid var(--deep);border-bottom:0;border-radius:9px 9px 0 0;background:var(--pop)}
+.can .bodyy{position:relative;overflow:hidden;border:3px solid var(--deep);border-radius:9px 9px 16px 16px;background:var(--hero);padding:8px 10px}
+.can h2{font-weight:700;line-height:1.05}
+.can .bodyy img{position:absolute;bottom:0;transform:scaleX(-1);left:0}
+
+/* wide */
+.wide{height:100%;display:flex}
+.side{width:415px;flex:none;display:flex;flex-direction:column;background:#fcfcfd}
+.main{flex:1;min-width:0;background:var(--hero);color:var(--deep);border:3px solid var(--deep);border-radius:0 34px 34px 0;margin:-3px 0 -3px -3px;padding:26px 30px;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.main h2.big{font-size:58px;line-height:1;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.tile{height:238px;border:3px solid var(--deep);border-radius:24px;background:#fcfcfd;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.tile .pic{height:138px;background:var(--hero-soft);position:relative;overflow:hidden;flex:none;border-bottom:3px solid var(--deep)}.tile .pic img{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:128px}
+.tile .tx{padding:9px 14px}.tile b{font-size:22px;line-height:1.08;font-weight:600;display:block}.tile small{font-size:15px;color:var(--line)}
+.wide .card{margin-top:-20px;border-left:0}.wide .card .tab{height:78px;padding-bottom:19px}.wide .card h2{font-size:24px;max-width:none}.wide .card .art{height:76px;top:2px}
+.wide .card:first-child{margin-top:0}.wide .card .tab{height:75px}
+.wide .card.sel{background:var(--deep);color:var(--pop)}
+</style><body><script>
+const C={meat:['בשר ועוף','#F4604F','#FFB1A3','#46080F','#7E2E33','#FFD9A8','meatballs',9],soups:['מרקים','#FF9A3C','#FFD0A0','#5B2207','#8E4B26','#FFE9B8','chicken-soup',5],salads:['סלטים וירקות','#86CF62','#CDEFB9','#123F2B','#3C6B53','#FFF0A3','chopped-salad',7],dairy:['חלבי','#6DB1FF','#C3E0FF','#0D2A66','#3A5796','#FFF3C4','cheese-pie',6],breads:['לחמים ומאפים','#F6C445','#FFE7A6','#4B2C0C','#7C5930','#FFF1D6','challah',4],cakes:['עוגות וקינוחים','#FF9DB0','#FFCBD6','#5A0F38','#8A3A63','#FFDD57','lemon-cake',12],sides:['תוספות, אורז ופסטה','#C3A6F5','#E4D7FC','#33195E','#634C8E','#FFE98A','couscous',6],fish:['דגים','#3DBFC2','#B4EAEA','#06363B','#2F6468','#FFE1C2','baked-fish',3],spreads:['ממרחים, רטבים וחמוצים','#BDBE48','#E6E7AE','#33350A','#60622A','#FFF4C9','pickles-hummus',5],drinks:['משקאות','#9FE8D2','#D6F7EC','#0B3F4A','#366872','#FFC9D4','lemonade',3]};
+const v=k=>{const c=C[k];return `--hero:${c[1]};--hero-soft:${c[2]};--deep:${c[3]};--line:${c[4]};--pop:${c[5]}`};
+const art=a=>`art/${a}.svg`;
+const mag=`<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L20.500 20.500"/></svg>`;
+const chev=`<svg width="20" height="24" viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6l-6 6 6 6"/></svg>`;
+const top_=(q,chips=[0,0,0])=>`<div class="top"><div class="brand"><img src="../icons/f1.svg"><div><h1>המתכון הסודי</h1><small>60 מתכונים</small></div></div>
+<div class="search">${mag}${q?`<b>${q}</b>`:'שם, מצרך או תגית'}</div><div class="chips">${['עד חצי שעה','שבת','פרווה'].map((t,i)=>`<span class="chip ${chips[i]?'on':''}">${t}</span>`).join('')}</div></div>`;
+const meat=[['קציצות ברוטב עגבניות','בשרי · 50 דקות','meatballs'],['ממולאים','בשרי · שעתיים','stuffed'],['חמין','בשרי · לילה שלם','hamin'],['עוף בתנור עם תפוחי אדמה','בשרי · שעה וחצי','generic'],['לזניה בשרית','בשרי · שעה ורבע','lasagna'],['צלי בקר','בשרי · 3 שעות','generic']];
+const row=([t,s,a],k)=>`<div class="row" style="${v(k)}"><span class="th"><img src="${art(a)}"></span><span><b>${t}</b><small>${s}</small></span>${chev}</div>`;
+const card=(k,open,sel)=>`<div class="card ${sel?'sel':''}" style="${v(k)}"><img class="art" src="${art(C[k][6])}"><div class="tab"><div><h2 ${C[k][0].length>19?`style="font-size:23px"`:``}>${C[k][0]}</h2><p class="n">${C[k][7]} מתכונים</p></div></div>${open?`<div class="rows">${meat.slice(0,open).map(r=>row(r,k)).join('')}</div>`:''}</div>`;
+const keys=Object.keys(C);
+const can=(k,w,h,fs,ah)=>`<div class="can" style="${v(k)};width:${w}px"><div class="lid"></div><div class="bodyy" style="height:${h}px"><h2 style="font-size:${fs}px">${C[k][0]}</h2><p style="font-size:15px;font-weight:500;margin-top:2px">${C[k][7]} מתכונים</p><img src="${art(C[k][6])}" style="height:${ah}px"></div></div>`;
+const shelf=(ks,w,h,fs,ah)=>`<div class="shelf" style="grid-template-columns:repeat(${ks.length},auto)">${ks.map(k=>can(k,w,h,fs,ah)).join('')}</div><div class="plank"></div>`;
+const tiles=`<div class="tiles">${meat.map(([t,s,a])=>`<div class="tile"><div class="pic"><img src="${art(a)}"></div><div class="tx"><b>${t}</b><small>${s}</small></div></div>`).join('')}</div>`;
+const S={
+ 'a-phone':()=>`<div class="phone">${top_()}<div class="box">${keys.map(k=>card(k)).join('')}</div></div>`,
+ 'a-open':()=>`<div class="phone">${top_()}<div class="box">${card('meat',4)}${keys.slice(1).map(k=>card(k)).join('')}</div></div>`,
+ 'b-phone':()=>{const w=Math.min(172,(innerWidth-46)/2);return `<div class="phone">${top_()}<div style="padding-top:12px">${[0,2,4,6,8].map(i=>shelf(keys.slice(i,i+2),w,132,20,84)+'<div style="height:22px"></div>').join('')}</div></div>`},
+ 'search':()=>`<div class="phone">${top_('עגבניות',[0,0,0])}<div style="padding:0 16px"><p style="font-size:16px;color:#5b6085;padding-bottom:4px">4 מתכונים עם עגבניות</p>${row(['קציצות ברוטב <mark>עגבניות</mark>','בשר ועוף · 50 דקות','meatballs'],'meat')}${row(['סלט קצוץ','סלטים וירקות · יש בו 6 <mark>עגבניות</mark>','chopped-salad'],'salads')}${row(['ממולאים','בשר ועוף · יש בו 2 כוסות <mark>עגבניות</mark>','stuffed'],'meat')}${row(['לזניה','תוספות, אורז ופסטה · יש בו 3 כוסות <mark>עגבניות</mark>','lasagna'],'sides')}</div></div><style>mark{background:linear-gradient(transparent 60%,#ffd94a 60%);color:inherit}.row{height:88px}</style>`,
+ 'a-wide':()=>`<div class="wide"><div class="side">${top_()}<div class="box" style="overflow:hidden">${keys.map(k=>card(k,0,k=='meat')).join('')}</div></div><div class="main" style="${v('meat')}"><h2 class="big">בשר ועוף</h2><p style="font-size:20px;font-weight:500;margin-top:8px">9 מתכונים</p>${tiles}</div></div>`,
+ 'b-wide':()=>`<div style="height:100%;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:28px;padding:20px 32px 12px"><div class="brand"><img src="../icons/f1.svg" style="width:66px;height:66px"><div><h1 style="font-size:38px;white-space:nowrap">המתכון הסודי</h1><small>60 מתכונים</small></div></div><div class="search" style="flex:1;margin:0">${mag}שם, מצרך או תגית</div><div class="chips" style="margin:0">${['עד חצי שעה','שבת','פרווה'].map(t=>`<span class="chip">${t}</span>`).join('')}</div></div><div style="padding-top:26px">${shelf(keys.slice(0,5),208,250,27,150)}<div style="height:46px"></div>${shelf(keys.slice(5),208,250,27,150)}</div></div>`,
+};
+document.body.innerHTML=(S[location.hash.slice(1)]||S['a-phone'])();
+</script></body></html>

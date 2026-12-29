@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 164" role="img" aria-label="דג אפוי בצלחת עם לימון ושמיר">
+<ellipse cx="136" cy="132" rx="130" ry="31" fill="#D9E6E4"/><ellipse cx="136" cy="126" rx="130" ry="31" fill="#FFF"/><ellipse cx="136" cy="125" rx="106" ry="22" fill="#EEF4F2"/>
+<path d="M186 96C202 84 214 66 232 60C230 78 230 100 240 124C222 124 204 116 188 110Z" fill="#D9683F"/>
+<path d="M196 98L226 72M197 103L229 96M196 107L230 116" stroke="#A8431F" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M96 66C112 44 146 44 160 70Z" fill="#D9683F"/><path d="M110 62L118 53M124 60L131 50M139 62L145 54" stroke="#A8431F" stroke-width="3" stroke-linecap="round"/>
+<path d="M20 104C38 70 78 58 118 60C152 62 178 80 198 102C176 126 146 138 112 138C72 138 38 126 20 104Z" fill="#F59B62"/>
+<path d="M24 110C44 128 76 138 112 138C146 138 176 126 198 102C172 116 142 122 112 122C78 122 46 118 24 110Z" fill="#FFD2A6"/>
+<path d="M36 88C56 70 86 64 118 66" stroke="#FFC79B" stroke-width="5" stroke-linecap="round" fill="none"/>
+<path d="M76 70C90 86 90 112 78 130" stroke="#C9552B" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="50" cy="95" r="8" fill="#FFF"/><circle cx="48" cy="96" r="4" fill="#3A1408"/><path d="M22 106C30 110 38 110 44 108" stroke="#C9552B" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+<path d="M112 76L102 100M136 78L126 104M160 86L150 108" stroke="#C9552B" stroke-width="5" stroke-linecap="round"/>
+<g><circle cx="122" cy="112" r="17" fill="#F5B800"/><circle cx="122" cy="112" r="14" fill="#FFF3B0"/><circle cx="122" cy="112" r="11.5" fill="#FFD93B"/><path d="M122 101V123M111 112H133M114 104L130 120M130 104L114 120" stroke="#FFF3B0" stroke-width="2"/></g>
+<g><circle cx="154" cy="116" r="15" fill="#F5B800"/><circle cx="154" cy="116" r="12.4" fill="#FFF3B0"/><circle cx="154" cy="116" r="10" fill="#FFD93B"/><path d="M154 106V126M144 116H164M147 109L161 123M161 109L147 123" stroke="#FFF3B0" stroke-width="2"/></g>
+<g stroke="#2F8A3E" stroke-width="3" stroke-linecap="round" fill="none"><path d="M58 142C72 138 84 140 96 148M66 140L62 133M74 140L74 132M82 142L86 134M70 141L66 148M80 143L80 150"/><path d="M178 134C188 130 198 130 208 134M186 131L184 124M194 130L197 123M190 131L189 138"/></g>
+</svg>
