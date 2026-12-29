@@ -13,12 +13,14 @@
     "many": "פרוסות"
   },
   "totalTime": "שעה ורבע",
+  "totalMinutes": 75,
   "illustration": {
     "id": "lemon-cake",
     "alt": "עוגת לימון עם ציפוי לבן וחצי לימון"
   },
   "source": {
-    "from": "מתכון לדוגמה",
+    "kind": "ai",
+    "label": "AI",
     "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
   },
   "isSample": true,

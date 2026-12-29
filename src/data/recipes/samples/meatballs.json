@@ -14,12 +14,14 @@
     "many": "מנות"
   },
   "totalTime": "50 דקות",
+  "totalMinutes": 50,
   "illustration": {
     "id": "meatballs",
     "alt": "קציצות ברוטב עגבניות בסיר לבן"
   },
   "source": {
-    "from": "מתכון לדוגמה",
+    "kind": "ai",
+    "label": "AI",
     "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
   },
   "isSample": true,

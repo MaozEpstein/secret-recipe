@@ -63,7 +63,7 @@ export function Footer({ recipe, canReset, onReset }: { recipe: Recipe; canReset
     <footer className="foot">
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}>מקור המתכון</button>
       {canReset && <button type="button" onClick={onReset}>להתחיל מחדש</button>}
-      {open && <p><b>{recipe.source.from}.</b> {recipe.source.story}</p>}
+      {open && <p><b>{recipe.source.label}.</b> {recipe.source.story}</p>}
     </footer>
   );
 }

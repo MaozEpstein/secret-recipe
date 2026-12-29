@@ -13,12 +13,14 @@
     "many": "פרוסות"
   },
   "totalTime": "3 שעות",
+  "totalMinutes": 180,
   "illustration": {
     "id": "challah",
     "alt": "חלה קלועה עם שומשום"
   },
   "source": {
-    "from": "מתכון לדוגמה",
+    "kind": "ai",
+    "label": "AI",
     "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
   },
   "isSample": true,

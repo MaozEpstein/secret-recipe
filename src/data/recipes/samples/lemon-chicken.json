@@ -1,0 +1,168 @@
+{
+  "id": "lemon-chicken",
+  "title": "חזה עוף בלימון ועשבי תיבול",
+  "category": "meat",
+  "topic": "חזה עוף",
+  "dish": "חזה עוף בלימון",
+  "kosher": "בשרי",
+  "tags": [
+    "קל",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "חצי שעה",
+  "totalMinutes": 30,
+  "illustration": {
+    "id": "lemon-chicken",
+    "alt": "חזה עוף במחבת עם פרוסות לימון ותימין"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "מצרכים",
+      "ingredients": [
+        {
+          "id": "chicken",
+          "name": "חזה עוף שלם",
+          "amount": 600,
+          "unit": "gram",
+          "vessel": "pack",
+          "color": "#F7B79C",
+          "vesselHolds": 500,
+          "short": "חזה עוף"
+        },
+        {
+          "id": "oil",
+          "name": "שמן זית",
+          "amount": 3,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9B52C",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "amount": 4,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF",
+          "short": "שום"
+        },
+        {
+          "id": "juice",
+          "name": "מיץ לימון",
+          "amount": 0.25,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFE23F",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "lemon",
+          "name": "לימונים פרוסים",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "lemon",
+          "color": "#FFD21F",
+          "singular": "לימון פרוס",
+          "short": "לימונים",
+          "shortSingular": "לימון"
+        },
+        {
+          "id": "thyme",
+          "name": "תימין טרי",
+          "amount": 1,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#6FB64F",
+          "metric": {
+            "per": 3,
+            "unit": "גרם"
+          },
+          "short": "תימין"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "pound",
+      "verb": "משטחים",
+      "time": "5 דק׳",
+      "short": "{chicken} לעובי אצבע. לתבל ב-{salt}.",
+      "detailed": "את {chicken} עם פטיש שניצלים לעובי אחיד של אצבע, כדי שיתבשל באותו קצב, ומתבלים ב-{salt}.",
+      "doneWhen": "כל הנתחים באותו עובי."
+    },
+    {
+      "id": "sear",
+      "verb": "צורבים",
+      "time": "{time}",
+      "short": "ב-{oil}, אש בינונית-גבוהה, {time}. להפוך באמצע.",
+      "detailed": "ב-{oil} על אש בינונית-גבוהה, {time}. הופכים פעם אחת, כשהצד התחתון זהוב.",
+      "doneWhen": "הרצועה העבה ביותר לבנה כולה מבפנים, בלי ורוד, והמיצים שקופים.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "sauce",
+      "verb": "מוסיפים",
+      "time": "5 דק׳",
+      "short": "{garlic}, {juice}, {lemon} ו-{thyme}.",
+      "detailed": "{garlic} לחצי דקה, ואז {juice}, {lemon} ו-{thyme}. מגרדים את תחתית המחבת, כי שם הטעם.",
+      "doneWhen": "הרוטב הצטמצם לחצי ומבריק."
+    },
+    {
+      "id": "rest",
+      "verb": "מניחים",
+      "time": "5 דק׳",
+      "short": "לפני שפורסים.",
+      "detailed": "לעוף לנוח לפני שפורסים, כדי שהמיצים יישארו בפנים.",
+      "doneWhen": "כשפורסים, הקרש נשאר כמעט יבש."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "מבשלים במחבת בינונית, 24 ס״מ",
+      "time": "10–12 דק׳"
+    },
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים במחבת רחבה, 28 ס״מ",
+      "time": "10–12 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מטגנים ב-{n} סבבים, במחבת 28 ס״מ",
+      "time": "10–12 דק׳",
+      "note": "מטגנים בסבבים. מחבת מלאה מדי מאדה את העוף ולא משחימה אותו."
+    }
+  ]
+}

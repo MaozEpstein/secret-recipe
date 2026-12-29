@@ -1,0 +1,174 @@
+{
+  "id": "sweet-chicken-crispy",
+  "title": "חזה עוף מתוק ופריך",
+  "category": "meat",
+  "topic": "חזה עוף",
+  "dish": "חזה עוף מתוק",
+  "kosher": "בשרי",
+  "tags": [
+    "ילדים אוהבים",
+    "קל"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "חצי שעה",
+  "totalMinutes": 30,
+  "illustration": {
+    "id": "sweet-chicken",
+    "alt": "רצועות חזה עוף מזוגגות עם שומשום ובצל ירוק"
+  },
+  "source": {
+    "kind": "instagram",
+    "label": "אינסטגרם",
+    "story": "מתכון לדוגמה, שמראה איך תיראה גרסה מאינסטגרם. הוא לא נלקח מחשבון אמיתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "לעוף",
+      "ingredients": [
+        {
+          "id": "chicken",
+          "name": "חזה עוף ברצועות",
+          "amount": 600,
+          "unit": "gram",
+          "vessel": "pack",
+          "color": "#F7B79C",
+          "vesselHolds": 500,
+          "short": "חזה עוף"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86",
+          "singular": "ביצה"
+        },
+        {
+          "id": "starch",
+          "name": "קורנפלור",
+          "amount": 6,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#F3EFE2",
+          "metric": {
+            "per": 8,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "oil",
+          "name": "שמן לטיגון",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F4B728",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "short": "שמן"
+        }
+      ]
+    },
+    {
+      "name": "לרוטב",
+      "ingredients": [
+        {
+          "id": "chili",
+          "name": "רוטב צ׳ילי מתוק",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#E4572E",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "soy",
+          "name": "רוטב סויה",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#5A2E17",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "sesame",
+          "name": "שומשום",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#EFD9A7",
+          "metric": {
+            "per": 9,
+            "unit": "גרם"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "coat",
+      "verb": "מצפים",
+      "time": "5 דק׳",
+      "short": "{chicken} ב-{eggs}, ואז ב-{starch}.",
+      "detailed": "את {chicken} טובלים ב-{eggs}, ואז מגלגלים ב-{starch}. מנערים את העודפים.",
+      "doneWhen": "כל רצועה יבשה למגע ולבנה מבחוץ."
+    },
+    {
+      "id": "fry",
+      "verb": "מטגנים",
+      "time": "{time}",
+      "short": "ב-{oil}, אש בינונית-גבוהה, {time}.",
+      "detailed": "ב-{oil} חם, על אש בינונית-גבוהה, {time} והופכים באמצע. מניחים על נייר סופג.",
+      "doneWhen": "הרצועה העבה ביותר לבנה כולה מבפנים, בלי ורוד, והמיצים שקופים.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "glaze",
+      "verb": "מזגגים",
+      "time": "3 דק׳",
+      "short": "{chili} + {soy}, לרתיחה. להחזיר את העוף.",
+      "detailed": "במחבת נקייה {chili} ו-{soy}. כשהרוטב רותח, מחזירים את העוף ומערבבים מהר, כדי שיישאר פריך.",
+      "doneWhen": "הרוטב סמיך ומבריק ונצמד לעוף."
+    },
+    {
+      "id": "serve",
+      "verb": "מפזרים",
+      "time": "דקה",
+      "short": "{sesame}. להגיש מיד.",
+      "detailed": "{sesame} מעל ומגישים מיד, כי הציפוי מתרכך אחרי כמה דקות.",
+      "doneWhen": "העוף מבריק ועדיין פריך."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "מבשלים במחבת בינונית, 24 ס״מ",
+      "time": "6–8 דק׳"
+    },
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים במחבת רחבה, 28 ס״מ",
+      "time": "6–8 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מטגנים ב-{n} סבבים, במחבת 28 ס״מ",
+      "time": "6–8 דק׳",
+      "note": "מטגנים בסבבים. מחבת מלאה מדי מאדה את העוף ולא משחימה אותו."
+    }
+  ]
+}

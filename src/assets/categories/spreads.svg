@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 164" role="img" aria-label="צנצנת מלפפונים חמוצים וקערת חומוס">
+<path d="M34 44C22 52 18 60 18 72V142C18 154 26 162 38 162H92C104 162 112 154 112 142V72C112 60 108 52 96 44Z" fill="#F4FBE2"/>
+<path d="M18 74H112V142C112 154 104 162 92 162H38C26 162 18 154 18 142Z" fill="#D8E27A"/>
+<g><rect x="26" y="78" width="20" height="74" rx="10" fill="#4E8B2C"/><rect x="50" y="70" width="21" height="82" rx="10.5" fill="#6BA63A"/><rect x="76" y="80" width="20" height="74" rx="10" fill="#4E8B2C"/><rect x="92" y="92" width="16" height="60" rx="8" fill="#6BA63A"/></g>
+<g fill="#A9D46B"><circle cx="33" cy="92" r="2.4"/><circle cx="39" cy="106" r="2.4"/><circle cx="33" cy="122" r="2.4"/><circle cx="39" cy="138" r="2.4"/><circle cx="57" cy="84" r="2.4"/><circle cx="64" cy="100" r="2.4"/><circle cx="57" cy="116" r="2.4"/><circle cx="64" cy="134" r="2.4"/><circle cx="83" cy="94" r="2.4"/><circle cx="89" cy="112" r="2.4"/><circle cx="83" cy="130" r="2.4"/></g>
+<path d="M44 150C50 128 44 112 50 92M47 128L38 120M47 116L56 108M49 104L42 97" stroke="#2F6B1E" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M26 66V132" stroke="#FFF" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+<rect x="28" y="28" width="74" height="18" rx="6" fill="#E2482E"/><rect x="28" y="38" width="74" height="8" rx="4" fill="#B3301A"/>
+<path d="M98 112H252C250 142 226 163 176 163C126 163 100 142 98 112Z" fill="#FFF"/><path d="M106 130C120 154 144 163 176 163C206 163 226 156 240 142C214 150 140 152 106 130Z" fill="#DDE2C4"/>
+<path d="M101 122C104 128 106 132 110 136C150 148 206 148 243 134L249 122C206 136 140 136 101 122Z" fill="#2F7FC4"/>
+<ellipse cx="175" cy="112" rx="77" ry="21" fill="#FFF"/><ellipse cx="175" cy="111" rx="68" ry="16.5" fill="#EBC98B"/>
+<path d="M122 110C132 98 214 96 224 110C214 120 136 121 122 110Z" fill="#F7DFAE"/><path d="M140 110C148 103 200 102 208 110C200 116 150 116 140 110Z" fill="#C98F1D"/><path d="M148 110C156 106 190 105 198 109C190 113 158 113 148 110Z" fill="#F0B92E"/>
+<g fill="#E8B96A" stroke="#B57F2E" stroke-width="1.6"><circle cx="164" cy="104" r="6"/><circle cx="177" cy="101" r="6.4"/><circle cx="188" cy="106" r="5.6"/></g>
+<g fill="#4B9A35"><ellipse cx="150" cy="103" rx="4.6" ry="2.6" transform="rotate(-30 150 103)"/><ellipse cx="205" cy="103" rx="4.6" ry="2.6" transform="rotate(25 205 103)"/><ellipse cx="173" cy="117" rx="4.4" ry="2.4"/></g><g fill="#C5361D"><circle cx="134" cy="106" r="1.8"/><circle cx="142" cy="101" r="1.6"/><circle cx="196" cy="117" r="1.8"/><circle cx="216" cy="107" r="1.7"/></g>
+</svg>

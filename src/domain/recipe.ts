@@ -5,8 +5,11 @@ import { referencedIds } from './stepText';
 export const UNITS = ['cup', 'tbsp', 'tsp', 'gram', 'clove', 'piece'] as const;
 export type Unit = (typeof UNITS)[number];
 
-export const VESSELS = ['cup', 'tbsp', 'tsp', 'egg', 'lemon', 'onion', 'clove', 'pack'] as const;
+export const VESSELS = ['cup', 'tbsp', 'tsp', 'egg', 'lemon', 'onion', 'clove', 'pack', 'tomato', 'cucumber', 'carrot', 'drumstick', 'fish'] as const;
 export type VesselKind = (typeof VESSELS)[number];
+
+/** Where a version of a dish came from. */
+export const SOURCE_KINDS = ['family', 'instagram', 'web', 'book', 'ai'] as const;
 
 const id = z.string().regex(/^[a-z][a-z0-9-]*$/);
 const text = z.string().trim().min(1);
@@ -55,12 +58,26 @@ export const recipeSchema = z
     id,
     title: text,
     category: z.enum(CATEGORY_IDS),
+    /** What it is about, shared by different dishes: "חזה עוף". */
+    topic: text.optional(),
+    /** The dish this is one version of. Recipes with the same dish are shown together. Defaults to the title. */
+    dish: text.optional(),
     kosher: z.enum(['בשרי', 'חלבי', 'פרווה']),
     tags: z.array(text),
     servings: z.strictObject({ amount: z.number().positive(), one: text, many: text }),
+    /** As it is shown: "שעה ורבע". */
     totalTime: text,
+    /** The same time as a number, for filtering. */
+    totalMinutes: z.number().int().positive(),
     illustration: z.strictObject({ id, alt: text }),
-    source: z.strictObject({ from: text, story: text.optional(), photo: text.optional() }),
+    source: z.strictObject({
+      kind: z.enum(SOURCE_KINDS),
+      /** Names this version beside the others of its dish: "אמא", "אינסטגרם", "AI". */
+      label: text,
+      url: z.url().optional(),
+      story: text.optional(),
+      photo: text.optional(),
+    }),
     isSample: z.boolean().optional(),
     parts: z.array(z.strictObject({ name: text, ingredients: z.array(ingredientSchema).min(1) })).min(1),
     steps: z.array(stepSchema).min(1),

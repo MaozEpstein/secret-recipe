@@ -90,6 +90,7 @@ describe.each(recipes.map(r => [r.id, r] as const))('recipe %s', (_, recipe) => 
 });
 
 describe('recipe files', () => {
+  it('has at least one real or sample recipe to test with', () => expect(recipes.length).toBeGreaterThan(0));
   const broken = (change: (r: any) => void) => { const r = structuredClone(cake) as any; change(r); return recipeSchema.safeParse(r).success; };
   it('refuses an unknown ingredient in a step', () => expect(broken(r => { r.steps[1].short += ' {salt}'; r.steps[1].detailed += ' {salt}'; })).toBe(false));
   it('refuses an ingredient that no step uses', () => expect(broken(r => { r.steps[5].short = r.steps[5].detailed = 'x'; })).toBe(false));

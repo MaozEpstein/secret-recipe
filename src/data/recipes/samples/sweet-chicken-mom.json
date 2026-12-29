@@ -1,0 +1,173 @@
+{
+  "id": "sweet-chicken-mom",
+  "title": "חזה עוף מתוק בתנור",
+  "category": "meat",
+  "topic": "חזה עוף",
+  "dish": "חזה עוף מתוק",
+  "kosher": "בשרי",
+  "tags": [
+    "ילדים אוהבים",
+    "שבת"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "50 דקות",
+  "totalMinutes": 50,
+  "illustration": {
+    "id": "sweet-chicken",
+    "alt": "רצועות חזה עוף מזוגגות עם שומשום ובצל ירוק"
+  },
+  "source": {
+    "kind": "family",
+    "label": "אמא",
+    "story": "מתכון לדוגמה, שמראה איך תיראה גרסה משפחתית. זה לא המתכון של אמא, והוא לא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "לעוף",
+      "ingredients": [
+        {
+          "id": "chicken",
+          "name": "חזה עוף ברצועות",
+          "amount": 600,
+          "unit": "gram",
+          "vessel": "pack",
+          "color": "#F7B79C",
+          "vesselHolds": 500,
+          "short": "חזה עוף"
+        },
+        {
+          "id": "onion",
+          "name": "בצלים בטבעות",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3",
+          "singular": "בצל בטבעות",
+          "short": "בצלים",
+          "shortSingular": "בצל"
+        }
+      ]
+    },
+    {
+      "name": "לרוטב",
+      "ingredients": [
+        {
+          "id": "honey",
+          "name": "דבש",
+          "amount": 4,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#F0A92B",
+          "metric": {
+            "per": 21,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "soy",
+          "name": "רוטב סויה",
+          "amount": 3,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#5A2E17",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#F4B728",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "amount": 3,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF",
+          "short": "שום"
+        },
+        {
+          "id": "paprika",
+          "name": "פפריקה מתוקה",
+          "amount": 1,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D4552A",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "short": "פפריקה"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "heat",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-200°.",
+      "detailed": "תנור ל-200 מעלות, עם הרשת באמצע.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "mix",
+      "verb": "מערבבים",
+      "time": "3 דק׳",
+      "short": "{honey}, {soy}, {oil}, {garlic} ו-{paprika}.",
+      "detailed": "בקערה גדולה {honey}, {soy}, {oil}, {garlic} ו-{paprika}, עד שהדבש נמס לתוך הרוטב.",
+      "doneWhen": "הרוטב חלק ואחיד."
+    },
+    {
+      "id": "coat",
+      "verb": "מצפים",
+      "time": "5 דק׳",
+      "short": "{chicken} ברוטב. לסדר על {onion} בתבנית.",
+      "detailed": "את {chicken} ברוטב מכל הצדדים. מפזרים {onion} בתבנית ומסדרים את העוף מעל, בשכבה אחת.",
+      "doneWhen": "כל הרצועות מכוסות ושוכבות בשכבה אחת."
+    },
+    {
+      "id": "bake",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "200°, {time}. להפוך באמצע.",
+      "detailed": "ב-200 מעלות, {time}. באמצע הופכים את הרצועות ומורחים עליהן מהרוטב שבתבנית.",
+      "doneWhen": "הרצועה העבה ביותר לבנה כולה מבפנים, בלי ורוד, והמיצים שקופים.",
+      "showsScalingNote": true
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "אופים בתבנית קטנה, 20×20 ס״מ",
+      "time": "20–25 דק׳"
+    },
+    {
+      "upTo": 1.6,
+      "setup": "אופים בתבנית, 20×30 ס״מ",
+      "time": "25–30 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות, 20×30 ס״מ",
+      "time": "30–35 דק׳",
+      "note": "מחלקים ל-{n} תבניות. בשתי שכבות העוף מתבשל בנוזלים ולא מזדגג."
+    }
+  ]
+}

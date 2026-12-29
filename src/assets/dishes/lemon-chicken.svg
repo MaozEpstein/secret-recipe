@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 164">
+<path d="M14 82C16 132 60 162 144 162H260V82Z" fill="#2B2F38"/><path d="M14 82C16 98 24 112 38 124C70 144 220 146 260 126V82Z" fill="#3C424E"/>
+<ellipse cx="146" cy="82" rx="132" ry="40" fill="#4A5160"/><ellipse cx="146" cy="83" rx="118" ry="33" fill="#C98B1B"/><ellipse cx="146" cy="85" rx="114" ry="29" fill="#EDB53A"/>
+<path d="M40 82C38 56 82 42 112 54C134 62 136 84 118 96C98 108 44 106 40 82Z" fill="#B86A22"/><path d="M46 78C46 56 84 46 110 57C128 65 128 80 114 89C96 99 48 100 46 78Z" fill="#F2B866"/>
+<path d="M124 92C120 64 164 46 200 56C230 64 236 88 216 102C192 116 128 118 124 92Z" fill="#B86A22"/><path d="M130 88C128 64 166 51 198 60C224 68 226 84 210 95C188 108 132 110 130 88Z" fill="#F2B866"/>
+<g stroke="#A35417" stroke-width="6" stroke-linecap="round" fill="none"><path d="M62 90L82 58M82 93L102 60M100 90L116 66"/><path d="M148 101L172 60M172 103L194 63M194 99L212 70"/></g>
+<path d="M54 70Q64 58 78 55M140 78Q148 66 162 61" stroke="#FFDFA6" stroke-width="5" stroke-linecap="round" fill="none"/>
+<g><circle cx="122" cy="62" r="21" fill="#F2B200"/><circle cx="122" cy="62" r="17.5" fill="#FFF6C4"/><circle cx="122" cy="62" r="14.5" fill="#FFD82E"/><path d="M122 47V77M107 62H137M111.5 51.500L132.5 72.500M132.5 51.500L111.5 72.5" stroke="#FFF6C4" stroke-width="2.6"/></g>
+<g><circle cx="104" cy="99" r="18" fill="#F2B200"/><circle cx="104" cy="99" r="14.8" fill="#FFF6C4"/><circle cx="104" cy="99" r="12" fill="#FFD82E"/><path d="M104 87V111M92 99H116M95.5 90.500L112.5 107.500M112.5 90.500L95.5 107.5" stroke="#FFF6C4" stroke-width="2.3"/></g>
+<g><circle cx="222" cy="64" r="18" fill="#F2B200"/><circle cx="222" cy="64" r="14.8" fill="#FFF6C4"/><circle cx="222" cy="64" r="12" fill="#FFD82E"/><path d="M222 52V76M210 64H234M213.5 55.500L230.5 72.500M230.5 55.500L213.5 72.5" stroke="#FFF6C4" stroke-width="2.3"/></g>
+<g stroke="#2F8A3E" stroke-width="3.6" stroke-linecap="round" fill="none"><path d="M60 74C72 68 82 70 92 78M68 71L64 64M76 71L77 63M84 73L89 67M72 71L69 78M82 73L80 81"/><path d="M164 82C176 76 188 78 198 87M172 79L168 72M181 78L183 70M190 82L196 76M177 78L174 86M187 80L185 89"/></g>
+<path d="M22 92C30 112 62 126 104 131" stroke="#5B6374" stroke-width="5" stroke-linecap="round" fill="none"/>
+</svg>

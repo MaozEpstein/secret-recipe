@@ -1,0 +1,179 @@
+{
+  "id": "sweet-chicken-orange",
+  "title": "חזה עוף מתוק בתפוז",
+  "category": "meat",
+  "topic": "חזה עוף",
+  "dish": "חזה עוף מתוק",
+  "kosher": "בשרי",
+  "tags": [
+    "קל"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "25 דקות",
+  "totalMinutes": 25,
+  "illustration": {
+    "id": "sweet-chicken",
+    "alt": "רצועות חזה עוף מזוגגות עם שומשום ובצל ירוק"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "לעוף",
+      "ingredients": [
+        {
+          "id": "chicken",
+          "name": "חזה עוף ברצועות",
+          "amount": 600,
+          "unit": "gram",
+          "vessel": "pack",
+          "color": "#F7B79C",
+          "vesselHolds": 500,
+          "short": "חזה עוף"
+        },
+        {
+          "id": "oil",
+          "name": "שמן זית",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9B52C",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    },
+    {
+      "name": "לרוטב",
+      "ingredients": [
+        {
+          "id": "juice",
+          "name": "מיץ תפוזים",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFA62B",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "honey",
+          "name": "דבש",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#F0A92B",
+          "metric": {
+            "per": 21,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "soy",
+          "name": "רוטב סויה",
+          "amount": 1,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#5A2E17",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "ginger",
+          "name": "ג׳ינג׳ר מגורר",
+          "amount": 1,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#E9CF8B",
+          "metric": {
+            "per": 2,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "starch",
+          "name": "קורנפלור",
+          "amount": 1,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#F3EFE2",
+          "metric": {
+            "per": 8,
+            "unit": "גרם"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "mix",
+      "verb": "טורפים",
+      "time": "3 דק׳",
+      "short": "{juice}, {honey}, {soy}, {ginger} ו-{starch}.",
+      "detailed": "בקערה {juice}, {honey}, {soy}, {ginger} ו-{starch}. הקורנפלור נכנס לנוזל קר, אחרת נוצרים גושים.",
+      "doneWhen": "אין גושים בתחתית הקערה."
+    },
+    {
+      "id": "sear",
+      "verb": "משחימים",
+      "time": "{time}",
+      "short": "{chicken} עם {salt} ב-{oil}, {time}.",
+      "detailed": "את {chicken} מתבלים ב-{salt} ומשחימים ב-{oil} על אש גבוהה, {time}. לא מזיזים את הרצועות בדקות הראשונות.",
+      "doneWhen": "הרצועה העבה ביותר לבנה כולה מבפנים, בלי ורוד, והמיצים שקופים.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "reduce",
+      "verb": "מצמצמים",
+      "time": "4 דק׳",
+      "short": "לשפוך את הרוטב. אש בינונית, תוך ערבוב.",
+      "detailed": "שופכים את הרוטב למחבת, מביאים לרתיחה ומערבבים על אש בינונית.",
+      "doneWhen": "הרוטב מצפה כף ולא נוזל ממנה."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "מבשלים במחבת בינונית, 24 ס״מ",
+      "time": "8–10 דק׳"
+    },
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים במחבת רחבה, 28 ס״מ",
+      "time": "8–10 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מטגנים ב-{n} סבבים, במחבת 28 ס״מ",
+      "time": "8–10 דק׳",
+      "note": "מטגנים בסבבים. מחבת מלאה מדי מאדה את העוף ולא משחימה אותו."
+    }
+  ]
+}

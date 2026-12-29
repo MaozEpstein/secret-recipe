@@ -13,6 +13,8 @@ interface Shape {
   /** Drawn behind the body: handles and stems. */
   behind?: string;
   behindWidth?: number;
+  /** Colour of what is behind, when it is not the outline colour. */
+  behindColor?: string;
   /** Drawn over the filled body. */
   detail?: string;
 }
@@ -27,6 +29,11 @@ const SHAPES: Record<VesselKind, Shape> = {
   lemon: { w: 32, h: 44, top: 2, size: 0.68, body: 'M16 2C15 6 13 7 10 9C2 14 2 30 10 35C13 37 15 38 16 42C17 38 19 37 22 35C30 30 30 14 22 9C19 7 17 6 16 2Z' },
   onion: { w: 38, h: 44, top: 3, size: 0.86, body: 'M19 3C20 9 23 11 28 14C37 19 37 34 28 39C24 41 14 41 10 39C1 34 1 19 10 14C15 11 18 9 19 3Z', detail: 'M19 13C13 21 13 32 17 39M19 13C25 21 25 32 21 39' },
   clove: { w: 24, h: 36, top: 2, size: 0.52, body: 'M12 2C13 9 22 14 22 24C22 31 18 34 12 34C6 34 2 31 2 24C2 14 11 9 12 2Z' },
+  tomato: { w: 40, h: 40, top: 5, size: 0.92, body: 'M20 6C33 3 39 12 38 22C37 33 29 38 20 38S3 33 2 22C1 12 7 3 20 6Z', detail: 'M20 9L10 6M20 9L30 6M20 9L14 15M20 9L26 15M20 9V2' },
+  cucumber: { w: 22, h: 46, top: 2, size: 0.5, body: 'M11 2a9 9 0 0 1 9 9V35a9 9 0 0 1-18 0V11a9 9 0 0 1 9-9Z', detail: 'M8 11V17M8 23V29M14 17V23M14 29V35' },
+  carrot: { w: 26, h: 46, top: 11, size: 0.6, body: 'M13 11C21 11 24 15 22 22L15.5 43a2.6 2.6 0 0 1-5 0L4 22C2 15 5 11 13 11Z', behind: 'M13 12V3M13 12L6 4M13 12L20 4', behindWidth: 4, behindColor: '#3F9B3A', detail: 'M6 20H12M20 26H15M8.5 31H12' },
+  drumstick: { w: 30, h: 46, top: 1, size: 0.68, body: 'M15 1C25 1 29 10 27 18C25 26 20 31 15 31S5 26 3 18C1 10 5 1 15 1Z', behind: 'M15 28V40M12 42V42.100M18 42V42.1', behindWidth: 6 },
+  fish: { w: 54, h: 34, top: 3, size: 1.25, body: 'M2 17C8 7 18 3 28 4C36 5 41 10 44 14L52 6V29L44 21C41 25 36 29 28 30C18 31 8 27 2 17Z', detail: 'M10 14V14.100M20 10C23 14 23 20 20 25' },
   pack: { w: 50, h: 40, top: 4, size: 1.2, body: 'M8 4H42a6 6 0 0 1 6 6V30a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6Z', detail: 'M11 15q4-4 8 0t8 0t8 0M15 25q4-4 8 0t8 0t8 0' },
 };
 
@@ -74,7 +81,7 @@ export function Vessels({ ingredient, scaled, empty, cup, room }: Props) {
         return (
           <span key={k} className="slot" style={slot}>
             <svg viewBox={`0 0 ${shape.w} ${shape.h}`} style={{ width, height: (width * shape.h) / shape.w }}>
-              {shape.behind && <path d={shape.behind} fill="none" stroke="var(--deep)" strokeWidth={shape.behindWidth ?? stroke} strokeLinecap="round" strokeLinejoin="round" />}
+              {shape.behind && <path d={shape.behind} fill="none" stroke={shape.behindColor ?? 'var(--deep)'} strokeWidth={shape.behindWidth ?? stroke} strokeLinecap="round" strokeLinejoin="round" />}
               <path d={shape.body} fill="#fff" />
               <g clipPath={`url(#vessel-${ingredient.vessel})`}>
                 <g className="level" style={{ transform: `translateY(${(1 - level) * depth}px)`, opacity: level ? 1 : 0 }}>
