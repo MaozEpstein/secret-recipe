@@ -3,24 +3,24 @@ import { bookProblems, buildBook, versionsOf } from './book';
 import type { Recipe } from './recipe';
 import { isFiltering, markMatches, NO_FILTER, quickFilters, search } from './search';
 
-type Overrides = Omit<Partial<Recipe>, 'source'> & { from?: string; has?: Array<[amount: number, unit: 'cup' | 'piece', name: string, singular?: string]> };
+type Overrides = Omit<Partial<Recipe>, 'source'> & { from?: string; kind?: Recipe['source']['kind']; has?: Array<[amount: number, unit: 'cup' | 'piece', name: string, singular?: string]> };
 let n = 0;
-const make = ({ from = 'AI', has = [], ...r }: Overrides): Recipe => ({
+const make = ({ from = 'AI', kind = 'ai', has = [], ...r }: Overrides): Recipe => ({
   id: `r${n++}`, title: 'מנה', category: 'meat', kosher: 'בשרי', tags: [], servings: { amount: 4, one: 'מנה', many: 'מנות' },
-  totalTime: 'שעה', totalMinutes: 60, illustration: { id: 'x', alt: 'x' }, source: { kind: 'ai', label: from },
+  totalTime: 'שעה', totalMinutes: 60, illustration: { id: 'x', alt: 'x' }, source: { kind, label: from },
   parts: [{ name: 'מצרכים', ingredients: has.map(([amount, unit, name, singular], k) => ({ id: `i${k}`, name, singular, amount, unit, vessel: 'cup', color: '#FFFFFF' })) }],
   steps: [], scaling: [], ...r,
 });
 
 const chicken = { topic: 'חזה עוף', dish: 'חזה עוף מתוק' };
-const mom = make({ ...chicken, title: 'חזה עוף מתוק בתנור', from: 'אמא', tags: ['שבת', 'ילדים אוהבים'] });
-const insta = make({ ...chicken, title: 'חזה עוף מתוק ופריך', from: 'אינסטגרם', totalMinutes: 30 });
+const mom = make({ ...chicken, title: 'חזה עוף מתוק בתנור', from: 'אמא', kind: 'family', tags: ['שבת', 'ילדים אוהבים'] });
+const insta = make({ ...chicken, title: 'חזה עוף מתוק ופריך', from: 'אינסטגרם', kind: 'instagram', totalMinutes: 30 });
 const ai = make({ ...chicken, title: 'חזה עוף מתוק בתפוז', totalMinutes: 25 });
 const lemon = make({ topic: 'חזה עוף', title: 'חזה עוף בלימון', totalMinutes: 30 });
 const meatballs = make({ title: 'קציצות ברוטב', tags: ['שבת'], has: [[2, 'cup', 'עגבניות מרוסקות']] });
 const salad = make({ title: 'סלט קצוץ', category: 'salads', kosher: 'פרווה', totalMinutes: 15, has: [[6, 'piece', 'עגבניות', 'עגבניה'], [1, 'piece', 'לימונים', 'לימון']] });
 const soup = make({ title: 'צח עם ירקות', category: 'soups', tags: ['שבת'] });
-const book = [mom, meatballs, insta, salad, ai, soup, lemon];
+const book = [ai, meatballs, insta, salad, mom, soup, lemon];
 const names = (text: string, more = {}) => search(book, { ...NO_FILTER, text, ...more }).map(h => h.name);
 
 describe('several recipes for the same thing', () => {
@@ -29,6 +29,7 @@ describe('several recipes for the same thing', () => {
     const topic = meat.groups.find(g => g.name === 'חזה עוף')!;
     expect(topic.dishes.map(d => [d.name, d.versions.length])).toEqual([['חזה עוף בלימון', 1], ['חזה עוף מתוק', 3]]);
   });
+  it('puts single dishes before topics, so that they do not look like a part of one', () => expect(meat.groups.map(g => g.name)).toEqual([undefined, 'חזה עוף']));
   it('gives no heading to a dish that is alone', () => expect(meat.groups.find(g => g.dishes[0]!.name === 'קציצות ברוטב')!.name).toBeUndefined());
   it('counts recipes, not dishes', () => expect(meat.count).toBe(5));
   it('keeps every category, also an empty one', () => { expect(buildBook(book)).toHaveLength(10); expect(buildBook([]).every(c => c.count === 0)).toBe(true); });
@@ -55,6 +56,7 @@ describe('search', () => {
     const reasons = Object.fromEntries(search(book, { ...NO_FILTER, text: 'עגבניה' }).map(h => [h.name, h.reason]));
     expect(reasons).toEqual({ 'סלט קצוץ': 'יש בו 6 עגבניות', 'קציצות ברוטב': 'יש בו 2 כוסות עגבניות מרוסקות' });
   });
+  it('says one as people do', () => expect(search([salad], { ...NO_FILTER, text: 'לימונים' })[0]!.reason).toBe('יש בו לימון'));
   it('reads through ב, and through final letters', () => {
     expect(names('לימון')).toEqual(['חזה עוף בלימון', 'סלט קצוץ']);
     expect(names('בלימון')).toContain('חזה עוף בלימון');

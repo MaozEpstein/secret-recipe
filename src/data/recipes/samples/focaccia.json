@@ -1,0 +1,190 @@
+{
+  "id": "focaccia",
+  "title": "פוקצ׳ה עם רוזמרין",
+  "category": "breads",
+  "kosher": "פרווה",
+  "tags": [
+    "אירוח",
+    "אפשר להקפיא"
+  ],
+  "servings": {
+    "amount": 8,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "שעתיים",
+  "totalMinutes": 120,
+  "illustration": {
+    "id": "focaccia",
+    "alt": "פוקצ׳ה עם רוזמרין ועגבניות שרי"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח לחם",
+          "amount": 3.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F6D9A0",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "short": "קמח"
+        },
+        {
+          "id": "yeast",
+          "name": "שמרים יבשים",
+          "amount": 2,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#CFA56A",
+          "metric": {
+            "per": 3.5,
+            "unit": "גרם"
+          },
+          "short": "שמרים"
+        },
+        {
+          "id": "water",
+          "name": "מים פושרים",
+          "amount": 1.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "oil",
+          "name": "שמן זית",
+          "amount": 3,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9B52C",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    },
+    {
+      "name": "למעל",
+      "ingredients": [
+        {
+          "id": "topoil",
+          "name": "שמן זית",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9B52C",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "rosemary",
+          "name": "רוזמרין",
+          "amount": 1,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#6FB64F",
+          "metric": {
+            "per": 2,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "cherry",
+          "name": "עגבניות שרי",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#EF4A35",
+          "metric": {
+            "per": 150,
+            "unit": "גרם"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "mix",
+      "verb": "מערבבים",
+      "time": "5 דק׳",
+      "short": "{flour}, {yeast} ו-{water}, ואז {oil} ו-{salt}.",
+      "detailed": "בקערה {flour}, {yeast} ו-{water}, ואז מוסיפים {oil} ו-{salt}. הבצק דביק, וכך הוא צריך להיות.",
+      "doneWhen": "אין קמח יבש בקערה."
+    },
+    {
+      "id": "rise",
+      "verb": "מתפיחים",
+      "time": "שעה",
+      "short": "מכוסה, במקום חמים.",
+      "detailed": "את הבצק מכוסה, במקום חמים, עד שהוא מכפיל את עצמו.",
+      "doneWhen": "הבצק הכפיל את עצמו ומלא בועות."
+    },
+    {
+      "id": "dimple",
+      "verb": "מותחים",
+      "time": "20 דק׳",
+      "short": "בתבנית משומנת. גומות עם האצבעות, {topoil}, {cherry} ו-{rosemary}.",
+      "detailed": "את הבצק בתבנית משומנת, לוחצים גומות עם האצבעות ומפזרים {topoil}, {cherry} ו-{rosemary}. נותנים לו עוד רבע שעה לתפוח.",
+      "doneWhen": "השמן יושב בתוך הגומות."
+    },
+    {
+      "id": "bake",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "220°, {time}.",
+      "detailed": "ב-220 מעלות, {time}, על המדף התחתון, כדי שהתחתית תהיה פריכה.",
+      "doneWhen": "הפוקצ׳ה זהובה, והתחתית נשמעת חלולה כשדופקים עליה.",
+      "showsScalingNote": true
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "אופים בתבנית 20×30 ס״מ",
+      "time": "18–20 דק׳"
+    },
+    {
+      "upTo": 1.3,
+      "setup": "אופים בתבנית גדולה, 30×40 ס״מ",
+      "time": "20–25 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות, 30×40 ס״מ",
+      "time": "20–25 דק׳",
+      "note": "מחלקים ל-{n} תבניות. זמן ההתפחה לא מוכפל."
+    }
+  ]
+}

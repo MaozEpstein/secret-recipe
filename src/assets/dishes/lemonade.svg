@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 234 164" role="img" aria-label="קנקן לימונדה עם נענע וכוס עם קשית">
+<path d="M196 46C240 40 244 126 200 122" fill="none" stroke="#FFF" stroke-width="13" stroke-linecap="round"/>
+<path d="M98 22H204L198 148C197 158 190 163 181 163H123C114 163 107 158 106 148Z" fill="#F4FFFA"/>
+<path d="M101 56H202L198 148C197 158 190 163 181 163H123C114 163 107 158 106 148Z" fill="#FFE05A"/><path d="M101 56H202L201.6 65H101.600Z" fill="#FFF0A6"/>
+<path d="M98 22L86 14" stroke="#F4FFFA" stroke-width="9" stroke-linecap="round"/><path d="M96 22H206" stroke="#0B3F4A" stroke-width="5" stroke-linecap="round"/>
+<g><circle cx="138" cy="92" r="20" fill="#F5B800"/><circle cx="138" cy="92" r="16.5" fill="#FFF6C4"/><circle cx="138" cy="92" r="13.5" fill="#FFD21F"/><path d="M138 78V106M124 92H152M128 82L148 102M148 82L128 102" stroke="#FFF6C4" stroke-width="2.4"/></g>
+<g><circle cx="174" cy="126" r="18" fill="#F5B800"/><circle cx="174" cy="126" r="14.8" fill="#FFF6C4"/><circle cx="174" cy="126" r="12" fill="#FFD21F"/><path d="M174 114V138M162 126H186M166 118L182 134M182 118L166 134" stroke="#FFF6C4" stroke-width="2.2"/></g>
+<g fill="#FFF" opacity=".75"><rect x="166" y="68" width="22" height="22" rx="5" transform="rotate(14 177 79)"/><rect x="120" y="124" width="20" height="20" rx="5" transform="rotate(-12 130 134)"/></g>
+<g fill="#2FA35A"><path d="M150 22C142 6 154-2 166 0C168 12 162 20 150 22Z"/><path d="M152 24C164 10 180 12 186 20C178 32 164 32 152 24Z"/><path d="M150 24C134 14 122 20 118 30C128 38 142 36 150 24Z"/></g><path d="M152 24C156 34 154 44 158 56" stroke="#1F7A40" stroke-width="3" fill="none"/>
+<path d="M112 70L115 140" stroke="#FFF" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+
+<path d="M18 74H92L86 154C85 160 81 163 76 163H34C29 163 25 160 24 154Z" fill="#F4FFFA"/><path d="M20 94H90L86 154C85 160 81 163 76 163H34C29 163 25 160 24 154Z" fill="#FFE05A"/><path d="M20 94H90L89.5 101H20.500Z" fill="#FFF0A6"/>
+<path d="M56 104L78 18L92 14" stroke="#FF6F8B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M16 74H94" stroke="#0B3F4A" stroke-width="4.5" stroke-linecap="round"/>
+<g fill="#FFF" opacity=".75"><rect x="32" y="104" width="17" height="17" rx="4" transform="rotate(-10 40 112)"/><rect x="56" y="118" width="17" height="17" rx="4" transform="rotate(14 64 126)"/></g>
+<path d="M29 104L32 148" stroke="#FFF" stroke-width="4.5" stroke-linecap="round" opacity=".8"/>
+<circle cx="24" cy="72" r="15" fill="#F5B800"/><circle cx="24" cy="72" r="12" fill="#FFF6C4"/><circle cx="24" cy="72" r="9.6" fill="#FFD21F"/><path d="M24 62V82M14 72H34M17 65L31 79M31 65L17 79" stroke="#FFF6C4" stroke-width="2"/>
+</svg>

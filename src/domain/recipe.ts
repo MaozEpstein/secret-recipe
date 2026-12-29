@@ -47,7 +47,7 @@ const stepSchema = z.strictObject({
 const scalingSchema = z.strictObject({
   /** The rule applies to every scale up to and including this one. */
   upTo: z.number().positive(),
-  /** How it is cooked at this scale. "{n}" is the scale rounded to a whole number. */
+  /** How it is cooked at this scale. "{n}" is the number of pans or rounds: the scale as a whole number, at least 2. */
   setup: text,
   time: text,
   note: text.optional(),
@@ -69,7 +69,12 @@ export const recipeSchema = z
     totalTime: text,
     /** The same time as a number, for filtering. */
     totalMinutes: z.number().int().positive(),
-    illustration: z.strictObject({ id, alt: text }),
+    illustration: z.strictObject({
+      id,
+      alt: text,
+      /** The drawing shows the whole dish, rather than running off the right edge. */
+      whole: z.boolean().optional(),
+    }),
     source: z.strictObject({
       kind: z.enum(SOURCE_KINDS),
       /** Names this version beside the others of its dish: "אמא", "אינסטגרם", "AI". */

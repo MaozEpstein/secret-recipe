@@ -13,3 +13,5 @@ export const Tick = ({ on }: { on: boolean }) => (
     ) : <circle cx="13" cy="13" r="11.6" stroke="var(--line)" strokeWidth="2" />}
   </svg>
 );
+export const Magnifier = () => <svg {...stroke} width="25" height="25" viewBox="0 0 24 24" strokeWidth="2.7"><circle cx="10.5" cy="10.5" r="6.5" /><path d="M15.5 15.5l5 5" /></svg>;
+export const Clear = () => <svg {...stroke} width="20" height="20" viewBox="0 0 24 24" strokeWidth="3"><path d="M5 5l14 14M19 5L5 19" /></svg>;

@@ -50,7 +50,8 @@ export interface Setup {
 /** The pan, time and warning that fit this scale. Cooking time never grows with the amount by itself. */
 export function setupFor(recipe: Recipe, scale: number): Setup {
   const rule = recipe.scaling.find(r => scale <= r.upTo + 1e-6) ?? recipe.scaling.at(-1)!;
-  const n = String(Math.max(1, Math.round(scale)));
+  // "{n}" is written only where the work is divided, so it is never fewer than two.
+  const n = String(Math.max(2, Math.round(scale)));
   const fill = (t: string) => t.replaceAll('{n}', n);
   return { setup: fill(rule.setup), time: rule.time, note: fill(rule.note ?? '') };
 }

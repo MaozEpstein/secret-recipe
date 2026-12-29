@@ -1,0 +1,150 @@
+{
+  "id": "baked-fish",
+  "title": "דג שלם בתנור",
+  "category": "fish",
+  "kosher": "פרווה",
+  "tags": [
+    "אירוח",
+    "שבת"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "45 דקות",
+  "totalMinutes": 45,
+  "illustration": {
+    "id": "baked-fish",
+    "alt": "דג אפוי בצלחת עם לימון ושמיר"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "מצרכים",
+      "ingredients": [
+        {
+          "id": "fish",
+          "name": "דגי דניס שלמים, נקיים",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "fish",
+          "color": "#F2A07A",
+          "singular": "דג דניס שלם, נקי",
+          "short": "דגים",
+          "shortSingular": "דג"
+        },
+        {
+          "id": "lemon",
+          "name": "לימונים פרוסים",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "lemon",
+          "color": "#FFD21F",
+          "singular": "לימון פרוס",
+          "short": "לימונים",
+          "shortSingular": "לימון"
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "amount": 4,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF",
+          "short": "שום"
+        },
+        {
+          "id": "oil",
+          "name": "שמן זית",
+          "amount": 3,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9B52C",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "dill",
+          "name": "שמיר קצוץ",
+          "amount": 0.25,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#6FB64F",
+          "metric": {
+            "per": 25,
+            "unit": "גרם"
+          },
+          "short": "שמיר"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "heat",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-200°. לרפד תבנית.",
+      "detailed": "תנור ל-200 מעלות ומרפדים תבנית בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "score",
+      "verb": "חורצים",
+      "time": "5 דק׳",
+      "short": "{fish}, 3 חריצים בכל צד. לשפשף {salt} ו-{oil}.",
+      "detailed": "ב-{fish} 3 חריצים בכל צד, ומשפשפים {salt} ו-{oil} גם מבפנים. החריצים עוזרים לחום להגיע לעצם.",
+      "doneWhen": "הדג מצופה מכל הצדדים."
+    },
+    {
+      "id": "fill",
+      "verb": "ממלאים",
+      "time": "5 דק׳",
+      "short": "{lemon}, {garlic} ו-{dill}.",
+      "detailed": "ב-{lemon}, {garlic} ו-{dill}, ומניחים כמה פרוסות לימון גם מעל.",
+      "doneWhen": "הבטן מלאה, אבל נסגרת."
+    },
+    {
+      "id": "bake",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "200°, {time}.",
+      "detailed": "ב-200 מעלות, {time}. לא הופכים את הדג, כדי שלא יתפרק.",
+      "doneWhen": "הבשר ליד העצם אטום ולבן, ונפרד במזלג בקלות.",
+      "showsScalingNote": true
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "אופים בתבנית אחת גדולה",
+      "time": "25–30 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות",
+      "time": "25–30 דק׳",
+      "note": "משאירים רווח בין הדגים. זמן האפייה תלוי בעובי הדג, לא במספר הדגים."
+    }
+  ]
+}

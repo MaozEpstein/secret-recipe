@@ -1,0 +1,192 @@
+{
+  "id": "chicken-soup",
+  "title": "מרק עוף עם קניידלך",
+  "category": "soups",
+  "kosher": "בשרי",
+  "tags": [
+    "שבת",
+    "אפשר להקפיא"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "שעתיים",
+  "totalMinutes": 120,
+  "illustration": {
+    "id": "chicken-soup",
+    "alt": "קערת מרק עוף עם קניידלך וגזר"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "למרק",
+      "ingredients": [
+        {
+          "id": "legs",
+          "name": "שוקי עוף",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "drumstick",
+          "color": "#E9A566",
+          "singular": "שוק עוף"
+        },
+        {
+          "id": "carrots",
+          "name": "גזרים בעיגולים",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "carrot",
+          "color": "#FF8A2B",
+          "singular": "גזר בעיגולים",
+          "short": "גזרים",
+          "shortSingular": "גזר"
+        },
+        {
+          "id": "onion",
+          "name": "בצלים קצוצים",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3",
+          "singular": "בצל קצוץ",
+          "short": "בצלים",
+          "shortSingular": "בצל"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 10,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 2,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    },
+    {
+      "name": "לקניידלך",
+      "ingredients": [
+        {
+          "id": "matza",
+          "name": "קמח מצה",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#EBCB90",
+          "metric": {
+            "per": 120,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86",
+          "singular": "ביצה"
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 3,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#F4B728",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "hot",
+          "name": "מים רותחים",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "boil",
+      "verb": "מרתיחים",
+      "time": "15 דק׳",
+      "short": "{legs} ב-{water}. לקפות את הקצף.",
+      "detailed": "{legs} ב-{water}, ומסירים בכף את הקצף שעולה. כך המרק יוצא צלול.",
+      "doneWhen": "כמעט לא עולה עוד קצף."
+    },
+    {
+      "id": "simmer",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{carrots}, {onion} ו-{salt}. אש נמוכה, {time}.",
+      "detailed": "עם {carrots}, {onion} ו-{salt} על אש נמוכה, {time}, במכסה פתוח מעט.",
+      "doneWhen": "הבשר נפרד מהעצם בקלות, בלי ורוד ליד העצם.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "batter",
+      "verb": "מערבבים",
+      "time": "30 דק׳",
+      "short": "{matza}, {eggs}, {oil} ו-{hot}. למקרר לחצי שעה.",
+      "detailed": "{matza}, {eggs}, {oil} ו-{hot}, ומכניסים למקרר לחצי שעה, כדי שהתערובת תתייצב.",
+      "doneWhen": "אפשר לגלגל כדור בידיים רטובות."
+    },
+    {
+      "id": "balls",
+      "verb": "מגלגלים",
+      "time": "25 דק׳",
+      "short": "כדורים קטנים. לבשל במרק מכוסה.",
+      "detailed": "כדורים קטנים בידיים רטובות, ומבשלים אותם במרק, מכוסה. הם מכפילים את גודלם.",
+      "doneWhen": "הקניידלך צפים ורכים עד האמצע."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "מבשלים בסיר בינוני, 3 ליטר",
+      "time": "שעה–שעה וחצי"
+    },
+    {
+      "upTo": 1.6,
+      "setup": "מבשלים בסיר גדול, 5 ליטר",
+      "time": "שעה–שעה וחצי"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר גדול מאוד, 10 ליטר",
+      "time": "שעה–שעה וחצי",
+      "note": "מביאים לרתיחה לאט יותר. זמן הבישול עצמו לא מוכפל."
+    }
+  ]
+}

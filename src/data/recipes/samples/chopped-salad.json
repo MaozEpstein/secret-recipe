@@ -1,0 +1,147 @@
+{
+  "id": "chopped-salad",
+  "title": "סלט קצוץ",
+  "category": "salads",
+  "kosher": "פרווה",
+  "tags": [
+    "קל",
+    "שבת"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "רבע שעה",
+  "totalMinutes": 15,
+  "illustration": {
+    "id": "chopped-salad",
+    "alt": "קערת סלט קצוץ"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "לסלט",
+      "ingredients": [
+        {
+          "id": "tomatoes",
+          "name": "עגבניות",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#F04A36",
+          "singular": "עגבניה"
+        },
+        {
+          "id": "cucumbers",
+          "name": "מלפפונים",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#5FB548",
+          "singular": "מלפפון"
+        },
+        {
+          "id": "onion",
+          "name": "בצלים סגולים",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#C77BB4",
+          "singular": "בצל סגול",
+          "short": "בצלים סגולים"
+        },
+        {
+          "id": "parsley",
+          "name": "פטרוזיליה קצוצה",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#6FB64F",
+          "metric": {
+            "per": 30,
+            "unit": "גרם"
+          },
+          "short": "פטרוזיליה"
+        }
+      ]
+    },
+    {
+      "name": "לתיבול",
+      "ingredients": [
+        {
+          "id": "oil",
+          "name": "שמן זית",
+          "amount": 3,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9B52C",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "juice",
+          "name": "מיץ לימון",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#FFE23F",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "chop",
+      "verb": "קוצצים",
+      "time": "10 דק׳",
+      "short": "{tomatoes}, {cucumbers} ו-{onion}, לקוביות קטנות.",
+      "detailed": "{tomatoes}, {cucumbers} ו-{onion} לקוביות קטנות ושוות, בסכין משוננת, כדי שהעגבניות לא יימעכו.",
+      "doneWhen": "כל הקוביות באותו גודל."
+    },
+    {
+      "id": "mix",
+      "verb": "מערבבים",
+      "time": "2 דק׳",
+      "short": "{parsley}, {oil}, {juice} ו-{salt}. להגיש מיד.",
+      "detailed": "{parsley}, {oil}, {juice} ו-{salt} עם הירקות, רק לפני ההגשה. המלח מוציא מהם מים.",
+      "doneWhen": "כל הירקות מבריקים מהתיבול."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.6,
+      "setup": "מערבבים בקערה גדולה",
+      "time": "רבע שעה"
+    },
+    {
+      "upTo": 4,
+      "setup": "מערבבים ב-{n} קערות",
+      "time": "רבע שעה",
+      "note": "קל יותר לערבב בכמה קערות מאשר באחת מלאה."
+    }
+  ]
+}

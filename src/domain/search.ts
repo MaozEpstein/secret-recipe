@@ -59,7 +59,7 @@ function matchWord(r: Recipe, asked: string): Match | null {
   const ingredient = r.parts.flatMap(p => p.ingredients).find(i => contains(i.name, asked) || (i.singular && contains(i.singular, asked)));
   if (ingredient) {
     const s = scaleIngredient(ingredient, 1);
-    return { score: 40, reason: `יש בו ${[s.amount, s.unit, s.name].filter(Boolean).join(' ')}` };
+    return { score: 40, reason: `יש בו ${[s.amount === '1' ? '' : s.amount, s.unit, s.name].filter(Boolean).join(' ')}` };
   }
   const tag = r.tags.find(t => contains(t, asked));
   if (tag) return { score: 30, reason: `תגית: ${tag}` };

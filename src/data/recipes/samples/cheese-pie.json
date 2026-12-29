@@ -1,0 +1,166 @@
+{
+  "id": "cheese-pie",
+  "title": "פשטידת גבינות",
+  "category": "dairy",
+  "kosher": "חלבי",
+  "tags": [
+    "ילדים אוהבים",
+    "אפשר להקפיא",
+    "קל"
+  ],
+  "servings": {
+    "amount": 8,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "שעה",
+  "totalMinutes": 60,
+  "illustration": {
+    "id": "cheese-pie",
+    "alt": "פשטידת גבינות עם פרוסה מורמת וגבינה נמתחת"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "מצרכים",
+      "ingredients": [
+        {
+          "id": "white",
+          "name": "גבינה לבנה",
+          "amount": 2,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFFDF4",
+          "metric": {
+            "per": 250,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "yellow",
+          "name": "גבינה צהובה מגוררת",
+          "amount": 1.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFC93C",
+          "metric": {
+            "per": 100,
+            "unit": "גרם"
+          },
+          "short": "גבינה צהובה"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86",
+          "singular": "ביצה"
+        },
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F6D9A0",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "baking",
+          "name": "אבקת אפייה",
+          "amount": 1,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "heat",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לשמן תבנית.",
+      "detailed": "תנור ל-180 מעלות ומשמנים תבנית.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "beat",
+      "verb": "טורפים",
+      "time": "2 דק׳",
+      "short": "{eggs} + {white} ו-{salt}.",
+      "detailed": "{eggs} עם {white} ו-{salt}, עד שאין גושים.",
+      "doneWhen": "התערובת חלקה."
+    },
+    {
+      "id": "fold",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{flour}, {baking} ו-{yellow}. לשמור חופן גבינה.",
+      "detailed": "{flour}, {baking} ו-{yellow}. שומרים בצד חופן מהגבינה הצהובה, ומפזרים אותו מעל.",
+      "doneWhen": "הבלילה אחידה וסמיכה."
+    },
+    {
+      "id": "bake",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}.",
+      "detailed": "ב-180 מעלות, {time}. אם החלק העליון משחים מהר, מכסים בנייר אפייה.",
+      "doneWhen": "המרכז יציב כשמנענעים, והחלק העליון זהוב.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "rest",
+      "verb": "מניחים",
+      "time": "10 דק׳",
+      "short": "לפני שחותכים.",
+      "detailed": "לפשטידה לנוח לפני שחותכים, אחרת היא מתפרקת.",
+      "doneWhen": "הפשטידה פושרת וירדה מעט."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "אופים בתבנית עגולה, 20 ס״מ",
+      "time": "30–35 דק׳"
+    },
+    {
+      "upTo": 1.3,
+      "setup": "אופים בתבנית עגולה, 26 ס״מ",
+      "time": "40–45 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות עגולות, 26 ס״מ",
+      "time": "40–45 דק׳",
+      "note": "מחלקים ל-{n} תבניות. בתבנית עמוקה מדי האמצע נשאר נוזלי."
+    }
+  ]
+}

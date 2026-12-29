@@ -25,16 +25,20 @@ function load(key: string): Saved {
   }
 }
 
+const keyFor = (recipeId: string) => `secret-recipe:${recipeId}`;
+const store = (key: string, value: Saved) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode: nothing to remember */ } };
+
+/** Sets the scale another recipe will open with. */
+export const carryScale = (recipeId: string, scale: number) => store(keyFor(recipeId), { ...load(keyFor(recipeId)), scale });
+
 /** Scale, view and ticked ingredients, remembered on this device for each recipe. */
 export function useRecipeState(recipeId: string) {
-  const key = `secret-recipe:${recipeId}`;
+  const key = keyFor(recipeId);
   const [saved, setSaved] = useState(() => load(key));
   /** Counts scale changes, so that changed amounts can flash; zero until the first change. */
   const [pulse, setPulse] = useState(0);
 
-  useEffect(() => {
-    try { localStorage.setItem(key, JSON.stringify(saved)); } catch { /* private mode: nothing to remember */ }
-  }, [key, saved]);
+  useEffect(() => store(key, saved), [key, saved]);
 
   const setScale = (scale: number) => {
     if (scale === saved.scale) return;

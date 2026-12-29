@@ -1,0 +1,91 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { DishGroups, recipeCount, Results } from '../components/Dishes';
+import { categoryArtUrl } from '../components/illustrations';
+import { SearchBar } from '../components/SearchBar';
+import { recipes } from '../data';
+import { buildBook, type CategoryPage } from '../domain/book';
+import { isFiltering, NO_FILTER, quickFilters, search, type Filter } from '../domain/search';
+import { CATEGORIES, type CategoryId } from '../theme/categories';
+import { themeStyle } from '../theme/themeStyle';
+import { homeMemory, lastCategory, rememberCategory } from './homeMemory';
+import { useLayout } from './useLayout';
+
+const book = buildBook(recipes);
+const quick = quickFilters(recipes);
+
+/** The recipe box: every category is a card standing behind the next one. */
+export function HomeScreen({ category }: { category: CategoryId | null }) {
+  const layout = useLayout();
+  const isWide = layout === 'wide' || layout === 'low';
+  const [filter, setFilterState] = useState<Filter>(homeMemory.filter);
+  const page = useRef<HTMLDivElement>(null);
+  const openCard = useRef<HTMLElement>(null);
+
+  const setFilter = (f: Filter) => { homeMemory.filter = f; setFilterState(f); if (page.current) page.current.scrollTop = 0; };
+  const filtering = isFiltering(filter);
+  const hits = useMemo(() => (filtering ? search(recipes, filter) : []), [filter, filtering]);
+
+  const filled = book.filter(c => c.count);
+  const shown: CategoryPage | undefined = book.find(c => c.id === category)
+    ?? (isWide ? filled.find(c => c.id === lastCategory()) ?? filled[0] : undefined);
+
+  // Coming back from a recipe restores the place; opening a card brings that card to the top.
+  const settled = useRef(false);
+  useLayoutEffect(() => {
+    const el = page.current;
+    if (!el) return;
+    if (!settled.current) { settled.current = true; el.scrollTop = homeMemory.hash === location.hash ? homeMemory.scroll : 0; }
+    else if (category && openCard.current && !isWide) {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollTo({ top: openCard.current.offsetTop - 6, behavior: still ? 'auto' : 'smooth' });
+    } else if (isWide) el.scrollTop = 0;
+    homeMemory.hash = location.hash || '#/';
+    if (category) rememberCategory(category);
+  }, [category, isWide]);
+  useEffect(() => { homeMemory.scroll = page.current?.scrollTop ?? 0; }, [filter]);
+
+  const choose = (id: CategoryId) => {
+    if (filtering) setFilter(NO_FILTER);
+    const close = !isWide && !filtering && category === id;
+    location.hash = close ? '#/' : `#/category/${id}`;
+  };
+
+  const top = (
+    <header className="home-top">
+      <h1><img src="/icon.svg" alt="" /><span>המתכון הסודי<small>{recipeCount(recipes.length)}</small></span></h1>
+      <SearchBar filter={filter} quick={quick} onFilter={setFilter} />
+    </header>
+  );
+  const cards = (
+    <div className="box">
+      {book.map(c => {
+        const open = !filtering && shown?.id === c.id;
+        return (
+          <section key={c.id} ref={open ? openCard : undefined} className={`card ${open ? 'card-open' : ''}`} style={themeStyle(c.id)}>
+            <h2>
+              <button type="button" className="card-tab" aria-expanded={isWide ? undefined : open} aria-current={isWide && open ? 'true' : undefined} disabled={!c.count} onClick={() => choose(c.id)}>
+                <span className={`card-name ${CATEGORIES[c.id].name.length > 16 ? 'card-name-long' : ''}`}>{CATEGORIES[c.id].name}</span>
+                <span className="card-count">{recipeCount(c.count)}</span>
+                <img src={categoryArtUrl(c.id)} alt="" />
+              </button>
+            </h2>
+            {open && !isWide && <div className="card-body"><DishGroups groups={c.groups} look="row" /></div>}
+          </section>
+        );
+      })}
+    </div>
+  );
+  const results = <Results hits={hits} query={filter.text} look={isWide ? 'tile' : 'row'} onClear={() => setFilter(NO_FILTER)} />;
+  const remember = () => { homeMemory.scroll = page.current?.scrollTop ?? 0; };
+
+  if (isWide)
+    return (
+      <div className="home home-wide">
+        <aside className="home-side">{top}{cards}</aside>
+        <main className={`home-main ${filtering ? 'home-main-plain' : ''}`} ref={page} onScroll={remember} style={shown && !filtering ? themeStyle(shown.id) : undefined}>
+          {filtering ? results : shown ? <><h2 className="home-title">{CATEGORIES[shown.id].name}</h2><p className="home-count">{recipeCount(shown.count)}</p><DishGroups groups={shown.groups} look="tile" /></> : <p>הספר עוד ריק.</p>}
+        </main>
+      </div>
+    );
+  return <main className={`home home-stack home-${layout}`} ref={page} onScroll={remember}>{top}{filtering ? results : cards}</main>;
+}

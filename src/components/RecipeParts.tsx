@@ -2,7 +2,8 @@ import { useState, type CSSProperties } from 'react';
 import type { Recipe } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
 import { VIEWS, type View } from '../screens/useRecipeState';
-import { Back } from './icons';
+import { homeMemory } from '../screens/homeMemory';
+import { Back, Magnifier } from './icons';
 import { illustrationUrl } from './illustrations';
 import { Flash } from './Live';
 
@@ -21,8 +22,9 @@ export function titleLines(title: string): string[] {
 export function TopBar({ isSample }: { isSample?: boolean }) {
   return (
     <div className="topbar">
-      <a href="#/" aria-label="המתכון הסודי, חזרה לספר"><Back /><span>המתכון הסודי</span></a>
+      <a href={homeMemory.hash} aria-label="המתכון הסודי, חזרה לספר"><Back /><span>המתכון הסודי</span></a>
       {isSample && <span className="sample">מתכון לדוגמה</span>}
+      <button type="button" aria-label="חיפוש בספר" onClick={() => { homeMemory.focusSearch = true; homeMemory.scroll = 0; location.hash = homeMemory.hash; }}><Magnifier /></button>
     </div>
   );
 }

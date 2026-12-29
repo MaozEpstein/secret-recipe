@@ -84,7 +84,8 @@ describe.each(recipes.map(r => [r.id, r] as const))('recipe %s', (_, recipe) => 
         const text = strip(renderStepText(t, recipe, scale).map(x => x.text).join(''));
         expect(text).not.toMatch(/[{}|#]|undefined|NaN| {2}/);
       }
-    expect(setupFor(recipe, scale).setup).not.toMatch(/[{}]/);
+    const { setup, note } = setupFor(recipe, scale);
+    expect(`${setup} ${note}`).not.toMatch(/[{}]|[בל]-1 /);
   });
   it('has a rule for the largest scale', () => expect(recipe.scaling.at(-1)!.upTo).toBeGreaterThanOrEqual(4));
 });

@@ -1,5 +1,5 @@
 import { CATEGORY_IDS, type CategoryId } from '../theme/categories';
-import type { Recipe } from './recipe';
+import { SOURCE_KINDS, type Recipe } from './recipe';
 
 /** One dish, with every version of it: Mom's, the one from Instagram, the AI's. */
 export interface Dish {
@@ -18,6 +18,9 @@ export interface TopicGroup {
 const byName = (a: string, b: string) => a.localeCompare(b, 'he');
 export const dishName = (recipe: Recipe) => recipe.dish ?? recipe.title;
 
+/** Family versions first, then the others. */
+const byKind = (a: Recipe, b: Recipe) => SOURCE_KINDS.indexOf(a.source.kind) - SOURCE_KINDS.indexOf(b.source.kind) || byName(a.source.label, b.source.label);
+
 export function groupDishes(recipes: Recipe[]): Dish[] {
   const dishes = new Map<string, Dish>();
   for (const r of recipes) {
@@ -26,10 +29,11 @@ export function groupDishes(recipes: Recipe[]): Dish[] {
     if (dish) dish.versions.push(r);
     else dishes.set(key, { name: dishName(r), category: r.category, topic: r.topic, versions: [r] });
   }
+  for (const d of dishes.values()) d.versions.sort(byKind);
   return [...dishes.values()].sort((a, b) => byName(a.name, b.name));
 }
 
-/** Topics and single dishes together, in alphabetical order. */
+/** Single dishes first, then topics: a dish that follows a topic would look like a part of it. */
 export function groupTopics(dishes: Dish[]): TopicGroup[] {
   const groups = new Map<string, TopicGroup>();
   for (const d of dishes) {
@@ -39,7 +43,7 @@ export function groupTopics(dishes: Dish[]): TopicGroup[] {
     if (group) group.dishes.push(d);
     else groups.set(key, { name: alone ? undefined : d.topic, dishes: [d] });
   }
-  return [...groups.values()].sort((a, b) => byName(a.name ?? a.dishes[0]!.name, b.name ?? b.dishes[0]!.name));
+  return [...groups.values()].sort((a, b) => Number(Boolean(a.name)) - Number(Boolean(b.name)) || byName(a.name ?? a.dishes[0]!.name, b.name ?? b.dishes[0]!.name));
 }
 
 export interface CategoryPage {
@@ -55,7 +59,7 @@ export const buildBook = (recipes: Recipe[]): CategoryPage[] => CATEGORY_IDS.map
 
 /** The other versions of the same dish, this one included. */
 export const versionsOf = (recipe: Recipe, recipes: Recipe[]): Recipe[] =>
-  recipes.filter(r => dishName(r) === dishName(recipe) && r.category === recipe.category);
+  recipes.filter(r => dishName(r) === dishName(recipe) && r.category === recipe.category).sort(byKind);
 
 /** What must hold between recipes, which no single recipe file can check. */
 export function bookProblems(recipes: Recipe[]): string[] {

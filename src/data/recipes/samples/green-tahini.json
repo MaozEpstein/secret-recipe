@@ -1,0 +1,134 @@
+{
+  "id": "green-tahini",
+  "title": "טחינה ירוקה",
+  "category": "spreads",
+  "kosher": "פרווה",
+  "tags": [
+    "קל"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "10 דקות",
+  "totalMinutes": 10,
+  "illustration": {
+    "id": "green-tahini",
+    "alt": "קערת טחינה ירוקה עם פטרוזיליה"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "מצרכים",
+      "ingredients": [
+        {
+          "id": "tahini",
+          "name": "טחינה גולמית",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#D9BE8C",
+          "metric": {
+            "per": 240,
+            "unit": "גרם"
+          },
+          "short": "טחינה"
+        },
+        {
+          "id": "parsley",
+          "name": "פטרוזיליה",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#6FB64F",
+          "metric": {
+            "per": 30,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "water",
+          "name": "מים קרים",
+          "amount": 0.75,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "juice",
+          "name": "מיץ לימון",
+          "amount": 3,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#FFE23F",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "amount": 1,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF",
+          "short": "שום"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "blend",
+      "verb": "טוחנים",
+      "time": "2 דק׳",
+      "short": "{parsley}, {water}, {juice}, {garlic} ו-{salt}.",
+      "detailed": "{parsley}, {water}, {juice}, {garlic} ו-{salt} בבלנדר, לנוזל ירוק.",
+      "doneWhen": "לא רואים עלים שלמים."
+    },
+    {
+      "id": "add",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{tahini}. לטחון עד שחלק.",
+      "detailed": "{tahini} וטוחנים. בהתחלה היא מתגבשת, ואחרי כמה שניות נפתחת שוב.",
+      "doneWhen": "הטחינה חלקה וזולגת לאט מהכף."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.6,
+      "setup": "מערבבים בקערה גדולה",
+      "time": "10 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מערבבים ב-{n} קערות",
+      "time": "10 דק׳",
+      "note": "קל יותר לערבב בכמה קערות מאשר באחת מלאה."
+    }
+  ]
+}

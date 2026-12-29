@@ -1,0 +1,188 @@
+{
+  "id": "lentil-soup",
+  "title": "מרק עדשים כתומות",
+  "category": "soups",
+  "kosher": "פרווה",
+  "tags": [
+    "קל",
+    "אפשר להקפיא"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "40 דקות",
+  "totalMinutes": 40,
+  "illustration": {
+    "id": "lentil-soup",
+    "alt": "קערת מרק עדשים כתומות עם כוסברה ולימון"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "מצרכים",
+      "ingredients": [
+        {
+          "id": "lentils",
+          "name": "עדשים כתומות",
+          "amount": 1.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F58A3C",
+          "metric": {
+            "per": 190,
+            "unit": "גרם"
+          },
+          "short": "עדשים"
+        },
+        {
+          "id": "onion",
+          "name": "בצלים קצוצים",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3",
+          "singular": "בצל קצוץ",
+          "short": "בצלים",
+          "shortSingular": "בצל"
+        },
+        {
+          "id": "carrots",
+          "name": "גזרים קצוצים",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "carrot",
+          "color": "#FF8A2B",
+          "singular": "גזר קצוץ",
+          "short": "גזרים",
+          "shortSingular": "גזר"
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "amount": 3,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF",
+          "short": "שום"
+        },
+        {
+          "id": "oil",
+          "name": "שמן זית",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9B52C",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 7,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "cumin",
+          "name": "כמון",
+          "amount": 1.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#A9793B",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "lemon",
+          "name": "לימונים",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "lemon",
+          "color": "#FFD21F",
+          "singular": "לימון"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "fry",
+      "verb": "מטגנים",
+      "time": "7 דק׳",
+      "short": "{onion} ו-{carrots} ב-{oil}.",
+      "detailed": "{onion} ו-{carrots} ב-{oil}, על אש בינונית.",
+      "doneWhen": "הבצל שקוף ורך."
+    },
+    {
+      "id": "spice",
+      "verb": "מוסיפים",
+      "time": "דקה",
+      "short": "{garlic} ו-{cumin}.",
+      "detailed": "{garlic} ו-{cumin}, ומערבבים כל הזמן, כי תבלינים נשרפים מהר.",
+      "doneWhen": "עולה ריח חזק של כמון."
+    },
+    {
+      "id": "simmer",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{lentils}, {water} ו-{salt}. אש נמוכה, {time}.",
+      "detailed": "{lentils} שטופות, {water} ו-{salt}. מביאים לרתיחה, מנמיכים ומבשלים {time}.",
+      "doneWhen": "העדשים התפרקו לגמרי.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "finish",
+      "verb": "סוחטים",
+      "time": "דקה",
+      "short": "{lemon} פנימה. לטעום.",
+      "detailed": "{lemon} פנימה וטועמים. המרק מסמיך כשהוא עומד, ואפשר לדלל במים.",
+      "doneWhen": "הטעם מאוזן בין מלוח לחמוץ."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "מבשלים בסיר בינוני, 3 ליטר",
+      "time": "20–25 דק׳"
+    },
+    {
+      "upTo": 1.6,
+      "setup": "מבשלים בסיר גדול, 5 ליטר",
+      "time": "20–25 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר גדול מאוד, 10 ליטר",
+      "time": "20–25 דק׳",
+      "note": "בסיר מלא העדשים שוקעות ונשרפות. מערבבים כל כמה דקות."
+    }
+  ]
+}

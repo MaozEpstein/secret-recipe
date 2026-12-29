@@ -1,0 +1,169 @@
+{
+  "id": "hummus",
+  "title": "חומוס ביתי מהיר",
+  "category": "spreads",
+  "kosher": "פרווה",
+  "tags": [
+    "קל",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "רבע שעה",
+  "totalMinutes": 15,
+  "illustration": {
+    "id": "pickles-hummus",
+    "alt": "קערת חומוס ליד צנצנת מלפפונים חמוצים"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "מצרכים",
+      "ingredients": [
+        {
+          "id": "chickpeas",
+          "name": "גרגרי חומוס מבושלים",
+          "amount": 3,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#E8C383",
+          "metric": {
+            "per": 160,
+            "unit": "גרם"
+          },
+          "short": "גרגרי חומוס"
+        },
+        {
+          "id": "tahini",
+          "name": "טחינה גולמית",
+          "amount": 0.75,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#D9BE8C",
+          "metric": {
+            "per": 240,
+            "unit": "גרם"
+          },
+          "short": "טחינה"
+        },
+        {
+          "id": "juice",
+          "name": "מיץ לימון",
+          "amount": 0.25,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFE23F",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "amount": 1,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF",
+          "short": "שום"
+        },
+        {
+          "id": "water",
+          "name": "מים קרים",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "cumin",
+          "name": "כמון",
+          "amount": 0.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#A9793B",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "oil",
+          "name": "שמן זית, להגשה",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9B52C",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "short": "שמן זית"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "grind",
+      "verb": "טוחנים",
+      "time": "4 דק׳",
+      "short": "{chickpeas}, {garlic} ו-{water}.",
+      "detailed": "{chickpeas}, {garlic} ו-{water} במעבד מזון, 4 דקות שלמות. זה מה שעושה אותו חלק.",
+      "doneWhen": "אין גרגירים בין האצבעות."
+    },
+    {
+      "id": "blend",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{tahini}, {juice}, {cumin} ו-{salt}. לטחון שוב.",
+      "detailed": "{tahini}, {juice}, {cumin} ו-{salt}, וטוחנים שוב. סמיך מדי? עוד כף מים.",
+      "doneWhen": "החומוס בהיר, קרמי ונמרח בקלות."
+    },
+    {
+      "id": "serve",
+      "verb": "מגישים",
+      "time": "דקה",
+      "short": "גומה במרכז, ו-{oil} מעל.",
+      "detailed": "עם גומה במרכז ו-{oil} מעל. במקרר הוא נשמר כ-3 ימים.",
+      "doneWhen": "החומוס מחזיק את הגומה."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.6,
+      "setup": "טוחנים במעבד מזון",
+      "time": "6 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "טוחנים ב-{n} סבבים במעבד מזון",
+      "time": "6 דק׳",
+      "note": "מעבד מלא מדי משאיר גושים, ולכן טוחנים בסבבים."
+    }
+  ]
+}

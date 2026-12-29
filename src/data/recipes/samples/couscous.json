@@ -1,0 +1,213 @@
+{
+  "id": "couscous",
+  "title": "קוסקוס עם ירקות",
+  "category": "sides",
+  "kosher": "פרווה",
+  "tags": [
+    "שבת",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "50 דקות",
+  "totalMinutes": 50,
+  "illustration": {
+    "id": "couscous",
+    "alt": "קוסקוס עם דלעת, קישוא, גזר וגרגרי חומוס",
+    "whole": true
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "לירקות",
+      "ingredients": [
+        {
+          "id": "pumpkin",
+          "name": "קוביות דלעת",
+          "amount": 2,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F79A2E",
+          "metric": {
+            "per": 120,
+            "unit": "גרם"
+          },
+          "short": "דלעת"
+        },
+        {
+          "id": "zucchini",
+          "name": "קישואים בחתיכות",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#79BE58",
+          "singular": "קישוא בחתיכות",
+          "short": "קישואים",
+          "shortSingular": "קישוא"
+        },
+        {
+          "id": "carrots",
+          "name": "גזרים בחתיכות",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "carrot",
+          "color": "#FF8A2B",
+          "singular": "גזר בחתיכות",
+          "short": "גזרים",
+          "shortSingular": "גזר"
+        },
+        {
+          "id": "chickpeas",
+          "name": "גרגרי חומוס מבושלים",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#E8C383",
+          "metric": {
+            "per": 160,
+            "unit": "גרם"
+          },
+          "short": "גרגרי חומוס"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "turmeric",
+          "name": "כורכום",
+          "amount": 1,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#F2B01E",
+          "metric": {
+            "per": 3,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 2,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    },
+    {
+      "name": "לקוסקוס",
+      "ingredients": [
+        {
+          "id": "couscous",
+          "name": "קוסקוס",
+          "amount": 2,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F6D488",
+          "metric": {
+            "per": 180,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "hot",
+          "name": "מים רותחים",
+          "amount": 2,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#F4B728",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "boil",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{carrots}, {chickpeas}, {turmeric} ו-{salt} ב-{water}, {time}.",
+      "detailed": "{carrots}, {chickpeas}, {turmeric} ו-{salt} ב-{water}. מביאים לרתיחה ומבשלים על אש נמוכה, {time}.",
+      "doneWhen": "הגזר רך כשנועצים בו מזלג.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "add",
+      "verb": "מוסיפים",
+      "time": "15 דק׳",
+      "short": "{pumpkin} ו-{zucchini}.",
+      "detailed": "{pumpkin} ו-{zucchini} רק עכשיו, כי הם מתפרקים בבישול ארוך.",
+      "doneWhen": "הדלעת רכה ועוד מחזיקה צורה."
+    },
+    {
+      "id": "soak",
+      "verb": "משרים",
+      "time": "5 דק׳",
+      "short": "{couscous} ב-{hot} ו-{oil}, מכוסה.",
+      "detailed": "{couscous} בקערה עם {hot} ו-{oil}, מכוסה, בלי לערבב.",
+      "doneWhen": "כל הנוזלים נספגו."
+    },
+    {
+      "id": "fluff",
+      "verb": "מפרידים",
+      "time": "2 דק׳",
+      "short": "במזלג. להניח ירקות ומרק מעל.",
+      "detailed": "את הגרגירים במזלג, ומגישים עם הירקות ומעט מהמרק מעל.",
+      "doneWhen": "הקוסקוס אוורירי, בלי גושים."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "מבשלים בסיר בינוני, 3 ליטר",
+      "time": "20 דק׳"
+    },
+    {
+      "upTo": 1.6,
+      "setup": "מבשלים בסיר גדול, 5 ליטר",
+      "time": "20 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר גדול מאוד, 10 ליטר",
+      "time": "20 דק׳",
+      "note": "מביאים לרתיחה לאט יותר. זמן הבישול עצמו לא מוכפל."
+    }
+  ]
+}

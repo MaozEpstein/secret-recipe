@@ -1,0 +1,159 @@
+{
+  "id": "cheese-lasagna",
+  "title": "לזניה חלבית",
+  "category": "dairy",
+  "kosher": "חלבי",
+  "tags": [
+    "אירוח",
+    "אפשר להקפיא"
+  ],
+  "servings": {
+    "amount": 8,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "שעה ורבע",
+  "totalMinutes": 75,
+  "illustration": {
+    "id": "lasagna",
+    "alt": "פרוסת לזניה עם שכבות וגבינה מותכת",
+    "whole": true
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "לשכבות",
+      "ingredients": [
+        {
+          "id": "sheets",
+          "name": "דפי לזניה",
+          "amount": 250,
+          "unit": "gram",
+          "vessel": "pack",
+          "color": "#F7D488",
+          "vesselHolds": 250
+        },
+        {
+          "id": "sauce",
+          "name": "רוטב עגבניות",
+          "amount": 3,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#E8412F",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "ricotta",
+          "name": "גבינת ריקוטה",
+          "amount": 2,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFFDF4",
+          "metric": {
+            "per": 250,
+            "unit": "גרם"
+          },
+          "short": "ריקוטה"
+        },
+        {
+          "id": "spinach",
+          "name": "חבילות תרד קפוא, מופשר",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "pack",
+          "color": "#4B9A4A",
+          "singular": "חבילת תרד קפוא, מופשר",
+          "short": "חבילות תרד",
+          "shortSingular": "חבילת תרד"
+        }
+      ]
+    },
+    {
+      "name": "למעל",
+      "ingredients": [
+        {
+          "id": "mozzarella",
+          "name": "מוצרלה מגוררת",
+          "amount": 2,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFE9A8",
+          "metric": {
+            "per": 110,
+            "unit": "גרם"
+          },
+          "short": "מוצרלה"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "heat",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°.",
+      "detailed": "תנור ל-180 מעלות.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "mix",
+      "verb": "מערבבים",
+      "time": "5 דק׳",
+      "short": "{ricotta} עם {spinach}, סחוט היטב.",
+      "detailed": "{ricotta} עם {spinach}. סוחטים את התרד היטב לפני, כי נוזלים הופכים את הלזניה לרטובה.",
+      "doneWhen": "המלית סמיכה ולא נוזלת."
+    },
+    {
+      "id": "layer",
+      "verb": "מרכיבים",
+      "time": "15 דק׳",
+      "short": "שכבות: {sauce}, {sheets}, מלית.",
+      "detailed": "שכבות לפי הסדר: מעט מתוך {sauce}, דפים מתוך {sheets}, מלית, וחוזר חלילה. מסיימים ברוטב שמכסה את כל הדפים.",
+      "doneWhen": "אין פינה של דף שנשארה יבשה."
+    },
+    {
+      "id": "bake",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "{mozzarella} מעל. 180°, {time}.",
+      "detailed": "{mozzarella} מעל, ואז ב-180 מעלות, {time}. בחצי הראשון מכסים בנייר אפייה.",
+      "doneWhen": "סכין נכנסת לדפים בלי התנגדות, והגבינה זהובה.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "rest",
+      "verb": "מניחים",
+      "time": "15 דק׳",
+      "short": "לפני שחותכים.",
+      "detailed": "ללזניה לנוח, כדי שהשכבות יתייצבו.",
+      "doneWhen": "פרוסה מחזיקה צורה."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "אופים בתבנית 20×20 ס״מ",
+      "time": "35–40 דק׳"
+    },
+    {
+      "upTo": 1.3,
+      "setup": "אופים בתבנית עמוקה, 20×30 ס״מ",
+      "time": "40–45 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות, 20×30 ס״מ",
+      "time": "40–45 דק׳",
+      "note": "מחלקים ל-{n} תבניות. שתי תבניות בתנור צריכות כ-10 דקות נוספות."
+    }
+  ]
+}

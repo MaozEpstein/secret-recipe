@@ -77,20 +77,11 @@ test.describe('phone', () => {
     await expect(stepValue(page).locator('bdi')).toHaveText('1');
   });
 
-  test('sample is marked, and cook mode and search are not offered yet', async ({ page }) => {
+  test('sample is marked, and cook mode is not offered yet', async ({ page }) => {
     await page.goto('/#/challah');
     await expect(page.locator('.sample')).toHaveText('מתכון לדוגמה');
     await expect(page.getByText('מתחילים לבשל')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: /חיפוש/ })).toHaveCount(0);
   });
-});
-
-test('list leads to a recipe and back', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('link', { name: /חלה/ }).click();
-  await expect(page.locator('.title h1')).toContainText('חלה');
-  await page.locator('.topbar a').click();
-  await expect(page.locator('.book li')).toHaveCount(3);
 });
 
 test('short phone: the bar changes the amount', async ({ page }) => {

@@ -1,0 +1,149 @@
+{
+  "id": "almond-rice",
+  "title": "אורז לבן עם שקדים",
+  "category": "sides",
+  "kosher": "פרווה",
+  "tags": [
+    "קל",
+    "שבת"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "35 דקות",
+  "totalMinutes": 35,
+  "illustration": {
+    "id": "almond-rice",
+    "alt": "קערת אורז לבן עם שקדים קלויים"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "מצרכים",
+      "ingredients": [
+        {
+          "id": "rice",
+          "name": "אורז לבן",
+          "amount": 2,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FBF6EA",
+          "metric": {
+            "per": 190,
+            "unit": "גרם"
+          },
+          "short": "אורז"
+        },
+        {
+          "id": "water",
+          "name": "מים רותחים",
+          "amount": 3,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#F4B728",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "almonds",
+          "name": "שקדים פרוסים",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#E2AE6B",
+          "metric": {
+            "per": 90,
+            "unit": "גרם"
+          },
+          "short": "שקדים"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "rinse",
+      "verb": "שוטפים",
+      "time": "2 דק׳",
+      "short": "{rice}, עד שהמים צלולים.",
+      "detailed": "{rice} במסננת, עד שהמים יוצאים צלולים. כך האורז יוצא אחד אחד.",
+      "doneWhen": "המים כמעט שקופים."
+    },
+    {
+      "id": "fry",
+      "verb": "מטגנים",
+      "time": "2 דק׳",
+      "short": "את האורז ב-{oil} ו-{salt}.",
+      "detailed": "את האורז ב-{oil} ו-{salt}, תוך ערבוב.",
+      "doneWhen": "הגרגירים לבנים ומבריקים."
+    },
+    {
+      "id": "cook",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{water}. מכוסה, אש הכי נמוכה, {time}. לא לפתוח.",
+      "detailed": "עם {water}, מכוסה, על האש הכי נמוכה, {time}. לא מרימים את המכסה, כי האדים הם שמבשלים.",
+      "doneWhen": "אין מים בתחתית הסיר.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "rest",
+      "verb": "מניחים",
+      "time": "10 דק׳",
+      "short": "מכוסה. לפזר {almonds}.",
+      "detailed": "לאורז לנוח מכוסה, מפרידים במזלג ומפזרים {almonds} שנקלו במחבת יבשה.",
+      "doneWhen": "הגרגירים נפרדים זה מזה."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "מבשלים בסיר קטן, 2 ליטר",
+      "time": "15 דק׳"
+    },
+    {
+      "upTo": 1.6,
+      "setup": "מבשלים בסיר בינוני, 3 ליטר",
+      "time": "18 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר רחב, 6 ליטר",
+      "time": "20 דק׳",
+      "note": "בכמות גדולה מספיק מעט פחות מים מהכתוב. מתחילים ב-¾ מהמים ומוסיפים לפי הצורך."
+    }
+  ]
+}

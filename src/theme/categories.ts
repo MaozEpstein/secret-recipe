@@ -1,5 +1,6 @@
+/** In the order of the cards on the home screen. */
 export const CATEGORY_IDS = [
-  'cakes', 'meat', 'dairy', 'soups', 'salads', 'breads', 'fish', 'sides', 'spreads', 'drinks',
+  'meat', 'soups', 'salads', 'dairy', 'breads', 'cakes', 'sides', 'fish', 'spreads', 'drinks',
 ] as const;
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 
@@ -25,7 +26,6 @@ export const CATEGORIES: Record<CategoryId, Category> = {
   soups: { name: 'מרקים', hero: '#FF9A3C', heroSoft: '#FFD0A0', deep: '#5B2207', deep2: '#3D1402', line: '#8E4B26', pop: '#FFE9B8' },
   salads: { name: 'סלטים וירקות', hero: '#86CF62', heroSoft: '#CDEFB9', deep: '#123F2B', deep2: '#08291A', line: '#3C6B53', pop: '#FFF0A3' },
   breads: { name: 'לחמים ומאפים', hero: '#F6C445', heroSoft: '#FFE7A6', deep: '#4B2C0C', deep2: '#321B04', line: '#7C5930', pop: '#FFF1D6' },
-  // Proposed in planning, not yet seen by the owner.
   fish: { name: 'דגים', hero: '#3DBFC2', heroSoft: '#B4EAEA', deep: '#06363B', deep2: '#032328', line: '#2F6468', pop: '#FFE1C2' },
   sides: { name: 'תוספות, אורז ופסטה', hero: '#C3A6F5', heroSoft: '#E4D7FC', deep: '#33195E', deep2: '#210D42', line: '#634C8E', pop: '#FFE98A' },
   spreads: { name: 'ממרחים, רטבים וחמוצים', hero: '#BDBE48', heroSoft: '#E6E7AE', deep: '#33350A', deep2: '#212304', line: '#60622A', pop: '#FFF4C9' },

@@ -1,0 +1,127 @@
+{
+  "id": "lemonade",
+  "title": "לימונדה עם נענע",
+  "category": "drinks",
+  "kosher": "פרווה",
+  "tags": [
+    "קל",
+    "ילדים אוהבים",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "כוס אחת",
+    "many": "כוסות"
+  },
+  "totalTime": "10 דקות",
+  "totalMinutes": 10,
+  "illustration": {
+    "id": "lemonade",
+    "alt": "קנקן לימונדה עם נענע וכוס עם קשית"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "מצרכים",
+      "ingredients": [
+        {
+          "id": "juice",
+          "name": "מיץ לימון",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFE23F",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 0.75,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#D9E4F2",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "hot",
+          "name": "מים רותחים",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#A9DDF0",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "water",
+          "name": "מים קרים",
+          "amount": 4,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "mint",
+          "name": "עלי נענע",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#4FAE5B",
+          "metric": {
+            "per": 15,
+            "unit": "גרם"
+          },
+          "short": "נענע"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "syrup",
+      "verb": "ממיסים",
+      "time": "3 דק׳",
+      "short": "{sugar} ב-{hot}.",
+      "detailed": "{sugar} ב-{hot}, תוך ערבוב. סוכר לא נמס היטב במים קרים.",
+      "doneWhen": "המים צלולים, בלי גרגירים בתחתית."
+    },
+    {
+      "id": "mix",
+      "verb": "מערבבים",
+      "time": "2 דק׳",
+      "short": "{juice}, {water} ו-{mint}. להגיש עם קרח.",
+      "detailed": "את הסירופ עם {juice}, {water} ו-{mint}. מועכים מעט את הנענע, כדי שתיתן טעם, ומגישים עם קרח.",
+      "doneWhen": "הטעם מתוק-חמוץ. הקרח ידלל אותו מעט."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.6,
+      "setup": "מכינים בקנקן, 2 ליטר",
+      "time": "10 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מכינים ב-{n} קנקנים, 2 ליטר",
+      "time": "10 דק׳",
+      "note": "טועמים לפני שמוסיפים את כל הסוכר. לימונים שונים בחמיצות."
+    }
+  ]
+}

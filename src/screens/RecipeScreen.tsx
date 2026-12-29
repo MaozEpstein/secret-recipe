@@ -4,9 +4,13 @@ import { Chevron } from '../components/icons';
 import { Footer, Illustration, SetupNote, Title, TopBar, ViewSwitch } from '../components/RecipeParts';
 import { ScaleBar, ScaleJug, Stepper } from '../components/Scale';
 import { StepList } from '../components/StepList';
+import { VersionPicker } from '../components/VersionPicker';
 import { VesselDefs } from '../components/Vessel';
+import { recipes } from '../data';
+import { dishName, versionsOf } from '../domain/book';
 import type { Recipe } from '../domain/recipe';
 import { themeStyle } from '../theme/themeStyle';
+import { rememberVersion } from './homeMemory';
 import { useLayout } from './useLayout';
 import { useRecipeState, type View } from './useRecipeState';
 
@@ -19,6 +23,8 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const page = useRef<HTMLDivElement>(null);
   const hasPanel = layout === 'wide' || layout === 'low';
   const isPhone = layout === 'phone' || layout === 'compact';
+
+  useEffect(() => rememberVersion(dishName(recipe), recipe.id), [recipe]);
 
   // Changing the view shows its beginning: never below the hero, never halfway down the old text.
   const lastView = useRef(view);
@@ -35,6 +41,8 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
 
   const count = recipe.parts.reduce((n, p) => n + p.ingredients.length, 0);
   const ticked = state.ticked.length;
+
+  const versions = <VersionPicker recipe={recipe} versions={versionsOf(recipe, recipes)} scale={scale} />;
 
   const hero = (
     <header className="hero">
@@ -67,11 +75,11 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
       {hasPanel ? (
         <>
           <aside className="panel">{hero}<div className="panel-foot"><Stepper {...scaleProps} /><SetupNote recipe={recipe} scale={scale} /></div></aside>
-          <main className="desk"><div className="desk-body" key={view}>{content}</div><div className="desk-bar"><ViewSwitch view={view} onView={setView} /></div></main>
+          <main className="desk">{versions}<div className="desk-body" key={view}>{content}</div><div className="desk-bar"><ViewSwitch view={view} onView={setView} /></div></main>
         </>
       ) : (
         <>
-          <main className="page" ref={page}>{hero}<div className="body" ref={body}><SetupNote recipe={recipe} scale={scale} />{content}</div></main>
+          <main className="page" ref={page}>{hero}<div className="body" ref={body}>{versions}<SetupNote recipe={recipe} scale={scale} />{content}</div></main>
           <div className="dock"><ViewSwitch view={view} onView={setView} /><Stepper {...scaleProps} /></div>
         </>
       )}

@@ -1,0 +1,123 @@
+{
+  "id": "hot-cocoa",
+  "title": "שוקו חם",
+  "category": "drinks",
+  "kosher": "חלבי",
+  "tags": [
+    "קל",
+    "ילדים אוהבים"
+  ],
+  "servings": {
+    "amount": 2,
+    "one": "כוס אחת",
+    "many": "כוסות"
+  },
+  "totalTime": "10 דקות",
+  "totalMinutes": 10,
+  "illustration": {
+    "id": "hot-cocoa",
+    "alt": "ספל שוקו חם עם קצפת"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "מצרכים",
+      "ingredients": [
+        {
+          "id": "milk",
+          "name": "חלב",
+          "amount": 2,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFFFFF",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "cocoa",
+          "name": "קקאו",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#6B3E22",
+          "metric": {
+            "per": 7,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9E4F2",
+          "metric": {
+            "per": 12,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "chocolate",
+          "name": "שוקולד מריר קצוץ",
+          "amount": 0.25,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#4A2614",
+          "metric": {
+            "per": 160,
+            "unit": "גרם"
+          },
+          "short": "שוקולד"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "paste",
+      "verb": "מערבבים",
+      "time": "דקה",
+      "short": "{cocoa} ו-{sugar} עם מעט מהחלב.",
+      "detailed": "{cocoa} ו-{sugar} עם מעט מהחלב, למשחה. כך הקקאו לא מתגבש.",
+      "doneWhen": "המשחה חלקה."
+    },
+    {
+      "id": "warm",
+      "verb": "מחממים",
+      "time": "{time}",
+      "short": "{milk}, אש בינונית, {time}. לא להרתיח.",
+      "detailed": "{milk} עם המשחה על אש בינונית, {time}, ומערבבים. לא מביאים לרתיחה, כדי שלא ייווצר קרום.",
+      "doneWhen": "עולים אדים, ובועות קטנות בשוליים.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "melt",
+      "verb": "ממיסים",
+      "time": "דקה",
+      "short": "{chocolate} פנימה.",
+      "detailed": "{chocolate} פנימה, מחוץ לאש, ומערבבים.",
+      "doneWhen": "השוקו סמיך, חלק ומבריק."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.6,
+      "setup": "מחממים בסיר קטן",
+      "time": "4–5 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מחממים בסיר בינוני",
+      "time": "7–9 דק׳",
+      "note": "כמות גדולה מתחממת לאט יותר. מערבבים עד התחתית, כי חלב נשרף שם."
+    }
+  ]
+}

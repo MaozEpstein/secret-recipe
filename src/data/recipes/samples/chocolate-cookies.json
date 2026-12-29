@@ -1,0 +1,164 @@
+{
+  "id": "chocolate-cookies",
+  "title": "עוגיות שוקולד צ׳יפס",
+  "category": "cakes",
+  "kosher": "חלבי",
+  "tags": [
+    "ילדים אוהבים",
+    "קל",
+    "אפשר להקפיא"
+  ],
+  "servings": {
+    "amount": 24,
+    "one": "עוגייה אחת",
+    "many": "עוגיות"
+  },
+  "totalTime": "35 דקות",
+  "totalMinutes": 35,
+  "illustration": {
+    "id": "chocolate-cookies",
+    "alt": "ערימת עוגיות שוקולד צ׳יפס"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "butter",
+          "name": "חמאה רכה",
+          "amount": 150,
+          "unit": "gram",
+          "vessel": "pack",
+          "color": "#FFE08A",
+          "vesselHolds": 200,
+          "short": "חמאה"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר חום",
+          "amount": 0.75,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#C98B4A",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86",
+          "singular": "ביצה"
+        },
+        {
+          "id": "flour",
+          "name": "קמח לבן",
+          "amount": 1.75,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F6D9A0",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "short": "קמח"
+        },
+        {
+          "id": "soda",
+          "name": "סודה לשתייה",
+          "amount": 0.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "chips",
+          "name": "שוקולד צ׳יפס",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#5B3218",
+          "metric": {
+            "per": 170,
+            "unit": "גרם"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "heat",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לרפד תבניות בנייר אפייה.",
+      "detailed": "תנור ל-180 מעלות ומרפדים תבניות בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "cream",
+      "verb": "מקציפים",
+      "time": "3 דק׳",
+      "short": "{butter} + {sugar}, ואז {eggs}.",
+      "detailed": "{butter} ו-{sugar} עד שהתערובת בהירה ואוורירית, ואז מוסיפים {eggs}.",
+      "doneWhen": "התערובת חלקה ובהירה."
+    },
+    {
+      "id": "fold",
+      "verb": "מקפלים",
+      "time": "2 דק׳",
+      "short": "{flour} + {soda}, ואז {chips}.",
+      "detailed": "פנימה {flour} ו-{soda}, רק עד שלא רואים קמח, ואז {chips}. ערבוב ארוך עושה עוגיות קשות.",
+      "doneWhen": "הבצק אחיד ורך."
+    },
+    {
+      "id": "bake",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}. להשאיר רווחים.",
+      "detailed": "כדורים בגודל אגוז, ברווחים של שתי אצבעות, ב-180 מעלות, {time}.",
+      "doneWhen": "השוליים זהובים והאמצע עוד רך.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "cool",
+      "verb": "מצננים",
+      "time": "10 דק׳",
+      "short": "על התבנית.",
+      "detailed": "על התבנית עצמה. העוגיות מתייצבות תוך כדי קירור.",
+      "doneWhen": "אפשר להרים עוגייה בלי שתתפרק."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "אופים בתבנית אחת",
+      "time": "10–12 דק׳"
+    },
+    {
+      "upTo": 1.6,
+      "setup": "אופים ב-2 תבניות",
+      "time": "10–12 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים בכמה סבבים",
+      "time": "10–12 דק׳",
+      "note": "אופים בסבבים, ושומרים את שאר הבצק במקרר עד שמגיע תורו."
+    }
+  ]
+}

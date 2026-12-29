@@ -1,0 +1,142 @@
+{
+  "id": "salmon",
+  "title": "סלמון בתנור עם חרדל ודבש",
+  "category": "fish",
+  "kosher": "פרווה",
+  "tags": [
+    "קל",
+    "ילדים אוהבים"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "25 דקות",
+  "totalMinutes": 25,
+  "illustration": {
+    "id": "salmon",
+    "alt": "פילה סלמון אפוי עם אספרגוס"
+  },
+  "source": {
+    "kind": "ai",
+    "label": "AI",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "מצרכים",
+      "ingredients": [
+        {
+          "id": "salmon",
+          "name": "נתחי סלמון, 180 גרם כל אחד",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "fish",
+          "color": "#FF8D6B",
+          "singular": "נתח סלמון, 180 גרם",
+          "short": "נתחי סלמון",
+          "shortSingular": "נתח סלמון"
+        },
+        {
+          "id": "mustard",
+          "name": "חרדל דיז׳ון",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9A520",
+          "metric": {
+            "per": 16,
+            "unit": "גרם"
+          },
+          "short": "חרדל"
+        },
+        {
+          "id": "honey",
+          "name": "דבש",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#F0A92B",
+          "metric": {
+            "per": 21,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "juice",
+          "name": "מיץ לימון",
+          "amount": 1,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#FFE23F",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "heat",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-200°. לרפד תבנית.",
+      "detailed": "תנור ל-200 מעלות ומרפדים תבנית בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "mix",
+      "verb": "טורפים",
+      "time": "2 דק׳",
+      "short": "{mustard}, {honey} ו-{juice}.",
+      "detailed": "{mustard}, {honey} ו-{juice} בקערה קטנה, לרוטב חלק.",
+      "doneWhen": "הרוטב אחיד וסמיך."
+    },
+    {
+      "id": "brush",
+      "verb": "מברישים",
+      "time": "3 דק׳",
+      "short": "{salmon} עם {salt} והרוטב.",
+      "detailed": "{salmon}, העור כלפי מטה, מתבלים ב-{salt} ומורחים את הרוטב מלמעלה.",
+      "doneWhen": "כל הנתחים מכוסים ברוטב."
+    },
+    {
+      "id": "bake",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "200°, {time}.",
+      "detailed": "ב-200 מעלות, {time}. סלמון מתייבש מהר, אז בודקים כבר בתחילת הטווח.",
+      "doneWhen": "הדג נפרד לשכבות במזלג, והמרכז אטום ולא שקוף.",
+      "showsScalingNote": true
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.6,
+      "setup": "אופים בתבנית אחת",
+      "time": "12–15 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות",
+      "time": "12–15 דק׳",
+      "note": "משאירים אצבע בין נתח לנתח. הזמן נקבע לפי העובי ולא לפי הכמות."
+    }
+  ]
+}
