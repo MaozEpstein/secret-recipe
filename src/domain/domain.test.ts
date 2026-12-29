@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import { recipes } from '../data';
+import { CATEGORIES } from '../theme/categories';
+import { isolate, scaleIngredient, toFraction } from './amounts';
+import { recipeSchema } from './recipe';
+import { markPosition, nudge, parseScale, SCALE_MARKS, servingsLabel, setupFor } from './scaling';
+import { renderStepText } from './stepText';
+
+const strip = (s: string) => s.replace(/[\u2066\u2069]/g, '');
+const cake = recipes.find(r => r.id === 'lemon-cake')!;
+const ing = (id: string) => cake.parts.flatMap(p => p.ingredients).find(i => i.id === id)!;
+const stepText = (id: string, scale: number, kind: 'short' | 'detailed' = 'short') =>
+  strip(renderStepText(cake.steps.find(s => s.id === id)![kind], cake, scale).map(s => s.text).join(''));
+const quarters = Array.from({ length: 15 }, (_, i) => 0.5 + i / 4);
+
+describe('amounts', () => {
+  it('writes numbers the way a cook reads them', () => {
+    expect([0.25, 1 / 3, 1.25, 2.5, 2.99, 3].map(toFraction)).toEqual(['¼', '⅓', '1¼', '2½', '3', '3']);
+  });
+  it('never writes zero', () => expect(toFraction(0.01)).toBe('⅛'));
+  it('chooses one or many', () => {
+    expect(scaleIngredient(ing('sugar'), 1)).toMatchObject({ amount: '1', unit: 'כוס', metric: '200 גרם' });
+    expect(scaleIngredient(ing('sugar'), 1.25)).toMatchObject({ amount: '1¼', unit: 'כוסות', metric: '250 גרם' });
+    expect(scaleIngredient(ing('oil'), 1).unit).toBe('כוס');
+  });
+  it('rounds eggs to whole eggs and says so', () => {
+    expect(scaleIngredient(ing('eggs'), 1.25)).toMatchObject({ amount: '4', roundedFrom: '3¾', name: 'ביצים' });
+    expect(scaleIngredient(ing('eggs'), 1).roundedFrom).toBe('');
+  });
+  it('moves from grams to kilograms', () => {
+    const beef = recipes.find(r => r.id === 'meatballs')!.parts[0]!.ingredients[0]!;
+    expect(scaleIngredient(beef, 1.25)).toMatchObject({ amount: '625', unit: 'גרם' });
+    expect(scaleIngredient(beef, 3)).toMatchObject({ amount: '1½', unit: 'ק״ג' });
+  });
+  it('isolates numbers that would flip in Hebrew', () => {
+    expect(isolate('2½ כוסות, 45–50 דק׳')).toBe('\u20662½\u2069 כוסות, \u206645–50\u2069 דק׳');
+  });
+});
+
+describe('scaling', () => {
+  it('steps by quarters, also from a typed value', () => {
+    expect(nudge(1, 1)).toBe(1.25);
+    expect(nudge(1.3, 1)).toBe(1.5);
+    expect(nudge(1.3, -1)).toBe(1.25);
+    expect(nudge(4, 1)).toBe(4);
+    expect(nudge(0.5, -1)).toBe(0.5);
+  });
+  it.each([['1.25', 1.25], ['1,25', 1.25], ['1¼', 1.25], ['1 1/4', 1.25], ['1/2', 0.5], [' 2 ', 2], ['½', 0.5], ['9', 4], ['0.1', 0.5]])(
+    'reads %s', (typed, value) => expect(parseScale(typed)).toBe(value));
+  it.each(['', 'abc', '0', '-1', '1/0', '1.2.3'])('refuses "%s"', typed => expect(parseScale(typed)).toBeNull());
+  it('places marks evenly and keeps rising in between', () => {
+    expect(SCALE_MARKS.map(markPosition)).toEqual([0, 1, 2, 3, 4, 5]);
+    const at = quarters.map(markPosition);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+  });
+  it('changes the pan but does not multiply baking time', () => {
+    expect(setupFor(cake, 1).note).toBe('');
+    expect(setupFor(cake, 1.25).setup).toContain('עגולה');
+    expect(setupFor(cake, 3)).toMatchObject({ setup: 'אופים ב-3 תבניות אינגליש קייק, 30 ס״מ', time: '45–50 דק׳' });
+  });
+  it('scales servings', () => expect(servingsLabel(cake, 1.25)).toBe('13 פרוסות'));
+});
+
+describe('step text', () => {
+  it('carries the scaled amounts', () => {
+    expect(stepText('whisk', 1)).toBe('3 ביצים + 1 כוס סוכר, עד בהיר.');
+    expect(stepText('whisk', 1.25)).toBe('4 ביצים + 1¼ כוסות סוכר, עד בהיר.');
+    expect(stepText('add', 1)).toContain('מ-2 לימונים');
+    expect(stepText('add', 0.5)).toContain('מלימון אחד');
+    expect(stepText('bake', 0.5)).toContain('30–35 דק׳');
+  });
+});
+
+describe.each(recipes.map(r => [r.id, r] as const))('recipe %s', (_, recipe) => {
+  it.each(quarters)('reads well at x%s', scale => {
+    for (const i of recipe.parts.flatMap(p => p.ingredients)) {
+      const s = scaleIngredient(i, scale);
+      expect(s.amount).not.toMatch(/^0|NaN|undefined/);
+      expect(s.metric).not.toMatch(/^0|NaN/);
+      if (s.roundedFrom) expect(s.amount).toMatch(/^\d+$/);
+    }
+    for (const step of recipe.steps)
+      for (const t of [step.short, step.detailed, step.time ?? '']) {
+        const text = strip(renderStepText(t, recipe, scale).map(x => x.text).join(''));
+        expect(text).not.toMatch(/[{}|#]|undefined|NaN| {2}/);
+      }
+    expect(setupFor(recipe, scale).setup).not.toMatch(/[{}]/);
+  });
+  it('has a rule for the largest scale', () => expect(recipe.scaling.at(-1)!.upTo).toBeGreaterThanOrEqual(4));
+});
+
+describe('recipe files', () => {
+  const broken = (change: (r: any) => void) => { const r = structuredClone(cake) as any; change(r); return recipeSchema.safeParse(r).success; };
+  it('refuses an unknown ingredient in a step', () => expect(broken(r => { r.steps[1].short += ' {salt}'; r.steps[1].detailed += ' {salt}'; })).toBe(false));
+  it('refuses an ingredient that no step uses', () => expect(broken(r => { r.steps[5].short = r.steps[5].detailed = 'x'; })).toBe(false));
+  it('refuses short and detailed texts that disagree', () => expect(broken(r => { r.steps[1].short = '{eggs}'; })).toBe(false));
+});
+
+describe('category colours', () => {
+  const channel = (h: string, i: number) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+  const light = (h: string) => 0.2126 * channel(h, 1) + 0.7152 * channel(h, 3) + 0.0722 * channel(h, 5);
+  const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
+  it.each(Object.entries(CATEGORIES))('%s is readable', (_, c) => {
+    for (const [ink, ground] of [[c.deep, c.hero], [c.deep, c.heroSoft], [c.deep2, c.heroSoft], [c.deep, c.pop], [c.pop, c.deep], [c.line, '#FFFFFF'], [c.deep2, '#FCFCFD']] as const)
+      expect(contrast(ink, ground), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+  });
+});

@@ -1,0 +1,98 @@
+import { z } from 'zod';
+import { CATEGORY_IDS } from '../theme/categories';
+import { referencedIds } from './stepText';
+
+export const UNITS = ['cup', 'tbsp', 'tsp', 'gram', 'clove', 'piece'] as const;
+export type Unit = (typeof UNITS)[number];
+
+export const VESSELS = ['cup', 'tbsp', 'tsp', 'egg', 'lemon', 'onion', 'clove', 'pack'] as const;
+export type VesselKind = (typeof VESSELS)[number];
+
+const id = z.string().regex(/^[a-z][a-z0-9-]*$/);
+const text = z.string().trim().min(1);
+
+const ingredientSchema = z.strictObject({
+  id,
+  name: text,
+  /** Name used when the amount is exactly one: "ביצה" for "ביצים". */
+  singular: text.optional(),
+  /** Shorter name for use inside a step. */
+  short: text.optional(),
+  shortSingular: text.optional(),
+  amount: z.number().positive(),
+  unit: z.enum(UNITS),
+  /** Weight or volume of one unit, shown beside the amount. */
+  metric: z.strictObject({ per: z.number().positive(), unit: z.enum(['גרם', 'מ״ל']) }).optional(),
+  vessel: z.enum(VESSELS),
+  /** How much of the ingredient one drawn vessel holds, in units. Defaults to 1. */
+  vesselHolds: z.number().positive().optional(),
+  color: z.string().regex(/^#[0-9A-F]{6}$/i),
+});
+
+const stepSchema = z.strictObject({
+  id,
+  /** The command that opens the step, one word. */
+  verb: text,
+  time: text.optional(),
+  short: text,
+  detailed: text,
+  doneWhen: text,
+  /** The scaling note belongs to this step and is repeated in it. */
+  showsScalingNote: z.boolean().optional(),
+});
+
+const scalingSchema = z.strictObject({
+  /** The rule applies to every scale up to and including this one. */
+  upTo: z.number().positive(),
+  /** How it is cooked at this scale. "{n}" is the scale rounded to a whole number. */
+  setup: text,
+  time: text,
+  note: text.optional(),
+});
+
+export const recipeSchema = z
+  .strictObject({
+    id,
+    title: text,
+    category: z.enum(CATEGORY_IDS),
+    kosher: z.enum(['בשרי', 'חלבי', 'פרווה']),
+    tags: z.array(text),
+    servings: z.strictObject({ amount: z.number().positive(), one: text, many: text }),
+    totalTime: text,
+    illustration: z.strictObject({ id, alt: text }),
+    source: z.strictObject({ from: text, story: text.optional(), photo: text.optional() }),
+    isSample: z.boolean().optional(),
+    parts: z.array(z.strictObject({ name: text, ingredients: z.array(ingredientSchema).min(1) })).min(1),
+    steps: z.array(stepSchema).min(1),
+    scaling: z.array(scalingSchema).min(1),
+  })
+  .superRefine((recipe, ctx) => {
+    const ids = recipe.parts.flatMap(p => p.ingredients.map(i => i.id));
+    const known = new Set(ids);
+    if (known.size !== ids.length) ctx.addIssue({ code: 'custom', message: 'two ingredients share an id' });
+    if (new Set(recipe.steps.map(s => s.id)).size !== recipe.steps.length)
+      ctx.addIssue({ code: 'custom', message: 'two steps share an id' });
+
+    const used = new Set<string>();
+    recipe.steps.forEach(step => {
+      const inShort = referencedIds(step.short);
+      const inDetailed = referencedIds(step.detailed);
+      for (const ref of [...inShort, ...inDetailed]) {
+        used.add(ref);
+        if (!known.has(ref)) ctx.addIssue({ code: 'custom', message: `step ${step.id} refers to unknown ingredient ${ref}` });
+      }
+      // The short and the detailed text must ask for the same ingredients.
+      if ([...new Set(inShort)].sort().join() !== [...new Set(inDetailed)].sort().join())
+        ctx.addIssue({ code: 'custom', message: `step ${step.id}: short and detailed use different ingredients` });
+    });
+    for (const i of ids) if (!used.has(i)) ctx.addIssue({ code: 'custom', message: `ingredient ${i} is never used in a step` });
+
+    recipe.scaling.forEach((rule, k) => {
+      const before = recipe.scaling[k - 1];
+      if (before && before.upTo >= rule.upTo) ctx.addIssue({ code: 'custom', message: 'scaling rules must be in rising order' });
+    });
+  });
+
+export type Recipe = z.infer<typeof recipeSchema>;
+export type Ingredient = Recipe['parts'][number]['ingredients'][number];
+export type Step = Recipe['steps'][number];

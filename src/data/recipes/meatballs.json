@@ -1,0 +1,251 @@
+{
+  "id": "meatballs",
+  "title": "קציצות ברוטב עגבניות",
+  "category": "meat",
+  "kosher": "בשרי",
+  "tags": [
+    "שבת",
+    "ילדים אוהבים",
+    "אפשר להקפיא"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "50 דקות",
+  "illustration": {
+    "id": "meatballs",
+    "alt": "קציצות ברוטב עגבניות בסיר לבן"
+  },
+  "source": {
+    "from": "מתכון לדוגמה",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "לקציצות",
+      "ingredients": [
+        {
+          "id": "beef",
+          "name": "בשר בקר טחון",
+          "amount": 500,
+          "unit": "gram",
+          "vessel": "pack",
+          "color": "#E5574A",
+          "vesselHolds": 500,
+          "short": "בשר טחון"
+        },
+        {
+          "id": "crumbs",
+          "name": "פירורי לחם",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#E3B56B",
+          "metric": {
+            "per": 120,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "egg",
+          "name": "ביצים",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86",
+          "singular": "ביצה"
+        },
+        {
+          "id": "onion",
+          "name": "בצלים קצוצים דק",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3",
+          "singular": "בצל קצוץ דק",
+          "short": "בצלים",
+          "shortSingular": "בצל"
+        },
+        {
+          "id": "parsley",
+          "name": "פטרוזיליה קצוצה",
+          "amount": 0.25,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#6FB64F",
+          "metric": {
+            "per": 30,
+            "unit": "גרם"
+          },
+          "short": "פטרוזיליה"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D5DEE8",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          }
+        }
+      ]
+    },
+    {
+      "name": "לרוטב",
+      "ingredients": [
+        {
+          "id": "oil",
+          "name": "שמן זית",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#D9B52C",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "amount": 3,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF",
+          "short": "שום"
+        },
+        {
+          "id": "tomatoes",
+          "name": "עגבניות מרוסקות",
+          "amount": 2,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#E8412F",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "paste",
+          "name": "רסק עגבניות",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#C22A1E",
+          "metric": {
+            "per": 16,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "paprika",
+          "name": "פפריקה מתוקה",
+          "amount": 1,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#D4552A",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "short": "פפריקה"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "mix",
+      "verb": "מערבבים",
+      "time": "5 דק׳",
+      "short": "{beef} + {crumbs}, {egg}, {onion}, {parsley} ו-{salt}.",
+      "detailed": "בקערה {beef}, {crumbs}, {egg}, {onion}, {parsley} ו-{salt}. לשים ביד רק עד שאחיד, כי לישה ארוכה עושה קציצות קשות.",
+      "doneWhen": "התערובת אחידה ולא נדבקת לידיים."
+    },
+    {
+      "id": "rest",
+      "verb": "מצננים",
+      "time": "15 דק׳",
+      "short": "במקרר, בזמן שהרוטב מתבשל.",
+      "detailed": "את התערובת במקרר בזמן שמכינים את הרוטב. כך הקציצות שומרות על הצורה.",
+      "doneWhen": "התערובת קרה ומתייצבת ביד."
+    },
+    {
+      "id": "fry",
+      "verb": "מטגנים",
+      "time": "2 דק׳",
+      "short": "{garlic} ב-{oil}, אש בינונית.",
+      "detailed": "{garlic} ב-{oil} בסיר רחב, על אש בינונית. שום שרוף מר, אז לא עוזבים אותו.",
+      "doneWhen": "השום ריחני ועוד לא משחים."
+    },
+    {
+      "id": "sauce",
+      "verb": "מבשלים",
+      "time": "10 דק׳",
+      "short": "{tomatoes}, {paste}, {water} ו-{paprika}. להביא לרתיחה ולהנמיך.",
+      "detailed": "לרוטב {tomatoes}, {paste}, {water} ו-{paprika}. מביאים לרתיחה, מנמיכים ומבשלים 10 דקות בלי מכסה.",
+      "doneWhen": "הרוטב מבעבע בעדינות והתעבה מעט."
+    },
+    {
+      "id": "shape",
+      "verb": "מגלגלים",
+      "time": "10 דק׳",
+      "short": "קציצות בגודל כדור פינג פונג. להניח ברוטב.",
+      "detailed": "קציצות בגודל כדור פינג פונג, בידיים לחות, ומניחים אותן ברוטב בשכבה אחת.",
+      "doneWhen": "כל הקציצות ברוטב, לא אחת על השנייה."
+    },
+    {
+      "id": "simmer",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{time}, מכוסה, אש נמוכה.",
+      "detailed": "על אש נמוכה עם מכסה, {time}. לא מערבבים ב-10 הדקות הראשונות, רק מנענעים את הסיר.",
+      "doneWhen": "קציצה שחותכים באמצע מבושלת לגמרי, בלי ורוד.",
+      "showsScalingNote": true
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "מבשלים בסיר קטן, 20 ס״מ",
+      "time": "25–30 דק׳",
+      "note": "בכמות קטנה הרוטב מצטמצם מהר. אם הוא סמיך מדי, מוסיפים מעט מים."
+    },
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים בסיר רחב, 24 ס״מ",
+      "time": "30–35 דק׳"
+    },
+    {
+      "upTo": 1.85,
+      "setup": "מבשלים בסיר רחב, 28 ס״מ",
+      "time": "30–35 דק׳",
+      "note": "צריך סיר רחב יותר, כדי שהקציצות יישארו בשכבה אחת."
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים ב-{n} סירים רחבים, 24 ס״מ",
+      "time": "30–35 דק׳",
+      "note": "מחלקים ל-{n} סירים. קציצות בערימה מתפרקות, וזמן הבישול לא מוכפל."
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+{
+  "id": "lemon-cake",
+  "title": "עוגת לימון בחושה",
+  "category": "cakes",
+  "kosher": "פרווה",
+  "tags": [
+    "קל",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 10,
+    "one": "פרוסה אחת",
+    "many": "פרוסות"
+  },
+  "totalTime": "שעה ורבע",
+  "illustration": {
+    "id": "lemon-cake",
+    "alt": "עוגת לימון עם ציפוי לבן וחצי לימון"
+  },
+  "source": {
+    "from": "מתכון לדוגמה",
+    "story": "נכתב כדי לבנות ולבדוק את האפליקציה. הוא לא מתכון משפחתי, ולא נוסה במטבח."
+  },
+  "isSample": true,
+  "parts": [
+    {
+      "name": "לבלילה",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח לבן",
+          "amount": 2,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F6D9A0",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "short": "קמח"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#D8E2F0",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86",
+          "singular": "ביצה"
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F5AE1E",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#7FD0EE",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "juice",
+          "name": "מיץ לימון",
+          "amount": 0.25,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFE545",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          }
+        },
+        {
+          "id": "zest",
+          "name": "לימונים, רק הגרידה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "lemon",
+          "color": "#FFD21F",
+          "singular": "לימון, רק הגרידה",
+          "short": "לימונים",
+          "shortSingular": "לימון"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 2,
+          "unit": "tsp",
+          "vessel": "tsp",
+          "color": "#C5D3E2",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          }
+        }
+      ]
+    },
+    {
+      "name": "לציפוי",
+      "ingredients": [
+        {
+          "id": "icing",
+          "name": "אבקת סוכר",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#EAD7F0",
+          "metric": {
+            "per": 120,
+            "unit": "גרם"
+          }
+        },
+        {
+          "id": "glaze-juice",
+          "name": "מיץ לימון",
+          "amount": 2,
+          "unit": "tbsp",
+          "vessel": "tbsp",
+          "color": "#FFE545",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "heat",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-170°. לרפד תבנית בנייר אפייה.",
+      "detailed": "תנור ל-170 מעלות ומרפדים את התבנית בנייר אפייה, עם שוליים גבוהים שיעזרו לשלוף את העוגה.",
+      "doneWhen": "התנור הגיע לחום לפני שהבלילה מוכנה."
+    },
+    {
+      "id": "whisk",
+      "verb": "טורפים",
+      "time": "2 דק׳",
+      "short": "{eggs} + {sugar}, עד בהיר.",
+      "detailed": "{eggs} עם {sugar} במטרפה ידנית, כשתי דקות.",
+      "doneWhen": "התערובת בהירה וקצת מוקצפת."
+    },
+    {
+      "id": "add",
+      "verb": "מוסיפים",
+      "time": "דקה",
+      "short": "{oil}, {water}, {juice} וגרידה {zest?מלימון אחד|מ-# לימונים}.",
+      "detailed": "{oil}, {water}, {juice} וגרידה {zest?מלימון אחד|מ-# לימונים}. מגרדים רק את החלק הצהוב, כי הלבן מר.",
+      "doneWhen": "הנוזל אחיד ולא רואים פסי שמן."
+    },
+    {
+      "id": "fold",
+      "verb": "מקפלים",
+      "time": "דקה",
+      "short": "{flour} + {powder}. לא לערבב יותר מדי.",
+      "detailed": "{flour} עם {powder} לתוך הבלילה, בתנועות רחבות עם לקקן, ורק עד שהקמח נעלם. ערבוב יתר עושה עוגה דחוסה.",
+      "doneWhen": "אין קמח יבש. גושים קטנים זה בסדר."
+    },
+    {
+      "id": "bake",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "170°, {time}, עד שקיסם יוצא יבש.",
+      "detailed": "ב-170 מעלות, {time}. לא פותחים את התנור בחצי השעה הראשונה.",
+      "doneWhen": "קיסם במרכז יוצא יבש והחלק העליון זהוב.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "glaze",
+      "verb": "מצפים",
+      "time": "5 דק׳",
+      "short": "{icing} + {glaze-juice}. לצקת על עוגה פושרת.",
+      "detailed": "בתערובת סמיכה של {icing} ו-{glaze-juice}. יוצקים מעל העוגה כשהיא פושרת, לא חמה.",
+      "doneWhen": "הציפוי נוזל לאט מהכף."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "אופים בתבנית אינגליש קייק קטנה, 20 ס״מ",
+      "time": "30–35 דק׳",
+      "note": "כמות קטנה נאפית מהר יותר. בודקים אחרי 30 דקות."
+    },
+    {
+      "upTo": 1.1,
+      "setup": "אופים בתבנית אינגליש קייק, 30 ס״מ",
+      "time": "45–50 דק׳"
+    },
+    {
+      "upTo": 1.85,
+      "setup": "אופים בתבנית עגולה, 24 ס״מ",
+      "time": "40–50 דק׳",
+      "note": "הכמות גדולה מדי לתבנית הרגילה. עוברים לתבנית עגולה ובודקים אחרי 40 דקות."
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות אינגליש קייק, 30 ס״מ",
+      "time": "45–50 דק׳",
+      "note": "מחלקים ל-{n} תבניות. זמן האפייה לא מוכפל."
+    }
+  ]
+}

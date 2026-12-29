@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>עוגת לימון בחושה, טלפון</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400..700&amp;display=swap&amp;text=%C2%BC%C2%BD%C2%BE%E2%85%93%E2%85%94%E2%85%9B">
+<style>
+body{margin:0;background:#5C0F3B}
+*{box-sizing:border-box}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;text-align:start;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid currentColor;outline-offset:-3px}
+.scr{scrollbar-width:thin;scrollbar-color:#B45C84 transparent}
+.scr0{scrollbar-width:none}
+.lvl{transition:transform .75s cubic-bezier(.3,1.25,.5,1)}
+.slot{transition:width .5s cubic-bezier(.3,1,.4,1),margin .5s cubic-bezier(.3,1,.4,1),opacity .35s}
+.vsl{display:block;transition:width .5s cubic-bezier(.3,1,.4,1),height .5s cubic-bezier(.3,1,.4,1)}
+.jug{transition:transform .8s cubic-bezier(.3,1.35,.5,1)}
+.soft{transition:background-color .3s,color .3s,opacity .3s,grid-template-rows .35s}
+@media (prefers-reduced-motion:reduce){.lvl,.slot,.vsl,.jug,.soft{transition:none}}
+.app{height:100vh;height:100dvh}
+.hero{height:340px}
+.ttl{top:52px}
+.bar{display:none}
+.barfill{transition:width .7s cubic-bezier(.3,1.25,.5,1)}
+.barball{transition:right .7s cubic-bezier(.3,1.25,.5,1)}
+.row{height:51px}
+.ks,.kb{--k:1}
+@supports (padding:env(safe-area-inset-bottom)){.dock{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}}
+@media (min-width:385px){.ks{--k:1.15}.kb{--k:1.1}}
+@media (min-width:420px) and (min-height:880px){.row{height:56px}.ks{--k:1.25}.kb{--k:1.18}}
+/* short phones: the upright jug becomes a level tube, and the cake moves beside the title */
+@media (max-height:739px){.hero{height:240px}.ttl{top:44px}.tall{display:none}.bar{display:block}.cake{left:auto!important;right:calc(100% - 168px);bottom:56px!important;width:190px;height:132px;transform:scaleX(-1)}}
+@media (prefers-reduced-motion:reduce){.barfill,.barball{transition:none}}
+</style>
+</helmet>
+<div class="app" dir="rtl" style="position:relative;width:100%;max-width:480px;min-height:560px;margin-inline:auto;overflow:hidden;display:flex;flex-direction:column;background:#5C0F3B;color:#FFFFFF;font-family:Rubik,Fredoka,'Varela Round','Arial Rounded MT Bold',Arial,sans-serif;font-size:17px;line-height:1.4">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<clipPath id="k-cup"><path d="M2 4H32V34a9 9 0 0 1-9 9H11a9 9 0 0 1-9-9Z"></path></clipPath>
+<clipPath id="k-spoon"><ellipse cx="15" cy="30" rx="13" ry="14"></ellipse></clipPath>
+<clipPath id="k-egg"><path d="M15 2C23 2 28 15 28 25a13 13 0 0 1-26 0C2 15 7 2 15 2Z"></path></clipPath>
+<clipPath id="k-lemon"><path d="M2 16C6 15 7 13 9 10C14 2 30 2 35 10C37 13 38 15 42 16C38 17 37 19 35 22C30 30 14 30 9 22C7 19 6 17 2 16Z"></path></clipPath>
+<clipPath id="k-jug"><path d="M26 12H156C150 20 144 28 144 42V272a24 24 0 0 1-24 24H50a24 24 0 0 1-24-24Z"></path></clipPath>
+</defs>
+</svg>
+<div class="scr0" style="flex:1;min-height:0;overflow-x:hidden;overflow-y:auto">
+<header class="hero" style="position:relative;overflow:hidden;background:#FF9CB0;color:#5C0F3B">
+<svg class="cake" role="img" aria-label="איור של עוגת לימון עם ציפוי לבן" viewBox="0 0 260 180" width="205" height="142" style="position:absolute;left:166px;bottom:-8px;overflow:visible">
+<path d="M66 22C150 10 220 6 262 7V160L118 174L122 76C122 40 98 22 66 22Z" fill="#E2902F"></path>
+<path d="M120 132L262 120V160L118 174Z" fill="#C46F1F"></path>
+<path d="M260 7H430V146L260 160Z" fill="#E2902F"></path><path d="M260 120L430 106V146L260 160Z" fill="#C46F1F"></path><path d="M14 174L9 78C7 40 34 22 66 22C98 22 124 40 122 78L118 174Z" fill="#D07C22"></path>
+<path d="M22 167L18 80C17 48 38 32 66 32C94 32 114 48 113 80L110 167Z" fill="#FFE07A"></path>
+<g fill="#F4C447"><ellipse cx="44" cy="84" rx="5" ry="3.4"></ellipse><ellipse cx="72" cy="70" rx="4" ry="2.8"></ellipse><ellipse cx="88" cy="96" rx="5.5" ry="3.6"></ellipse><ellipse cx="58" cy="112" rx="4" ry="3"></ellipse><ellipse cx="36" cy="128" rx="5" ry="3.4"></ellipse><ellipse cx="78" cy="134" rx="4" ry="2.8"></ellipse><ellipse cx="54" cy="150" rx="4.6" ry="3"></ellipse></g>
+<path d="M66 14C150 2 220 -2 262 0V44C254 44 256 64 247 64C238 64 241 42 231 42C221 42 224 76 213 76C202 76 206 46 196 46C186 46 189 62 179 62C169 62 172 47 162 48C151 49 155 90 143 90C131 90 136 56 126 58C122 59 124 72 117 72C109 72 112 54 104 47C95 40 82 38 66 38C52 38 42 42 35 48C28 54 31 74 23 74C16 74 18 62 11 63C4 64 5 14 66 14Z" fill="#FFF3F0"></path>
+<path d="M260 0H430V46C420 46 422 70 412 70C402 70 405 44 395 44C385 44 388 80 377 80C366 80 370 46 360 46C350 46 353 62 343 62C333 62 336 44 326 44C316 44 319 74 308 74C297 74 301 44 291 44H260Z" fill="#FFF3F0"></path><g stroke="#FFC81F" stroke-width="4" stroke-linecap="round"><path d="M92 20L100 24M128 24L137 20M168 18L174 25M206 16L215 19M60 25L67 21M232 24L238 19"></path></g>
+<circle cx="134" cy="142" r="34" fill="#FFBE0B"></circle><circle cx="134" cy="142" r="29" fill="#FFF6D2"></circle><g fill="#FFD52E"><path d="M138.2 144.8L156.9 149.1A24 24 0 0 1 149.2 160.6Z"></path><path d="M135.0 146.9L145.2 163.2A24 24 0 0 1 131.6 165.9Z"></path><path d="M131.2 146.2L126.9 164.9A24 24 0 0 1 115.4 157.2Z"></path><path d="M129.1 143.0L112.8 153.2A24 24 0 0 1 110.1 139.6Z"></path><path d="M129.8 139.2L111.1 134.9A24 24 0 0 1 118.8 123.4Z"></path><path d="M133.0 137.1L122.8 120.8A24 24 0 0 1 136.4 118.1Z"></path><path d="M136.8 137.8L141.1 119.1A24 24 0 0 1 152.6 126.8Z"></path><path d="M138.9 141.0L155.2 130.8A24 24 0 0 1 157.9 144.4Z"></path></g>
+</svg>
+<div style="position:absolute;top:4px;inset-inline:10px;display:flex;align-items:center;justify-content:space-between">
+<div style="display:flex;align-items:center;gap:2px"><button type="button" aria-label="חזרה לספר" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M9 5l7 7-7 7"></path></svg></button><span style="font-size:17px;font-weight:600">המתכון הסודי</span></div>
+<button type="button" aria-label="חיפוש בספר" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path></svg></button>
+</div>
+<div class="ttl" style="position:absolute;inset-inline-start:20px">
+<h1 style="font-size:clamp(42px,11.8vw,50px);line-height:.96;font-weight:700;white-space:nowrap">עוגת לימון<br>בחושה</h1>
+<p style="margin-top:6px;font-size:17px;line-height:22px;font-weight:500">פרווה, <bdi>{{ servings }}</bdi> פרוסות<br>שעה ורבע סך הכול</p>
+</div>
+<div class="tall"><div role="group" aria-label="כמה להכין" style="position:absolute;left:0px;top:44px;width:160px;height:296px">
+<svg width="160" height="296" viewBox="0 0 160 296" aria-hidden="true" style="position:absolute;inset:0;overflow:visible">
+<path d="M26 78C-36 70-36 226 26 218" fill="none" stroke="#5C0F3B" stroke-width="15" stroke-linecap="round"></path>
+<path d="M26 12H156C150 20 144 28 144 42V272a24 24 0 0 1-24 24H50a24 24 0 0 1-24-24Z" fill="#FFD0D9"></path>
+<g clip-path="url(#k-jug)"><g class="jug" style="transform:translateY({{ jugY }}px)"><rect x="0" y="0" width="160" height="356" fill="#FFDC57"></rect><rect x="0" y="0" width="160" height="7" fill="#FFF0A8"></rect></g></g>
+<path d="M124 46H144M124 90H144M124 134H144M124 178H144M124 222H144M124 266H144M134 68H144M134 112H144M134 156H144M134 200H144M134 244H144" stroke="#5C0F3B" stroke-width="3" stroke-linecap="round"></path>
+<path d="M26 12H156" stroke="#5C0F3B" stroke-width="8" stroke-linecap="round"></path>
+</svg>
+<div style="position:absolute;left:26px;top:24px;width:118px">
+<sc-for list="{{ jugMarks }}" as="j" hint-placeholder-count="6"><button type="button" onClick="{{ j.pick }}" aria-pressed="{{ j.on }}" aria-label="{{ j.aria }}" style="display:flex;align-items:center;width:100%;height:44px;padding-inline-start:27px;font-size:20px;line-height:1;border-radius:14px"><sc-if value="{{ j.on }}" hint-placeholder-val="{{ false }}"><span style="font-weight:700">{{ j.label }}</span></sc-if><sc-if value="{{ j.off }}" hint-placeholder-val="{{ true }}"><span style="font-weight:500">{{ j.label }}</span></sc-if></button></sc-for>
+</div>
+<div class="jug" aria-hidden="true" style="position:absolute;left:32px;top:-25px;width:50px;height:50px;border-radius:50%;background:#5C0F3B;color:#FFDC57;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;transform:translateY({{ jugY }}px)"><span style="font-size:14px;line-height:14px;font-weight:500;color:#FFC3CF">פי</span><span style="font-size:21px;line-height:21px;font-weight:700">{{ scaleLabel }}</span></div>
+</div></div>
+<div class="bar" role="group" aria-label="כמה להכין" style="position:absolute;bottom:10px;inset-inline:16px;height:44px;border-radius:22px;background:#FFD0D9">
+<div style="position:absolute;inset:0;overflow:hidden;border-radius:22px"><div class="barfill" style="position:absolute;top:0;bottom:0;right:0;background:#FFDC57;width:{{ barPct }}"></div></div>
+<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(6, minmax(0, 1fr))"><sc-for list="{{ barMarks }}" as="j" hint-placeholder-count="6"><button type="button" onClick="{{ j.pick }}" aria-pressed="{{ j.on }}" aria-label="{{ j.aria }}" style="height:44px;border-radius:22px;text-align:center;font-size:18px;font-weight:600">{{ j.label }}</button></sc-for></div>
+<div class="barball" aria-hidden="true" style="position:absolute;top:2px;right:{{ barPct }};width:40px;height:40px;margin-right:-20px;border-radius:50%;background:#5C0F3B;color:#FFDC57;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;pointer-events:none"><span>{{ scaleLabel }}</span></div>
+</div>
+</header>
+<div style="padding:10px 16px 0"><div class="soft" style="border-radius:20px;padding:8px 14px;background-color:{{ panBg }};color:{{ panFg }}"><p style="font-size:16px;line-height:22px;font-weight:700">{{ panLine }}</p>
+<div class="soft" role="status" style="display:grid;grid-template-rows:{{ noteRows }}"><p style="overflow:hidden;min-height:0;font-size:16px;line-height:22px">{{ bakeNote }}</p></div></div></div>
+<div style="padding:0 16px 20px">
+<sc-if value="{{ isItems }}" hint-placeholder-val="{{ false }}"><div class="kb"><sc-for list="{{ parts }}" as="p" hint-placeholder-count="2"><section style=""><h2 style="font-size:22px;line-height:28px;font-weight:600;color:#FFB3C2;padding:14px 0 6px">{{ p.name }}</h2><div style="display:block"><sc-for list="{{ p.items }}" as="i" hint-placeholder-count="8"><button class="soft" type="button" onClick="{{ i.toggle }}" aria-pressed="{{ i.checked }}" style="display:grid;grid-template-columns:62px minmax(0,1fr);column-gap:10px;align-items:start;width:100%;padding:9px 0 9px;color:#FFFFFF;border-top:2px solid #7A2952;opacity:{{ i.dim }}">
+<span style="display:block"><span style="display:block;font-size:36px;line-height:38px;font-weight:700;color:#FFDC57">{{ i.amount }}</span><sc-if value="{{ i.unit }}" hint-placeholder-val="{{ true }}"><span style="display:block;font-size:16px;line-height:20px;color:#FFE3E8">{{ i.unit }}</span></sc-if></span>
+<span style="display:block;min-width:0">
+<span style="display:flex;align-items:center;gap:6px;height:28px"><span style="flex:1;min-width:0;white-space:nowrap;font-size:clamp(17px,4.7vw,18px);font-weight:500;text-decoration-line:{{ i.strike }};text-decoration-thickness:2px">{{ i.name }}</span><sc-if value="{{ i.metric }}" hint-placeholder-val="{{ true }}"><span style="white-space:nowrap;font-size:15px;color:#FFC3CF">{{ i.metric }}</span></sc-if><sc-if value="{{ i.rounded }}" hint-placeholder-val="{{ false }}"><span style="white-space:nowrap;font-size:15px;font-weight:600;color:#FFDC57">{{ i.roundNote }}</span></sc-if><sc-if value="{{ i.checked }}" hint-placeholder-val="{{ false }}"><span style="flex:none;width:28px;height:28px;border-radius:50%;background:#FFDC57;color:#5C0F3B;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if><sc-if value="{{ i.unchecked }}" hint-placeholder-val="{{ true }}"><span style="flex:none;width:28px;height:28px;border-radius:50%;border:2.5px solid #FFB3C2"></span></sc-if></span>
+<span aria-hidden="true" style="display:flex;align-items:flex-end;height:48px;margin-top:4px"><sc-if value="{{ i.isCup }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ i.slots }}" as="s" hint-placeholder-count="2"><span class="slot" style="display:block;flex:none;overflow:hidden;width:calc({{ s.w }}px * var(--k));margin-inline-end:{{ s.m }}px;opacity:{{ s.o }}"><svg class="vsl" viewBox="0 0 42 46" aria-hidden="true" style="width:calc({{ i.vw }}px * var(--k));height:calc({{ i.vh }}px * var(--k))"><path d="M32 13H34.5a5 5 0 0 1 5 5V25a5 5 0 0 1-5 5H32" fill="none" stroke="#FFB3C2" stroke-width="3.6"></path><path d="M2 4H32V34a9 9 0 0 1-9 9H11a9 9 0 0 1-9-9Z" fill="#8C3A66"></path><g clip-path="url(#k-cup)"><rect class="lvl" x="0" y="4" width="42" height="46" fill="{{ i.color }}" style="transform:translateY({{ s.y }}px)"></rect></g><path d="M26 13.7H32M23 23.5H32M26 33.3H32" stroke="#B0517E" stroke-width="2"></path><path d="M2 3.4H32" stroke="#FFB3C2" stroke-width="3.6" stroke-linecap="round"></path></svg></span></sc-for></sc-if>
+<sc-if value="{{ i.isSpoon }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ i.slots }}" as="s" hint-placeholder-count="2"><span class="slot" style="display:block;flex:none;overflow:hidden;width:calc({{ s.w }}px * var(--k));margin-inline-end:{{ s.m }}px;opacity:{{ s.o }}"><svg class="vsl" viewBox="0 0 30 46" aria-hidden="true" style="width:calc({{ i.vw }}px * var(--k));height:calc({{ i.vh }}px * var(--k))"><path d="M15 4V18" stroke="#FFB3C2" stroke-width="6" stroke-linecap="round"></path><ellipse cx="15" cy="30" rx="13" ry="14" fill="#8C3A66"></ellipse><g clip-path="url(#k-spoon)"><rect class="lvl" x="0" y="16" width="30" height="34" fill="{{ i.color }}" style="transform:translateY({{ s.y }}px)"></rect></g><ellipse cx="15" cy="30" rx="13" ry="14" fill="none" stroke="#FFB3C2" stroke-width="2.4"></ellipse></svg></span></sc-for></sc-if>
+<sc-if value="{{ i.isEgg }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ i.slots }}" as="s" hint-placeholder-count="2"><span class="slot" style="display:block;flex:none;overflow:hidden;width:calc({{ s.w }}px * var(--k));margin-inline-end:{{ s.m }}px;opacity:{{ s.o }}"><svg class="vsl" viewBox="0 0 30 40" aria-hidden="true" style="width:calc({{ i.vw }}px * var(--k));height:calc({{ i.vh }}px * var(--k))"><path d="M15 2C23 2 28 15 28 25a13 13 0 0 1-26 0C2 15 7 2 15 2Z" fill="#8C3A66"></path><g clip-path="url(#k-egg)"><rect class="lvl" x="0" y="2" width="30" height="40" fill="{{ i.color }}" style="transform:translateY({{ s.y }}px)"></rect></g><path d="M7.5 21C8 16 9.5 12.5 12 9.5" fill="none" stroke="#FFF0DF" stroke-width="3" stroke-linecap="round"></path></svg></span></sc-for></sc-if>
+<sc-if value="{{ i.isLemon }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ i.slots }}" as="s" hint-placeholder-count="2"><span class="slot" style="display:block;flex:none;overflow:hidden;width:calc({{ s.w }}px * var(--k));margin-inline-end:{{ s.m }}px;opacity:{{ s.o }}"><svg class="vsl" viewBox="0 0 44 32" aria-hidden="true" style="width:calc({{ i.vw }}px * var(--k));height:calc({{ i.vh }}px * var(--k))"><path d="M2 16C6 15 7 13 9 10C14 2 30 2 35 10C37 13 38 15 42 16C38 17 37 19 35 22C30 30 14 30 9 22C7 19 6 17 2 16Z" fill="#8C3A66"></path><g clip-path="url(#k-lemon)"><rect class="lvl" x="0" y="3" width="44" height="30" fill="{{ i.color }}" style="transform:translateY({{ s.y }}px)"></rect></g><path d="M13 12C16 8.5 20 7.8 24 8" fill="none" stroke="#FFF3B0" stroke-width="3" stroke-linecap="round"></path></svg></span></sc-for></sc-if></span>
+</span>
+</button></sc-for></div></section></sc-for></div></sc-if>
+<sc-if value="{{ showSteps }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ foldToggle }}" aria-expanded="{{ foldOpen }}" style="display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;margin:10px 0 12px;padding:0 16px;border:0;border-radius:24px;background:#7A2952;color:#FFFFFF;font-family:inherit;font-size:18px;font-weight:600;text-align:start;cursor:pointer"><span style="flex:1">{{ foldLabel }}</span><span style="font-size:16px;font-weight:500">{{ foldHint }}</span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" style="flex:none;transform:rotate({{ foldTurn }}deg)"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></sc-if>
+<sc-if value="{{ foldShown }}" hint-placeholder-val="{{ false }}"><div class="ks" style="padding-bottom:14px"><sc-for list="{{ parts }}" as="p" hint-placeholder-count="2"><section><h2 style="font-size:21px;line-height:24px;font-weight:600;color:#FFB3C2;padding:8px 0 4px">{{ p.name }}</h2><div><sc-for list="{{ p.items }}" as="i" hint-placeholder-count="8"><button class="soft row" type="button" onClick="{{ i.toggle }}" aria-pressed="{{ i.checked }}" style="display:flex;align-items:center;width:100%;color:#FFFFFF;border-top:1px solid #8A3A63;opacity:{{ i.dim }}">
+<span style="flex:none;width:86px;margin-inline-end:6px"><span style="display:flex;align-items:baseline;white-space:nowrap;height:26px;line-height:26px"><span style="font-size:26px;font-weight:700;color:#FFDC57">{{ i.amount }}</span><sc-if value="{{ i.unit }}" hint-placeholder-val="{{ true }}"><span style="font-size:16px;margin-inline-start:4px">{{ i.unit }}</span></sc-if></span><sc-if value="{{ i.metric }}" hint-placeholder-val="{{ true }}"><span style="display:block;white-space:nowrap;font-size:16px;line-height:18px;color:#FFC3CF">{{ i.metric }}</span></sc-if><sc-if value="{{ i.rounded }}" hint-placeholder-val="{{ false }}"><span style="display:block;white-space:nowrap;font-size:15px;line-height:18px;font-weight:600;color:#FFDC57">{{ i.roundNote }}</span></sc-if></span>
+<span style="flex:0 1 auto;max-width:98px;font-size:17px;line-height:20px;font-weight:500;text-decoration-line:{{ i.strike }};text-decoration-thickness:2px">{{ i.name }}</span>
+<span aria-hidden="true" style="flex:1;display:flex;align-items:center;justify-content:flex-end;margin-inline:6px 8px"><sc-if value="{{ i.isCup }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ i.slots }}" as="s" hint-placeholder-count="2"><span class="slot" style="display:block;flex:none;overflow:hidden;width:calc({{ s.w }}px * var(--k));margin-inline-end:{{ s.m }}px;opacity:{{ s.o }}"><svg class="vsl" viewBox="0 0 42 46" aria-hidden="true" style="width:calc({{ i.vw }}px * var(--k));height:calc({{ i.vh }}px * var(--k))"><path d="M32 13H34.5a5 5 0 0 1 5 5V25a5 5 0 0 1-5 5H32" fill="none" stroke="#FFB3C2" stroke-width="3.6"></path><path d="M2 4H32V34a9 9 0 0 1-9 9H11a9 9 0 0 1-9-9Z" fill="#8C3A66"></path><g clip-path="url(#k-cup)"><rect class="lvl" x="0" y="4" width="42" height="46" fill="{{ i.color }}" style="transform:translateY({{ s.y }}px)"></rect></g><path d="M26 13.7H32M23 23.5H32M26 33.3H32" stroke="#B0517E" stroke-width="2"></path><path d="M2 3.4H32" stroke="#FFB3C2" stroke-width="3.6" stroke-linecap="round"></path></svg></span></sc-for></sc-if>
+<sc-if value="{{ i.isSpoon }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ i.slots }}" as="s" hint-placeholder-count="2"><span class="slot" style="display:block;flex:none;overflow:hidden;width:calc({{ s.w }}px * var(--k));margin-inline-end:{{ s.m }}px;opacity:{{ s.o }}"><svg class="vsl" viewBox="0 0 30 46" aria-hidden="true" style="width:calc({{ i.vw }}px * var(--k));height:calc({{ i.vh }}px * var(--k))"><path d="M15 4V18" stroke="#FFB3C2" stroke-width="6" stroke-linecap="round"></path><ellipse cx="15" cy="30" rx="13" ry="14" fill="#8C3A66"></ellipse><g clip-path="url(#k-spoon)"><rect class="lvl" x="0" y="16" width="30" height="34" fill="{{ i.color }}" style="transform:translateY({{ s.y }}px)"></rect></g><ellipse cx="15" cy="30" rx="13" ry="14" fill="none" stroke="#FFB3C2" stroke-width="2.4"></ellipse></svg></span></sc-for></sc-if>
+<sc-if value="{{ i.isEgg }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ i.slots }}" as="s" hint-placeholder-count="2"><span class="slot" style="display:block;flex:none;overflow:hidden;width:calc({{ s.w }}px * var(--k));margin-inline-end:{{ s.m }}px;opacity:{{ s.o }}"><svg class="vsl" viewBox="0 0 30 40" aria-hidden="true" style="width:calc({{ i.vw }}px * var(--k));height:calc({{ i.vh }}px * var(--k))"><path d="M15 2C23 2 28 15 28 25a13 13 0 0 1-26 0C2 15 7 2 15 2Z" fill="#8C3A66"></path><g clip-path="url(#k-egg)"><rect class="lvl" x="0" y="2" width="30" height="40" fill="{{ i.color }}" style="transform:translateY({{ s.y }}px)"></rect></g><path d="M7.5 21C8 16 9.5 12.5 12 9.5" fill="none" stroke="#FFF0DF" stroke-width="3" stroke-linecap="round"></path></svg></span></sc-for></sc-if>
+<sc-if value="{{ i.isLemon }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ i.slots }}" as="s" hint-placeholder-count="2"><span class="slot" style="display:block;flex:none;overflow:hidden;width:calc({{ s.w }}px * var(--k));margin-inline-end:{{ s.m }}px;opacity:{{ s.o }}"><svg class="vsl" viewBox="0 0 44 32" aria-hidden="true" style="width:calc({{ i.vw }}px * var(--k));height:calc({{ i.vh }}px * var(--k))"><path d="M2 16C6 15 7 13 9 10C14 2 30 2 35 10C37 13 38 15 42 16C38 17 37 19 35 22C30 30 14 30 9 22C7 19 6 17 2 16Z" fill="#8C3A66"></path><g clip-path="url(#k-lemon)"><rect class="lvl" x="0" y="3" width="44" height="30" fill="{{ i.color }}" style="transform:translateY({{ s.y }}px)"></rect></g><path d="M13 12C16 8.5 20 7.8 24 8" fill="none" stroke="#FFF3B0" stroke-width="3" stroke-linecap="round"></path></svg></span></sc-for></sc-if></span>
+<sc-if value="{{ i.checked }}" hint-placeholder-val="{{ false }}"><span style="flex:none;width:26px;height:26px;border-radius:50%;background:#FFDC57;color:#5C0F3B;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span></sc-if><sc-if value="{{ i.unchecked }}" hint-placeholder-val="{{ true }}"><span style="flex:none;width:26px;height:26px;border-radius:50%;border:2.5px solid #FFB3C2"></span></sc-if>
+</button></sc-for></div></section></sc-for></div></sc-if>
+</div>
+<sc-if value="{{ showSteps }}" hint-placeholder-val="{{ true }}"><section style="background:#FFDC57;color:#5C0F3B;border-radius:36px;padding:26px 20px 14px">
+<h2 style="font-size:28px;line-height:1.2;font-weight:700;padding-bottom:14px">איך מכינים</h2>
+<sc-if value="{{ isShort }}" hint-placeholder-val="{{ true }}"><sc-for list="{{ steps }}" as="t" hint-placeholder-count="6"><button type="button" onClick="{{ t.toggle }}" aria-expanded="{{ t.isOpen }}" style="display:block;width:100%;padding:13px 0;border-top:2px solid #E3B33E">
+<span style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:24px;line-height:28px;font-weight:700">{{ t.verb }}</span><span style="font-size:16px;font-weight:500">{{ t.time }}</span><sc-if value="{{ t.isOpen }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 15l7-7 7 7"></path></svg></sc-if><sc-if value="{{ t.isClosed }}" hint-placeholder-val="{{ true }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 9l7 7 7-7"></path></svg></sc-if></span>
+<sc-if value="{{ t.isClosed }}" hint-placeholder-val="{{ true }}"><span style="display:block;font-size:18px;line-height:1.55"><sc-for list="{{ t.shortSeg }}" as="g" hint-placeholder-count="3"><sc-if value="{{ g.q }}" hint-placeholder-val="{{ false }}"><span style="font-weight:600;white-space:nowrap;background:#FFA9BA;border-radius:7px;padding:1px 6px">{{ g.t }}</span></sc-if><sc-if value="{{ g.plain }}" hint-placeholder-val="{{ true }}"><span style="white-space:pre-wrap">{{ g.t }}</span></sc-if></sc-for></span></sc-if>
+<sc-if value="{{ t.isOpen }}" hint-placeholder-val="{{ false }}"><span style="display:block;font-size:18px;line-height:1.65"><sc-for list="{{ t.longSeg }}" as="g" hint-placeholder-count="3"><sc-if value="{{ g.q }}" hint-placeholder-val="{{ false }}"><span style="font-weight:600;white-space:nowrap;background:#FFA9BA;border-radius:7px;padding:1px 6px">{{ g.t }}</span></sc-if><sc-if value="{{ g.plain }}" hint-placeholder-val="{{ true }}"><span style="white-space:pre-wrap">{{ g.t }}</span></sc-if></sc-for></span><span style="display:block;margin-top:8px;font-size:17px;line-height:1.5"><span style="font-weight:700;color:#7A1648">מוכן כש: </span>{{ t.sign }}</span></sc-if>
+</button></sc-for></sc-if>
+<sc-if value="{{ isFull }}" hint-placeholder-val="{{ false }}"><sc-for list="{{ steps }}" as="t" hint-placeholder-count="6"><article style="padding:18px 0 22px;border-top:2px solid #E3B33E">
+<h3 style="display:flex;align-items:baseline;gap:8px;margin-bottom:6px"><span style="flex:1;font-size:30px;line-height:1.2;font-weight:700">{{ t.verb }}</span><span style="font-size:17px;font-weight:500">{{ t.time }}</span></h3>
+<p style="font-size:19px;line-height:1.75"><sc-for list="{{ t.longSeg }}" as="g" hint-placeholder-count="3"><sc-if value="{{ g.q }}" hint-placeholder-val="{{ false }}"><span style="font-weight:600;white-space:nowrap;background:#FFA9BA;border-radius:7px;padding:1px 6px">{{ g.t }}</span></sc-if><sc-if value="{{ g.plain }}" hint-placeholder-val="{{ true }}"><span style="white-space:pre-wrap">{{ g.t }}</span></sc-if></sc-for></p><span style="display:block;margin-top:8px;font-size:17px;line-height:1.5"><span style="font-weight:700;color:#7A1648">מוכן כש: </span>{{ t.sign }}</span>
+</article></sc-for></sc-if>
+</section></sc-if>
+<footer style="padding:10px 16px 14px"><button type="button" style="height:44px;padding:0 4px;font-size:16px;color:#FFC3CF;text-decoration:underline;text-underline-offset:4px">מקור המתכון</button></footer>
+</div>
+<div class="dock" style="flex:none;background:#3F0828;padding:8px 16px 10px;display:flex;flex-direction:column;gap:8px">
+<div role="group" aria-label="תצוגת המתכון" style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));height:44px;border-radius:22px;background:#6E1C4A">
+<sc-for list="{{ views }}" as="w" hint-placeholder-count="3"><sc-if value="{{ w.on }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ w.pick }}" aria-pressed="true" style="height:44px;border-radius:22px;background:#FFDC57;color:#5C0F3B;text-align:center;font-size:18px;font-weight:700">{{ w.label }}</button></sc-if><sc-if value="{{ w.off }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ w.pick }}" aria-pressed="false" style="height:44px;border-radius:22px;color:#FFFFFF;text-align:center;font-size:18px;font-weight:500">{{ w.label }}</button></sc-if></sc-for>
+</div>
+<div style="display:grid;grid-template-columns:146px minmax(0,1fr);gap:8px">
+<div role="group" aria-label="כיוון הכמות ברבעים" style="display:flex;align-items:center;justify-content:space-between;height:46px;border-radius:23px;background:#6E1C4A;flex:none">
+<button type="button" onClick="{{ less }}" aria-label="פחות, ברבע" style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:50%"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h14"></path></svg></button>
+<span aria-live="polite" style="min-width:50px;text-align:center;font-size:22px;font-weight:700;white-space:nowrap">{{ scaleLabel }}</span>
+<button type="button" onClick="{{ more }}" aria-label="יותר, ברבע" style="width:46px;height:46px;display:flex;align-items:center;justify-content:center;border-radius:50%"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12h14M12 5v14"></path></svg></button>
+</div>
+<button type="button" style="height:46px;border-radius:23px;background:#FF9CB0;color:#5C0F3B;text-align:center;font-size:19px;font-weight:700;width:100%">מתחילים לבשל</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+extra(v) {
+  // keep 1¼ and 45–50 in reading order inside right-to-left text
+  const iso = t => String(t).replace(/\d+[¼½¾⅓⅔⅛]|\d+–\d+/g, m => '\u2066' + m + '\u2069');
+  const isoSeg = l => l.map(g => ({ ...g, t: iso(g.t) }));
+  const big = v.isItems, G = big ? 5 : 3;
+  // room left for the drawings on a 360px phone, beside each kind's longest name; CSS --k enlarges them on wider ones
+  const ROOM = big ? { cup: 256, tbsp: 256, tsp: 256, egg: 256, lemon: 256 } : { cup: 134, tbsp: 124, tsp: 104, egg: 148, lemon: 110 };
+  const W = big ? {"cup":40,"tbsp":30,"tsp":23,"egg":28,"lemon":40} : {"cup":34,"tbsp":25,"tsp":19,"egg":26,"lemon":34};
+  // height / width of each drawing, and how far its level travels
+  const RATIO = { cup: 46 / 42, tbsp: 46 / 30, tsp: 46 / 30, egg: 40 / 30, lemon: 32 / 44 };
+  const TRAVEL = { cup: 40, tbsp: 29, tsp: 29, egg: 37, lemon: 26 };
+  const COLOR = { flour: '#FFE9C4', sugar: '#FFFFFF', eggs: '#FFC48F', oil: '#F2A81D', water: '#86D3EC', juice: '#FFE84F', zest: '#FFD21F', powder: '#D5E3EE', icing: '#FFE1EA', gjuice: '#FFE84F' };
+  const kindOf = i => i.whole ? (i.id === 'eggs' ? 'egg' : 'lemon') : i.u[0] === 'כפית' ? 'tsp' : i.u[0] === 'כף' ? 'tbsp' : 'cup';
+  const countOf = i => i.whole ? Number(i.amount) : Math.max(1, Math.ceil(i.raw - 1e-6));
+  const all = v.parts.flatMap(p => p.items);
+  // all cups share one size, so that heights can be compared between rows
+  const mostCups = Math.max(...all.filter(i => kindOf(i) === 'cup').map(countOf));
+  const parts = v.parts.map(p => ({ ...p, items: p.items.map(i => {
+    const kind = kindOf(i), n = countOf(i), fit = kind === 'cup' ? mostCups : n;
+    const vw = Math.min(W[kind], Math.floor((ROOM[kind] - G * (fit - 1)) / fit * 10) / 10);
+    const slots = Array.from({ length: Math.ceil(i.q * 4) }, (_, k) => {
+      const here = k < n, amount = i.whole ? (here ? 1 : 0) : Math.min(1, Math.max(0, i.raw - k));
+      const level = i.checked ? 0 : amount;
+      return { w: here ? vw : 0, m: here && k < n - 1 ? G : 0, o: here ? 1 : 0, y: Math.round((1 - level) * TRAVEL[kind] * 100) / 100 };
+    });
+    return { ...i, amount: iso(i.amount), roundNote: iso(i.roundNote), slots, vw, vh: Math.round(vw * RATIO[kind] * 10) / 10, color: COLOR[i.id],
+      isCup: kind === 'cup', isSpoon: kind === 'tsp' || kind === 'tbsp', isEgg: kind === 'egg', isLemon: kind === 'lemon',
+      unchecked: !i.checked, strike: i.checked ? 'line-through' : 'none', dim: i.checked ? 0.75 : 1 };
+  }) }));
+  // the jug: marks are evenly spaced, quarter steps in between land in between
+  const M = [[0.5, 0], [1, 1], [1.25, 2], [1.5, 3], [2, 4], [3, 5], [4, 5.4]];
+  let at = 5.4;
+  for (let k = 1; k < M.length; k++) if (v.scale <= M[k][0]) { const a = M[k - 1], b = M[k]; at = a[1] + (b[1] - a[1]) * (v.scale - a[0]) / (b[0] - a[0]); break; }
+  const jugY = Math.round((266 - 44 * at) * 10) / 10;
+  // the long text starts with the verb that is already its headline
+  const steps = v.steps.map(s => ({ ...s, time: iso(s.time), shortSeg: isoSeg(s.shortSeg), longSeg: isoSeg(s.longSeg).map((g, k) => k === 0 && g.plain && g.t.startsWith(s.verb + ' ') ? { ...g, t: g.t.slice(s.verb.length + 1) } : g).filter(g => g.t) }));
+  const barPct = Math.min(94, Math.round((at + 0.5) / 6 * 1000) / 10) + '%';
+  return { foldShown: !v.isItems && !!this.state.ing, foldOpen: !!this.state.ing, foldToggle: () => this.setState(s => ({ ing: !s.ing })), foldLabel: v.parts.reduce((n, p) => n + p.items.length, 0) + ' מצרכים', foldHint: this.state.ing ? 'לסגור' : 'להציג', foldTurn: this.state.ing ? 180 : 0, parts, steps, jugY, barPct, barMarks: v.scales.map(s => ({ ...s, label: iso(s.label), aria: 'פי ' + s.label })), scaleLabel: iso(v.scaleLabel),
+    jugMarks: [...v.scales].reverse().map(s => ({ ...s, label: iso(s.label), aria: 'פי ' + s.label })),
+    panLine: 'אופים ב' + (/^\d/.test(v.pan) ? '-' : '') + v.pan,
+    panBg: v.hasNote ? '#FFDC57' : '#7A2952', panFg: v.hasNote ? '#5C0F3B' : '#FFFFFF', noteRows: v.hasNote ? '1fr' : '0fr' };
+}
+</script>
+</body>
+</html>
