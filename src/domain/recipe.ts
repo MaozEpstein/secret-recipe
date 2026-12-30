@@ -2,6 +2,9 @@ import { z } from 'zod';
 import { CATEGORY_IDS } from '../theme/categories';
 import { referencedIds } from './stepText';
 
+// Zod's faster mode builds code from text, which the published site's security rules forbid.
+z.config({ jitless: true });
+
 export const UNITS = ['cup', 'tbsp', 'tsp', 'gram', 'clove', 'piece'] as const;
 export type Unit = (typeof UNITS)[number];
 

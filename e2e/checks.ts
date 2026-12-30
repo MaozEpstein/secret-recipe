@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 // SIZES=320x568,1920x1080 checks other sizes instead.
 export const SIZES = process.env.SIZES?.split(',').map(s => s.split('x').map(Number) as [number, number])
-  ?? [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [844, 390], [820, 1180], [1024, 690], [1180, 820], [1440, 760], [1440, 900]] as const;
+  ?? [[320, 568], [360, 640], [375, 667], [390, 844], [430, 932], [844, 390], [820, 1180], [1024, 690], [1180, 820], [1270, 627], [1440, 760], [1440, 900]] as const;
 
 /** Everything wrong with the current screen, as readable sentences. */
 export const problems = (page: Page) => page.evaluate(() => {

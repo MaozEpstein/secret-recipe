@@ -10,7 +10,7 @@ import { useSyncExternalStore } from 'react';
 export type Layout = 'phone' | 'compact' | 'portrait' | 'wide' | 'low';
 
 export function layoutFor(width: number, height: number): Layout {
-  if (width >= 1000 && height >= 640) return height >= 816 ? 'wide' : 'low';
+  if (width >= 1000 && height >= 560) return height >= 816 ? 'wide' : 'low';
   if (width >= 700 && height >= 640) return 'portrait';
   return height < 740 ? 'compact' : 'phone';
 }

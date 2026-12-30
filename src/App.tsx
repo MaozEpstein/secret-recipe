@@ -19,6 +19,8 @@ export function App() {
   useEffect(() => {
     const here = recipe?.title ?? (category && CATEGORIES[category].name);
     document.title = here ? `${here} · המתכון הסודי` : 'המתכון הסודי';
+    // The strip behind the phone's clock continues the colour at the top of the screen.
+    document.querySelector('meta[name=theme-color]')?.setAttribute('content', recipe ? CATEGORIES[recipe.category].hero : '#fcfcfd');
   }, [recipe, category]);
 
   return recipe ? <RecipeScreen key={recipe.id} recipe={recipe} /> : <HomeScreen category={category} />;
