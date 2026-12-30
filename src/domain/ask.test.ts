@@ -17,10 +17,14 @@ describe('a sentence', () => {
     ['סלט, בלי בצל', { text: 'סלט', diets: [], without: ['בצל'] }],
     ['עוף עד 4', { text: 'עוף עד 4', diets: [], without: [] }],
     ['חזה עוף', { text: 'חזה עוף', diets: [], without: [] }],
+    ['עוף בתנור', { text: 'עוף', diets: [], without: [], ways: ['oven'] }],
+    ['עוגה בלי מיקסר ובלי חלב', { text: 'עוגה', diets: ['milk'], without: [], noWays: ['mixer'] }],
+    ['סלט רק לחבר', { text: 'סלט', diets: [], without: [], ways: ['cold'] }],
+    ['סיר אורז', { text: 'סיר אורז', diets: [], without: [] }],
     ['עם', { text: 'עם', diets: [], without: [] }],
     ['בלי', { text: '', diets: [], without: [] }],
     ['', { text: '', diets: [], without: [] }],
-  ])('"%s"', (sentence, asked) => expect(understand(sentence)).toEqual(asked));
+  ])('"%s"', (sentence, asked) => expect(understand(sentence)).toEqual({ ways: [], noWays: [], ...asked }));
 
   it('finds what it asks for', () => {
     expect(ids('עוף עד חצי שעה')).toEqual(['lemon-chicken', 'sweet-chicken-crispy', 'sweet-chicken-orange']);

@@ -25,7 +25,7 @@ const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as Cate
  * #/edit/lemon-cake   editing; #/new and #/new/meat start a recipe
  * #/pantry           what is at home; #/pantry/ideas is what can be made of it
  * #/improvise/mix-…   choosing what goes into an improvised dish; #/mix-… is its recipe
- * #/settings          this device's permission to edit, and what waits to be sent
+ * #/settings          the timer's sound, this device's permission to edit, and what waits to be sent
  * anything else       the book
  */
 export function App() {
@@ -38,7 +38,7 @@ export function App() {
   const settings = page === 'settings' || ((page === 'edit' || page === 'new') && !canEdit);
   const category = page === 'category' ? asCategory(detail) : null;
 
-  const here = settings ? 'הגדרות עריכה' : page === 'new' ? 'מתכון חדש' : page === 'pantry' ? 'מה יש בבית' : recipe ? recipe.title : category && CATEGORIES[category].name;
+  const here = settings ? 'הגדרות' : page === 'new' ? 'מתכון חדש' : page === 'pantry' ? 'מה יש בבית' : recipe ? recipe.title : category && CATEGORIES[category].name;
   const strip = !settings && recipe ? CATEGORIES[recipe.category].hero : '#fcfcfd';
   useEffect(() => {
     document.title = here ? `${here} · המתכון הסודי` : 'המתכון הסודי';
@@ -46,7 +46,7 @@ export function App() {
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', strip);
   }, [here, strip]);
 
-  const screen = settings ? <SettingsScreen />
+  const screen = settings ? <SettingsScreen editing={page !== 'settings'} />
     : editing ? <EditScreen key={path} id={page === 'edit' ? recipe!.id : null} category={asCategory(detail)} />
     : page === 'pantry' ? <PantryScreen ideas={detail === 'ideas'} />
     : !recipe ? <HomeScreen category={category} />

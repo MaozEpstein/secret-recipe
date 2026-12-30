@@ -3,7 +3,7 @@ import type { Recipe } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
 import { VIEWS, type View } from '../screens/useRecipeState';
 import { homeMemory } from '../screens/homeMemory';
-import { Back, Magnifier } from './icons';
+import { Back, Magnifier, Share } from './icons';
 import { pictureOf } from './illustrations';
 import { Flash } from './Live';
 
@@ -19,11 +19,12 @@ export function titleLines(title: string): string[] {
   return best;
 }
 
-export function TopBar({ label, back }: { label?: string; back?: { href: string; name: string } }) {
+export function TopBar({ label, back, onExport }: { label?: string; back?: { href: string; name: string }; onExport: () => void }) {
   return (
     <div className="topbar">
       {back ? <a href={back.href}><Back /><span>{back.name}</span></a> : <a href={homeMemory.hash} aria-label="המתכון הסודי, חזרה לכל המתכונים"><Back /><span>המתכון הסודי</span></a>}
       {label && <span className="sample">{label}</span>}
+      <button type="button" className="topbar-export" aria-haspopup="dialog" aria-label="ייצוא" onClick={onExport}><Share /><span>ייצוא</span></button>
       <button type="button" aria-label="חיפוש מתכון אחר" onClick={() => { homeMemory.focusSearch = true; homeMemory.scroll = 0; location.hash = homeMemory.hash; }}><Magnifier /></button>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useRef, useState, type FormEvent } from 'react';
+import { Divider } from '../components/Divider';
 import { DishRow } from '../components/Dishes';
 import { Back, Clear, Plus } from '../components/icons';
 import { Pic } from '../components/Pic';
@@ -26,6 +27,7 @@ export function PantryScreen({ ideas }: { ideas: boolean }) {
       <div className="pantry pantry-wide">
         <VesselDefs />
         <main className="pantry-side"><Shelves have={have} /></main>
+        <Divider part="pantry" />
         <aside className="pantry-ideas" aria-label="מה אפשר להכין">{chosen ? <Ideas have={have} /> : <Invite />}</aside>
       </div>
     );

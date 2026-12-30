@@ -83,6 +83,7 @@ function TimerSheet({ timer: t, now }: { timer: Timer; now: number }) {
                   ? <button type="button" onClick={() => void askToNotify().then(() => setNotifiable(canNotify()))}>להתריע גם כשהחלון מוסתר</button>
                   : 'מצלצל כל עוד האפליקציה פתוחה.'}
             </p>
+            <p className="timer-hint"><a href="#/settings" onClick={close}>להחליף את הצליל</a></p>
             <button type="button" className="sheet-close" onClick={close}>סגירה</button>
           </>
         )}

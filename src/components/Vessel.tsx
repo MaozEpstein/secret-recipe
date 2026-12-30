@@ -21,7 +21,7 @@ interface Shape {
 
 const SPOON: Shape = { w: 30, h: 46, top: 16, size: 0.68, body: 'M15 16.5a12.5 13.5 0 1 0 0 27a12.5 13.5 0 1 0 0-27Z', behind: 'M15 3.5V16', behindWidth: 5 };
 
-const SHAPES: Record<VesselKind, Shape> = {
+export const SHAPES: Record<VesselKind, Shape> = {
   cup: { w: 42, h: 46, top: 4, size: 1, body: 'M40 4H10V34a9 9 0 0 0 9 9H31a9 9 0 0 0 9-9Z', behind: 'M10 13H7.5a5 5 0 0 0-5 5V25a5 5 0 0 0 5 5H10' },
   tbsp: SPOON,
   tsp: { ...SPOON, size: 0.54 },

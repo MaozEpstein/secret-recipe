@@ -4,12 +4,15 @@ import { dietName, understand } from './ask';
 import { dishName, groupDishes, type Dish } from './book';
 import { containsOf, DIETS, type DietId } from './diet';
 import type { Recipe } from './recipe';
+import { AVOIDED, avoidedName, needsWay, wayName, WAYS, waysOf, type WayId } from './ways';
 import { isMinor, stockIdOf, stockItem, WATER } from './stock';
 
 /** Everything the reader asked for. */
 export interface Filter {
   text: string;
   maxMinutes?: number;
+  /** Lengths of time, any of which will do. Used instead of maxMinutes. */
+  spans: SpanId[];
   kosher?: Recipe['kosher'];
   tags: string[];
   category?: CategoryId;
@@ -17,11 +20,24 @@ export interface Filter {
   with: string[];
   /** What it must not contain. */
   diets: DietId[];
+  /** What making it must involve, and what it must not. */
+  ways: WayId[];
+  noWays: WayId[];
 }
 
-export const NO_FILTER: Filter = { text: '', tags: [], with: [], diets: [] };
+export const SPANS = [
+  { id: 'quarter', name: 'רבע שעה או פחות', over: 0, to: 15 },
+  { id: 'half', name: 'מרבע שעה עד חצי שעה', over: 15, to: 30 },
+  { id: 'hour', name: 'מחצי שעה עד שעה', over: 30, to: 60 },
+  { id: 'two', name: 'משעה עד שעתיים', over: 60, to: 120 },
+  { id: 'long', name: 'יותר משעתיים', over: 120, to: Infinity },
+] as const;
+export type SpanId = (typeof SPANS)[number]['id'];
+const inSpan = (minutes: number, id: SpanId) => { const s = SPANS.find(x => x.id === id)!; return minutes > s.over && minutes <= s.to; };
+
+export const NO_FILTER: Filter = { text: '', spans: [], tags: [], with: [], diets: [], ways: [], noWays: [] };
 /** How many things were chosen, apart from the text. */
-export const chosenCount = (f: Filter) => Number(Boolean(f.maxMinutes)) + Number(Boolean(f.kosher)) + Number(Boolean(f.category)) + f.tags.length + f.with.length + f.diets.length;
+export const chosenCount = (f: Filter) => Number(Boolean(f.maxMinutes)) + Number(Boolean(f.kosher)) + Number(Boolean(f.category)) + f.tags.length + f.with.length + f.diets.length + f.spans.length + f.ways.length + f.noWays.length;
 export const isFiltering = (f: Filter) => Boolean(f.text.trim() || chosenCount(f));
 
 /* ---------- Hebrew words ---------- */
@@ -109,8 +125,12 @@ export function search(recipes: Recipe[], filter: Filter): Hit[] {
   const said = understand(filter.text);
   const minutes = Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity);
   const diets = [...filter.diets, ...said.diets];
+  const ways = [...filter.ways, ...said.ways], noWays = [...filter.noWays, ...said.noWays];
   const pool = recipes.filter(r =>
     r.totalMinutes <= minutes
+    && (!filter.spans.length || filter.spans.some(id => inSpan(r.totalMinutes, id)))
+    && ways.every(w => waysOf(r).has(w))
+    && !noWays.some(w => needsWay(r, w))
     && (!filter.kosher || r.kosher === filter.kosher)
     && (!filter.category || r.category === filter.category)
     && filter.tags.every(t => r.tags.includes(t))
@@ -161,8 +181,11 @@ export function choicesFor(recipes: Recipe[], f: Filter): ChoiceGroup[] {
   const tags = [...new Set(recipes.flatMap(r => r.tags))].sort((a, b) => a.localeCompare(b, 'he'));
 
   return [
-    { title: 'כמה זמן יש', choices: TIMES.map(([m, label]) => one('maxMinutes', m, label)) },
+    { title: 'כמה זמן יש', choices: TIMES.map(([m, label]) => choice(label, f.maxMinutes === m, { ...f, maxMinutes: f.maxMinutes === m ? undefined : m, spans: [] })) },
+    { title: 'או טווחים, אפשר לסמן כמה', choices: SPANS.map(s => choice(s.name, f.spans.includes(s.id), { ...f, spans: swap(f.spans, s.id), maxMinutes: undefined })) },
     { title: 'כשרות', choices: (['בשרי', 'חלבי', 'פרווה'] as const).map(k => one('kosher', k, k)) },
+    { title: 'מה כולל', choices: WAYS.filter(w => recipes.some(r => waysOf(r).has(w.id))).map(w => choice(w.name, f.ways.includes(w.id), { ...f, ways: swap(f.ways, w.id), noWays: f.noWays.filter(x => x !== w.id) })) },
+    { title: 'אפשר בלי', note: 'לפי הוראות ההכנה של כל מתכון.', choices: AVOIDED.filter(w => recipes.some(r => waysOf(r).has(w.id))).map(w => choice(`בלי ${w.name}`, f.noWays.includes(w.id), { ...f, noWays: swap(f.noWays, w.id), ways: f.ways.filter(x => x !== w.id) })) },
     { title: 'יש בו', choices: shown.map(id => choice(stockItem(id)!.name, f.with.includes(id), { ...f, with: swap(f.with, id) })) },
     { title: 'אין בו', note: 'לפי שמות המצרכים במתכון. מי שרגיש צריך לבדוק גם את האריזות.', choices: DIETS.map(d => choice(d.name, f.diets.includes(d.id), { ...f, diets: swap(f.diets, d.id) })) },
     { title: 'סוג', choices: CATEGORY_IDS.filter(id => recipes.some(r => r.category === id)).map(id => one('category', id, CATEGORIES[id].name, id)) },
@@ -178,7 +201,12 @@ export function summary(f: Filter): Array<{ label: string; without: Filter | nul
   return [
     ...(said.maxMinutes ? [{ label: timeLabel(said.maxMinutes), without: null }] : []),
     ...[...said.diets.map(dietName), ...said.without].map(w => ({ label: `בלי ${w}`, without: null })),
+    ...said.ways.map(w => ({ label: wayName(w), without: null })),
+    ...said.noWays.map(w => ({ label: `בלי ${avoidedName(w)}`, without: null })),
     ...(f.maxMinutes ? [{ label: timeLabel(f.maxMinutes), without: { ...f, maxMinutes: undefined } }] : []),
+    ...f.spans.map(id => ({ label: SPANS.find(s => s.id === id)!.name, without: { ...f, spans: f.spans.filter(x => x !== id) } })),
+    ...f.ways.map(w => ({ label: wayName(w), without: { ...f, ways: f.ways.filter(x => x !== w) } })),
+    ...f.noWays.map(w => ({ label: `בלי ${avoidedName(w)}`, without: { ...f, noWays: f.noWays.filter(x => x !== w) } })),
     ...(f.kosher ? [{ label: f.kosher, without: { ...f, kosher: undefined } }] : []),
     ...(f.category ? [{ label: CATEGORIES[f.category].name, without: { ...f, category: undefined } }] : []),
     ...f.with.map(id => ({ label: `עם ${stockItem(id)?.name ?? id}`, without: { ...f, with: f.with.filter(x => x !== id) } })),
@@ -205,7 +233,7 @@ export function quickFilters(recipes: Recipe[]): QuickFilter[] {
   const kinds = (['בשרי', 'חלבי', 'פרווה'] as const).filter(k => recipes.some(r => r.kosher === k));
   const without = (f: Filter, t: string) => f.tags.filter(x => x !== t);
   return [
-    { label: 'עד חצי שעה', isOn: f => f.maxMinutes === QUICK_MINUTES, toggle: f => ({ ...f, maxMinutes: f.maxMinutes ? undefined : QUICK_MINUTES }) },
+    { label: 'עד חצי שעה', isOn: f => f.maxMinutes === QUICK_MINUTES, toggle: f => ({ ...f, spans: [], maxMinutes: f.maxMinutes === QUICK_MINUTES ? undefined : QUICK_MINUTES }) },
     ...kinds.map((k): QuickFilter => ({ label: k, isOn: f => f.kosher === k, toggle: f => ({ ...f, kosher: f.kosher === k ? undefined : k }) })),
     ...tags.map((t): QuickFilter => ({ label: t, isOn: f => f.tags.includes(t), toggle: f => ({ ...f, tags: f.tags.includes(t) ? without(f, t) : [...f.tags, t] }) })),
   ];

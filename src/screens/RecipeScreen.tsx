@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Divider } from '../components/Divider';
+import { ExportSheet } from '../components/ExportSheet';
 import { Notes } from '../components/Notes';
 import { IngredientList, type ListSize } from '../components/IngredientList';
 import { Chevron } from '../components/icons';
@@ -23,6 +25,7 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const state = useRecipeState(recipe.id);
   const { scale, pulse, view } = state;
   const [unfolded, setUnfolded] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const hasPanel = layout === 'wide' || layout === 'low';
@@ -53,7 +56,7 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
 
   const hero = (
     <header className="hero">
-      <TopBar back={mix ? { href: `#/improvise/${recipe.id}`, name: 'לאלתור' } : undefined} label={recipe.isSample ? 'מתכון לדוגמה' : recipe.draft ? 'חסר פירוט' : undefined} />
+      <TopBar back={mix ? { href: `#/improvise/${recipe.id}`, name: 'לאלתור' } : undefined} onExport={() => setExporting(true)} label={recipe.isSample ? 'מתכון לדוגמה' : recipe.draft ? 'חסר פירוט' : undefined} />
       <Title recipe={recipe} scale={scale} pulse={pulse} />
       <Illustration recipe={recipe} />
       {layout === 'compact' ? <ScaleBar {...scaleProps} /> : <ScaleJug {...scaleProps} size={layout === 'phone' || layout === 'low' ? 'phone' : 'large'} />}
@@ -75,14 +78,16 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
           {footer}
         </>
       )
-      : <div className="columns"><div className="col-items">{list('side')}</div><div className="col-steps">{steps}{footer}</div></div>;
+      : <div className="columns"><div className="col-items">{list('side')}</div>{hasPanel && <Divider part="items" />}<div className="col-steps">{steps}{footer}</div></div>;
 
   return (
     <div className={`app ${hasPanel ? 'app-wide' : ''} app-${layout}`} style={themeStyle(recipe.category)}>
       <VesselDefs />
+      {exporting && <ExportSheet recipe={recipe} scale={scale} view={view} onClose={() => setExporting(false)} />}
       {hasPanel ? (
         <>
           <aside className="panel">{hero}<div className="panel-foot"><Stepper {...scaleProps} /><SetupNote recipe={recipe} scale={scale} /></div></aside>
+          <Divider part="panel" />
           <main className="desk">{versions}<div className="desk-body" key={view}>{notes}{content}</div><div className="desk-bar"><ViewSwitch view={view} onView={setView} /></div></main>
         </>
       ) : (

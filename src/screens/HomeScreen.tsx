@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Divider } from '../components/Divider';
 import { DishGroups, recipeCount, Results } from '../components/Dishes';
 import { categoryArtUrl } from '../components/illustrations';
-import { Back, Pencil, Plus } from '../components/icons';
+import { Back, Gear, Plus } from '../components/icons';
 import { Pic } from '../components/Pic';
 import { VesselDefs } from '../components/Vessel';
 import { FilterSheet } from '../components/FilterSheet';
@@ -60,9 +61,9 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const top = (
     <header className="home-top">
       <h1><img src="/icon.svg" alt="" /><span>המתכון הסודי<small>{recipeCount(recipes.length)}</small></span></h1>
-      <nav className="home-tools" aria-label="עריכה">
+      <nav className="home-tools" aria-label="כלים">
         {canEdit && <a href={shown && !filtering ? `#/new/${shown.id}` : '#/new'} className="home-new" aria-label="מתכון חדש"><Plus /></a>}
-        <a href="#/settings" aria-label="הגדרות עריכה"><Pencil /></a>
+        <a href="#/settings" aria-label="הגדרות"><Gear /></a>
       </nav>
       <SendingNote />
       <SearchBar filter={filter} quick={quick} onFilter={setFilter} onMore={() => setMore(true)} />
@@ -96,6 +97,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
     return (
       <div className="home home-wide">
         <aside className="home-side">{top}{cards}</aside>
+        <Divider part="home" />
         <main className={`home-main ${filtering ? 'home-main-plain' : ''}`} ref={page} onScroll={remember} style={shown && !filtering ? themeStyle(shown.id) : undefined}>
           {filtering ? results : shown ? <><h2 className="home-title">{CATEGORIES[shown.id].name}</h2><p className="home-count">{recipeCount(shown.count)}</p><DishGroups groups={shown.groups} look="tile" /></> : <p>עוד אין מתכונים.</p>}
         </main>

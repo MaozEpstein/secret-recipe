@@ -219,7 +219,7 @@ h1, h2, h3, .step-verb, .views, .stepper, .jug, .bar, .topbar a { font-family: '
 .columns .steps .rule { min-height: 44px; font-size: 22px; }
 
 /* ---------- iPad on its side and computers: hero in a panel ---------- */
-.app-wide { flex-direction: row; max-width: 1440px; margin-inline: auto; }
+.app-wide { flex-direction: row; max-width: 1800px; margin-inline: auto; }
 .panel { flex: none; display: flex; flex-direction: column; width: 415px; margin-block: -3px; margin-inline-start: -3px; border: 3px solid var(--deep); border-radius: 34px 0 0 34px; overflow: hidden; background: var(--hero-soft); color: var(--deep); }
 .panel .hero { flex: 1 1 590px; min-height: 480px; max-height: 720px; --max: 64px; --beside: 40px; }
 .app-wide .topbar { top: 8px; }
@@ -326,7 +326,7 @@ h1, h2, h3, .step-verb, .views, .stepper, .jug, .bar, .topbar a { font-family: '
 .results-none button { height: 50px; margin-block-start: 18px; padding-inline: 24px; border-radius: 25px; background: var(--ink); color: #ffd94a; font-size: 18px; font-weight: 600; }
 
 /* ---------- home on wide screens: cards at the side, recipes beside them ---------- */
-.home-wide { overflow: hidden; display: flex; max-width: 1440px; margin-inline: auto; }
+.home-wide { overflow: hidden; display: flex; max-width: 1800px; margin-inline: auto; }
 .home-side { flex: none; display: flex; flex-direction: column; width: 415px; }
 .home-side .box { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; overflow: hidden auto; scrollbar-width: none; margin-inline-start: -3px; }
 .home-side .card { flex: 1 0 71px; max-height: 118px; margin: -20px 0 0; border-inline-end: 0; border-start-end-radius: 0; }
@@ -397,7 +397,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 .settings > * { max-width: 620px; margin-inline: auto; }
 .settings-back { display: flex; align-items: center; gap: 4px; min-height: 46px; margin-inline-start: auto; font-weight: 500; text-decoration: none; }
 .settings h1 { margin-block: 6px 12px; font-size: 38px; line-height: 1.1; }
-.settings h2 { margin-block: 26px 4px; font-size: 23px; }
+.settings h2 { margin-block: 26px 4px; font-size: 23px; } .settings h3 { margin-block: 20px 4px; font-size: 19px; }
 .settings-steps { margin-block: 14px 10px; padding-inline-start: 26px; list-style: decimal; }
 .settings-steps li { padding-block: 5px; padding-inline-start: 4px; }
 .settings-steps a { display: inline-block; padding-block: 11px; margin-block: -6px; }
@@ -608,7 +608,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 .jar[aria-pressed='true'] .jar-name { background: var(--ink); color: #ffd94a; font-weight: 500; }
 .pantry-foot, .mix-foot { flex: none; display: flex; gap: 10px; padding: 10px max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); border-block-start: 3px solid var(--deep); background: #fff; }
 .pantry-foot .main-btn { flex: 1; display: grid; place-items: center; text-decoration: none; }
-.pantry-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.pantry-wide { flex-direction: row; } .pantry-wide > main { flex: none; width: clamp(340px, var(--w-pantry, 50%), 66%); } .pantry-wide > aside { flex: 1; min-width: 0; }
 .pantry-wide > main, .pantry-wide > aside { min-height: 0; height: 100%; padding-inline: 28px; }
 .pantry-ideas { border-inline-start: 3px solid var(--ink); background: #fff; padding-block-start: 22px; }
 .pantry-ideas h1 { margin-block-end: 4px; }
@@ -656,3 +656,53 @@ textarea { display: block; resize: none; overflow: hidden; }
 .rescue-sheet summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; color: var(--deep); font-size: 20px; font-weight: 500; cursor: pointer; list-style: none; }
 .rescue-sheet summary::-webkit-details-marker { display: none; } .rescue-sheet summary::after { content: '+'; font-size: 26px; } .rescue-sheet [open] summary::after { content: '−'; }
 .rescue-sheet ol { padding: 0 20px 14px 0; list-style: decimal; font-size: 18px; line-height: 1.45; } .rescue-sheet li { padding-block: 4px; }
+
+/* ---------- the timer's sound ---------- */
+.sounds-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 168px), 1fr)); gap: 9px; margin-block: 12px; }
+.sounds-list button { min-height: 66px; padding: 9px 16px; border-radius: 18px; background: #eceef7; color: var(--ink); text-align: start; }
+.sounds-list b { display: block; font-size: 19px; line-height: 1.25; } .sounds-list small { display: block; color: var(--line); font-size: 15px; line-height: 1.3; }
+.sounds [aria-checked='true'] { background: var(--ink); color: #ffd94a; } .sounds [aria-checked='true'] small { color: #fff; }
+.sounds-volume { display: flex; align-items: center; gap: 9px; }
+.sounds-volume span { margin-inline-end: 4px; font-weight: 500; }
+.sounds-volume button { min-width: 84px; min-height: 46px; border-radius: 23px; background: #eceef7; color: var(--ink); font-size: 17px; font-weight: 500; }
+
+/* ---------- export ---------- */
+.topbar .topbar-export { margin-inline-start: auto; } .topbar .sample + .topbar-export { margin-inline-start: 0; }
+.topbar-export span { display: none; }
+.app-portrait .topbar .topbar-export, .app-wide .topbar .topbar-export { display: flex; align-items: center; justify-content: center; gap: 6px; width: auto; padding-inline: 10px; font-size: 17px; font-weight: 500; }
+.app-portrait .topbar-export span, .app-wide .topbar-export span { display: inline; }
+.export-amount { margin-block: 2px 12px; color: var(--line); font-size: 17px; }
+.export-views { display: flex; padding: 4px; border-radius: 27px; background: var(--hero-soft); }
+.export-views button { flex: 1; min-height: 46px; padding-inline: 6px; border-radius: 23px; color: var(--deep); font-size: 18px; font-weight: 500; }
+.export-views button[aria-pressed='true'] { background: var(--deep); color: var(--pop); }
+.export-notes { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-block-start: 6px; font-size: 17px; }
+.export-notes input { width: 22px; height: 22px; accent-color: var(--deep); }
+.export-ways { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px; margin-block-start: 16px; }
+.export-ways > div { display: grid; align-content: start; gap: 9px; }
+.export-page { display: block; align-self: start; aspect-ratio: 595 / 842; overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1.5px var(--hero-soft), 0 6px 16px rgb(20 10 30 / .16); } .export-page img { display: block; width: 100%; }
+.export-page-wait { background: var(--hero-soft); }
+.export-way { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 8px 15px; border-radius: 20px; background: var(--hero-soft); color: var(--deep); text-align: start; text-decoration: none; }
+.export-way svg { flex: none; } .export-way b { display: block; font-size: 20px; line-height: 1.2; font-weight: 600; } .export-way small { display: block; font-size: 15px; line-height: 1.3; }
+.export-whatsapp { background: #d5f5df; color: #0c4a24; }
+.export-small { display: flex; align-items: center; gap: 7px; min-height: 44px; padding-inline: 8px; color: var(--deep); font-size: 16px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.export-said { min-height: 24px; margin-block-start: 8px; color: var(--deep); font-size: 16px; text-align: center; }
+@media (max-width: 360px) { .export-ways { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; } }
+.export-views button, .sounds-volume button { text-align: center; }
+
+/* ---------- parts whose width can be changed, on wide screens ---------- */
+/* The least and the most are such that no part is squeezed until its text breaks. */
+.app-wide .panel { width: clamp(360px, var(--w-panel, 415px), 42%); }
+.app-wide .col-items { width: clamp(312px, var(--w-items, 352px), 62%); }
+.home-wide .home-side { width: clamp(340px, var(--w-home, 415px), 55%); }
+@media (min-width: 1300px) { .app-wide .panel { width: clamp(360px, var(--w-panel, 440px), 42%); } .app-wide .col-items { width: clamp(312px, var(--w-items, 400px), 62%); } }
+@media (max-width: 1100px) { .app-wide .panel { width: clamp(340px, var(--w-panel, 372px), 42%); } .app-wide .col-items { width: clamp(308px, var(--w-items, 318px), 58%); } .home-wide .home-side { width: clamp(330px, var(--w-home, 350px), 55%); } }
+/* It takes no room of its own: it lies over the border, and is wider than it looks, to be easy to catch. */
+.divider { position: relative; z-index: 3; flex: none; align-self: stretch; width: 24px; margin-inline: -12px; cursor: col-resize; touch-action: none; user-select: none; outline: none; }
+.divider::before { content: ''; position: absolute; top: 50%; left: 50%; width: 8px; height: 58px; border: 2px solid #fff; border-radius: 8px; background: var(--deep, #1c2450); transform: translate(-50%, -50%); box-sizing: content-box; transition: height .15s; }
+.divider:hover::before, .divider:active::before { height: 92px; }
+.divider:focus-visible::before { height: 92px; box-shadow: 0 0 0 3px #ffd94a; }
+
+/* The quick filters never end in half a word. With a mouse there is no swiping, so a chip that does not fit is left out:
+   everything is in the filter window anyway, and a wider column shows more. On a phone the row fades where it goes on. */
+.home-wide .chips { flex-wrap: wrap; height: 44px; margin-inline: 0; padding-inline: 0; overflow: hidden; row-gap: 8px; }
+.home-stack .chips { padding-inline-end: 34px; -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 40px); mask-image: linear-gradient(to right, transparent 4px, #000 40px); }

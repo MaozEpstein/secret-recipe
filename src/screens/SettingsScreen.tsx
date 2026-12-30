@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Back } from '../components/icons';
+import { SoundPicker } from '../components/SoundPicker';
 import { sendingText } from '../components/SendingNote';
 import { connect, disconnect, resolveConflict, send, useLibrary } from '../data/library';
 import type { Change } from '../domain/changes';
@@ -85,7 +86,7 @@ function Connected() {
       {(problem === 'key' || problem === 'permission') && <p role="alert" className="settings-problem">{CONNECT_PROBLEMS[problem]} מה שכתבת שמור כאן. צריך לנתק ולחבר מפתח חדש.</p>}
       {changes.length > 0 && (
         <>
-          <h2>שינויים מהמכשיר הזה</h2>
+          <h3>שינויים מהמכשיר הזה</h3>
           <ul className="settings-changes">
             {changes.map(c => (
               <li key={c.id}>
@@ -131,14 +132,20 @@ function AppleTimer() {
   );
 }
 
-export function SettingsScreen() {
-  const { canEdit } = useLibrary();
+/** `editing`: somebody came here in order to edit, and has no permission on this device yet. */
+export function SettingsScreen({ editing }: { editing: boolean }) {
+  const { canEdit, changes, problem } = useLibrary();
+  // What brought a person here comes first: a recipe that cannot be saved is more urgent than a sound.
+  const [urgent] = useState(editing || changes.some(c => c.state !== 'sent') || problem !== null);
+  const edit = <section><h2>עריכת מתכונים</h2>{canEdit ? <Connected /> : <Connect />}</section>;
   return (
     <main className="settings">
       <a className="settings-back" href={homeMemory.hash}><Back />חזרה למתכונים</a>
-      <h1>עריכת מתכונים</h1>
-      {canEdit ? <Connected /> : <Connect />}
+      <h1>הגדרות</h1>
+      {urgent && edit}
+      <SoundPicker />
       {isApple() && <AppleTimer />}
+      {!urgent && edit}
     </main>
   );
 }
