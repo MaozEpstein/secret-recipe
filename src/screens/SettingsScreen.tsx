@@ -4,6 +4,7 @@ import { sendingText } from '../components/SendingNote';
 import { connect, disconnect, resolveConflict, send, useLibrary } from '../data/library';
 import type { Change } from '../domain/changes';
 import type { Failure } from '../github/client';
+import { appleTimerLink, isApple, setAppleTimer, SHORTCUT_NAME, usesAppleTimer } from '../kitchen/appleTimer';
 import { homeMemory } from './homeMemory';
 
 /** GitHub's own form, already filled in, except for the choice of repository, which it does not allow to prepare. */
@@ -102,6 +103,34 @@ function Connected() {
   );
 }
 
+/** The owner makes the shortcut once, by hand: Apple does not let a web app create it. */
+function AppleTimer() {
+  const [on, setOn] = useState(usesAppleTimer);
+  const change = (next: boolean) => { setAppleTimer(next); setOn(next); };
+  return (
+    <section>
+      <h2>טיימר שמצלצל גם כשהטלפון נעול</h2>
+      {on ? (
+        <>
+          <p>כל טיימר מופעל גם בשעון של הטלפון. כדי לבטל אותו שם, נכנסים לשעון.</p>
+          <p className="settings-small"><button type="button" onClick={() => change(false)}>להפסיק להשתמש בשעון</button></p>
+        </>
+      ) : (
+        <>
+          <p>אפליקציה כזאת לא יכולה לצלצל כשהטלפון נעול, אבל השעון של אפל כן. מגדירים קיצור דרך פעם אחת:</p>
+          <ol className="settings-steps">
+            <li>פותחים את האפליקציה <b>קיצורי דרך</b> ויוצרים קיצור חדש.</li>
+            <li>קוראים לו בדיוק כך: <b>{SHORTCUT_NAME}</b></li>
+            <li>מוסיפים את הפעולה <b>התחלת טיימר</b>. במקום המספר בוחרים <b>קלט הקיצור</b>, וביחידות <b>דקות</b>.</li>
+            <li>חוזרים לכאן ומנסים: <a href={appleTimerLink(1)}>טיימר של דקה אחת</a></li>
+          </ol>
+          <p><button type="button" className="main-btn" onClick={() => change(true)}>זה עבד, להפעיל תמיד</button></p>
+        </>
+      )}
+    </section>
+  );
+}
+
 export function SettingsScreen() {
   const { canEdit } = useLibrary();
   return (
@@ -109,6 +138,7 @@ export function SettingsScreen() {
       <a className="settings-back" href={homeMemory.hash}><Back />חזרה למתכונים</a>
       <h1>עריכת מתכונים</h1>
       {canEdit ? <Connected /> : <Connect />}
+      {isApple() && <AppleTimer />}
     </main>
   );
 }

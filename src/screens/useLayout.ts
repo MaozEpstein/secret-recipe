@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { useTimers } from '../kitchen/timers';
 
 /**
  * phone    tall phone: standing jug
@@ -20,4 +21,10 @@ const subscribe = (onChange: () => void) => {
   return () => window.removeEventListener('resize', onChange);
 };
 
-export const useLayout = () => useSyncExternalStore(subscribe, () => layoutFor(window.innerWidth, window.innerHeight));
+/** The strip of running timers takes its height from the screen below it. */
+const STRIP = 56;
+
+export function useLayout(): Layout {
+  const taken = useTimers().length ? STRIP : 0;
+  return useSyncExternalStore(subscribe, () => layoutFor(window.innerWidth, window.innerHeight - taken));
+}

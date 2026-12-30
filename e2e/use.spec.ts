@@ -45,10 +45,10 @@ test.describe('phone', () => {
   test('a step opens and closes, the ingredient line folds', async ({ page }) => {
     await page.goto('/#/meatballs');
     const first = page.locator('.steps-short .step').first();
-    await first.click();
-    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await first.locator('.step-toggle').click();
+    await expect(first.locator('.step-toggle')).toHaveAttribute('aria-expanded', 'true');
     await expect(first).toContainText('מוכן כש:');
-    await first.click();
+    await first.locator('.step-toggle').click();
     await expect(first).not.toContainText('מוכן כש:');
     await expect(page.locator('.item')).toHaveCount(0);
     await page.locator('.fold').click();
@@ -77,10 +77,10 @@ test.describe('phone', () => {
     await expect(stepValue(page).locator('bdi')).toHaveText('1');
   });
 
-  test('sample is marked, and cook mode is not offered yet', async ({ page }) => {
+  test('sample is marked, and cook mode is offered', async ({ page }) => {
     await page.goto('/#/challah');
     await expect(page.locator('.sample')).toHaveText('מתכון לדוגמה');
-    await expect(page.getByText('מתחילים לבשל')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'מתחילים לבשל' })).toBeVisible();
   });
 });
 
@@ -97,7 +97,7 @@ test('keyboard alone is enough', async ({ page }) => {
   await page.getByRole('button', { name: 'פי 2', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(stepValue(page).locator('bdi')).toHaveText('2');
-  const step = page.locator('.steps-short .step').first();
+  const step = page.locator('.step-toggle').first();
   await step.focus();
   await page.keyboard.press('Space');
   await expect(step).toHaveAttribute('aria-expanded', 'true');

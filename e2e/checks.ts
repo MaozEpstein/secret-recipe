@@ -10,7 +10,7 @@ export const problems = (page: Page) => page.evaluate(() => {
   const name = (e: Element) => `${e.className || e.tagName} "${(e.textContent ?? '').trim().slice(0, 30)}"`;
   const visible = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
 
-  for (const e of [document.documentElement, ...document.querySelectorAll('.page, .desk-body, .col-items, .col-steps, .home, .home-side, .home-main, .box, .versions, .edit, .settings')])
+  for (const e of [document.documentElement, ...document.querySelectorAll('.page, .desk-body, .col-items, .col-steps, .home, .home-side, .home-main, .box, .versions, .edit, .settings, .cook, .cook-main, .sheet')])
     if (e.scrollWidth > e.clientWidth + 1 && !/hidden|clip/.test(getComputedStyle(e).overflowX)) found.push(`scrolls sideways: ${name(e)}`);
 
   for (const e of document.querySelectorAll('button, a')) {
@@ -23,7 +23,7 @@ export const problems = (page: Page) => page.evaluate(() => {
   const range = document.createRange();
   while (walker.nextNode()) {
     const node = walker.currentNode;
-    if (!node.textContent?.trim() || node.parentElement!.closest('.chips, .edit-labels')) continue; // the chips scroll sideways on purpose
+    if (!node.textContent?.trim() || node.parentElement!.closest('.chips, .edit-labels, .timers')) continue; // the chips scroll sideways on purpose
     range.selectNodeContents(node);
     const r = range.getBoundingClientRect();
     if (!r.width) continue;
@@ -54,12 +54,17 @@ export const problems = (page: Page) => page.evaluate(() => {
       if (r.top < box.top || r.bottom > box.bottom + 1) found.push(`card text cut: ${name(t)}`);
     }
   }
-  for (const e of document.querySelectorAll('.versions a, .dish-versions a, .chips button, .views button'))
+  for (const e of document.querySelectorAll('.versions a, .dish-versions a, .chips button, .views button, .cook-nav button, .timer-steps button, .timer-actions button'))
     if (e.scrollWidth > e.clientWidth + 1) found.push(`label cut: ${name(e)}`);
 
   for (const item of document.querySelectorAll('.item')) {
     const parts = [...item.querySelectorAll('.item-amount, .item-name, .item-metric, .vessels')].map(e => [e, e.classList.contains('vessels') ? e.getBoundingClientRect() : letters(e)] as const);
     for (const [i, [e, a]] of parts.entries()) for (const [f, b] of parts.slice(i + 1)) if (overlap(a, b)) found.push(`ingredient texts collide: ${name(e)} / ${name(f)}`);
+  }
+  // A timer's button must not lie over the words of its step.
+  for (const b of document.querySelectorAll('.steps .timer-btn')) {
+    const r = letters(b);
+    for (const t of b.closest('.step')!.querySelectorAll('.step-verb, h3, .step-text')) if (overlap(r, letters(t))) found.push(`timer over the text: ${name(t)}`);
   }
   return [...new Set(found)];
 });

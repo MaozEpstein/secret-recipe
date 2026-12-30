@@ -33,6 +33,8 @@ const ingredientSchema = z.strictObject({
   /** How much of the ingredient one drawn vessel holds, in units. Defaults to 1. */
   vesselHolds: z.number().positive().optional(),
   color: z.string().regex(/^#[0-9A-F]{6}$/i),
+  /** What fits this ingredient in this recipe, better than the general table. The amount replaces all of it. */
+  substitutes: z.array(z.strictObject({ name: text, amount: z.number().positive(), unit: z.enum(UNITS), note: text })).optional(),
 });
 
 const stepSchema = z.strictObject({

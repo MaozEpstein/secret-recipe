@@ -4,6 +4,9 @@ import { EditScreen } from './screens/EditScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RecipeScreen } from './screens/RecipeScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { CookScreen } from './screens/CookScreen';
+import { SubstituteSheet } from './components/SubstituteSheet';
+import { TimerDock } from './components/TimerDock';
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from './theme/categories';
 
 const subscribe = (onChange: () => void) => {
@@ -14,6 +17,7 @@ const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as Cate
 
 /**
  * #/lemon-cake        a recipe
+ * #/cook/lemon-cake   the same recipe, one step at a time
  * #/category/meat     the book, open at a category
  * #/edit/lemon-cake   editing; #/new and #/new/meat start a recipe
  * #/settings          this device's permission to edit, and what waits to be sent
@@ -23,7 +27,7 @@ export function App() {
   const path = useSyncExternalStore(subscribe, () => window.location.hash).replace(/^#\/?/, '');
   const { recipes, canEdit } = useLibrary();
   const [page, detail] = path.split('/');
-  const recipe = recipes.find(r => r.id === (page === 'edit' ? detail : path));
+  const recipe = recipes.find(r => r.id === (page === 'edit' || page === 'cook' ? detail : path));
   const editing = canEdit && ((page === 'edit' && recipe) || page === 'new');
   const settings = page === 'settings' || ((page === 'edit' || page === 'new') && !canEdit);
   const category = page === 'category' ? asCategory(detail) : null;
@@ -36,7 +40,10 @@ export function App() {
     document.querySelector('meta[name=theme-color]')?.setAttribute('content', strip);
   }, [here, strip]);
 
-  if (settings) return <SettingsScreen />;
-  if (editing) return <EditScreen key={path} id={page === 'edit' ? recipe!.id : null} category={asCategory(detail)} />;
-  return recipe ? <RecipeScreen key={recipe.id} recipe={recipe} /> : <HomeScreen category={category} />;
+  const screen = settings ? <SettingsScreen />
+    : editing ? <EditScreen key={path} id={page === 'edit' ? recipe!.id : null} category={asCategory(detail)} />
+    : !recipe ? <HomeScreen category={category} />
+    : page === 'cook' ? <CookScreen key={path} recipe={recipe} />
+    : <RecipeScreen key={recipe.id} recipe={recipe} />;
+  return <><TimerDock /><div className="screen">{screen}</div><SubstituteSheet /></>;
 }

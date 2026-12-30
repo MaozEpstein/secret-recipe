@@ -42,7 +42,9 @@ const KNOWN: Known[] = [
   { names: ['מיץ תפוזים'], color: '#FFA62B', cup: 'ml' },
   { names: ['תפוז', 'תפוזים'], color: '#FFA62B', vessel: 'tomato', singular: 'תפוז' },
   { names: ['תפוח אדמה', 'תפוחי אדמה'], color: '#E3BE78', vessel: 'lemon', singular: 'תפוח אדמה' },
+  { names: ['רסק תפוחים', 'מחית תפוחים'], color: '#E9CF7A', cup: 'ml' },
   { names: ['תפוח', 'תפוחים'], color: '#E5574A', vessel: 'tomato', singular: 'תפוח' },
+  { names: ['בננה', 'בננות'], color: '#FFE08A', cup: 225, vessel: 'cucumber', singular: 'בננה' },
   { names: ['בטטה', 'בטטות'], color: '#F08A3C', vessel: 'lemon', singular: 'בטטה' },
   { names: ['ביצה', 'ביצים'], color: '#FFBE86', vessel: 'egg', singular: 'ביצה' },
   { names: ['בצל סגול', 'בצלים סגולים'], color: '#C77BB4', cup: 130, vessel: 'onion', singular: 'בצל סגול' },
@@ -102,6 +104,9 @@ const KNOWN: Known[] = [
 const OTHER = ['#F2B8A0', '#BFD98A', '#F5D27A', '#D8B4E2', '#9FD3D0', '#E8B98A'];
 const PER_CUP = { cup: 1, tbsp: 16, tsp: 48 } as const;
 const ML = { cup: 240, tbsp: 15, tsp: 5 } as const;
+
+/** Weight of one cup in grams, when it is known and it is not a liquid. */
+export const cupWeight = (name: string): number | null => { const cup = KNOWN.find(k => k.names.some(n => mentions(name, n)))?.cup; return typeof cup === 'number' ? cup : null; };
 
 type Look = Pick<Ingredient, 'vessel' | 'color'> & Partial<Pick<Ingredient, 'vesselHolds' | 'metric' | 'singular'>>;
 

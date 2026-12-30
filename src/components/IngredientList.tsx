@@ -2,6 +2,8 @@ import { isolate, scaleIngredient } from '../domain/amounts';
 import type { Recipe } from '../domain/recipe';
 import { Flash } from './Live';
 import { Tick } from './icons';
+import { openSubstitutes, SubstituteHint } from './SubstituteSheet';
+import { usePress } from './usePress';
 import { Vessels } from './Vessel';
 
 /**
@@ -19,9 +21,12 @@ const VESSEL: Record<ListSize, { cup: number; room: number }> = {
 
 interface Props { recipe: Recipe; scale: number; pulse: number; ticked: string[]; onToggle: (id: string) => void; size: ListSize }
 
+/** A press ticks an ingredient off. A long, double or right press shows what can replace it. */
 export function IngredientList({ recipe, scale, pulse, ticked, onToggle, size }: Props) {
+  const press = usePress();
   return (
     <div className={`items items-${size}`}>
+      <SubstituteHint />
       {recipe.parts.map(part => (
         <section key={part.name}>
           <h2 className="rule">{part.name}</h2>
@@ -30,7 +35,7 @@ export function IngredientList({ recipe, scale, pulse, ticked, onToggle, size }:
               const s = scaleIngredient(i, scale);
               const on = ticked.includes(i.id);
               return (
-                <button key={i.id} type="button" className="item" aria-pressed={on} onClick={() => onToggle(i.id)}>
+                <button key={i.id} type="button" className="item" aria-pressed={on} {...press(() => onToggle(i.id), () => openSubstitutes({ recipe, ingredient: i, scale }))}>
                   <Tick on={on} />
                   <span className="item-amount"><Flash pulse={pulse}><bdi dir="ltr">{s.amount}</bdi>{s.unit && ` ${s.unit}`}</Flash></span>
                   <span className="item-name">{s.name}</span>
