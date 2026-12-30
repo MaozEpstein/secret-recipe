@@ -4,7 +4,7 @@ import { CATEGORIES, CATEGORY_IDS, PALETTES, type PaletteId } from './categories
 
 const KEY = 'secret-recipe:colours';
 const listeners = new Set<() => void>();
-let current: PaletteId = 'strong';
+let current: PaletteId = 'soft';
 
 function apply(id: PaletteId) {
   current = id;
@@ -13,11 +13,11 @@ function apply(id: PaletteId) {
   document.documentElement.dataset.colours = id;
 }
 
-/** Before the first screen is drawn. */
+/** Before the first screen is drawn. The gentle colours, unless the strong ones were chosen on this device. */
 export function loadPalette() {
   let kept: string | null = null;
   try { kept = localStorage.getItem(KEY); } catch { /* private mode */ }
-  apply(kept === 'soft' ? 'soft' : 'strong');
+  apply(kept === 'strong' ? 'strong' : 'soft');
 }
 
 export function choosePalette(id: PaletteId) {

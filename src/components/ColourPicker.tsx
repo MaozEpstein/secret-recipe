@@ -3,8 +3,8 @@ import { CATEGORY_IDS, PALETTES, type PaletteId } from '../theme/categories';
 import { choosePalette, onPalette, palette } from '../theme/palette';
 
 const CHOICES: Array<{ id: PaletteId; name: string; about: string }> = [
+  { id: 'soft', name: 'מעודנים', about: 'בהירים ורעננים' },
   { id: 'strong', name: 'חזקים', about: 'הצבעים המקוריים' },
-  { id: 'soft', name: 'מעודנים', about: 'אותם צבעים, בהירים ורכים יותר' },
 ];
 
 /** Both looks stay in the app, so trying one never loses the other. */

@@ -48,22 +48,22 @@ const STRONG: Record<CategoryId, Colours> = {
   drinks: { hero: '#9FE8D2', heroSoft: '#D6F7EC', deep: '#0B3F4A', deep2: '#052A33', line: '#366872', pop: '#FFC9D4' },
 };
 
-/** The same ten colours, lighter: the blue is sky blue, the red is coral. */
+/** The same ten colours, lighter and fresh: the blue is sky blue, the red is coral. Lighter, but not mixed with white, which made them pale. */
 const SOFT: Record<CategoryId, Colours> = {
-  cakes: { hero: '#FFC2CF', heroSoft: '#FFE2E8', deep: '#6F2148', deep2: '#4E1332', line: '#8A3A63', pop: '#FFE681' },
-  meat: { hero: '#FBA093', heroSoft: '#FDD1CB', deep: '#5D1317', deep2: '#3E0A0E', line: '#7E2E33', pop: '#FFE2BE' },
-  dairy: { hero: '#A9D8F8', heroSoft: '#D6ECFC', deep: '#193C7A', deep2: '#0F2654', line: '#3A5796', pop: '#FFF6D3' },
-  soups: { hero: '#FFC089', heroSoft: '#FFE1C6', deep: '#70320E', deep2: '#4D1F07', line: '#8E4B26', pop: '#FFEECA' },
-  salads: { hero: '#B4E09C', heroSoft: '#DBF0CF', deep: '#215232', deep2: '#123620', line: '#3C6B53', pop: '#FFF4BA' },
-  breads: { hero: '#FADB88', heroSoft: '#FDEEC6', deep: '#614013', deep2: '#422909', line: '#7C5930', pop: '#FFF4E0' },
-  fish: { hero: '#8FD9D9', heroSoft: '#C9EDED', deep: '#0D484D', deep2: '#082F34', line: '#2F6468', pop: '#FFE8D1' },
-  sides: { hero: '#D8C8F8', heroSoft: '#ECE5FC', deep: '#462B72', deep2: '#2E1950', line: '#634C8E', pop: '#FFEEA7' },
-  spreads: { hero: '#D8D98C', heroSoft: '#ECEDC8', deep: '#454712', deep2: '#2D2F09', line: '#60622A', pop: '#FFF7D6' },
-  drinks: { hero: '#C4F0E3', heroSoft: '#E3F8F2', deep: '#1E555C', deep2: '#113940', line: '#366872', pop: '#FFD6DF' },
+  cakes: { hero: '#FFAFC1', heroSoft: '#FEDCE3', deep: '#6A1D44', deep2: '#490E2E', line: '#8A3A63', pop: '#FFDD57' },
+  meat: { hero: '#FF8579', heroSoft: '#FFCDC7', deep: '#571115', deep2: '#38080C', line: '#7E2E33', pop: '#FFD9A8' },
+  dairy: { hero: '#7CCDFF', heroSoft: '#D2ECFE', deep: '#173875', deep2: '#0C224E', line: '#3A5796', pop: '#FFF3C4' },
+  soups: { hero: '#FFB36E', heroSoft: '#FFDEC2', deep: '#6B2E0C', deep2: '#471B05', line: '#8E4B26', pop: '#FFE9B8' },
+  salads: { hero: '#A3E179', heroSoft: '#DAF5C9', deep: '#1E4D30', deep2: '#0E311E', line: '#3C6B53', pop: '#FFF0A3' },
+  breads: { hero: '#FDD55B', heroSoft: '#FFEEBC', deep: '#5C3B12', deep2: '#3C2307', line: '#7C5930', pop: '#FFF1D6' },
+  fish: { hero: '#54DAD8', heroSoft: '#C4F5F3', deep: '#0C4448', deep2: '#062B30', line: '#2F6468', pop: '#FFE1C2' },
+  sides: { hero: '#CEB5FD', heroSoft: '#EAE0FF', deep: '#41276D', deep2: '#29154B', line: '#634C8E', pop: '#FFE98A' },
+  spreads: { hero: '#D2D756', heroSoft: '#F0F4BF', deep: '#414310', deep2: '#292B07', line: '#60622A', pop: '#FFF4C9' },
+  drinks: { hero: '#A4F3D9', heroSoft: '#DEFBF1', deep: '#1A5058', deep2: '#0D343B', line: '#366872', pop: '#FFC9D4' },
 };
 
 export const PALETTES = { strong: STRONG, soft: SOFT };
 export type PaletteId = keyof typeof PALETTES;
 
 /** The categories in the colours that are in use now. src/theme/palette.ts changes them. */
-export const CATEGORIES = Object.fromEntries(CATEGORY_IDS.map(id => [id, { name: NAMES[id], ...STRONG[id] }])) as Record<CategoryId, Category>;
+export const CATEGORIES = Object.fromEntries(CATEGORY_IDS.map(id => [id, { name: NAMES[id], ...SOFT[id] }])) as Record<CategoryId, Category>;

@@ -1,9 +1,7 @@
 /* ---------- base ---------- */
 /* The general colours. The colours of the categories are in src/theme/categories.ts. */
 :root { --sun: #ffd94a; --night: #1c2450; --mist: #eceef7; }
-:root[data-colours='soft'] { --sun: #ffe89a; --night: #34407a; --mist: #f0f3fb; }
-/* The drawings are lightened a little as well, so that they belong to what is around them. */
-:root[data-colours='soft'] :is(.art, .cook-art, .dish-pic img, .card-tab img, .vessels) { filter: saturate(.86) brightness(1.05); }
+:root[data-colours='soft'] { --sun: #ffe066; --night: #26316b; --mist: #e9effc; }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 #root { height: 100dvh; display: flex; flex-direction: column; }

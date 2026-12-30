@@ -15,7 +15,7 @@ const CAPTION = 'עוגיות טחינה של שבת 🍪\nמצרכים (ל-20 �
 const browser = await chromium.launch({ channel: 'msedge' });
 const shots = {};
 /** One screen of the app, after what `act` does in it. */
-async function shot(name, path, size, act, colours = 'strong') {
+async function shot(name, path, size, act, colours = 'soft') {
   const context = await browser.newContext({ viewport: size, deviceScaleFactor: 2, locale: 'he-IL', serviceWorkers: 'block' });
   // Nothing is sent anywhere: the key is not a real one, and GitHub is not reached.
   await context.route('https://api.github.com/**', route => route.abort());
@@ -36,9 +36,9 @@ await Promise.all([
   shot('desk', '#/lemon-cake', DESK),
   shot('deskHome', '#/category/meat', DESK),
   shot('home', '#/', PHONE),
-  shot('homeSoft', '#/', PHONE, undefined, 'soft'),
+  shot('homeStrong', '#/', PHONE, undefined, 'strong'),
   shot('recipe', '#/moroccan-fish', PHONE),
-  shot('recipeSoft', '#/moroccan-fish', PHONE, undefined, 'soft'),
+  shot('recipeStrong', '#/moroccan-fish', PHONE, undefined, 'strong'),
 ]);
 await Promise.all([
   shot('search', '#/', PHONE, async p => { await p.locator('.search-field input').fill('עוף בלי ביצים עד שעה'); }),
@@ -78,10 +78,10 @@ await arrange('hero', 1600, 860, '#FFD94A', `
   <div class="at" style="right:90px;top:92px"><img src="${icon}" style="width:150px;display:block;border-radius:36px"><h1 style="margin-top:34px">המתכון<br>הסודי</h1><p style="margin-top:26px;font-size:33px;line-height:1.35;max-width:470px">מתכונים שמבשלים איתך: משנים כמויות, מציעים תחליפים ועוזרים לאלתר.</p></div>
   <div class="at desk" style="left:-70px;top:84px;width:930px"><img src="${shots.desk}"></div>
   <div class="at" style="left:720px;top:236px">${phone('home')}</div>`);
-await arrange('cook', 1200, 800, '#8FD9D9', row([['recipe', 'רואים'], ['double', 'משנים כמות'], ['cook', 'מבשלים']]));
-await arrange('improvise', 1200, 800, '#FFC089', row([['pantry', 'מה יש בבית'], ['ideas', 'מה אפשר להכין'], ['mix', 'מאלתרים']]));
-await arrange('import', 1200, 800, '#D8C8F8', row([['import', 'קישור או טקסט'], ['form', 'הטופס מתמלא'], ['share', 'שולחים הלאה']]));
-await arrange('search', 1600, 860, '#FFC2CF', `<div class="at desk" style="left:70px;top:70px;width:1060px"><img src="${shots.deskHome}"></div><div class="at" style="right:80px;top:110px">${phone('search')}</div>`);
-await arrange('colours', 1600, 800, 'linear-gradient(90deg, #F4F6FC 50%, #FFD94A 50%)', row([['home', 'חזקים'], ['recipe', 'חזקים'], ['recipeSoft', 'מעודנים'], ['homeSoft', 'מעודנים']]));
+await arrange('cook', 1200, 800, '#54DAD8', row([['recipe', 'רואים'], ['double', 'משנים כמות'], ['cook', 'מבשלים']]));
+await arrange('improvise', 1200, 800, '#FFB36E', row([['pantry', 'מה יש בבית'], ['ideas', 'מה אפשר להכין'], ['mix', 'מאלתרים']]));
+await arrange('import', 1200, 800, '#CEB5FD', row([['import', 'קישור או טקסט'], ['form', 'הטופס מתמלא'], ['share', 'שולחים הלאה']]));
+await arrange('search', 1600, 860, '#FFAFC1', `<div class="at desk" style="left:70px;top:70px;width:1060px"><img src="${shots.deskHome}"></div><div class="at" style="right:80px;top:110px">${phone('search')}</div>`);
+await arrange('colours', 1600, 800, 'linear-gradient(90deg, #F4F6FC 50%, #FFD94A 50%)', row([['home', 'מעודנים'], ['recipe', 'מעודנים'], ['recipeStrong', 'חזקים'], ['homeStrong', 'חזקים']]));
 await Promise.race([browser.close(), new Promise(r => setTimeout(r, 2000))]);
 process.exit(0);
