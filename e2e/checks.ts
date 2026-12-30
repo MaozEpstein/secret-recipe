@@ -10,7 +10,7 @@ export const problems = (page: Page) => page.evaluate(() => {
   const name = (e: Element) => `${e.className || e.tagName} "${(e.textContent ?? '').trim().slice(0, 30)}"`;
   const visible = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
 
-  for (const e of [document.documentElement, ...document.querySelectorAll('.page, .desk-body, .col-items, .col-steps, .home, .home-side, .home-main, .box, .versions')])
+  for (const e of [document.documentElement, ...document.querySelectorAll('.page, .desk-body, .col-items, .col-steps, .home, .home-side, .home-main, .box, .versions, .edit, .settings')])
     if (e.scrollWidth > e.clientWidth + 1 && !/hidden|clip/.test(getComputedStyle(e).overflowX)) found.push(`scrolls sideways: ${name(e)}`);
 
   for (const e of document.querySelectorAll('button, a')) {
@@ -23,7 +23,7 @@ export const problems = (page: Page) => page.evaluate(() => {
   const range = document.createRange();
   while (walker.nextNode()) {
     const node = walker.currentNode;
-    if (!node.textContent?.trim() || node.parentElement!.closest('.chips')) continue; // the chips scroll sideways on purpose
+    if (!node.textContent?.trim() || node.parentElement!.closest('.chips, .edit-labels')) continue; // the chips scroll sideways on purpose
     range.selectNodeContents(node);
     const r = range.getBoundingClientRect();
     if (!r.width) continue;

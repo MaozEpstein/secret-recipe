@@ -32,86 +32,86 @@
         {
           "id": "pumpkin",
           "name": "קוביות דלעת",
+          "short": "דלעת",
           "amount": 2,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#F79A2E",
           "metric": {
             "per": 120,
             "unit": "גרם"
           },
-          "short": "דלעת"
+          "vessel": "cup",
+          "color": "#F79A2E"
         },
         {
           "id": "zucchini",
           "name": "קישואים בחתיכות",
+          "singular": "קישוא בחתיכות",
+          "short": "קישואים",
+          "shortSingular": "קישוא",
           "amount": 3,
           "unit": "piece",
           "vessel": "cucumber",
-          "color": "#79BE58",
-          "singular": "קישוא בחתיכות",
-          "short": "קישואים",
-          "shortSingular": "קישוא"
+          "color": "#79BE58"
         },
         {
           "id": "carrots",
           "name": "גזרים בחתיכות",
+          "singular": "גזר בחתיכות",
+          "short": "גזרים",
+          "shortSingular": "גזר",
           "amount": 3,
           "unit": "piece",
           "vessel": "carrot",
-          "color": "#FF8A2B",
-          "singular": "גזר בחתיכות",
-          "short": "גזרים",
-          "shortSingular": "גזר"
+          "color": "#FF8A2B"
         },
         {
           "id": "chickpeas",
           "name": "גרגרי חומוס מבושלים",
+          "short": "גרגרי חומוס",
           "amount": 1,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#E8C383",
           "metric": {
             "per": 160,
             "unit": "גרם"
           },
-          "short": "גרגרי חומוס"
+          "vessel": "cup",
+          "color": "#E8C383"
         },
         {
           "id": "water",
           "name": "מים",
           "amount": 5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#7FD0EE",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
         },
         {
           "id": "turmeric",
           "name": "כורכום",
           "amount": 1,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#F2B01E",
           "metric": {
             "per": 3,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#F2B01E"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 2,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         }
       ]
     },
@@ -123,36 +123,36 @@
           "name": "קוסקוס",
           "amount": 2,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#F6D488",
           "metric": {
             "per": 180,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#F6D488"
         },
         {
           "id": "hot",
           "name": "מים רותחים",
           "amount": 2,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#7FD0EE",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
         },
         {
           "id": "oil",
           "name": "שמן",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#F4B728",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
         }
       ]
     }

@@ -33,49 +33,49 @@
           "name": "חלב",
           "amount": 2,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FFFFFF",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#FFFFFF"
         },
         {
           "id": "cocoa",
           "name": "קקאו",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#6B3E22",
           "metric": {
             "per": 7,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#6B3E22"
         },
         {
           "id": "sugar",
           "name": "סוכר",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#D9E4F2",
           "metric": {
             "per": 12,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
         },
         {
           "id": "chocolate",
           "name": "שוקולד מריר קצוץ",
+          "short": "שוקולד",
           "amount": 0.25,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#4A2614",
           "metric": {
             "per": 160,
             "unit": "גרם"
           },
-          "short": "שוקולד"
+          "vessel": "cup",
+          "color": "#4A2614"
         }
       ]
     }

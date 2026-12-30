@@ -31,95 +31,95 @@
         {
           "id": "flour",
           "name": "קמח לבן",
+          "short": "קמח",
           "amount": 2,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#F6D9A0",
           "metric": {
             "per": 140,
             "unit": "גרם"
           },
-          "short": "קמח"
+          "vessel": "cup",
+          "color": "#F6D9A0"
         },
         {
           "id": "sugar",
           "name": "סוכר",
           "amount": 1,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#D8E2F0",
           "metric": {
             "per": 200,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#D8E2F0"
         },
         {
           "id": "eggs",
           "name": "ביצים",
+          "singular": "ביצה",
           "amount": 3,
           "unit": "piece",
           "vessel": "egg",
-          "color": "#FFBE86",
-          "singular": "ביצה"
+          "color": "#FFBE86"
         },
         {
           "id": "oil",
           "name": "שמן",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#F5AE1E",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#F5AE1E"
         },
         {
           "id": "water",
           "name": "מים",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#7FD0EE",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
         },
         {
           "id": "juice",
           "name": "מיץ לימון",
           "amount": 0.25,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FFE545",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#FFE545"
         },
         {
           "id": "zest",
           "name": "לימונים, רק הגרידה",
+          "singular": "לימון, רק הגרידה",
+          "short": "לימונים",
+          "shortSingular": "לימון",
           "amount": 2,
           "unit": "piece",
           "vessel": "lemon",
-          "color": "#FFD21F",
-          "singular": "לימון, רק הגרידה",
-          "short": "לימונים",
-          "shortSingular": "לימון"
+          "color": "#FFD21F"
         },
         {
           "id": "powder",
           "name": "אבקת אפייה",
           "amount": 2,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#C5D3E2",
           "metric": {
             "per": 5,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#C5D3E2"
         }
       ]
     },
@@ -131,24 +131,24 @@
           "name": "אבקת סוכר",
           "amount": 1,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#EAD7F0",
           "metric": {
             "per": 120,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#EAD7F0"
         },
         {
           "id": "glaze-juice",
           "name": "מיץ לימון",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#FFE545",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#FFE545"
         }
       ]
     }

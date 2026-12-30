@@ -33,23 +33,23 @@
         {
           "id": "chicken",
           "name": "חזה עוף ברצועות",
+          "short": "חזה עוף",
           "amount": 600,
           "unit": "gram",
           "vessel": "pack",
-          "color": "#F7B79C",
           "vesselHolds": 500,
-          "short": "חזה עוף"
+          "color": "#F7B79C"
         },
         {
           "id": "onion",
           "name": "בצלים בטבעות",
+          "singular": "בצל בטבעות",
+          "short": "בצלים",
+          "shortSingular": "בצל",
           "amount": 2,
           "unit": "piece",
           "vessel": "onion",
-          "color": "#E9B7D3",
-          "singular": "בצל בטבעות",
-          "short": "בצלים",
-          "shortSingular": "בצל"
+          "color": "#E9B7D3"
         }
       ]
     },
@@ -61,58 +61,58 @@
           "name": "דבש",
           "amount": 4,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#F0A92B",
           "metric": {
             "per": 21,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#F0A92B"
         },
         {
           "id": "soy",
           "name": "רוטב סויה",
           "amount": 3,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#5A2E17",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#5A2E17"
         },
         {
           "id": "oil",
           "name": "שמן",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#F4B728",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
         },
         {
           "id": "garlic",
           "name": "שום כתוש",
+          "short": "שום",
           "amount": 3,
           "unit": "clove",
           "vessel": "clove",
-          "color": "#F4E8CF",
-          "short": "שום"
+          "color": "#F4E8CF"
         },
         {
           "id": "paprika",
           "name": "פפריקה מתוקה",
+          "short": "פפריקה",
           "amount": 1,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D4552A",
           "metric": {
             "per": 2.5,
             "unit": "גרם"
           },
-          "short": "פפריקה"
+          "vessel": "tsp",
+          "color": "#D4552A"
         }
       ]
     }

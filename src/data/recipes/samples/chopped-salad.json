@@ -31,43 +31,43 @@
         {
           "id": "tomatoes",
           "name": "עגבניות",
+          "singular": "עגבניה",
           "amount": 4,
           "unit": "piece",
           "vessel": "tomato",
-          "color": "#F04A36",
-          "singular": "עגבניה"
+          "color": "#F04A36"
         },
         {
           "id": "cucumbers",
           "name": "מלפפונים",
+          "singular": "מלפפון",
           "amount": 4,
           "unit": "piece",
           "vessel": "cucumber",
-          "color": "#5FB548",
-          "singular": "מלפפון"
+          "color": "#5FB548"
         },
         {
           "id": "onion",
           "name": "בצלים סגולים",
+          "singular": "בצל סגול",
+          "short": "בצלים סגולים",
           "amount": 1,
           "unit": "piece",
           "vessel": "onion",
-          "color": "#C77BB4",
-          "singular": "בצל סגול",
-          "short": "בצלים סגולים"
+          "color": "#C77BB4"
         },
         {
           "id": "parsley",
           "name": "פטרוזיליה קצוצה",
+          "short": "פטרוזיליה",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#6FB64F",
           "metric": {
             "per": 30,
             "unit": "גרם"
           },
-          "short": "פטרוזיליה"
+          "vessel": "cup",
+          "color": "#6FB64F"
         }
       ]
     },
@@ -79,36 +79,36 @@
           "name": "שמן זית",
           "amount": 3,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#D9B52C",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#D9B52C"
         },
         {
           "id": "juice",
           "name": "מיץ לימון",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#FFE23F",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#FFE23F"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 0.5,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         }
       ]
     }

@@ -33,81 +33,81 @@
         {
           "id": "chicken",
           "name": "חזה עוף שלם",
+          "short": "חזה עוף",
           "amount": 600,
           "unit": "gram",
           "vessel": "pack",
-          "color": "#F7B79C",
           "vesselHolds": 500,
-          "short": "חזה עוף"
+          "color": "#F7B79C"
         },
         {
           "id": "oil",
           "name": "שמן זית",
           "amount": 3,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#D9B52C",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#D9B52C"
         },
         {
           "id": "garlic",
           "name": "שום כתוש",
+          "short": "שום",
           "amount": 4,
           "unit": "clove",
           "vessel": "clove",
-          "color": "#F4E8CF",
-          "short": "שום"
+          "color": "#F4E8CF"
         },
         {
           "id": "juice",
           "name": "מיץ לימון",
           "amount": 0.25,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FFE23F",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#FFE23F"
         },
         {
           "id": "lemon",
           "name": "לימונים פרוסים",
+          "singular": "לימון פרוס",
+          "short": "לימונים",
+          "shortSingular": "לימון",
           "amount": 1,
           "unit": "piece",
           "vessel": "lemon",
-          "color": "#FFD21F",
-          "singular": "לימון פרוס",
-          "short": "לימונים",
-          "shortSingular": "לימון"
+          "color": "#FFD21F"
         },
         {
           "id": "thyme",
           "name": "תימין טרי",
+          "short": "תימין",
           "amount": 1,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#6FB64F",
           "metric": {
             "per": 3,
             "unit": "גרם"
           },
-          "short": "תימין"
+          "vessel": "tbsp",
+          "color": "#6FB64F"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 1,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         }
       ]
     }

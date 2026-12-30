@@ -4,7 +4,7 @@ import { servingsLabel, setupFor } from '../domain/scaling';
 import { VIEWS, type View } from '../screens/useRecipeState';
 import { homeMemory } from '../screens/homeMemory';
 import { Back, Magnifier } from './icons';
-import { illustrationUrl } from './illustrations';
+import { pictureOf } from './illustrations';
 import { Flash } from './Live';
 
 /** Splits a long title into two lines of similar length. */
@@ -19,12 +19,12 @@ export function titleLines(title: string): string[] {
   return best;
 }
 
-export function TopBar({ isSample }: { isSample?: boolean }) {
+export function TopBar({ label }: { label?: string }) {
   return (
     <div className="topbar">
-      <a href={homeMemory.hash} aria-label="המתכון הסודי, חזרה לספר"><Back /><span>המתכון הסודי</span></a>
-      {isSample && <span className="sample">מתכון לדוגמה</span>}
-      <button type="button" aria-label="חיפוש בספר" onClick={() => { homeMemory.focusSearch = true; homeMemory.scroll = 0; location.hash = homeMemory.hash; }}><Magnifier /></button>
+      <a href={homeMemory.hash} aria-label="המתכון הסודי, חזרה לכל המתכונים"><Back /><span>המתכון הסודי</span></a>
+      {label && <span className="sample">{label}</span>}
+      <button type="button" aria-label="חיפוש מתכון אחר" onClick={() => { homeMemory.focusSearch = true; homeMemory.scroll = 0; location.hash = homeMemory.hash; }}><Magnifier /></button>
     </div>
   );
 }
@@ -42,7 +42,10 @@ export function Title({ recipe, scale, pulse }: { recipe: Recipe; scale: number;
   );
 }
 
-export const Illustration = ({ recipe }: { recipe: Recipe }) => <img className="art" src={illustrationUrl(recipe.illustration.id)} alt={recipe.illustration.alt} />;
+export function Illustration({ recipe }: { recipe: Recipe }) {
+  const { url, alt } = pictureOf(recipe);
+  return <img className="art" src={url} alt={alt} />;
+}
 
 /** What it is cooked in at this scale, and what to watch for. */
 export function SetupNote({ recipe, scale }: { recipe: Recipe; scale: number }) {
@@ -59,10 +62,11 @@ export function ViewSwitch({ view, onView }: { view: View; onView: (v: View) => 
 }
 
 /** Where the recipe came from; kept in the background on purpose. */
-export function Footer({ recipe, canReset, onReset }: { recipe: Recipe; canReset: boolean; onReset: () => void }) {
+export function Footer({ recipe, canEdit, canReset, onReset }: { recipe: Recipe; canEdit: boolean; canReset: boolean; onReset: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <footer className="foot">
+      {canEdit && <a href={`#/edit/${recipe.id}`}>{recipe.isSample ? 'לערוך ולשמור כמתכון שלי' : 'עריכת המתכון'}</a>}
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}>מקור המתכון</button>
       {canReset && <button type="button" onClick={onReset}>להתחיל מחדש</button>}
       {open && <p><b>{recipe.source.label}.</b> {recipe.source.story}</p>}

@@ -31,62 +31,62 @@
         {
           "id": "salmon",
           "name": "נתחי סלמון, 180 גרם כל אחד",
+          "singular": "נתח סלמון, 180 גרם",
+          "short": "נתחי סלמון",
+          "shortSingular": "נתח סלמון",
           "amount": 4,
           "unit": "piece",
           "vessel": "fish",
-          "color": "#FF8D6B",
-          "singular": "נתח סלמון, 180 גרם",
-          "short": "נתחי סלמון",
-          "shortSingular": "נתח סלמון"
+          "color": "#FF8D6B"
         },
         {
           "id": "mustard",
           "name": "חרדל דיז׳ון",
+          "short": "חרדל",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#D9A520",
           "metric": {
             "per": 16,
             "unit": "גרם"
           },
-          "short": "חרדל"
+          "vessel": "tbsp",
+          "color": "#D9A520"
         },
         {
           "id": "honey",
           "name": "דבש",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#F0A92B",
           "metric": {
             "per": 21,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#F0A92B"
         },
         {
           "id": "juice",
           "name": "מיץ לימון",
           "amount": 1,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#FFE23F",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#FFE23F"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 0.5,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         }
       ]
     }

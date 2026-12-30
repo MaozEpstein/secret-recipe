@@ -14,7 +14,7 @@ export function StepList({ recipe, scale, pulse, detailed }: Props) {
   const text = (t: string) => <StepText segments={renderStepText(t, recipe, scale)} pulse={pulse} />;
   const time = (s: Step) => isolate((s.time ?? '').replace('{time}', cookingTime));
   const toggle = (id: string) => setOpen(was => { const next = new Set(was); if (!next.delete(id)) next.add(id); return next; });
-  const doneWhen = (s: Step) => <span className="step-done"><b>מוכן כש:</b> {s.doneWhen}</span>;
+  const doneWhen = (s: Step) => s.doneWhen && <span className="step-done"><b>מוכן כש:</b> {s.doneWhen}</span>;
 
   return (
     <section className={`steps ${detailed ? 'steps-detailed' : 'steps-short'}`} style={{ '--verb': Math.max(...recipe.steps.map(s => s.verb.length)) } as CSSProperties}>
@@ -25,9 +25,9 @@ export function StepList({ recipe, scale, pulse, detailed }: Props) {
             return (
               <li key={s.id} className="step">
                 <div className="step-head"><h3>{s.verb}</h3><span className="step-time">{time(s)}</span></div>
-                <p className="step-text">{text(s.detailed)}</p>
+                <p className="step-text">{text(s.detailed ?? s.short)}</p>
                 {s.showsScalingNote && note && <p className="step-note">{note}</p>}
-                <p>{doneWhen(s)}</p>
+                {s.doneWhen && <p>{doneWhen(s)}</p>}
               </li>
             );
           const isOpen = open.has(s.id);
@@ -37,7 +37,7 @@ export function StepList({ recipe, scale, pulse, detailed }: Props) {
                 <span className="step-verb">{s.verb}</span>
                 <span className="step-time">{time(s)}</span>
                 <Chevron up={isOpen} />
-                <span className="step-text">{text(isOpen ? s.detailed : s.short)}</span>
+                <span className="step-text">{text(isOpen ? s.detailed ?? s.short : s.short)}</span>
                 {isOpen && s.showsScalingNote && note && <span className="step-note">{note}</span>}
                 {isOpen && doneWhen(s)}
               </button>

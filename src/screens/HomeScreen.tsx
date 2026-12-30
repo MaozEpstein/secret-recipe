@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DishGroups, recipeCount, Results } from '../components/Dishes';
 import { categoryArtUrl } from '../components/illustrations';
+import { Pencil, Plus } from '../components/icons';
 import { SearchBar } from '../components/SearchBar';
-import { recipes } from '../data';
+import { SendingNote } from '../components/SendingNote';
+import { useLibrary } from '../data/library';
 import { buildBook, type CategoryPage } from '../domain/book';
 import { isFiltering, NO_FILTER, quickFilters, search, type Filter } from '../domain/search';
 import { CATEGORIES, type CategoryId } from '../theme/categories';
@@ -10,12 +12,12 @@ import { themeStyle } from '../theme/themeStyle';
 import { homeMemory, lastCategory, rememberCategory } from './homeMemory';
 import { useLayout } from './useLayout';
 
-const book = buildBook(recipes);
-const quick = quickFilters(recipes);
-
 /** The recipe box: every category is a card standing behind the next one. */
 export function HomeScreen({ category }: { category: CategoryId | null }) {
   const layout = useLayout();
+  const { recipes, canEdit } = useLibrary();
+  const book = useMemo(() => buildBook(recipes), [recipes]);
+  const quick = useMemo(() => quickFilters(recipes), [recipes]);
   const isWide = layout === 'wide' || layout === 'low';
   const [filter, setFilterState] = useState<Filter>(homeMemory.filter);
   const page = useRef<HTMLDivElement>(null);
@@ -23,7 +25,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
 
   const setFilter = (f: Filter) => { homeMemory.filter = f; setFilterState(f); if (page.current) page.current.scrollTop = 0; };
   const filtering = isFiltering(filter);
-  const hits = useMemo(() => (filtering ? search(recipes, filter) : []), [filter, filtering]);
+  const hits = useMemo(() => (filtering ? search(recipes, filter) : []), [recipes, filter, filtering]);
 
   const filled = book.filter(c => c.count);
   const shown: CategoryPage | undefined = book.find(c => c.id === category)
@@ -53,6 +55,11 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const top = (
     <header className="home-top">
       <h1><img src="/icon.svg" alt="" /><span>המתכון הסודי<small>{recipeCount(recipes.length)}</small></span></h1>
+      <nav className="home-tools" aria-label="עריכה">
+        {canEdit && <a href={shown && !filtering ? `#/new/${shown.id}` : '#/new'} className="home-new" aria-label="מתכון חדש"><Plus /></a>}
+        <a href="#/settings" aria-label="הגדרות עריכה"><Pencil /></a>
+      </nav>
+      <SendingNote />
       <SearchBar filter={filter} quick={quick} onFilter={setFilter} />
     </header>
   );
@@ -83,7 +90,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
       <div className="home home-wide">
         <aside className="home-side">{top}{cards}</aside>
         <main className={`home-main ${filtering ? 'home-main-plain' : ''}`} ref={page} onScroll={remember} style={shown && !filtering ? themeStyle(shown.id) : undefined}>
-          {filtering ? results : shown ? <><h2 className="home-title">{CATEGORIES[shown.id].name}</h2><p className="home-count">{recipeCount(shown.count)}</p><DishGroups groups={shown.groups} look="tile" /></> : <p>הספר עוד ריק.</p>}
+          {filtering ? results : shown ? <><h2 className="home-title">{CATEGORIES[shown.id].name}</h2><p className="home-count">{recipeCount(shown.count)}</p><DishGroups groups={shown.groups} look="tile" /></> : <p>עוד אין מתכונים.</p>}
         </main>
       </div>
     );

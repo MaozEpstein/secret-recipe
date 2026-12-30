@@ -34,61 +34,61 @@
           "name": "מיץ לימון",
           "amount": 1,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FFE23F",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#FFE23F"
         },
         {
           "id": "sugar",
           "name": "סוכר",
           "amount": 0.75,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#D9E4F2",
           "metric": {
             "per": 200,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
         },
         {
           "id": "hot",
           "name": "מים רותחים",
           "amount": 1,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#A9DDF0",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#A9DDF0"
         },
         {
           "id": "water",
           "name": "מים קרים",
           "amount": 4,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#7FD0EE",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
         },
         {
           "id": "mint",
           "name": "עלי נענע",
+          "short": "נענע",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#4FAE5B",
           "metric": {
             "per": 15,
             "unit": "גרם"
           },
-          "short": "נענע"
+          "vessel": "cup",
+          "color": "#4FAE5B"
         }
       ]
     }

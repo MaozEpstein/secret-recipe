@@ -67,7 +67,7 @@ test.describe('phone', () => {
     await page.goto('/');
     await field(page).fill('סושי');
     await expect(page.locator('.results-none')).toContainText('סושי');
-    await page.getByRole('button', { name: /לחזור לספר/ }).click();
+    await page.getByRole('button', { name: /לחזור לכל המתכונים/ }).click();
     await expect(field(page)).toHaveValue('');
     await expect(page.locator('.card')).toHaveCount(10);
   });
@@ -113,7 +113,7 @@ test.describe('phone', () => {
 
   test('the search button of a recipe opens the search', async ({ page }) => {
     await page.goto('/#/challah');
-    await page.getByRole('button', { name: 'חיפוש בספר' }).click();
+    await page.getByRole('button', { name: 'חיפוש מתכון אחר' }).click();
     await expect(field(page)).toBeFocused();
   });
 

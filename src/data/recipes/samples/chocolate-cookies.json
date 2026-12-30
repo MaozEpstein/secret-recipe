@@ -32,70 +32,70 @@
         {
           "id": "butter",
           "name": "חמאה רכה",
+          "short": "חמאה",
           "amount": 150,
           "unit": "gram",
           "vessel": "pack",
-          "color": "#FFE08A",
           "vesselHolds": 200,
-          "short": "חמאה"
+          "color": "#FFE08A"
         },
         {
           "id": "sugar",
           "name": "סוכר חום",
           "amount": 0.75,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#C98B4A",
           "metric": {
             "per": 200,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#C98B4A"
         },
         {
           "id": "eggs",
           "name": "ביצים",
+          "singular": "ביצה",
           "amount": 1,
           "unit": "piece",
           "vessel": "egg",
-          "color": "#FFBE86",
-          "singular": "ביצה"
+          "color": "#FFBE86"
         },
         {
           "id": "flour",
           "name": "קמח לבן",
+          "short": "קמח",
           "amount": 1.75,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#F6D9A0",
           "metric": {
             "per": 140,
             "unit": "גרם"
           },
-          "short": "קמח"
+          "vessel": "cup",
+          "color": "#F6D9A0"
         },
         {
           "id": "soda",
           "name": "סודה לשתייה",
           "amount": 0.5,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 5,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         },
         {
           "id": "chips",
           "name": "שוקולד צ׳יפס",
           "amount": 1,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#5B3218",
           "metric": {
             "per": 170,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#5B3218"
         }
       ]
     }

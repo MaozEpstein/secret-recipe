@@ -34,70 +34,70 @@
           "name": "גבינה לבנה",
           "amount": 2,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FFFDF4",
           "metric": {
             "per": 250,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#FFFDF4"
         },
         {
           "id": "yellow",
           "name": "גבינה צהובה מגוררת",
+          "short": "גבינה צהובה",
           "amount": 1.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FFC93C",
           "metric": {
             "per": 100,
             "unit": "גרם"
           },
-          "short": "גבינה צהובה"
+          "vessel": "cup",
+          "color": "#FFC93C"
         },
         {
           "id": "eggs",
           "name": "ביצים",
+          "singular": "ביצה",
           "amount": 4,
           "unit": "piece",
           "vessel": "egg",
-          "color": "#FFBE86",
-          "singular": "ביצה"
+          "color": "#FFBE86"
         },
         {
           "id": "flour",
           "name": "קמח",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#F6D9A0",
           "metric": {
             "per": 140,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
         },
         {
           "id": "baking",
           "name": "אבקת אפייה",
           "amount": 1,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 5,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 0.5,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         }
       ]
     }

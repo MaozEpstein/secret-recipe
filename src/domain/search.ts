@@ -37,6 +37,12 @@ const sameWord = (word: string, asked: string) => word.startsWith(asked) || stem
 const matchesWord = (word: string, asked: string) => sameWord(word, asked) || (withoutPrefix(word) !== word && sameWord(withoutPrefix(word), asked));
 const contains = (text: string, asked: string) => wordsOf(text).some(w => matchesWord(w, asked));
 
+/** Whether a text has every word of a phrase, in any form of it. Unlike the search, a mere beginning is not enough: שום is not שומשום. */
+export const mentions = (text: string, phrase: string) => {
+  const words = wordsOf(text).flatMap(w => [stem(w), stem(withoutPrefix(w))]);
+  return wordsOf(phrase).every(p => words.includes(stem(p)));
+};
+
 export interface Piece { text: string; hit: boolean }
 
 /** Splits a text so that the words that were searched for can be marked. */

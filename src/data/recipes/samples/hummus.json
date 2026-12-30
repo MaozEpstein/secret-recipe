@@ -31,98 +31,98 @@
         {
           "id": "chickpeas",
           "name": "גרגרי חומוס מבושלים",
+          "short": "גרגרי חומוס",
           "amount": 3,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#E8C383",
           "metric": {
             "per": 160,
             "unit": "גרם"
           },
-          "short": "גרגרי חומוס"
+          "vessel": "cup",
+          "color": "#E8C383"
         },
         {
           "id": "tahini",
           "name": "טחינה גולמית",
+          "short": "טחינה",
           "amount": 0.75,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#D9BE8C",
           "metric": {
             "per": 240,
             "unit": "גרם"
           },
-          "short": "טחינה"
+          "vessel": "cup",
+          "color": "#D9BE8C"
         },
         {
           "id": "juice",
           "name": "מיץ לימון",
           "amount": 0.25,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FFE23F",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#FFE23F"
         },
         {
           "id": "garlic",
           "name": "שום כתוש",
+          "short": "שום",
           "amount": 1,
           "unit": "clove",
           "vessel": "clove",
-          "color": "#F4E8CF",
-          "short": "שום"
+          "color": "#F4E8CF"
         },
         {
           "id": "water",
           "name": "מים קרים",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#7FD0EE",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
         },
         {
           "id": "cumin",
           "name": "כמון",
           "amount": 0.5,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#A9793B",
           "metric": {
             "per": 2.5,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#A9793B"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 1,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         },
         {
           "id": "oil",
           "name": "שמן זית, להגשה",
+          "short": "שמן זית",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#D9B52C",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
           },
-          "short": "שמן זית"
+          "vessel": "tbsp",
+          "color": "#D9B52C"
         }
       ]
     }

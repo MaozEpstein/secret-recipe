@@ -1,0 +1,124 @@
+import type { Ingredient, Unit, VesselKind } from './recipe';
+import { mentions } from './search';
+
+/** How an ingredient is drawn and weighed, known by its name. The first match wins, so special names come first. */
+interface Known {
+  names: string[];
+  color: string;
+  /** Weight of one cup in grams; `ml` for a liquid. */
+  cup?: number | 'ml';
+  /** Drawn like this when it is counted. */
+  vessel?: VesselKind;
+  singular?: string;
+}
+
+const KNOWN: Known[] = [
+  { names: ['אבקת סוכר'], color: '#EAD7F0', cup: 120 },
+  { names: ['סוכר חום', 'סוכר דמררה'], color: '#C98B4A', cup: 200 },
+  { names: ['סוכר וניל'], color: '#F3E9D2', cup: 190 },
+  { names: ['סוכר'], color: '#D9E4F2', cup: 200 },
+  { names: ['אבקת אפייה', 'סודה לשתייה'], color: '#D5DEE8', cup: 240 },
+  { names: ['קמח מצה'], color: '#EBCB90', cup: 120 },
+  { names: ['קורנפלור', 'עמילן'], color: '#F3EFE2', cup: 128 },
+  { names: ['קמח'], color: '#F6D9A0', cup: 140 },
+  { names: ['פירורי לחם'], color: '#E3B56B', cup: 120 },
+  { names: ['שמרים'], color: '#CDA66C', cup: 160 },
+  { names: ['פלפל שחור'], color: '#4A4038', cup: 110 },
+  { names: ['מלח'], color: '#D5DEE8', cup: 288 },
+  { names: ['פפריקה'], color: '#D4552A', cup: 120 },
+  { names: ['כורכום'], color: '#F2B01E', cup: 144 },
+  { names: ['כמון', 'קינמון', 'בהרט', 'ראס אל חנות'], color: '#A9793B', cup: 120 },
+  { names: ['שמן זית'], color: '#D9B52C', cup: 'ml' },
+  { names: ['שמן'], color: '#F4B728', cup: 'ml' },
+  { names: ['חומץ'], color: '#E8D9B0', cup: 'ml' },
+  { names: ['רוטב סויה', 'סויה'], color: '#5A2E17', cup: 'ml' },
+  { names: ['צ׳ילי', 'חריף'], color: '#E4572E', cup: 'ml' },
+  { names: ['רסק עגבניות'], color: '#C22A1E', cup: 256 },
+  { names: ['רוטב עגבניות', 'עגבניות מרוסקות'], color: '#E8412F', cup: 'ml' },
+  { names: ['עגבניות שרי'], color: '#EF4A35', cup: 150, vessel: 'tomato', singular: 'עגבניית שרי' },
+  { names: ['עגבנייה', 'עגבניה', 'עגבניות'], color: '#F04A36', vessel: 'tomato', singular: 'עגבנייה' },
+  { names: ['מיץ לימון'], color: '#FFE23F', cup: 'ml' },
+  { names: ['לימון', 'לימונים'], color: '#FFD21F', vessel: 'lemon', singular: 'לימון' },
+  { names: ['מיץ תפוזים'], color: '#FFA62B', cup: 'ml' },
+  { names: ['תפוז', 'תפוזים'], color: '#FFA62B', vessel: 'tomato', singular: 'תפוז' },
+  { names: ['תפוח אדמה', 'תפוחי אדמה'], color: '#E3BE78', vessel: 'lemon', singular: 'תפוח אדמה' },
+  { names: ['תפוח', 'תפוחים'], color: '#E5574A', vessel: 'tomato', singular: 'תפוח' },
+  { names: ['בטטה', 'בטטות'], color: '#F08A3C', vessel: 'lemon', singular: 'בטטה' },
+  { names: ['ביצה', 'ביצים'], color: '#FFBE86', vessel: 'egg', singular: 'ביצה' },
+  { names: ['בצל סגול', 'בצלים סגולים'], color: '#C77BB4', cup: 130, vessel: 'onion', singular: 'בצל סגול' },
+  { names: ['בצל ירוק'], color: '#6FB64F', cup: 60, vessel: 'cucumber' },
+  { names: ['בצל', 'בצלים'], color: '#E9B7D3', cup: 130, vessel: 'onion', singular: 'בצל' },
+  { names: ['שום'], color: '#F4E8CF', vessel: 'clove' },
+  { names: ['גזר', 'גזרים'], color: '#FF8A2B', cup: 120, vessel: 'carrot', singular: 'גזר' },
+  { names: ['מלפפון', 'מלפפונים'], color: '#5FB548', cup: 130, vessel: 'cucumber', singular: 'מלפפון' },
+  { names: ['קישוא', 'קישואים'], color: '#79BE58', cup: 125, vessel: 'cucumber', singular: 'קישוא' },
+  { names: ['חציל', 'חצילים'], color: '#5B3A78', vessel: 'cucumber', singular: 'חציל' },
+  { names: ['פלפל', 'פלפלים'], color: '#E8412F', vessel: 'tomato', singular: 'פלפל' },
+  { names: ['כרוב סגול'], color: '#8E4BA8', cup: 70 },
+  { names: ['כרוב', 'חסה'], color: '#A9D68A', cup: 70 },
+  { names: ['פטרוזיליה', 'כוסברה', 'שמיר', 'נענע', 'בזיליקום', 'תימין', 'רוזמרין', 'אורגנו', 'עלי'], color: '#6FB64F', cup: 28 },
+  { names: ['תרד'], color: '#4B9A4A', cup: 30 },
+  { names: ['פטריות'], color: '#CBB591', cup: 80 },
+  { names: ['דלעת'], color: '#F79A2E', cup: 120 },
+  { names: ['אורז'], color: '#FBF6EA', cup: 190 },
+  { names: ['קוסקוס', 'בורגול', 'פתיתים'], color: '#F6D488', cup: 180 },
+  { names: ['פסטה', 'לזניה', 'אטריות', 'ספגטי'], color: '#F7D488', cup: 100 },
+  { names: ['עדשים'], color: '#F58A3C', cup: 190 },
+  { names: ['חומוס', 'שעועית'], color: '#E8C383', cup: 160 },
+  { names: ['שיבולת שועל', 'גרנולה'], color: '#D9B98A', cup: 90 },
+  { names: ['מוצרלה'], color: '#FFE9A8', cup: 110 },
+  { names: ['גבינה צהובה', 'פרמזן', 'צ׳דר'], color: '#FFC93C', cup: 100 },
+  { names: ['גבינה', 'ריקוטה', 'יוגורט', 'שמנת חמוצה', 'קוטג׳'], color: '#FFFDF4', cup: 250 },
+  { names: ['קרם קוקוס', 'חלב קוקוס'], color: '#FFFDF4', cup: 'ml' },
+  { names: ['קוקוס'], color: '#FBF6EA', cup: 80 },
+  { names: ['חלב', 'שמנת'], color: '#FFFFFF', cup: 'ml' },
+  { names: ['חמאה', 'מרגרינה'], color: '#FFE08A', cup: 227 },
+  { names: ['מיונז'], color: '#FFF6D6', cup: 230 },
+  { names: ['טחינה', 'חמאת בוטנים'], color: '#D9BE8C', cup: 240 },
+  { names: ['חרדל'], color: '#D9A520', cup: 250 },
+  { names: ['קטשופ'], color: '#C22A1E', cup: 270 },
+  { names: ['דבש', 'סילאן', 'מייפל'], color: '#F0A92B', cup: 336 },
+  { names: ['ריבה'], color: '#C2334D', cup: 320 },
+  { names: ['קקאו'], color: '#6B3E22', cup: 110 },
+  { names: ['שוקולד'], color: '#5B3218', cup: 170 },
+  { names: ['קפה'], color: '#4A2614', cup: 80 },
+  { names: ['וניל'], color: '#8A5A2B', cup: 'ml' },
+  { names: ['שומשום'], color: '#EBD3A0', cup: 144 },
+  { names: ['אגוזים', 'שקדים', 'פקאן', 'בוטנים', 'גרעיני', 'צנוברים'], color: '#CBA06B', cup: 120 },
+  { names: ['צימוקים', 'תמרים', 'חמוציות'], color: '#7A2E3A', cup: 150 },
+  { names: ['ג׳ינג׳ר'], color: '#E9CF8B', cup: 96 },
+  { names: ['שוקי עוף', 'שוקיים', 'כנפיים', 'כרעיים'], color: '#E9A566', vessel: 'drumstick', singular: 'שוק עוף' },
+  { names: ['עוף', 'הודו', 'פרגית', 'פרגיות'], color: '#F7B79C' },
+  { names: ['סלמון'], color: '#FF8D6B', vessel: 'fish' },
+  { names: ['דג', 'דגים', 'דניס', 'טונה', 'בורי', 'אמנון'], color: '#F2A07A', vessel: 'fish' },
+  { names: ['בשר', 'בקר', 'כבש', 'אנטריקוט', 'אסאדו', 'נקניקיות'], color: '#E5574A' },
+  { names: ['יין אדום'], color: '#7A1F35', cup: 'ml' },
+  { names: ['יין'], color: '#F0E2A0', cup: 'ml' },
+  { names: ['ציר', 'מרק'], color: '#E8B04A', cup: 'ml' },
+  { names: ['מים', 'סודה'], color: '#7FD0EE', cup: 'ml' },
+];
+
+/** For names nobody foresaw: the same name always gets the same colour. */
+const OTHER = ['#F2B8A0', '#BFD98A', '#F5D27A', '#D8B4E2', '#9FD3D0', '#E8B98A'];
+const PER_CUP = { cup: 1, tbsp: 16, tsp: 48 } as const;
+const ML = { cup: 240, tbsp: 15, tsp: 5 } as const;
+
+type Look = Pick<Ingredient, 'vessel' | 'color'> & Partial<Pick<Ingredient, 'vesselHolds' | 'metric' | 'singular'>>;
+
+/** The drawing, colour and weight that suit a name and a unit, for an ingredient that was typed by hand. */
+export function lookOf(name: string, unit: Unit, amount: number): Look {
+  const known = KNOWN.find(k => k.names.some(n => mentions(name, n)));
+  const color = known?.color ?? OTHER[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % OTHER.length]!;
+  const spoon = unit === 'cup' || unit === 'tbsp' || unit === 'tsp' ? unit : null;
+  if (spoon) {
+    const per = known?.cup === 'ml' ? ML[spoon] : known?.cup ? Math.round((known.cup / PER_CUP[spoon]) * 2) / 2 : 0;
+    return { vessel: spoon, color, ...(per > 0 && { metric: { per, unit: known!.cup === 'ml' ? 'מ״ל' as const : 'גרם' as const } }) };
+  }
+  if (unit === 'pinch') return { vessel: 'tsp', vesselHolds: 4, color };
+  if (unit === 'ml') return { vessel: 'cup', vesselHolds: 240, color };
+  if (unit === 'gram') return { vessel: 'pack', vesselHolds: amount >= 400 ? 500 : 250, color };
+  if (unit === 'clove') return { vessel: 'clove', color };
+  // Only a name that is the plain plural has a singular we can be sure of: "עגבניות", but not "עגבניות קצוצות".
+  const plain = known?.names.includes(name.trim());
+  return { vessel: known?.vessel ?? 'pack', color, ...(plain && known?.singular && known.singular !== name.trim() && { singular: known.singular }) };
+}

@@ -8,7 +8,9 @@ const UNIT_NAMES: Record<Unit, readonly [one: string, many: string]> = {
   cup: ['כוס', 'כוסות'],
   tbsp: ['כף', 'כפות'],
   tsp: ['כפית', 'כפיות'],
+  pinch: ['קורט', 'קורט'],
   gram: ['גרם', 'גרם'],
+  ml: ['מ״ל', 'מ״ל'],
   clove: ['שן', 'שיני'],
   piece: ['', ''],
 };
@@ -52,9 +54,10 @@ export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAm
 
   let amount: string;
   let unit: string;
-  if (ingredient.unit === 'gram') {
-    const grams = Math.round(raw / 5) * 5;
-    [amount, unit] = grams >= 1000 ? [toFraction(grams / 1000), 'ק״ג'] : [String(grams), 'גרם'];
+  if (ingredient.unit === 'gram' || ingredient.unit === 'ml') {
+    const [small, large] = ingredient.unit === 'gram' ? ['גרם', 'ק״ג'] : ['מ״ל', 'ליטר'];
+    const n = raw < 10 ? Math.max(1, Math.round(raw)) : Math.round(raw / 5) * 5;
+    [amount, unit] = n >= 1000 ? [toFraction(n / 1000), large] : [String(n), small];
   } else {
     amount = counted ? String(value) : toFraction(raw);
     // "1 כוס" but "1¼ כוסות"

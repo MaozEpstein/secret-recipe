@@ -32,69 +32,69 @@
         {
           "id": "beef",
           "name": "בשר בקר טחון",
+          "short": "בשר טחון",
           "amount": 500,
           "unit": "gram",
           "vessel": "pack",
-          "color": "#E5574A",
           "vesselHolds": 500,
-          "short": "בשר טחון"
+          "color": "#E5574A"
         },
         {
           "id": "crumbs",
           "name": "פירורי לחם",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#E3B56B",
           "metric": {
             "per": 120,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#E3B56B"
         },
         {
           "id": "egg",
           "name": "ביצים",
+          "singular": "ביצה",
           "amount": 1,
           "unit": "piece",
           "vessel": "egg",
-          "color": "#FFBE86",
-          "singular": "ביצה"
+          "color": "#FFBE86"
         },
         {
           "id": "onion",
           "name": "בצלים קצוצים דק",
+          "singular": "בצל קצוץ דק",
+          "short": "בצלים",
+          "shortSingular": "בצל",
           "amount": 1,
           "unit": "piece",
           "vessel": "onion",
-          "color": "#E9B7D3",
-          "singular": "בצל קצוץ דק",
-          "short": "בצלים",
-          "shortSingular": "בצל"
+          "color": "#E9B7D3"
         },
         {
           "id": "parsley",
           "name": "פטרוזיליה קצוצה",
+          "short": "פטרוזיליה",
           "amount": 0.25,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#6FB64F",
           "metric": {
             "per": 30,
             "unit": "גרם"
           },
-          "short": "פטרוזיליה"
+          "vessel": "cup",
+          "color": "#6FB64F"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 1,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         }
       ]
     },
@@ -106,70 +106,70 @@
           "name": "שמן זית",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#D9B52C",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#D9B52C"
         },
         {
           "id": "garlic",
           "name": "שום כתוש",
+          "short": "שום",
           "amount": 3,
           "unit": "clove",
           "vessel": "clove",
-          "color": "#F4E8CF",
-          "short": "שום"
+          "color": "#F4E8CF"
         },
         {
           "id": "tomatoes",
           "name": "עגבניות מרוסקות",
           "amount": 2,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#E8412F",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#E8412F"
         },
         {
           "id": "paste",
           "name": "רסק עגבניות",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#C22A1E",
           "metric": {
             "per": 16,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#C22A1E"
         },
         {
           "id": "water",
           "name": "מים",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#7FD0EE",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
         },
         {
           "id": "paprika",
           "name": "פפריקה מתוקה",
+          "short": "פפריקה",
           "amount": 1,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D4552A",
           "metric": {
             "per": 2.5,
             "unit": "גרם"
           },
-          "short": "פפריקה"
+          "vessel": "tsp",
+          "color": "#D4552A"
         }
       ]
     }

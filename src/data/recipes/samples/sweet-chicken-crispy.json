@@ -33,46 +33,46 @@
         {
           "id": "chicken",
           "name": "חזה עוף ברצועות",
+          "short": "חזה עוף",
           "amount": 600,
           "unit": "gram",
           "vessel": "pack",
-          "color": "#F7B79C",
           "vesselHolds": 500,
-          "short": "חזה עוף"
+          "color": "#F7B79C"
         },
         {
           "id": "eggs",
           "name": "ביצים",
+          "singular": "ביצה",
           "amount": 1,
           "unit": "piece",
           "vessel": "egg",
-          "color": "#FFBE86",
-          "singular": "ביצה"
+          "color": "#FFBE86"
         },
         {
           "id": "starch",
           "name": "קורנפלור",
           "amount": 6,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#F3EFE2",
           "metric": {
             "per": 8,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#F3EFE2"
         },
         {
           "id": "oil",
           "name": "שמן לטיגון",
+          "short": "שמן",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#F4B728",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
           },
-          "short": "שמן"
+          "vessel": "cup",
+          "color": "#F4B728"
         }
       ]
     },
@@ -84,36 +84,36 @@
           "name": "רוטב צ׳ילי מתוק",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#E4572E",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#E4572E"
         },
         {
           "id": "soy",
           "name": "רוטב סויה",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#5A2E17",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#5A2E17"
         },
         {
           "id": "sesame",
           "name": "שומשום",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#EFD9A7",
           "metric": {
             "per": 9,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#EFD9A7"
         }
       ]
     }

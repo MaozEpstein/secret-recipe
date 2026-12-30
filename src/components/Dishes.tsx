@@ -4,7 +4,7 @@ import { markMatches, type Hit } from '../domain/search';
 import { lastVersion } from '../screens/homeMemory';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
-import { illustrationUrl } from './illustrations';
+import { pictureOf } from './illustrations';
 
 /** The version that the dish's name opens: the last one opened here, or else the first. */
 const preferred = (dish: Dish): Recipe => dish.versions.find(v => v.id === lastVersion(dish.name)) ?? dish.versions[0]!;
@@ -28,12 +28,13 @@ interface Props { dish: Dish; look: 'row' | 'tile'; query?: string; note?: strin
 /** One dish. Its name opens a version, and each version also has its own button. */
 export function DishCard({ dish, look, query = '', note }: Props) {
   const main = preferred(dish);
+  const picture = pictureOf(main);
   const several = dish.versions.length > 1;
   const facts = [main.kosher, several ? `${dish.versions.length} גרסאות` : main.totalTime].join(' · ');
   return (
     <li className={`dish dish-${look}`} style={themeStyle(dish.category)}>
       <a className="dish-main" href={`#/${main.id}`}>
-        <span className={`dish-pic ${main.illustration.whole ? 'dish-pic-whole' : ''}`}><img src={illustrationUrl(main.illustration.id)} alt="" /></span>
+        <span className={`dish-pic ${picture.whole ? 'dish-pic-whole' : ''}`}><img src={picture.url} alt="" /></span>
         <span className="dish-text">
           <b><Marked text={several ? dish.name : main.title} query={query} /></b>
           <small>{note === undefined ? facts : <Marked text={note || facts} query={query} />}</small>
@@ -67,7 +68,7 @@ export function Results({ hits, query, look, onClear }: { hits: Hit[]; query: st
     return (
       <section className="results results-none">
         <p role="status">{asked ? <>לא מצאתי מתכון שמתאים ל<b>״{asked}״</b>.</> : 'אין מתכון שמתאים לסינון הזה.'}</p>
-        <button type="button" onClick={onClear}>לנקות ולחזור לספר</button>
+        <button type="button" onClick={onClear}>לנקות ולחזור לכל המתכונים</button>
       </section>
     );
   return (

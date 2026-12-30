@@ -35,44 +35,44 @@
           "amount": 250,
           "unit": "gram",
           "vessel": "pack",
-          "color": "#F7D488",
-          "vesselHolds": 250
+          "vesselHolds": 250,
+          "color": "#F7D488"
         },
         {
           "id": "sauce",
           "name": "רוטב עגבניות",
           "amount": 3,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#E8412F",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#E8412F"
         },
         {
           "id": "ricotta",
           "name": "גבינת ריקוטה",
+          "short": "ריקוטה",
           "amount": 2,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FFFDF4",
           "metric": {
             "per": 250,
             "unit": "גרם"
           },
-          "short": "ריקוטה"
+          "vessel": "cup",
+          "color": "#FFFDF4"
         },
         {
           "id": "spinach",
           "name": "חבילות תרד קפוא, מופשר",
+          "singular": "חבילת תרד קפוא, מופשר",
+          "short": "חבילות תרד",
+          "shortSingular": "חבילת תרד",
           "amount": 1,
           "unit": "piece",
           "vessel": "pack",
-          "color": "#4B9A4A",
-          "singular": "חבילת תרד קפוא, מופשר",
-          "short": "חבילות תרד",
-          "shortSingular": "חבילת תרד"
+          "color": "#4B9A4A"
         }
       ]
     },
@@ -82,15 +82,15 @@
         {
           "id": "mozzarella",
           "name": "מוצרלה מגוררת",
+          "short": "מוצרלה",
           "amount": 2,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FFE9A8",
           "metric": {
             "per": 110,
             "unit": "גרם"
           },
-          "short": "מוצרלה"
+          "vessel": "cup",
+          "color": "#FFE9A8"
         }
       ]
     }

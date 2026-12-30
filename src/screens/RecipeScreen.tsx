@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Notes } from '../components/Notes';
 import { IngredientList, type ListSize } from '../components/IngredientList';
 import { Chevron } from '../components/icons';
 import { Footer, Illustration, SetupNote, Title, TopBar, ViewSwitch } from '../components/RecipeParts';
@@ -6,7 +7,7 @@ import { ScaleBar, ScaleJug, Stepper } from '../components/Scale';
 import { StepList } from '../components/StepList';
 import { VersionPicker } from '../components/VersionPicker';
 import { VesselDefs } from '../components/Vessel';
-import { recipes } from '../data';
+import { useLibrary } from '../data/library';
 import { dishName, versionsOf } from '../domain/book';
 import type { Recipe } from '../domain/recipe';
 import { themeStyle } from '../theme/themeStyle';
@@ -16,6 +17,7 @@ import { useRecipeState, type View } from './useRecipeState';
 
 export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const layout = useLayout();
+  const { recipes, canEdit } = useLibrary();
   const state = useRecipeState(recipe.id);
   const { scale, pulse, view } = state;
   const [unfolded, setUnfolded] = useState(false);
@@ -46,13 +48,14 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
 
   const hero = (
     <header className="hero">
-      <TopBar isSample={recipe.isSample} />
+      <TopBar label={recipe.isSample ? 'מתכון לדוגמה' : recipe.draft ? 'חסר פירוט' : undefined} />
       <Title recipe={recipe} scale={scale} pulse={pulse} />
       <Illustration recipe={recipe} />
       {layout === 'compact' ? <ScaleBar {...scaleProps} /> : <ScaleJug {...scaleProps} size={layout === 'phone' || layout === 'low' ? 'phone' : 'large'} />}
     </header>
   );
-  const footer = <Footer recipe={recipe} canReset={state.isChanged} onReset={state.reset} />;
+  const notes = <Notes recipe={recipe} canEdit={canEdit && !recipe.isSample} />;
+  const footer = <Footer recipe={recipe} canEdit={canEdit} canReset={state.isChanged} onReset={state.reset} />;
 
   const content = view === 'items'
     ? <>{list(isPhone ? 'large' : 'large-wide')}{footer}</>
@@ -75,11 +78,11 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
       {hasPanel ? (
         <>
           <aside className="panel">{hero}<div className="panel-foot"><Stepper {...scaleProps} /><SetupNote recipe={recipe} scale={scale} /></div></aside>
-          <main className="desk">{versions}<div className="desk-body" key={view}>{content}</div><div className="desk-bar"><ViewSwitch view={view} onView={setView} /></div></main>
+          <main className="desk">{versions}<div className="desk-body" key={view}>{notes}{content}</div><div className="desk-bar"><ViewSwitch view={view} onView={setView} /></div></main>
         </>
       ) : (
         <>
-          <main className="page" ref={page}>{hero}<div className="body" ref={body}>{versions}<SetupNote recipe={recipe} scale={scale} />{content}</div></main>
+          <main className="page" ref={page}>{hero}<div className="body" ref={body}>{versions}<SetupNote recipe={recipe} scale={scale} />{notes}{content}</div></main>
           <div className="dock"><ViewSwitch view={view} onView={setView} /><Stepper {...scaleProps} /></div>
         </>
       )}

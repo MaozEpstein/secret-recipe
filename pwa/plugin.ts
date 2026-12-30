@@ -5,6 +5,31 @@ import type { Plugin } from 'vite';
 
 const sha256 = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
 
+const RECIPES = 'src/data/recipes';
+const SHAS = 'virtual:recipe-shas';
+
+/**
+ * The version of every recipe file in this build, by GitHub's own measure (a git blob hash). It tells the app
+ * whether a change that was sent to GitHub is already part of what is published.
+ */
+export function recipeShas(): Plugin {
+  let root = '';
+  return {
+    name: 'recipe-shas',
+    configResolved(config) { root = config.root; },
+    resolveId(id) { return id === SHAS ? `\0${SHAS}` : undefined; },
+    async load(id) {
+      if (id !== `\0${SHAS}`) return undefined;
+      const files = (await readdir(join(root, RECIPES), { recursive: true })).filter(f => f.endsWith('.json'));
+      const shas = await Promise.all(files.map(async f => {
+        const data = await readFile(join(root, RECIPES, f));
+        return [`${RECIPES}/${f.replaceAll('\\', '/')}`, createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex')] as const;
+      }));
+      return `export default ${JSON.stringify(Object.fromEntries(shas))}`;
+    },
+  };
+}
+
 /** Writes sw.js into the finished build, with the list of everything the app needs offline. */
 export function serviceWorker(): Plugin {
   let outDir = '';

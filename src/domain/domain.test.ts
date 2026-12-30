@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { recipes } from '../data';
 import { CATEGORIES } from '../theme/categories';
 import { isolate, scaleIngredient, toFraction } from './amounts';
+import { QUARTERS as quarters, readingProblems } from './reading';
 import { recipeSchema } from './recipe';
 import { markPosition, nudge, parseScale, SCALE_MARKS, servingsLabel, setupFor } from './scaling';
 import { renderStepText } from './stepText';
@@ -10,8 +11,7 @@ const strip = (s: string) => s.replace(/[\u2066\u2069]/g, '');
 const cake = recipes.find(r => r.id === 'lemon-cake')!;
 const ing = (id: string) => cake.parts.flatMap(p => p.ingredients).find(i => i.id === id)!;
 const stepText = (id: string, scale: number, kind: 'short' | 'detailed' = 'short') =>
-  strip(renderStepText(cake.steps.find(s => s.id === id)![kind], cake, scale).map(s => s.text).join(''));
-const quarters = Array.from({ length: 15 }, (_, i) => 0.5 + i / 4);
+  strip(renderStepText(cake.steps.find(s => s.id === id)![kind]!, cake, scale).map(s => s.text).join(''));
 
 describe('amounts', () => {
   it('writes numbers the way a cook reads them', () => {
@@ -72,22 +72,7 @@ describe('step text', () => {
 });
 
 describe.each(recipes.map(r => [r.id, r] as const))('recipe %s', (_, recipe) => {
-  it.each(quarters)('reads well at x%s', scale => {
-    for (const i of recipe.parts.flatMap(p => p.ingredients)) {
-      const s = scaleIngredient(i, scale);
-      expect(s.amount).not.toMatch(/^0|NaN|undefined/);
-      expect(s.metric).not.toMatch(/^0|NaN/);
-      if (s.roundedFrom) expect(s.amount).toMatch(/^\d+$/);
-    }
-    for (const step of recipe.steps)
-      for (const t of [step.short, step.detailed, step.time ?? '']) {
-        const text = strip(renderStepText(t, recipe, scale).map(x => x.text).join(''));
-        expect(text).not.toMatch(/[{}|#]|undefined|NaN| {2}/);
-      }
-    const { setup, note } = setupFor(recipe, scale);
-    expect(`${setup} ${note}`).not.toMatch(/[{}]|[בל]-1 /);
-  });
-  it('has a rule for the largest scale', () => expect(recipe.scaling.at(-1)!.upTo).toBeGreaterThanOrEqual(4));
+  it('reads well at every amount', () => expect(readingProblems(recipe)).toEqual([]));
 });
 
 describe('recipe files', () => {
@@ -95,6 +80,16 @@ describe('recipe files', () => {
   const broken = (change: (r: any) => void) => { const r = structuredClone(cake) as any; change(r); return recipeSchema.safeParse(r).success; };
   it('refuses an unknown ingredient in a step', () => expect(broken(r => { r.steps[1].short += ' {salt}'; r.steps[1].detailed += ' {salt}'; })).toBe(false));
   it('refuses an ingredient that no step uses', () => expect(broken(r => { r.steps[5].short = r.steps[5].detailed = 'x'; })).toBe(false));
+  it('finds what would look broken on the screen', () => {
+    const odd = structuredClone(cake);
+    odd.steps[0]!.short += ' {} #';
+    odd.scaling[3]!.setup = 'אופים ב-1 תבניות';
+    expect(readingProblems(odd).length).toBeGreaterThan(1);
+  });
+  it('accepts missing texts only in a draft', () => {
+    expect(broken(r => { delete r.steps[1].detailed; })).toBe(false);
+    expect(broken(r => { delete r.steps[1].detailed; delete r.steps[1].doneWhen; r.draft = true; })).toBe(true);
+  });
   it('refuses short and detailed texts that disagree', () => expect(broken(r => { r.steps[1].short = '{eggs}'; })).toBe(false));
 });
 

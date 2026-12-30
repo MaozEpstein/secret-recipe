@@ -31,39 +31,39 @@
         {
           "id": "cabbage",
           "name": "כרוב סגול קצוץ דק",
+          "short": "כרוב",
           "amount": 6,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#8E4BA8",
           "metric": {
             "per": 70,
             "unit": "גרם"
           },
-          "short": "כרוב"
+          "vessel": "cup",
+          "color": "#8E4BA8"
         },
         {
           "id": "carrots",
           "name": "גזרים מגוררים",
+          "singular": "גזר מגורר",
+          "short": "גזרים",
+          "shortSingular": "גזר",
           "amount": 2,
           "unit": "piece",
           "vessel": "carrot",
-          "color": "#FF8A2B",
-          "singular": "גזר מגורר",
-          "short": "גזרים",
-          "shortSingular": "גזר"
+          "color": "#FF8A2B"
         },
         {
           "id": "seeds",
           "name": "גרעיני חמנייה קלויים",
+          "short": "גרעינים",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#CBB591",
           "metric": {
             "per": 140,
             "unit": "גרם"
           },
-          "short": "גרעינים"
+          "vessel": "cup",
+          "color": "#CBB591"
         }
       ]
     },
@@ -75,48 +75,48 @@
           "name": "מיונז",
           "amount": 0.33,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FFF6D6",
           "metric": {
             "per": 230,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#FFF6D6"
         },
         {
           "id": "vinegar",
           "name": "חומץ",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#E8D9B0",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#E8D9B0"
         },
         {
           "id": "sugar",
           "name": "סוכר",
           "amount": 1,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#D9E4F2",
           "metric": {
             "per": 12,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 0.5,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         }
       ]
     }

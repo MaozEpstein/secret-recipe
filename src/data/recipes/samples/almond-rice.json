@@ -31,64 +31,64 @@
         {
           "id": "rice",
           "name": "אורז לבן",
+          "short": "אורז",
           "amount": 2,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#FBF6EA",
           "metric": {
             "per": 190,
             "unit": "גרם"
           },
-          "short": "אורז"
+          "vessel": "cup",
+          "color": "#FBF6EA"
         },
         {
           "id": "water",
           "name": "מים רותחים",
           "amount": 3,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#7FD0EE",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
         },
         {
           "id": "oil",
           "name": "שמן",
           "amount": 2,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#F4B728",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 1.5,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         },
         {
           "id": "almonds",
           "name": "שקדים פרוסים",
+          "short": "שקדים",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#E2AE6B",
           "metric": {
             "per": 90,
             "unit": "גרם"
           },
-          "short": "שקדים"
+          "vessel": "cup",
+          "color": "#E2AE6B"
         }
       ]
     }

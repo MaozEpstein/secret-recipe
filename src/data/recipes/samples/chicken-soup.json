@@ -31,57 +31,57 @@
         {
           "id": "legs",
           "name": "שוקי עוף",
+          "singular": "שוק עוף",
           "amount": 6,
           "unit": "piece",
           "vessel": "drumstick",
-          "color": "#E9A566",
-          "singular": "שוק עוף"
+          "color": "#E9A566"
         },
         {
           "id": "carrots",
           "name": "גזרים בעיגולים",
+          "singular": "גזר בעיגולים",
+          "short": "גזרים",
+          "shortSingular": "גזר",
           "amount": 4,
           "unit": "piece",
           "vessel": "carrot",
-          "color": "#FF8A2B",
-          "singular": "גזר בעיגולים",
-          "short": "גזרים",
-          "shortSingular": "גזר"
+          "color": "#FF8A2B"
         },
         {
           "id": "onion",
           "name": "בצלים קצוצים",
+          "singular": "בצל קצוץ",
+          "short": "בצלים",
+          "shortSingular": "בצל",
           "amount": 2,
           "unit": "piece",
           "vessel": "onion",
-          "color": "#E9B7D3",
-          "singular": "בצל קצוץ",
-          "short": "בצלים",
-          "shortSingular": "בצל"
+          "color": "#E9B7D3"
         },
         {
           "id": "water",
           "name": "מים",
           "amount": 10,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#7FD0EE",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 2,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         }
       ]
     },
@@ -93,45 +93,45 @@
           "name": "קמח מצה",
           "amount": 1,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#EBCB90",
           "metric": {
             "per": 120,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#EBCB90"
         },
         {
           "id": "eggs",
           "name": "ביצים",
+          "singular": "ביצה",
           "amount": 2,
           "unit": "piece",
           "vessel": "egg",
-          "color": "#FFBE86",
-          "singular": "ביצה"
+          "color": "#FFBE86"
         },
         {
           "id": "oil",
           "name": "שמן",
           "amount": 3,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#F4B728",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
         },
         {
           "id": "hot",
           "name": "מים רותחים",
           "amount": 0.5,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#7FD0EE",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
         }
       ]
     }

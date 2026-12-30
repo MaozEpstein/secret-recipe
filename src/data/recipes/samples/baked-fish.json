@@ -31,70 +31,70 @@
         {
           "id": "fish",
           "name": "דגי דניס שלמים, נקיים",
+          "singular": "דג דניס שלם, נקי",
+          "short": "דגים",
+          "shortSingular": "דג",
           "amount": 2,
           "unit": "piece",
           "vessel": "fish",
-          "color": "#F2A07A",
-          "singular": "דג דניס שלם, נקי",
-          "short": "דגים",
-          "shortSingular": "דג"
+          "color": "#F2A07A"
         },
         {
           "id": "lemon",
           "name": "לימונים פרוסים",
+          "singular": "לימון פרוס",
+          "short": "לימונים",
+          "shortSingular": "לימון",
           "amount": 2,
           "unit": "piece",
           "vessel": "lemon",
-          "color": "#FFD21F",
-          "singular": "לימון פרוס",
-          "short": "לימונים",
-          "shortSingular": "לימון"
+          "color": "#FFD21F"
         },
         {
           "id": "garlic",
           "name": "שום כתוש",
+          "short": "שום",
           "amount": 4,
           "unit": "clove",
           "vessel": "clove",
-          "color": "#F4E8CF",
-          "short": "שום"
+          "color": "#F4E8CF"
         },
         {
           "id": "oil",
           "name": "שמן זית",
           "amount": 3,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#D9B52C",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#D9B52C"
         },
         {
           "id": "dill",
           "name": "שמיר קצוץ",
+          "short": "שמיר",
           "amount": 0.25,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#6FB64F",
           "metric": {
             "per": 25,
             "unit": "גרם"
           },
-          "short": "שמיר"
+          "vessel": "cup",
+          "color": "#6FB64F"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 1,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         }
       ]
     }

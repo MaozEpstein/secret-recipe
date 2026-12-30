@@ -30,72 +30,72 @@
         {
           "id": "tahini",
           "name": "טחינה גולמית",
+          "short": "טחינה",
           "amount": 1,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#D9BE8C",
           "metric": {
             "per": 240,
             "unit": "גרם"
           },
-          "short": "טחינה"
+          "vessel": "cup",
+          "color": "#D9BE8C"
         },
         {
           "id": "parsley",
           "name": "פטרוזיליה",
           "amount": 1,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#6FB64F",
           "metric": {
             "per": 30,
             "unit": "גרם"
-          }
+          },
+          "vessel": "cup",
+          "color": "#6FB64F"
         },
         {
           "id": "water",
           "name": "מים קרים",
           "amount": 0.75,
           "unit": "cup",
-          "vessel": "cup",
-          "color": "#7FD0EE",
           "metric": {
             "per": 240,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
         },
         {
           "id": "juice",
           "name": "מיץ לימון",
           "amount": 3,
           "unit": "tbsp",
-          "vessel": "tbsp",
-          "color": "#FFE23F",
           "metric": {
             "per": 15,
             "unit": "מ״ל"
-          }
+          },
+          "vessel": "tbsp",
+          "color": "#FFE23F"
         },
         {
           "id": "garlic",
           "name": "שום כתוש",
+          "short": "שום",
           "amount": 1,
           "unit": "clove",
           "vessel": "clove",
-          "color": "#F4E8CF",
-          "short": "שום"
+          "color": "#F4E8CF"
         },
         {
           "id": "salt",
           "name": "מלח",
           "amount": 0.5,
           "unit": "tsp",
-          "vessel": "tsp",
-          "color": "#D5DEE8",
           "metric": {
             "per": 6,
             "unit": "גרם"
-          }
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
         }
       ]
     }
