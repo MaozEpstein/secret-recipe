@@ -1,0 +1,192 @@
+{
+  "id": "savta-challah",
+  "title": "חלות לשבת",
+  "category": "breads",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא",
+    "שבת"
+  ],
+  "servings": {
+    "amount": 3,
+    "one": "יחידה אחת",
+    "many": "יחידות"
+  },
+  "totalTime": "3 שעות",
+  "totalMinutes": 180,
+  "illustration": {
+    "id": "challah",
+    "alt": "חלה קלועה עם שומשום"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמות המים (לא נכתבה בחוברת), זמן האפייה ומספר החלות."
+  },
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 1000,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "yeast",
+          "name": "שמרים יבשים",
+          "short": "שמרים",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 10,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#CDA66C"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 4,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 2,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#F4B728"
+        },
+        {
+          "id": "egg",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "water",
+          "name": "מים פושרים",
+          "short": "מים",
+          "amount": 2,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        }
+      ]
+    },
+    {
+      "name": "להברשה",
+      "ingredients": [
+        {
+          "id": "wash",
+          "name": "ביצים טרופות להברשה",
+          "singular": "ביצה טרופה להברשה",
+          "short": "ביצים טרופות",
+          "shortSingular": "ביצה טרופה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "לשים",
+      "time": "10 דק׳",
+      "short": "{flour}, {yeast}, {sugar}, {oil}, {egg}, {salt} ו-{water}, לבצק אחיד.",
+      "detailed": "{flour}, {yeast}, {sugar}, {oil}, {egg}, {salt} ו-{water}. את המים מוסיפים בהדרגה, ועוצרים כשהבצק רך ולא דביק.",
+      "doneWhen": "הבצק חלק ואלסטי."
+    },
+    {
+      "id": "s2",
+      "verb": "מתפיחים",
+      "time": "שעה",
+      "short": "לפחות, מכוסה.",
+      "detailed": "לפחות שעה, מכוסה, במקום חמים.",
+      "doneWhen": "הבצק הכפיל את הנפח."
+    },
+    {
+      "id": "s3",
+      "verb": "קולעים",
+      "time": "15 דק׳",
+      "short": "חלות יפות.",
+      "detailed": "מחלקים את הבצק לכדורים, מגלגלים לחבלים וקולעים חלות יפות.",
+      "doneWhen": "החלות קלועות והקצוות סגורים."
+    },
+    {
+      "id": "s4",
+      "verb": "מברישים",
+      "time": "2 דק׳",
+      "short": "ב-{wash}.",
+      "detailed": "את החלות ב-{wash}.",
+      "doneWhen": "כל החלה מבריקה."
+    },
+    {
+      "id": "s5",
+      "verb": "מתפיחים",
+      "time": "שעה",
+      "short": "שוב.",
+      "detailed": "שוב, כשעה. מחממים בינתיים את התנור ל-180 מעלות.",
+      "doneWhen": "החלות תפוחות וקלות."
+    },
+    {
+      "id": "s6",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}, עד שמזהיב.",
+      "detailed": "ב-180 מעלות, {time}.",
+      "doneWhen": "החלות זהובות, ובדפיקה מלמטה נשמע צליל חלול."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "אופים בתבנית תנור, על נייר אפייה",
+      "time": "30 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות תנור",
+      "time": "30 דק׳",
+      "note": "אופים תבנית אחת או שתיים בכל פעם. זמן האפייה לא מוכפל."
+    }
+  ]
+}

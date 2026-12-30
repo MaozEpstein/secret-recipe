@@ -1,0 +1,346 @@
+{
+  "id": "savta-tongue",
+  "title": "לשון",
+  "category": "meat",
+  "kosher": "בשרי",
+  "tags": [
+    "של סבתא",
+    "חג"
+  ],
+  "servings": {
+    "amount": 8,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "4 שעות",
+  "totalMinutes": 240,
+  "illustration": {
+    "id": "g-tongue",
+    "alt": "פרוסות לשון ברוטב עם פטריות"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות התבלינים שברוטב והשמן לטיגון."
+  },
+  "parts": [
+    {
+      "name": "ללשון",
+      "ingredients": [
+        {
+          "id": "tongue",
+          "name": "לשון בקר שלמה",
+          "singular": "לשון בקר שלמה",
+          "amount": 1,
+          "unit": "piece",
+          "metric": {
+            "per": 1300,
+            "unit": "גרם"
+          },
+          "vessel": "pack",
+          "color": "#9C4A3C"
+        },
+        {
+          "id": "bay",
+          "name": "עלי דפנה",
+          "singular": "עלה דפנה",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "pack",
+          "vesselHolds": 4,
+          "color": "#6FB64F"
+        },
+        {
+          "id": "allspice",
+          "name": "גרגירי פלפל אנגלי",
+          "singular": "גרגיר פלפל אנגלי",
+          "amount": 10,
+          "unit": "piece",
+          "vessel": "pack",
+          "vesselHolds": 10,
+          "color": "#6B4A32"
+        },
+        {
+          "id": "onion",
+          "name": "בצלים ברבעים",
+          "singular": "בצל ברבעים",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "bpepper",
+          "name": "פלפל שחור לבישול",
+          "short": "פלפל שחור",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        },
+        {
+          "id": "bturmeric",
+          "name": "כורכום לבישול",
+          "short": "כורכום",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 3,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#F2B01E"
+        },
+        {
+          "id": "bsalt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "boil",
+          "name": "שמן לבישול",
+          "short": "שמן",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        }
+      ]
+    },
+    {
+      "name": "לרוטב",
+      "ingredients": [
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "onion2",
+          "name": "בצלים קצוצים",
+          "singular": "בצל קצוץ",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "celery",
+          "name": "עלי כרפס",
+          "singular": "עלה כרפס",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#8FCB6B"
+        },
+        {
+          "id": "gamba",
+          "name": "גמבות קצוצות",
+          "singular": "גמבה קצוצה",
+          "short": "גמבות",
+          "shortSingular": "גמבה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "pepper",
+          "color": "#E8412F"
+        },
+        {
+          "id": "tomato",
+          "name": "עגבניות מגורדות",
+          "singular": "עגבנייה מגורדת",
+          "short": "עגבניות",
+          "shortSingular": "עגבנייה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#F04A36"
+        },
+        {
+          "id": "wine",
+          "name": "יין לבן יבש",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#F0E2A0"
+        },
+        {
+          "id": "mustard",
+          "name": "חרדל",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9A520"
+        },
+        {
+          "id": "mushrooms",
+          "name": "פטריות שמפיניון חתוכות",
+          "singular": "פטריית שמפיניון חתוכה",
+          "short": "פטריות",
+          "shortSingular": "פטרייה",
+          "amount": 10,
+          "unit": "piece",
+          "vessel": "pack",
+          "vesselHolds": 5,
+          "color": "#CBB591"
+        },
+        {
+          "id": "turmeric",
+          "name": "כורכום",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 3,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#F2B01E"
+        },
+        {
+          "id": "paprika",
+          "name": "פפריקה מתוקה",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D4552A"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת מרק עוף",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 3.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#E8B04A"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מניחים",
+      "time": "15 דק׳",
+      "short": "בסיר לחץ {tongue}, {bay}, {allspice}, {onion}, {bpepper}, {bturmeric}, {bsalt} ו-{boil}. לכסות במים ולהרתיח.",
+      "detailed": "בסיר לחץ {tongue}, {bay}, {allspice}, {onion}, {bpepper}, {bturmeric}, {bsalt} ו-{boil}. לכסות במים ולהרתיח.",
+      "doneWhen": "הסיר רותח והגיע ללחץ."
+    },
+    {
+      "id": "s2",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{time} אחרי הרתיחה.",
+      "detailed": "{time} אחרי הרתיחה. בסיר רגיל צריך בערך כפול. משחררים את הלחץ לפי הוראות הסיר לפני שפותחים.",
+      "doneWhen": "מזלג נכנס ללשון בקלות."
+    },
+    {
+      "id": "s3",
+      "verb": "מקלפים",
+      "time": "40 דק׳",
+      "short": "כשהיא חמימה. לקרר לגמרי ולפרוס דק.",
+      "detailed": "את הלשון כשהיא עדיין חמימה: כשהיא קרה הקליפה נדבקת. כשהיא מתקררת לגמרי פורסים לפרוסות דקות.",
+      "doneWhen": "הפרוסות דקות ולא מתפרקות."
+    },
+    {
+      "id": "s4",
+      "verb": "מטגנים",
+      "time": "10 דק׳",
+      "short": "{onion2}, {celery}, {gamba} ו-{tomato} ב-{oil}.",
+      "detailed": "{onion2}, {celery}, {gamba} ו-{tomato} ב-{oil}, בסיר רחב.",
+      "doneWhen": "הירקות רכים."
+    },
+    {
+      "id": "s5",
+      "verb": "מוסיפים",
+      "time": "30 דק׳",
+      "short": "{wine}, {mustard}, {mushrooms}, {turmeric}, {paprika}, {pepper}, {powder} ו-{water}, ולבשל.",
+      "detailed": "{wine}, {mustard}, {mushrooms}, {turmeric}, {paprika}, {pepper}, {powder} ו-{water}, ומבשלים חצי שעה על אש נמוכה.",
+      "doneWhen": "הרוטב סמיך והאלכוהול התאדה."
+    },
+    {
+      "id": "s6",
+      "verb": "מבשלים",
+      "time": "30 דק׳",
+      "short": "את פרוסות הלשון ברוטב.",
+      "detailed": "מכניסים את פרוסות הלשון לרוטב ומבשלים עוד חצי שעה, מכוסה.",
+      "doneWhen": "הלשון רכה מאוד וספגה את הרוטב."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים בסיר לחץ",
+      "time": "שעה וחצי"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר לחץ, בכמה פעמים",
+      "time": "שעה וחצי",
+      "note": "הזמן הוא לכל סיר. לא ממלאים סיר לחץ יותר משני שלישים."
+    }
+  ]
+}

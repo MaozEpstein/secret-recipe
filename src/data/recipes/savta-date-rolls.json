@@ -1,0 +1,195 @@
+{
+  "id": "savta-date-rolls",
+  "title": "מגולגלות תמרים",
+  "category": "cakes",
+  "topic": "עוגיות",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 45,
+    "one": "עוגייה אחת",
+    "many": "עוגיות"
+  },
+  "totalTime": "שעה ו-40 דקות",
+  "totalMinutes": 100,
+  "illustration": {
+    "id": "g-date-rolls",
+    "alt": "מגולגלות במילוי תמרים ואגוזים"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות ממרח התמרים והאגוזים, ומספר העוגיות. שקית אבקת אפייה נכתבה כ-2 כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 4,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 2,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "butter",
+          "name": "חמאה",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "yolks",
+          "name": "חלמונים",
+          "singular": "חלמון",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "orange",
+          "name": "מיץ תפוזים",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#FFA62B"
+        }
+      ]
+    },
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "dates",
+          "name": "ממרח תמרים 100% טבעי",
+          "short": "ממרח תמרים",
+          "amount": 400,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#7A2E3A"
+        },
+        {
+          "id": "nuts",
+          "name": "אגוזי מלך קצוצים",
+          "short": "אגוזי מלך",
+          "amount": 1,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F2B8A0"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "לשים",
+      "time": "7 דק׳",
+      "short": "{flour}, {powder}, {butter}, {yolks}, {sugar} ו-{orange}, לבצק פריך.",
+      "detailed": "{flour}, {powder}, {butter}, {yolks}, {sugar} ו-{orange}, לבצק פריך.",
+      "doneWhen": "הבצק אחיד."
+    },
+    {
+      "id": "s2",
+      "verb": "מקררים",
+      "time": "30 דק׳",
+      "short": "את הבצק.",
+      "detailed": "את הבצק במקרר כחצי שעה.",
+      "doneWhen": "הבצק קר ויציב."
+    },
+    {
+      "id": "s3",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לרפד תבנית בנייר אפייה.",
+      "detailed": "תנור ל-180 מעלות ומרפדים תבנית בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s4",
+      "verb": "ממלאים",
+      "time": "15 דק׳",
+      "short": "3 מלבנים מרודדים ב-{dates}, ומעל {nuts}.",
+      "detailed": "מחלקים את הבצק לשלושה כדורים, מרדדים כל אחד למלבן, מורחים בנדיבות {dates} ומפזרים {nuts}.",
+      "doneWhen": "המילוי מכסה את הבצק עד קרוב לקצה."
+    },
+    {
+      "id": "s5",
+      "verb": "מגלגלים",
+      "time": "5 דק׳",
+      "short": "לרולדה, ולסמן חיתוך כל 2 ס״מ.",
+      "detailed": "כל מלבן לרולדה, ומסמנים בסכין חיתוך כל שני סנטימטר, בלי לחתוך עד הסוף.",
+      "doneWhen": "הגלילים סגורים ומסומנים."
+    },
+    {
+      "id": "s6",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}, עד שהבצק מזהיב.",
+      "detailed": "ב-180 מעלות, {time}.",
+      "doneWhen": "הבצק זהוב."
+    },
+    {
+      "id": "s7",
+      "verb": "חותכים",
+      "time": "5 דק׳",
+      "short": "עד הסוף, כשהן יוצאות מהתנור.",
+      "detailed": "את העוגיות לפי הסימון עד להפרדה מלאה, כשמסיימים לאפות.",
+      "doneWhen": "העוגיות נפרדות ושלמות."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "אופים בתבנית תנור, על נייר אפייה",
+      "time": "30 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות תנור",
+      "time": "30 דק׳",
+      "note": "אופים תבנית אחת או שתיים בכל פעם. זמן האפייה לא מוכפל."
+    }
+  ]
+}

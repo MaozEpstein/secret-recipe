@@ -1,0 +1,199 @@
+{
+  "id": "savta-vegetable-soup",
+  "title": "מרק ירקות ושמנת חמוצה",
+  "category": "soups",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "שעה ו-20 דקות",
+  "totalMinutes": 80,
+  "illustration": {
+    "id": "g-vegetable-soup",
+    "alt": "מרק ירקות עם כף שמנת חמוצה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות המים, השמן, אבקת המרק והתבלינים. בחוברת כתוב 1–2 כפות שמנת לכל צלחת, ונבחר האמצע."
+  },
+  "parts": [
+    {
+      "name": "למרק",
+      "ingredients": [
+        {
+          "id": "onion",
+          "name": "בצלים קצוצים",
+          "singular": "בצל קצוץ",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "potatoes",
+          "name": "תפוחי אדמה",
+          "singular": "תפוח אדמה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "lemon",
+          "color": "#E3BE78"
+        },
+        {
+          "id": "carrots",
+          "name": "גזרים",
+          "singular": "גזר",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "carrot",
+          "color": "#FF8A2B"
+        },
+        {
+          "id": "zucchini",
+          "name": "קישואים",
+          "singular": "קישוא",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#79BE58"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 8,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת מרק פרווה",
+          "short": "אבקת מרק",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 10,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#E8B04A"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        }
+      ]
+    },
+    {
+      "name": "להגשה",
+      "ingredients": [
+        {
+          "id": "cream",
+          "name": "שמנת חמוצה",
+          "amount": 9,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#FFFDF4"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מטגנים",
+      "time": "7 דק׳",
+      "short": "{onion} ב-{oil}.",
+      "detailed": "{onion} ב-{oil}, בסיר, על אש בינונית.",
+      "doneWhen": "הבצל רך ושקוף."
+    },
+    {
+      "id": "s2",
+      "verb": "מוסיפים",
+      "time": "5 דק׳",
+      "short": "{potatoes}, {carrots} ו-{zucchini}, {powder}, {salt} ו-{pepper}. לכסות ב-{water}.",
+      "detailed": "חותכים את הירקות לקוביות ומוסיפים {potatoes}, {carrots} ו-{zucchini}, {powder}, {salt} ו-{pepper}. מכסים ב-{water}.",
+      "doneWhen": "המים מכסים את הירקות."
+    },
+    {
+      "id": "s3",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{time}, מכוסה חלקית, על אש נמוכה.",
+      "detailed": "{time} מרגע הרתיחה, על אש נמוכה ובמכסה חלקי.",
+      "doneWhen": "כל הירקות רכים לגמרי."
+    },
+    {
+      "id": "s4",
+      "verb": "מגישים",
+      "short": "{cream}, מחולקות בין הצלחות.",
+      "detailed": "{cream}, מחולקות בין הצלחות: כף או שתיים בכל צלחת, לתוך המרק.",
+      "doneWhen": "השמנת נמסה במרק."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים בסיר בינוני",
+      "time": "שעה"
+    },
+    {
+      "upTo": 2.1,
+      "setup": "מבשלים בסיר גדול",
+      "time": "שעה"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר גדול מאוד, 8 ליטר",
+      "time": "שעה",
+      "note": "סיר מלא רותח לאט. סופרים את הזמן מרגע הרתיחה."
+    }
+  ]
+}

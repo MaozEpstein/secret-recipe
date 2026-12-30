@@ -1,0 +1,223 @@
+{
+  "id": "savta-crumb-cheesecake",
+  "title": "עוגת גבינה פירורים",
+  "category": "cakes",
+  "topic": "עוגת גבינה",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא",
+    "שבועות"
+  ],
+  "servings": {
+    "amount": 24,
+    "one": "חתיכה אחת",
+    "many": "חתיכות"
+  },
+  "totalTime": "3 שעות וחצי",
+  "totalMinutes": 210,
+  "illustration": {
+    "id": "g-crumb-cheesecake",
+    "alt": "עוגת גבינה עם פירורים מעל"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: זמן האפייה וגודל התבנית. גביע שמנת חמוצה נכתב כ-200 גרם. בחוברת אין גבינה במצרכים, רק שמנת חמוצה, וכך זה נשאר. שקית אבקת אפייה נכתבה כ-2 כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 3,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 2,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "butter",
+          "name": "חמאה",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        }
+      ]
+    },
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "fbutter",
+          "name": "חמאה רכה למילוי",
+          "short": "חמאה",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "feggs",
+          "name": "ביצים למילוי",
+          "singular": "ביצה למילוי",
+          "short": "ביצים",
+          "shortSingular": "ביצה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "vanilla",
+          "name": "תמצית וניל",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "מ״ל"
+          },
+          "vessel": "tsp",
+          "color": "#8A5A2B"
+        },
+        {
+          "id": "cream",
+          "name": "שמנת חמוצה 15%",
+          "short": "שמנת חמוצה",
+          "amount": 600,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#FFFDF4"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "לשים",
+      "time": "7 דק׳",
+      "short": "{flour}, {powder}, {eggs} ו-{butter}, לבצק נעים.",
+      "detailed": "{flour}, {powder}, {eggs} ו-{butter}, לבצק נעים.",
+      "doneWhen": "הבצק נעים ואחיד."
+    },
+    {
+      "id": "s2",
+      "verb": "מקררים",
+      "time": "30 דק׳",
+      "short": "את הבצק.",
+      "detailed": "את הבצק במקרר כחצי שעה.",
+      "doneWhen": "הבצק קר ויציב."
+    },
+    {
+      "id": "s3",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לרפד תבנית בנייר אפייה.",
+      "detailed": "תנור ל-180 מעלות ומרפדים תבנית בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s4",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "שני חלקי בצק משוטחים. 180°, {time}.",
+      "detailed": "מחלקים את הבצק לשניים, משטחים כל חלק ואופים ב-180 מעלות, {time}.",
+      "doneWhen": "שני החלקים זהובים."
+    },
+    {
+      "id": "s5",
+      "verb": "מפוררים",
+      "time": "5 דק׳",
+      "short": "אחד משני החלקים, היטב.",
+      "detailed": "אחד משני החלקים, אחרי שהתקרר, היטב לפירורים. החלק השני נשאר שלם, בתבנית.",
+      "doneWhen": "הפירורים קטנים ואחידים."
+    },
+    {
+      "id": "s6",
+      "verb": "מקציפים",
+      "time": "10 דק׳",
+      "short": "{fbutter}, {sugar} ו-{feggs}, לקרם אוורירי.",
+      "detailed": "{fbutter}, {sugar} ו-{feggs} כעשר דקות. הביצים כאן לא מבושלות, אז משתמשים בביצים טריות ושומרים בקירור.",
+      "doneWhen": "הקרם אוורירי ובהיר."
+    },
+    {
+      "id": "s7",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{vanilla} ו-{cream}, ולהקציף עוד דקה.",
+      "detailed": "{vanilla} ו-{cream} לקרם, וממשיכים להקציף כדקה.",
+      "doneWhen": "הקרם אחיד."
+    },
+    {
+      "id": "s8",
+      "verb": "מרכיבים",
+      "time": "5 דק׳",
+      "short": "הקרם על הבצק האפוי, ומעל הפירורים.",
+      "detailed": "שופכים את הקרם על הבצק האפוי, ומפזרים מעל את פירורי הבצק.",
+      "doneWhen": "הפירורים מכסים את הקרם."
+    },
+    {
+      "id": "s9",
+      "verb": "מקררים",
+      "time": "שעתיים",
+      "short": "היטב, לפחות.",
+      "detailed": "היטב במקרר, לפחות שעתיים, עד ההגשה.",
+      "doneWhen": "הקרם יציב ונחתך נקי."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "אופים שני עלים בגודל 30 על 20 ס״מ",
+      "time": "20–25 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מכינים {n} עוגות, שני עלים לכל אחת",
+      "time": "20–25 דק׳",
+      "note": "הזמן הוא לכל עלה, ואפשר לאפות שניים יחד."
+    }
+  ]
+}

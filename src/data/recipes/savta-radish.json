@@ -1,0 +1,107 @@
+{
+  "id": "savta-radish",
+  "title": "סלט צנון",
+  "category": "salads",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "10 דקות",
+  "totalMinutes": 10,
+  "illustration": {
+    "id": "g-radish",
+    "alt": "סלט צנון עם עגבנייה ובצל ירוק"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות השמן והמלח."
+  },
+  "parts": [
+    {
+      "name": "לסלט",
+      "ingredients": [
+        {
+          "id": "radish",
+          "name": "צנונים מגורדים",
+          "singular": "צנון מגורד",
+          "short": "צנונים",
+          "shortSingular": "צנון",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#D9486E"
+        },
+        {
+          "id": "tomato",
+          "name": "עגבניות גדולות בקוביות",
+          "singular": "עגבנייה גדולה בקוביות",
+          "short": "עגבניות",
+          "shortSingular": "עגבנייה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#F04A36"
+        },
+        {
+          "id": "green",
+          "name": "גבעולי בצל ירוק קצוצים",
+          "singular": "גבעול בצל ירוק קצוץ",
+          "short": "גבעולי בצל ירוק",
+          "shortSingular": "גבעול בצל ירוק",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#6FB64F"
+        },
+        {
+          "id": "oil",
+          "name": "שמן קנולה",
+          "short": "שמן",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מערבבים",
+      "time": "{time}",
+      "short": "{radish}, {tomato}, {green}, {oil} ו-{salt}, לפני ההגשה.",
+      "detailed": "{radish}, {tomato}, {green}, {oil} ו-{salt}. מערבבים רק לפני ההגשה: הצנון מגיר נוזלים אחרי שממליחים אותו.",
+      "doneWhen": "הסלט מבריק ופריך."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 4,
+      "setup": "מערבבים בקערה גדולה",
+      "time": "3 דק׳"
+    }
+  ]
+}

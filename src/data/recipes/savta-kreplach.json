@@ -1,0 +1,222 @@
+{
+  "id": "savta-kreplach",
+  "title": "קרפלאך",
+  "category": "dairy",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 24,
+    "one": "יחידה אחת",
+    "many": "יחידות"
+  },
+  "totalTime": "שעה ורבע",
+  "totalMinutes": 75,
+  "illustration": {
+    "id": "g-kreplach",
+    "alt": "קרפלאך עם שמנת חמוצה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות השמנת והסוכר להגשה, ומספר היחידות. בחוברת כתוב קוטר של 6–7 מ״מ, והכוונה לס״מ. שקית סוכר וניל כ-2½ כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 2,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 0.25,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "pinch",
+          "vessel": "tsp",
+          "vesselHolds": 4,
+          "color": "#D5DEE8"
+        }
+      ]
+    },
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "cheese",
+          "name": "גבינת טוב טעם",
+          "amount": 250,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#D8B4E2"
+        },
+        {
+          "id": "egg",
+          "name": "ביצים למילוי",
+          "singular": "ביצה למילוי",
+          "short": "ביצים",
+          "shortSingular": "ביצה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "vanilla",
+          "name": "סוכר וניל",
+          "amount": 5,
+          "unit": "tsp",
+          "metric": {
+            "per": 4,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#F3E9D2"
+        },
+        {
+          "id": "raisins",
+          "name": "צימוקים",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 150,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#7A2E3A"
+        }
+      ]
+    },
+    {
+      "name": "להגשה",
+      "ingredients": [
+        {
+          "id": "cream",
+          "name": "שמנת חמוצה",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 250,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#FFFDF4"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "לשים",
+      "time": "8 דק׳",
+      "short": "{flour}, {eggs}, {water} ו-{salt}, עד שחלק.",
+      "detailed": "{flour}, {eggs}, {water} ו-{salt}, עד שחלק.",
+      "doneWhen": "הבצק חלק ולא נדבק."
+    },
+    {
+      "id": "s2",
+      "verb": "מקררים",
+      "time": "30 דק׳",
+      "short": "את הבצק, מכוסה.",
+      "detailed": "את הבצק במקרר, עטוף בניילון נצמד, כחצי שעה. כך הוא נרגע וקל לרדד אותו.",
+      "doneWhen": "הבצק קריר ורך."
+    },
+    {
+      "id": "s3",
+      "verb": "מערבבים",
+      "time": "2 דק׳",
+      "short": "{cheese}, {egg}, {vanilla} ו-{raisins}.",
+      "detailed": "{cheese}, {egg}, {vanilla} ו-{raisins}. אפשר גם קרפלאך בשרי, במילוי של בשר טחון מטוגן, בצל ותבלינים, ואז מגישים בלי השמנת.",
+      "doneWhen": "המילוי אחיד."
+    },
+    {
+      "id": "s4",
+      "verb": "מרדדים",
+      "time": "10 דק׳",
+      "short": "לעובי 2–3 מ״מ, ולקרוץ עיגולים של 6–7 ס״מ.",
+      "detailed": "את הבצק לעובי 2–3 מ״מ, וקורצים עיגולים של 6–7 ס״מ בעזרת כוס.",
+      "doneWhen": "העיגולים דקים ואחידים."
+    },
+    {
+      "id": "s5",
+      "verb": "ממלאים",
+      "time": "12 דק׳",
+      "short": "כפית מילוי בכל עיגול, לסגור לחצי ולהדק.",
+      "detailed": "כפית מילוי בכל עיגול, וסוגרים לחצי. מהדקים היטב את הקצוות ולוחצים עליהם במזלג, כדי שלא ייפתחו במים.",
+      "doneWhen": "כל הקצוות סגורים."
+    },
+    {
+      "id": "s6",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "במים רותחים עם כפית מלח, עד שצפים ועוד 2 דקות.",
+      "detailed": "בסיר רחב עם הרבה מים רותחים וכפית מלח. כשהקרפלאך צפים, מחכים עוד שתי דקות ומוציאים.",
+      "doneWhen": "הקרפלאך צפים והבצק רך."
+    },
+    {
+      "id": "s7",
+      "verb": "מגישים",
+      "short": "חם, עם {cream} ו-{sugar}.",
+      "detailed": "חם, עם {cream} קרה ו-{sugar} מעל.",
+      "doneWhen": "השמנת קרה והקרפלאך חמים."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים בסיר רחב, בשני סבבים",
+      "time": "6 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר רחב, בכמה סבבים",
+      "time": "6 דק׳",
+      "note": "הזמן הוא לכל סבב."
+    }
+  ]
+}

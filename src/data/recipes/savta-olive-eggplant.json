@@ -1,0 +1,153 @@
+{
+  "id": "savta-olive-eggplant",
+  "title": "סלט חצילים עם זיתים",
+  "category": "salads",
+  "topic": "סלט חצילים",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "40 דקות",
+  "totalMinutes": 40,
+  "illustration": {
+    "id": "g-olive-eggplant",
+    "alt": "קוביות חציל מטוגן עם זיתים ירוקים וכוסברה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות השמן לטיגון והמלח, וזמן הטיגון. חצי קופסת זיתים וחצי זר כוסברה נכתבו בכוסות."
+  },
+  "parts": [
+    {
+      "name": "לסלט",
+      "ingredients": [
+        {
+          "id": "eggplants",
+          "name": "חצילים בקוביות",
+          "singular": "חציל בקוביות",
+          "short": "חצילים",
+          "shortSingular": "חציל",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#5B3A78"
+        },
+        {
+          "id": "fry",
+          "name": "שמן לטיגון",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#F4B728"
+        },
+        {
+          "id": "coriander",
+          "name": "כוסברה קצוצה",
+          "short": "כוסברה",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 28,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#6FB64F"
+        },
+        {
+          "id": "garlic",
+          "name": "שום קצוץ",
+          "short": "שום",
+          "amount": 3,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF"
+        },
+        {
+          "id": "lemon",
+          "name": "מיץ לימון",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#FFE23F"
+        },
+        {
+          "id": "olives",
+          "name": "זיתים ירוקים פרוסים",
+          "short": "זיתים",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 135,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#7C8A3A"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מטגנים",
+      "time": "{time}",
+      "short": "{eggplants} ב-{fry}, {time} לסבב, ולהעביר לנייר סופג.",
+      "detailed": "{eggplants} ב-{fry} חם, {time} לסבב, ומעבירים לנייר סופג. בשמן לא מספיק חם החציל סופג הרבה יותר.",
+      "doneWhen": "הקוביות חומות־זהובות ורכות."
+    },
+    {
+      "id": "s2",
+      "verb": "מערבבים",
+      "time": "3 דק׳",
+      "short": "עם {coriander}, {garlic}, {lemon}, {olives} ו-{salt}.",
+      "detailed": "את החצילים עם {coriander}, {garlic}, {lemon}, {olives} ו-{salt}. הזיתים מלוחים, אז טועמים לפני שמוסיפים עוד.",
+      "doneWhen": "הכול מצופה בלימון."
+    },
+    {
+      "id": "s3",
+      "verb": "מניחים",
+      "short": "כמה שעות לפני ההגשה.",
+      "detailed": "לסלט לעמוד במקרר כמה שעות לפני ההגשה, כדי שהטעמים יתערבבו.",
+      "doneWhen": "החציל ספג את הלימון."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מטגנים בסיר קטן ועמוק, בסבבים",
+      "time": "8 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מטגנים בסיר רחב ועמוק, בסבבים",
+      "time": "8 דק׳",
+      "note": "הזמן הוא לכל סבב. לא מצופפים, כדי שהשמן יישאר חם."
+    }
+  ]
+}

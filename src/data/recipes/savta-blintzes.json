@@ -1,0 +1,200 @@
+{
+  "id": "savta-blintzes",
+  "title": "בלינצ׳ס גבינה",
+  "category": "dairy",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא",
+    "שבועות"
+  ],
+  "servings": {
+    "amount": 10,
+    "one": "יחידה אחת",
+    "many": "יחידות"
+  },
+  "totalTime": "45 דקות",
+  "totalMinutes": 45,
+  "illustration": {
+    "id": "g-blintzes",
+    "alt": "בלינצ׳ס מגולגלים במילוי גבינה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: שלב הטיגון, שלא נכתב בחוברת, והשמן לטיגון. שתי גבינות חמד נכתבו כ-500 גרם. שקית סוכר וניל כ-2½ כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבלילה",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 1.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "pinch",
+          "vessel": "tsp",
+          "vesselHolds": 4,
+          "color": "#D5DEE8"
+        }
+      ]
+    },
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "cheese",
+          "name": "גבינת חמד",
+          "amount": 500,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#F5D27A"
+        },
+        {
+          "id": "vanilla",
+          "name": "סוכר וניל",
+          "amount": 2.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 4,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#F3E9D2"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 5,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "raisins",
+          "name": "צימוקים",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 150,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#7A2E3A"
+        }
+      ]
+    },
+    {
+      "name": "לטיגון",
+      "ingredients": [
+        {
+          "id": "fry",
+          "name": "שמן לטיגון",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "טורפים",
+      "time": "4 דק׳",
+      "short": "{flour}, {water}, {eggs}, {oil} ו-{salt}, בלי גושים.",
+      "detailed": "{flour}, {water}, {eggs}, {oil} ו-{salt}, עד בלילה חלקה ללא גושים. כדאי להניח אותה כמה דקות.",
+      "doneWhen": "הבלילה חלקה ונוזלית."
+    },
+    {
+      "id": "s2",
+      "verb": "מערבבים",
+      "time": "2 דק׳",
+      "short": "{cheese}, {vanilla}, {sugar} ו-{raisins}.",
+      "detailed": "{cheese}, {vanilla}, {sugar} ו-{raisins}, לבלילה אחידה.",
+      "doneWhen": "המילוי אחיד."
+    },
+    {
+      "id": "s3",
+      "verb": "מטגנים",
+      "time": "{time}",
+      "short": "חביתיות דקות במחבת משומנת ב-{fry}, {time} לכל אחת.",
+      "detailed": "משמנים מחבת ב-{fry}, קצת בכל פעם. יוצקים מצקת בלילה, מסובבים שתכסה את התחתית, ומטגנים {time} לכל חביתייה.",
+      "doneWhen": "השוליים מתרוממים והחביתייה זהובה בהירה."
+    },
+    {
+      "id": "s4",
+      "verb": "ממלאים",
+      "time": "10 דק׳",
+      "short": "שתי כפות מילוי בכל אחת, לסגור מהצדדים ולגלגל.",
+      "detailed": "שתי כפות מילוי בכל חביתייה, סוגרים משני הקצוות ומגלגלים.",
+      "doneWhen": "המילוי סגור מכל הצדדים."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 2.1,
+      "setup": "מטגנים במחבת, 24 ס״מ",
+      "time": "2 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מטגנים בשתי מחבתות במקביל, 24 ס״מ",
+      "time": "2 דק׳"
+    }
+  ]
+}

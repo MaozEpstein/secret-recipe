@@ -1,0 +1,137 @@
+{
+  "id": "savta-coffee-liqueur",
+  "title": "ליקר קפה",
+  "category": "drinks",
+  "topic": "ליקר",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "כוס אחת",
+    "many": "כוסות"
+  },
+  "totalTime": "שעה",
+  "totalMinutes": 60,
+  "illustration": {
+    "id": "g-coffee-liqueur",
+    "alt": "בקבוק וכוסית של ליקר קפה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: זמני ההרתחה והקירור."
+  },
+  "parts": [
+    {
+      "name": "לליקר",
+      "ingredients": [
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 3,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 2,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "coffee",
+          "name": "אבקת נס קפה",
+          "short": "נס קפה",
+          "amount": 5,
+          "unit": "tsp",
+          "metric": {
+            "per": 1.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A2614"
+        },
+        {
+          "id": "vanilla",
+          "name": "תמצית וניל",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "מ״ל"
+          },
+          "vessel": "tsp",
+          "color": "#8A5A2B"
+        },
+        {
+          "id": "alcohol",
+          "name": "כוהל 95% למאכל",
+          "short": "כוהל 95%",
+          "amount": 0.75,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#DDEBF2"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מרתיחים",
+      "time": "{time}",
+      "short": "{water}, {sugar}, {coffee} ו-{vanilla}, לבלילה אחידה.",
+      "detailed": "{water}, {sugar}, {coffee} ו-{vanilla} יחד, ומערבבים עד בלילה אחידה.",
+      "doneWhen": "הסוכר נמס לגמרי."
+    },
+    {
+      "id": "s2",
+      "verb": "מקררים",
+      "time": "40 דק׳",
+      "short": "לגמרי.",
+      "detailed": "לגמרי, לפני שמוסיפים את הכוהל.",
+      "doneWhen": "הנוזל קר למגע."
+    },
+    {
+      "id": "s3",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{alcohol}, ולערבב היטב, הרחק מאש.",
+      "detailed": "{alcohol} ומערבבים היטב. כוהל 95% דליק מאוד, אז מוסיפים אותו רק כשהאש כבויה. משתמשים רק בכוהל שמיועד למאכל.",
+      "doneWhen": "הליקר אחיד."
+    },
+    {
+      "id": "s4",
+      "verb": "מעבירים",
+      "time": "5 דק׳",
+      "short": "לבקבוקי זכוכית, לסגור היטב ולשמור במקום מוצל.",
+      "detailed": "לבקבוקי זכוכית, סוגרים היטב את הבקבוק ושומרים במקום מוצל.",
+      "doneWhen": "הבקבוקים סגורים."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר בינוני",
+      "time": "7 דק׳"
+    }
+  ]
+}

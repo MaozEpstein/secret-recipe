@@ -1,0 +1,304 @@
+{
+  "id": "savta-stuffed-cabbage",
+  "title": "כרוב ממולא",
+  "category": "meat",
+  "kosher": "בשרי",
+  "tags": [
+    "של סבתא",
+    "שבת",
+    "חג"
+  ],
+  "servings": {
+    "amount": 20,
+    "one": "יחידה אחת",
+    "many": "יחידות"
+  },
+  "totalTime": "שעתיים ו-40 דקות",
+  "totalMinutes": 160,
+  "illustration": {
+    "id": "g-stuffed-cabbage",
+    "alt": "כרוב ממולא ברוטב אדום"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות המלח שברוטב, הפלפל והמים שברביכה. פרוסות הלחם: 4–5 במקור."
+  },
+  "parts": [
+    {
+      "name": "לכרוב",
+      "ingredients": [
+        {
+          "id": "cabbage",
+          "name": "כרוב שלם",
+          "singular": "כרוב שלם",
+          "amount": 1,
+          "unit": "piece",
+          "metric": {
+            "per": 1200,
+            "unit": "גרם"
+          },
+          "vessel": "pack",
+          "color": "#A9D68A"
+        }
+      ]
+    },
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "meat",
+          "name": "בשר טחון",
+          "amount": 500,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#E5574A"
+        },
+        {
+          "id": "onion",
+          "name": "בצלים קצוצים דק, מטוגנים",
+          "singular": "בצל קצוץ דק, מטוגן",
+          "short": "בצלים מטוגנים",
+          "shortSingular": "בצל מטוגן",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "tomato",
+          "name": "עגבניות קצוצות דק",
+          "singular": "עגבנייה קצוצה דק",
+          "short": "עגבניות",
+          "shortSingular": "עגבנייה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#F04A36"
+        },
+        {
+          "id": "rice",
+          "name": "אורז שטוף",
+          "short": "אורז",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 190,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#FBF6EA"
+        },
+        {
+          "id": "bread",
+          "name": "פרוסות לחם רטובות ומפוררות",
+          "singular": "פרוסת לחם רטובה ומפוררת",
+          "short": "פרוסות לחם",
+          "shortSingular": "פרוסת לחם",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "pack",
+          "color": "#D99A4E"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        }
+      ]
+    },
+    {
+      "name": "לרוטב",
+      "ingredients": [
+        {
+          "id": "paste",
+          "name": "רסק עגבניות",
+          "amount": 100,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#C22A1E"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 3,
+          "unit": "tsp",
+          "metric": {
+            "per": 4,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "ssalt",
+          "name": "מלח לרוטב",
+          "short": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "spepper",
+          "name": "פלפל שחור לרוטב",
+          "short": "פלפל שחור",
+          "amount": 0.25,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        }
+      ]
+    },
+    {
+      "name": "לרביכה",
+      "ingredients": [
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 4,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 9,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מבשלים",
+      "time": "20 דק׳",
+      "short": "{cabbage} במים רותחים, אחרי שמורידים את החלק הקשה.",
+      "detailed": "מורידים את החלק הקשה ומכניסים {cabbage} לסיר עם מים רותחים, כ-20 דקות.",
+      "doneWhen": "העלים נפרדים בקלות ורכים."
+    },
+    {
+      "id": "s2",
+      "verb": "מערבבים",
+      "time": "5 דק׳",
+      "short": "{meat}, {onion}, {tomato}, {rice}, {bread}, {eggs}, {salt} ו-{pepper}.",
+      "detailed": "{meat}, {onion}, {tomato}, {rice}, {bread}, {eggs}, {salt} ו-{pepper}.",
+      "doneWhen": "המילוי אחיד."
+    },
+    {
+      "id": "s3",
+      "verb": "מקררים",
+      "time": "30 דק׳",
+      "short": "את המילוי.",
+      "detailed": "את המילוי במקרר כחצי שעה. בינתיים מפרידים את העלים.",
+      "doneWhen": "המילוי קר ויציב."
+    },
+    {
+      "id": "s4",
+      "verb": "ממלאים",
+      "time": "20 דק׳",
+      "short": "כל עלה, ולסדר בצפיפות בסיר מרופד בשאריות הכרוב.",
+      "detailed": "מרפדים את הסיר בשאריות הכרוב. ממלאים כל עלה בבשר, מגלגלים ומסדרים בסיר בצפיפות, כשהקצה למטה.",
+      "doneWhen": "כל הגלילים צפופים ולא נפתחים."
+    },
+    {
+      "id": "s5",
+      "verb": "שופכים",
+      "time": "3 דק׳",
+      "short": "{paste}, {sugar}, {ssalt} ו-{spepper} מעורבבים, ולהוסיף מים עד לכיסוי.",
+      "detailed": "מערבבים {paste}, {sugar}, {ssalt} ו-{spepper} ושופכים על הכרוב. מוסיפים מים רק עד שהם מכסים אותו.",
+      "doneWhen": "הנוזל בגובה הכרוב."
+    },
+    {
+      "id": "s6",
+      "verb": "מכינים",
+      "time": "5 דק׳",
+      "short": "רביכה: {oil} חם, {flour} ו-{water}, ומים מהסיר. לשפוך מעל.",
+      "detailed": "רביכה: כשהשמן ({oil}) רותח מוסיפים {flour} ומערבבים עד פירורים. מוסיפים {water} עד דייסה, ואז מים מהסיר של הכרוב עד שהתערובת אחידה. שופכים על הכרוב.",
+      "doneWhen": "הרביכה חלקה, בלי גושים."
+    },
+    {
+      "id": "s7",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{time}, מכוסה, על אש נמוכה.",
+      "detailed": "{time}, מכוסה, על אש נמוכה.",
+      "doneWhen": "הכרוב רך מאוד, האורז מבושל והבשר אפור עד המרכז, בלי ורוד."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים בסיר רחב, 28 ס״מ",
+      "time": "שעה"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר גדול מאוד, או בשני סירים",
+      "time": "שעה וחצי",
+      "note": "בסיר עם יותר משתי שכבות צריך יותר זמן."
+    }
+  ]
+}

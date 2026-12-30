@@ -1,0 +1,321 @@
+{
+  "id": "savta-coffee-layer-cake",
+  "title": "עוגת שכבות קפה",
+  "category": "cakes",
+  "topic": "עוגת שכבות",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 24,
+    "one": "חתיכה אחת",
+    "many": "חתיכות"
+  },
+  "totalTime": "שעתיים",
+  "totalMinutes": 120,
+  "illustration": {
+    "id": "g-coffee-layer-cake",
+    "alt": "עוגת שכבות עם קרם וקרם קפה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: זמן האפייה של העלים וכמות אבקת הסוכר לפיזור. שקית אבקת אפייה נכתבה כ-2 כפיות, ושקית סוכר וניל כ-2½ כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 3,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 2,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "butter",
+          "name": "חמאה",
+          "amount": 100,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "orange",
+          "name": "מיץ תפוזים",
+          "amount": 0.3333333333333333,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#FFA62B"
+        }
+      ]
+    },
+    {
+      "name": "לקרם",
+      "ingredients": [
+        {
+          "id": "cflour",
+          "name": "קמח לקרם",
+          "short": "קמח",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "ceggs",
+          "name": "ביצים לקרם",
+          "singular": "ביצה לקרם",
+          "short": "ביצים",
+          "shortSingular": "ביצה",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 0.25,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "csugar",
+          "name": "סוכר לקרם",
+          "short": "סוכר",
+          "amount": 1.25,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "cwater",
+          "name": "מים להמשך הקרם",
+          "short": "מים",
+          "amount": 1.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "cbutter",
+          "name": "חמאה לקרם",
+          "short": "חמאה",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "vanilla",
+          "name": "סוכר וניל",
+          "amount": 7.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 4,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#F3E9D2"
+        }
+      ]
+    },
+    {
+      "name": "לשכבה הכהה",
+      "ingredients": [
+        {
+          "id": "cocoa",
+          "name": "אבקת קקאו",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#6B3E22"
+        },
+        {
+          "id": "coffee",
+          "name": "אבקת נס קפה",
+          "short": "נס קפה",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#4A2614"
+        }
+      ]
+    },
+    {
+      "name": "מעל",
+      "ingredients": [
+        {
+          "id": "icing",
+          "name": "אבקת סוכר",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#EAD7F0"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "לשים",
+      "time": "8 דק׳",
+      "short": "{flour}, {powder}, {eggs}, {sugar}, {butter} ו-{orange}. לקרר.",
+      "detailed": "{flour}, {powder}, {eggs}, {sugar}, {butter} ו-{orange}, לבצק אחיד. מקררים כדי שיהיה נוח לרדד.",
+      "doneWhen": "הבצק אחיד וקר."
+    },
+    {
+      "id": "s2",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לרפד תבנית בנייר אפייה.",
+      "detailed": "תנור ל-180 מעלות ומרפדים תבנית בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s3",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "3 עלים מרודדים, כל אחד בנפרד. 180°, {time}.",
+      "detailed": "מחלקים את הבצק לשלושה כדורים, מרדדים כל אחד למלבן באותו גודל, ואופים כל עלה בנפרד ב-180 מעלות, {time}.",
+      "doneWhen": "העלים זהובים."
+    },
+    {
+      "id": "s4",
+      "verb": "מבשלים",
+      "time": "7 דק׳",
+      "short": "{cflour}, {ceggs} ו-{water} על אש נמוכה, ולערבב כל הזמן.",
+      "detailed": "{cflour}, {ceggs} ו-{water} בסיר על אש נמוכה, ומערבבים כל הזמן.",
+      "doneWhen": "הבלילה חלקה וסמיכה כמו דייסה."
+    },
+    {
+      "id": "s5",
+      "verb": "מוסיפים",
+      "time": "6 דק׳",
+      "short": "{csugar} ו-{cwater}, תוך כדי ערבוב.",
+      "detailed": "{csugar} ו-{cwater} לסיר, לאט, תוך כדי ערבוב, ומבשלים עד שהקרם שוב סמיך.",
+      "doneWhen": "הקרם אחיד, סמיך, ואין לו טעם של קמח."
+    },
+    {
+      "id": "s6",
+      "verb": "מערבבים",
+      "time": "3 דק׳",
+      "short": "פנימה {cbutter} ו-{vanilla}, ולכבות.",
+      "detailed": "פנימה {cbutter} ו-{vanilla}, היטב, ומכבים את האש.",
+      "doneWhen": "החמאה נטמעה כולה."
+    },
+    {
+      "id": "s7",
+      "verb": "מורחים",
+      "time": "5 דק׳",
+      "short": "חצי מהקרם החם על העלה הראשון, ולכסות בעלה השני.",
+      "detailed": "חצי מהקרם, כשהוא חם, על העלה הראשון, ומניחים מעל את העלה השני.",
+      "doneWhen": "הקרם מגיע עד הקצוות."
+    },
+    {
+      "id": "s8",
+      "verb": "מערבבים",
+      "time": "5 דק׳",
+      "short": "{cocoa} ו-{coffee} בחצי השני, למרוח ולכסות בעלה השלישי.",
+      "detailed": "{cocoa} ו-{coffee} לתוך החצי השני של הקרם, מורחים על העלה השני ומניחים מעל את העלה השלישי.",
+      "doneWhen": "השכבה הכהה אחידה בצבע."
+    },
+    {
+      "id": "s9",
+      "verb": "מפזרים",
+      "short": "{icing} מעל, ולקרר לפני ההגשה.",
+      "detailed": "{icing} על העלה השלישי, ומקררים לפני ההגשה, כדי שהעלים יתרככו והקרם יתייצב.",
+      "doneWhen": "העוגה קרה ונחתכת נקי."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "אופים 3 עלים בגודל 30 על 20 ס״מ",
+      "time": "15 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מכינים {n} עוגות, 3 עלים לכל אחת",
+      "time": "15 דק׳",
+      "note": "הזמן הוא לכל עלה, ואפשר לאפות שניים יחד."
+    }
+  ]
+}

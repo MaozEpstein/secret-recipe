@@ -1,0 +1,169 @@
+{
+  "id": "savta-mamaliga",
+  "title": "ממליגה",
+  "category": "dairy",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "25 דקות",
+  "totalMinutes": 25,
+  "illustration": {
+    "id": "g-mamaliga",
+    "alt": "ממליגה צהובה עם גבינה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמות הגבינות."
+  },
+  "parts": [
+    {
+      "name": "לדייסה",
+      "ingredients": [
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 2,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "milk",
+          "name": "חלב",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "butter",
+          "name": "חמאה",
+          "amount": 100,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "corn",
+          "name": "קמח תירס",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 150,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F7D04A"
+        }
+      ]
+    },
+    {
+      "name": "לשכבות",
+      "ingredients": [
+        {
+          "id": "yellow",
+          "name": "גבינה צהובה מגורדת",
+          "short": "גבינה צהובה",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 100,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#FFC93C"
+        },
+        {
+          "id": "salty",
+          "name": "גבינה מלוחה מפוררת",
+          "short": "גבינה מלוחה",
+          "amount": 150,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFFDF4"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מרתיחים",
+      "time": "5 דק׳",
+      "short": "{water}, {milk}, {butter} ו-{salt} בסיר.",
+      "detailed": "{water}, {milk}, {butter} ו-{salt} בסיר. מערבבים עד שהחמאה נמסה, ולא מתרחקים: חלב גולש מהר.",
+      "doneWhen": "הנוזל רותח והחמאה נמסה."
+    },
+    {
+      "id": "s2",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{corn} לאט, על אש נמוכה, תוך כדי ערבוב.",
+      "detailed": "מנמיכים את האש ומוסיפים {corn} בזרם דק, תוך כדי ערבוב במטרפה. כשמוסיפים הכול בבת אחת נוצרים גושים.",
+      "doneWhen": "הדייסה חלקה, בלי גושים."
+    },
+    {
+      "id": "s3",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "על אש קטנה, {time}, ולערבב.",
+      "detailed": "על אש קטנה, {time}, ומערבבים כל הזמן כדי שלא יידבק לתחתית.",
+      "doneWhen": "הדייסה סמיכה, מתגבשת ונפרדת מדפנות הסיר."
+    },
+    {
+      "id": "s4",
+      "verb": "מסדרים",
+      "time": "3 דק׳",
+      "short": "שכבת דייסה, ומעל {yellow} ו-{salty}. לחזור פעם נוספת.",
+      "detailed": "חצי מהדייסה בכלי הגשה, ומעליה חצי מהגבינות. חוזרים שוב עם כל השאר, כך שבסך הכול נכנסות {yellow} ו-{salty}.",
+      "doneWhen": "הגבינה מתחילה להימס. מגישים מיד."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים בסיר בינוני",
+      "time": "10 דק׳"
+    },
+    {
+      "upTo": 2.1,
+      "setup": "מבשלים בסיר גדול",
+      "time": "10 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר גדול מאוד, 8 ליטר",
+      "time": "10 דק׳",
+      "note": "סיר מלא רותח לאט. סופרים את הזמן מרגע הרתיחה."
+    }
+  ]
+}

@@ -1,0 +1,173 @@
+{
+  "id": "savta-spleen",
+  "title": "תבשיל טחול",
+  "category": "meat",
+  "kosher": "בשרי",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "שעה ו-5 דקות",
+  "totalMinutes": 65,
+  "illustration": {
+    "id": "g-spleen",
+    "alt": "תבשיל עם הרבה בצל מטוגן"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: משקל הטחול (במקור \"גוש\"), השמן והמלח."
+  },
+  "parts": [
+    {
+      "name": "לתבשיל",
+      "ingredients": [
+        {
+          "id": "spleen",
+          "name": "טחול",
+          "amount": 500,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#9C4A3C"
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "onions",
+          "name": "בצלים קצוצים",
+          "singular": "בצל קצוץ",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 5,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "short": "שום",
+          "amount": 2,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF"
+        },
+        {
+          "id": "paprika",
+          "name": "פפריקה",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D4552A"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מרתיחים",
+      "time": "5 דק׳",
+      "short": "{spleen} במים, ולשפוך את המים.",
+      "detailed": "{spleen} במים כחמש דקות, ושופכים את המים.",
+      "doneWhen": "הטחול שינה צבע ונעשה יציב."
+    },
+    {
+      "id": "s2",
+      "verb": "חותכים",
+      "time": "10 דק׳",
+      "short": "לקוביות, אחרי ששוטפים ומקררים.",
+      "detailed": "שוטפים את הטחול, מקררים וחותכים לקוביות.",
+      "doneWhen": "הקוביות אחידות."
+    },
+    {
+      "id": "s3",
+      "verb": "מטגנים",
+      "time": "12 דק׳",
+      "short": "{onions} ב-{oil}, עד הזהבה.",
+      "detailed": "{onions} ב-{oil}, על אש בינונית, ומערבבים מדי פעם.",
+      "doneWhen": "הבצל זהוב."
+    },
+    {
+      "id": "s4",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "עם הטחול, {garlic}, {paprika}, {pepper}, {salt} ו-{water}, {time}.",
+      "detailed": "מוסיפים את הטחול, {garlic}, {paprika}, {pepper}, {salt} ו-{water}, ומבשלים {time}, מכוסה, על אש נמוכה.",
+      "doneWhen": "הטחול רך ומבושל עד המרכז, והרוטב סמיך."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים בסיר בינוני",
+      "time": "30 דק׳"
+    },
+    {
+      "upTo": 2.1,
+      "setup": "מבשלים בסיר גדול",
+      "time": "30 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר גדול מאוד, 8 ליטר",
+      "time": "40 דק׳",
+      "note": "סיר מלא רותח לאט. סופרים את הזמן מרגע הרתיחה."
+    }
+  ]
+}

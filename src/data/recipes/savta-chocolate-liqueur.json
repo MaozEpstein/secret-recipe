@@ -1,0 +1,172 @@
+{
+  "id": "savta-chocolate-liqueur",
+  "title": "ליקר שוקולד",
+  "category": "drinks",
+  "topic": "ליקר",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "כוס אחת",
+    "many": "כוסות"
+  },
+  "totalTime": "שעה",
+  "totalMinutes": 60,
+  "illustration": {
+    "id": "g-chocolate-liqueur",
+    "alt": "בקבוק וכוסית של ליקר שוקולד"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: הקירור לפני הביצים, והשמירה במקרר."
+  },
+  "parts": [
+    {
+      "name": "לליקר",
+      "ingredients": [
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 1.5,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "chocolate",
+          "name": "שוקולד מריר",
+          "amount": 100,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#5B3218"
+        },
+        {
+          "id": "cocoa",
+          "name": "אבקת קקאו",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#6B3E22"
+        },
+        {
+          "id": "coffee",
+          "name": "אבקת נס קפה",
+          "short": "נס קפה",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#4A2614"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 1.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "yolks",
+          "name": "חלמונים",
+          "singular": "חלמון",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        },
+        {
+          "id": "whites",
+          "name": "חלבונים",
+          "singular": "חלבון",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FBF3DF"
+        },
+        {
+          "id": "alcohol",
+          "name": "כוהל 95% למאכל",
+          "short": "כוהל 95%",
+          "amount": 0.75,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#DDEBF2"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מרתיחים",
+      "time": "{time}",
+      "short": "{sugar}, {chocolate}, {cocoa}, {coffee} ו-{water}, לבלילה אחידה.",
+      "detailed": "{sugar}, {chocolate}, {cocoa}, {coffee} ו-{water} יחד, ומערבבים עד בלילה אחידה.",
+      "doneWhen": "הבלילה חלקה."
+    },
+    {
+      "id": "s2",
+      "verb": "מקררים",
+      "time": "30 דק׳",
+      "short": "לגמרי.",
+      "detailed": "לגמרי, כדי שהביצים לא יתבשלו.",
+      "doneWhen": "הבלילה קרה למגע."
+    },
+    {
+      "id": "s3",
+      "verb": "מוסיפים",
+      "time": "6 דק׳",
+      "short": "{yolks} טרופים, ואז {whites} מוקצפים.",
+      "detailed": "טורפים היטב {yolks} ומוסיפים לבלילה. מקציפים {whites} ומוסיפים גם אותם.",
+      "doneWhen": "הליקר אחיד."
+    },
+    {
+      "id": "s4",
+      "verb": "מערבבים",
+      "time": "2 דק׳",
+      "short": "פנימה {alcohol}, היטב, הרחק מאש.",
+      "detailed": "פנימה {alcohol}, היטב. כוהל 95% דליק מאוד, אז מוסיפים אותו רק כשהאש כבויה. משתמשים רק בכוהל שמיועד למאכל.",
+      "doneWhen": "הליקר אחיד."
+    },
+    {
+      "id": "s5",
+      "verb": "מעבירים",
+      "time": "5 דק׳",
+      "short": "לבקבוקי זכוכית, לסגור היטב ולשמור במקרר.",
+      "detailed": "לבקבוקי זכוכית, וסוגרים היטב. בחוברת כתוב לשמור במקום מוצל. יש בו ביצים לא מבושלות, ולכן עדיף במקרר. מנערים לפני שמוזגים.",
+      "doneWhen": "הבקבוקים סגורים."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר קטן",
+      "time": "7 דק׳"
+    }
+  ]
+}

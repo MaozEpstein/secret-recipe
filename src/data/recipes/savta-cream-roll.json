@@ -1,0 +1,234 @@
+{
+  "id": "savta-cream-roll",
+  "title": "עוגת רולדה במילוי שמנת",
+  "category": "cakes",
+  "topic": "עוגת רולדה",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 12,
+    "one": "פרוסה אחת",
+    "many": "פרוסות"
+  },
+  "totalTime": "שעה ורבע",
+  "totalMinutes": 75,
+  "illustration": {
+    "id": "g-cream-roll",
+    "alt": "רולדה במילוי קצפת"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: גודל מיכל השמנת (250 מ״ל). שקית אבקת סוכר נכתבה כשלושת רבעי כוס. בחוברת יש לרולדה שני מילויים, והשני כתוב כמתכון נפרד. שקית אבקת אפייה נכתבה כ-2 כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "whites",
+          "name": "חלבונים",
+          "singular": "חלבון",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FBF3DF"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "yolks",
+          "name": "חלמונים",
+          "singular": "חלמון",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        },
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 0.75,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "icing",
+          "name": "אבקת סוכר",
+          "amount": 0.75,
+          "unit": "cup",
+          "metric": {
+            "per": 120,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#EAD7F0"
+        }
+      ]
+    },
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "cream",
+          "name": "שמנת מתוקה לקצפת, 38%",
+          "short": "שמנת מתוקה",
+          "amount": 250,
+          "unit": "ml",
+          "vessel": "cup",
+          "vesselHolds": 240,
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "milk",
+          "name": "חלב",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "pudding",
+          "name": "אינסטנט פודינג וניל",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 10,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#F7DFA0"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לרפד תבנית גדולה בנייר אפייה.",
+      "detailed": "תנור ל-180 מעלות ומרפדים תבנית גדולה בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s2",
+      "verb": "מקציפים",
+      "time": "7 דק׳",
+      "short": "{whites} עם {sugar}, ולהנמיך מהירות.",
+      "detailed": "{whites} עם {sugar}, היטב, ומנמיכים את המהירות.",
+      "doneWhen": "הקצף יציב ומבריק."
+    },
+    {
+      "id": "s3",
+      "verb": "מוסיפים",
+      "time": "4 דק׳",
+      "short": "{water}, {oil}, {powder}, {yolks} ו-{flour}, בהדרגה.",
+      "detailed": "{water}, {oil}, {powder}, {yolks} ו-{flour} להקצפה, בהדרגה, אחד אחרי השני.",
+      "doneWhen": "הבלילה אחידה ואוורירית."
+    },
+    {
+      "id": "s4",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "למרוח על תבנית גדולה. 180°, {time}.",
+      "detailed": "מורחים את הבלילה על תבנית גדולה ואופים ב-180 מעלות, {time}. שומרים שלא תתייבש: עוגה יבשה נשברת בגלגול.",
+      "doneWhen": "העוגה זהובה בהירה וקפיצית."
+    },
+    {
+      "id": "s5",
+      "verb": "מגלגלים",
+      "time": "3 דק׳",
+      "short": "מיד כשהיא חמה, עם {icing} ועם נייר האפייה. לקרר.",
+      "detailed": "מפזרים על העוגה {icing} ומגלגלים מיד כשהיא חמה, יחד עם נייר האפייה. מקררים על השיש.",
+      "doneWhen": "הרולדה מגולגלת והתקררה לגמרי."
+    },
+    {
+      "id": "s6",
+      "verb": "מקציפים",
+      "time": "5 דק׳",
+      "short": "{cream}, {milk} ו-{pudding}, לקצפת יציבה.",
+      "detailed": "{cream}, {milk} ו-{pudding}, לקצפת יציבה.",
+      "doneWhen": "הקצפת עומדת."
+    },
+    {
+      "id": "s7",
+      "verb": "ממלאים",
+      "time": "5 דק׳",
+      "short": "לפתוח בעדינות, למרוח בנדיבות ולגלגל שוב.",
+      "detailed": "פותחים את הרולדה בעדינות, מורחים את המילוי בנדיבות ומגלגלים שוב, הפעם בלי הנייר.",
+      "doneWhen": "הרולדה סגורה והמילוי לא בורח."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "אופים בתבנית תנור גדולה",
+      "time": "15–18 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות תנור",
+      "time": "15–18 דק׳",
+      "note": "כל תבנית היא רולדה אחת. זמן האפייה לא מוכפל."
+    }
+  ]
+}

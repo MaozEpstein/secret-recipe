@@ -1,9 +1,13 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const field = (page: Page) => page.getByRole('textbox', { name: 'חיפוש מתכון' });
 const card = (page: Page, name: RegExp) => page.locator('.card-tab', { hasText: name });
 const chip = (page: Page, name: string) => page.locator('.chips').getByRole('button', { name, exact: true });
 const value = (page: Page) => page.locator('.step-value bdi');
+
+/** How many soups the app is built with. */
+const SOUPS = readdirSync('src/data/recipes', { recursive: true }).filter(f => String(f).endsWith('.json')).map(f => JSON.parse(readFileSync(`src/data/recipes/${f}`, 'utf8'))).filter(r => r.category === 'soups').length;
 
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -14,7 +18,7 @@ test.describe('phone', () => {
     await expect(page.locator('.dish')).toHaveCount(0);
     await card(page, /מרקים/).click();
     await expect(card(page, /מרקים/)).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('.dish')).toHaveCount(2);
+    await expect(page.locator('.dish')).toHaveCount(SOUPS);
     await card(page, /בשר ועוף/).click();
     await expect(page.locator('.card-open')).toHaveCount(1);
     await expect(page.locator('.topic')).toHaveText('חזה עוף');

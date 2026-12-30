@@ -39,6 +39,13 @@ describe('a sentence', () => {
     for (const id of ids('סלט בלי בצל')) expect(id).not.toBe('chopped-salad');
     expect(ids('בלי')).toHaveLength(book.length);
   });
+  it('does not take the name of a category for what is in the dish', () => {
+    const all = (text: string) => search(recipes, { ...NO_FILTER, text }).flatMap(h => h.versions.map(v => v.id));
+    expect(all('עוף')).toEqual(expect.arrayContaining(['lemon-chicken', 'savta-jerusalem-mix']));
+    for (const id of ['savta-liver-goulash', 'savta-spleen', 'savta-beef-goulash']) { expect(all('עוף')).not.toContain(id); expect(all('בשר')).toContain(id); }
+    expect(all('אורז')).toContain('savta-stuffed-cabbage');
+    expect(all('אורז')).not.toContain('savta-potato-kugel');
+  });
   it('says what it understood', () => expect(summary({ ...NO_FILTER, text: 'עוף בלי ביצים עד 40 דקות', kosher: 'בשרי' }).map(s => s.label)).toEqual(['עד 40 דקות', 'בלי ביצים', 'בשרי']));
 });
 

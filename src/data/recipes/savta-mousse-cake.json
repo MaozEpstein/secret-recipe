@@ -1,0 +1,185 @@
+{
+  "id": "savta-mousse-cake",
+  "title": "עוגת מוס שוקולד פרווה",
+  "category": "cakes",
+  "topic": "עוגת שוקולד",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא",
+    "אירוח",
+    "בלי אפייה"
+  ],
+  "servings": {
+    "amount": 12,
+    "one": "חתיכה אחת",
+    "many": "חתיכות"
+  },
+  "totalTime": "4 שעות וחצי",
+  "totalMinutes": 270,
+  "illustration": {
+    "id": "g-mousse-cake",
+    "alt": "עוגת מוס שוקולד על ביסקוויטים"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות הביסקוויטים והיין, זמן ההקפאה, והמסת השוקולד (ליד המצרכים בחוברת לא נכתבה הוראה)."
+  },
+  "parts": [
+    {
+      "name": "לבסיס",
+      "ingredients": [
+        {
+          "id": "biscuits",
+          "name": "ביסקוויטים פטיבר",
+          "short": "ביסקוויטים",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#E3B56B"
+        },
+        {
+          "id": "wine",
+          "name": "יין מתוק",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#F0E2A0"
+        }
+      ]
+    },
+    {
+      "name": "למילוי השוקולד",
+      "ingredients": [
+        {
+          "id": "chocolate",
+          "name": "שוקולד מריר",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#5B3218"
+        },
+        {
+          "id": "marg",
+          "name": "מרגרינה או נטורינה",
+          "short": "מרגרינה",
+          "amount": 120,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "yolks",
+          "name": "חלמונים",
+          "singular": "חלמון",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        },
+        {
+          "id": "vanilla",
+          "name": "תמצית וניל",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "מ״ל"
+          },
+          "vessel": "tsp",
+          "color": "#8A5A2B"
+        },
+        {
+          "id": "rum",
+          "name": "רום",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "מ״ל"
+          },
+          "vessel": "tsp",
+          "color": "#B5652B"
+        },
+        {
+          "id": "whites",
+          "name": "חלבונים",
+          "singular": "חלבון",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FBF3DF"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "ממיסים",
+      "time": "5 דק׳",
+      "short": "{chocolate} ו-{marg}, ולקרר מעט.",
+      "detailed": "{chocolate} ו-{marg} על אש נמוכה, ומערבבים. מקררים מעט, כדי שהחלמונים לא יתבשלו.",
+      "doneWhen": "הבלילה חלקה וחמימה."
+    },
+    {
+      "id": "s2",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{yolks}, {vanilla} ו-{rum}, ולערבב היטב.",
+      "detailed": "{yolks}, {vanilla} ו-{rum} לתערובת השוקולד ומערבבים היטב. הרום הוא חובה, כך כתוב בחוברת עם שלושה סימני קריאה.",
+      "doneWhen": "התערובת מבריקה וסמיכה."
+    },
+    {
+      "id": "s3",
+      "verb": "מקציפים",
+      "time": "6 דק׳",
+      "short": "{whites} לקצף חזק, ולהוסיף לשוקולד.",
+      "detailed": "{whites} לקצף חזק, ומוסיפים לשוקולד בתנועות קיפול. הביצים כאן לא מבושלות, אז משתמשים בביצים טריות ושומרים בקירור.",
+      "doneWhen": "אין פסים לבנים."
+    },
+    {
+      "id": "s4",
+      "verb": "מסדרים",
+      "time": "7 דק׳",
+      "short": "שכבת {biscuits} טבולים ב-{wine}.",
+      "detailed": "טובלים {biscuits} ב-{wine} ומסדרים שכבה בתבנית.",
+      "doneWhen": "כל התחתית מכוסה."
+    },
+    {
+      "id": "s5",
+      "verb": "מקפיאים",
+      "time": "{time}",
+      "short": "אחרי ששופכים את השוקולד על הביסקוויטים.",
+      "detailed": "שופכים את בלילת השוקולד על שכבת הביסקוויטים ומקפיאים לפחות {time}.",
+      "doneWhen": "המוס יציב לגמרי."
+    },
+    {
+      "id": "s6",
+      "verb": "מגישים",
+      "short": "מיד כשיוצא מהמקפיא.",
+      "detailed": "מיד כשיוצא מהמקפיא.",
+      "doneWhen": "המוס קר ונחתך נקי."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מרכיבים בתבנית, 24 ס״מ",
+      "time": "4 שעות"
+    },
+    {
+      "upTo": 4,
+      "setup": "מרכיבים ב-{n} כלים כאלה",
+      "time": "4 שעות",
+      "note": "מחלקים ל-{n} כלים, כדי שהשכבות יישארו באותו גובה."
+    }
+  ]
+}

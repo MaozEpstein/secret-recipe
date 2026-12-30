@@ -1,0 +1,260 @@
+{
+  "id": "savta-birthday-cake",
+  "title": "עוגת יום הולדת",
+  "category": "cakes",
+  "topic": "עוגת שוקולד",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא",
+    "יום הולדת"
+  ],
+  "servings": {
+    "amount": 20,
+    "one": "חתיכה אחת",
+    "many": "חתיכות"
+  },
+  "totalTime": "שעה ורבע",
+  "totalMinutes": 75,
+  "illustration": {
+    "id": "g-birthday-cake",
+    "alt": "עוגת שוקולד עם נרות וסוכריות"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: שלב הציפוי עצמו, שלא נכתב בסוף המתכון. שקית אבקת אפייה נכתבה כ-2 כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבלילה",
+      "ingredients": [
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "coffee",
+          "name": "אבקת נס קפה",
+          "short": "נס קפה",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#4A2614"
+        },
+        {
+          "id": "chocolate",
+          "name": "שוקולד מריר",
+          "amount": 100,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#5B3218"
+        },
+        {
+          "id": "cocoa",
+          "name": "אבקת קקאו",
+          "amount": 4,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#6B3E22"
+        },
+        {
+          "id": "butter",
+          "name": "חמאה",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "yolks",
+          "name": "חלמונים",
+          "singular": "חלמון",
+          "amount": 5,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        },
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 1.25,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 2,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        }
+      ]
+    },
+    {
+      "name": "לקצף",
+      "ingredients": [
+        {
+          "id": "whites",
+          "name": "חלבונים",
+          "singular": "חלבון",
+          "amount": 5,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FBF3DF"
+        },
+        {
+          "id": "wsugar",
+          "name": "סוכר לקצף",
+          "short": "סוכר",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לרפד תבנית בנייר אפייה.",
+      "detailed": "תנור ל-180 מעלות ומרפדים תבנית בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s2",
+      "verb": "מרתיחים",
+      "time": "6 דק׳",
+      "short": "{water}, {sugar}, {coffee}, {chocolate} ו-{cocoa}, לבלילה חלקה.",
+      "detailed": "{water}, {sugar}, {coffee}, {chocolate} ו-{cocoa} בסיר, ומערבבים עד שהכול נמס.",
+      "doneWhen": "הבלילה חלקה ומבריקה."
+    },
+    {
+      "id": "s3",
+      "verb": "מוסיפים",
+      "time": "12 דק׳",
+      "short": "{butter}, עד שנטמעת. לקרר 10 דקות.",
+      "detailed": "{butter} ומערבבים עד שהיא נטמעת. מחכים עשר דקות שיתקרר, אחרת החלמונים יתבשלו.",
+      "doneWhen": "הבלילה חמימה, לא חמה."
+    },
+    {
+      "id": "s4",
+      "verb": "מערבבים",
+      "time": "דקה",
+      "short": "פנימה {yolks}, היטב.",
+      "detailed": "פנימה {yolks}, היטב.",
+      "doneWhen": "הבלילה מבריקה וסמיכה יותר."
+    },
+    {
+      "id": "s5",
+      "verb": "מקציפים",
+      "time": "7 דק׳",
+      "short": "{whites} עם {wsugar}, לקצף חזק, ולאחד עם השוקולד.",
+      "detailed": "{whites} עם {wsugar} במיקסר, לקצף חזק, ומאחדים עם בלילת השוקולד בתנועות קיפול.",
+      "doneWhen": "אין פסים לבנים."
+    },
+    {
+      "id": "s6",
+      "verb": "מורידים",
+      "time": "דקה",
+      "short": "שלושת רבעי כוס מהבלילה, לציפוי.",
+      "detailed": "שלושת רבעי כוס מהבלילה לכל פעם אחת של המתכון, ושומרים במקרר לציפוי. הביצים בציפוי לא מבושלות, אז משתמשים בביצים טריות ושומרים את העוגה בקירור.",
+      "doneWhen": "הציפוי בצד, במקרר."
+    },
+    {
+      "id": "s7",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{flour} ו-{powder} לשאר הבלילה.",
+      "detailed": "{flour} ו-{powder} לשאר הבלילה, ומערבבים עד שהיא חלקה.",
+      "doneWhen": "אין קמח יבש."
+    },
+    {
+      "id": "s8",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}, עד שקיסם יוצא יבש.",
+      "detailed": "ב-180 מעלות, {time}. מוציאים כשקיסם יוצא יבש.",
+      "doneWhen": "קיסם במרכז יוצא יבש."
+    },
+    {
+      "id": "s9",
+      "verb": "מצפים",
+      "time": "3 דק׳",
+      "short": "את העוגה הקרה בבלילה ששמרנו.",
+      "detailed": "את העוגה, אחרי שהתקררה, בבלילה ששמרנו בצד.",
+      "doneWhen": "הציפוי מכסה את כל העוגה."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.6,
+      "setup": "אופים בתבנית ריבועית, 20 ס״מ",
+      "time": "35–40 דק׳",
+      "note": "כמות קטנה נאפית מהר יותר. בודקים 5 דקות קודם."
+    },
+    {
+      "upTo": 1.1,
+      "setup": "אופים בתבנית, 30 על 20 ס״מ",
+      "time": "35–40 דק׳"
+    },
+    {
+      "upTo": 1.6,
+      "setup": "אופים בתבנית, 35 על 25 ס״מ",
+      "time": "35–40 דק׳",
+      "note": "שכבה גבוהה יותר צריכה עוד כמה דקות."
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות, 30 על 20 ס״מ",
+      "time": "35–40 דק׳",
+      "note": "מחלקים ל-{n} תבניות. זמן האפייה לא מוכפל."
+    }
+  ]
+}

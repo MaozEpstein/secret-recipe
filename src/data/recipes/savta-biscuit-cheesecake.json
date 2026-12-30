@@ -1,0 +1,232 @@
+{
+  "id": "savta-biscuit-cheesecake",
+  "title": "עוגת גבינה ביסקוויטים",
+  "category": "cakes",
+  "topic": "עוגת גבינה",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא",
+    "שבועות",
+    "בלי אפייה"
+  ],
+  "servings": {
+    "amount": 16,
+    "one": "חתיכה אחת",
+    "many": "חתיכות"
+  },
+  "totalTime": "שעתיים ו-40 דקות",
+  "totalMinutes": 160,
+  "illustration": {
+    "id": "g-biscuit-cheesecake",
+    "alt": "עוגת ביסקוויטים וגבינה בציפוי שוקולד"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות הביסקוויטים והחלב, וגודל מיכל השמנת (250 מ״ל)."
+  },
+  "parts": [
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "cream",
+          "name": "שמנת מתוקה לקצפת, 38%",
+          "short": "שמנת מתוקה",
+          "amount": 250,
+          "unit": "ml",
+          "vessel": "cup",
+          "vesselHolds": 240,
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 0.75,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "pudding",
+          "name": "אינסטנט פודינג וניל",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 10,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#F7DFA0"
+        },
+        {
+          "id": "cheese",
+          "name": "גבינה לבנה 5%",
+          "short": "גבינה לבנה",
+          "amount": 500,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#FFFDF4"
+        }
+      ]
+    },
+    {
+      "name": "לשכבות",
+      "ingredients": [
+        {
+          "id": "biscuits",
+          "name": "ביסקוויטים פטיבר",
+          "short": "ביסקוויטים",
+          "amount": 300,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#E3B56B"
+        },
+        {
+          "id": "milk",
+          "name": "חלב",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "name": "לקרם השוקולד",
+      "ingredients": [
+        {
+          "id": "chocolate",
+          "name": "שוקולד מריר",
+          "amount": 50,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#5B3218"
+        },
+        {
+          "id": "cocoa",
+          "name": "אבקת קקאו",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#6B3E22"
+        },
+        {
+          "id": "csugar",
+          "name": "סוכר לקרם",
+          "short": "סוכר",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 4,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "butter",
+          "name": "חמאה",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 14,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#FFE08A"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מקציפים",
+      "time": "5 דק׳",
+      "short": "{cream}, {sugar} ו-{pudding}, לקצף יציב.",
+      "detailed": "{cream}, {sugar} ו-{pudding}, לקצף יציב.",
+      "doneWhen": "הקצפת עומדת."
+    },
+    {
+      "id": "s2",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{cheese}, ולערבב היטב.",
+      "detailed": "{cheese} לקצפת ומערבבים היטב.",
+      "doneWhen": "התערובת אחידה."
+    },
+    {
+      "id": "s3",
+      "verb": "מסדרים",
+      "time": "15 דק׳",
+      "short": "{biscuits} טבולים ב-{milk} וגבינה, בשכבות. לסיים בביסקוויטים.",
+      "detailed": "טובלים {biscuits} ב-{milk} ומסדרים שכבה בכלי. מעליה חצי מתערובת הגבינה, שוב ביסקוויטים טבולים, שאר הגבינה, ומעל שכבת ביסקוויטים. טבילה קצרה מספיקה.",
+      "doneWhen": "שלוש שכבות ביסקוויטים ושתיים של גבינה."
+    },
+    {
+      "id": "s4",
+      "verb": "מבשלים",
+      "time": "5 דק׳",
+      "short": "{chocolate}, {cocoa}, {csugar} ו-{water}, ולכבות.",
+      "detailed": "{chocolate}, {cocoa}, {csugar} ו-{water} בסיר, עד בלילה אחידה, ומכבים את האש.",
+      "doneWhen": "הקרם חלק."
+    },
+    {
+      "id": "s5",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{butter} לשוקולד, ולמרוח על העוגה.",
+      "detailed": "{butter} לשוקולד, מערבבים עד שהיא נטמעת, ומורחים על העוגה.",
+      "doneWhen": "השוקולד מכסה את העוגה."
+    },
+    {
+      "id": "s6",
+      "verb": "מקררים",
+      "time": "{time}",
+      "short": "לפחות {time} לפני ההגשה.",
+      "detailed": "את העוגה במקרר, לפחות {time} לפני ההגשה.",
+      "doneWhen": "הביסקוויטים רכים והעוגה נחתכת נקי."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מרכיבים בכלי, 30 על 20 ס״מ",
+      "time": "שעתיים"
+    },
+    {
+      "upTo": 4,
+      "setup": "מרכיבים ב-{n} כלים כאלה",
+      "time": "שעתיים",
+      "note": "מחלקים ל-{n} כלים, כדי שהשכבות יישארו באותו גובה."
+    }
+  ]
+}

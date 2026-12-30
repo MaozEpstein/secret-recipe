@@ -91,10 +91,10 @@ h1, h2, h3, .step-verb, .views, .stepper, .jug, .bar, .topbar a { font-family: '
 .setup { font-size: 16px; line-height: 22px; color: var(--line); }
 .setup-warn { padding: 9px 14px 10px; border-radius: 16px; background: var(--hero-soft); color: var(--deep2); }
 .setup-warn p:first-child { font-weight: 700; }
-.versions { display: flex; align-items: center; gap: 12px; margin-block-end: 10px; }
+.versions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-block-end: 10px; }
 .versions-title { flex: none; color: var(--line); font-size: 16px; }
-.versions-list { display: flex; flex: 1; min-width: 0; padding: 3px; border-radius: 26px; background: var(--hero-soft); }
-.versions a { flex: 1 1 auto; display: grid; place-items: center; min-width: 44px; height: 44px; padding-inline: 10px; border-radius: 23px; color: var(--deep); font-size: 17px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.versions-list { display: flex; flex: 1 1 auto; max-width: 100%; padding: 3px; border-radius: 26px; background: var(--hero-soft); }
+.versions a { flex: 1 1 auto; display: grid; place-items: center; min-width: 44px; height: 44px; padding-inline: 10px; border-radius: 23px; color: var(--deep); font-size: 17px; line-height: 1.1; text-align: center; font-weight: 500; text-decoration: none; }
 .versions a[aria-current] { background: var(--deep); color: var(--pop); font-weight: 600; }
 .desk .versions { flex: none; max-width: 520px; margin-block: 14px 8px; }
 .fold { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-block-start: 10px; padding-inline: 16px; border-radius: 24px; background: var(--hero-soft); color: var(--deep); font-size: 18px; font-weight: 600; }

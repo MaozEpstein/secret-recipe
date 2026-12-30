@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { problems, settle, SIZES, watchErrors } from './checks';
 
-// The longest title, the widest amounts, and a dish with several versions.
+// The longest title, the widest amounts, a dish with several versions, a version with a long name, the longest list of ingredients, and the longest time.
 // RECIPES=couscous,salmon checks others instead.
-const RECIPES = process.env.RECIPES?.split(',') ?? ['lemon-cake', 'challah', 'sweet-chicken-mom'];
+const RECIPES = process.env.RECIPES?.split(',') ?? ['lemon-cake', 'challah', 'sweet-chicken-mom', 'savta-purple-cabbage', 'savta-white-black-white', 'savta-biscuit-cheesecake'];
 const VIEWS = { items: 'מצרכים', short: 'קצר', detailed: 'מפורט' };
 const SCALES = [1, 1.25, 3.75];
 

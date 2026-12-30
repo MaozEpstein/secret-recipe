@@ -1,0 +1,160 @@
+{
+  "id": "savta-romanian-eggplant",
+  "title": "סלט חציל רומני",
+  "category": "salads",
+  "topic": "סלט חצילים",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "45 דקות",
+  "totalMinutes": 45,
+  "illustration": {
+    "id": "g-romanian-eggplant",
+    "alt": "סלט חציל קלוי עם מלפפון ועגבנייה מסביב"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות השמן, המלח והפלפל, וזמן הקלייה."
+  },
+  "parts": [
+    {
+      "name": "לסלט",
+      "ingredients": [
+        {
+          "id": "eggplant",
+          "name": "חצילים שלמים, קלויים",
+          "singular": "חציל שלם, קלוי",
+          "short": "חצילים",
+          "shortSingular": "חציל",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#5B3A78"
+        },
+        {
+          "id": "onion",
+          "name": "בצלים קצוצים",
+          "singular": "בצל קצוץ",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "oil",
+          "name": "שמן קנולה",
+          "short": "שמן",
+          "amount": 4,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.25,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        }
+      ]
+    },
+    {
+      "name": "להגשה",
+      "ingredients": [
+        {
+          "id": "cucumber",
+          "name": "מלפפונים בפרוסות",
+          "singular": "מלפפון בפרוסות",
+          "short": "מלפפונים",
+          "shortSingular": "מלפפון",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#5FB548"
+        },
+        {
+          "id": "tomato",
+          "name": "עגבניות בפרוסות",
+          "singular": "עגבנייה בפרוסות",
+          "short": "עגבניות",
+          "shortSingular": "עגבנייה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#F04A36"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "קולים",
+      "time": "{time}",
+      "short": "{eggplant} על הגז או בתנור, {time}.",
+      "detailed": "{eggplant} ישר על להבת הגז או בתנור חם מאוד, {time}, והופכים מדי פעם. בתנור מחוררים קודם את הקליפה, כדי שלא יתפוצץ.",
+      "doneWhen": "הקליפה שרופה והחציל רך לגמרי."
+    },
+    {
+      "id": "s2",
+      "verb": "מקלפים",
+      "time": "10 דק׳",
+      "short": "אחרי שמתקרר, להוציא מים ולמעוך במזלג.",
+      "detailed": "אחרי שמתקרר. שופכים את המים שיצאו, אם יש, ומועכים במזלג.",
+      "doneWhen": "אין קליפה שרופה בפנים והחציל מעוך."
+    },
+    {
+      "id": "s3",
+      "verb": "מערבבים",
+      "time": "3 דק׳",
+      "short": "עם {onion}, {oil}, {salt} ו-{pepper}.",
+      "detailed": "את החציל עם {onion}, {oil}, {salt} ו-{pepper}. את השמן שמים בנדיבות.",
+      "doneWhen": "הסלט אחיד ומבריק."
+    },
+    {
+      "id": "s4",
+      "verb": "מסדרים",
+      "time": "2 דק׳",
+      "short": "בצלחת עגולה, ומסביב {cucumber} ו-{tomato}.",
+      "detailed": "משטחים בצלחת עגולה, ומסדרים מסביב {cucumber} ו-{tomato}.",
+      "doneWhen": "הצלחת מוכנה להגשה."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 4,
+      "setup": "קולים על הגז, או בתנור בחום הגבוה ביותר",
+      "time": "20–30 דק׳"
+    }
+  ]
+}

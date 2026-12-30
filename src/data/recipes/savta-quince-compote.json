@@ -1,0 +1,132 @@
+{
+  "id": "savta-quince-compote",
+  "title": "קומפוט חבושים",
+  "category": "cakes",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא",
+    "שבת",
+    "חורף"
+  ],
+  "servings": {
+    "amount": 8,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "שעה ו-20 דקות",
+  "totalMinutes": 80,
+  "illustration": {
+    "id": "g-quince-compote",
+    "alt": "קומפוט חבושים עם מקלות קינמון"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמות המים. בסוכר היה טווח (4–5 כפות) ונבחר האמצע."
+  },
+  "parts": [
+    {
+      "name": "לקומפוט",
+      "ingredients": [
+        {
+          "id": "quinces",
+          "name": "חבושים קלופים, בקוביות",
+          "singular": "חבוש קלוף, בקוביות",
+          "short": "חבושים",
+          "shortSingular": "חבוש",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "lemon",
+          "color": "#E9C24A"
+        },
+        {
+          "id": "lemon",
+          "name": "לימונים בפרוסות",
+          "singular": "לימון בפרוסות",
+          "short": "לימונים",
+          "shortSingular": "לימון",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "lemon",
+          "color": "#FFD21F"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 4.5,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "cinnamon",
+          "name": "מקלות קינמון",
+          "singular": "מקל קינמון",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "pack",
+          "color": "#A9793B"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 8,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "שמים",
+      "time": "10 דק׳",
+      "short": "בסיר {quinces}, {lemon}, {sugar} ו-{cinnamon}, ולכסות ב-{water}.",
+      "detailed": "בסיר {quinces}, {lemon}, {sugar} ו-{cinnamon}. מכסים ב-{water}, עד כ-5 ס״מ מעל החבושים. חבוש הוא פרי קשה, אז חותכים בזהירות.",
+      "doneWhen": "המים גבוהים מהפרי."
+    },
+    {
+      "id": "s2",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{time} מהרתיחה, עד שהחבושים רכים. לתקן טעמים.",
+      "detailed": "מרתיחים ומבשלים {time}, על אש נמוכה. טועמים ומתקנים סוכר ולימון.",
+      "doneWhen": "החבושים רכים וקיבלו צבע ורדרד."
+    },
+    {
+      "id": "s3",
+      "verb": "מקררים",
+      "short": "להגיש קר מאוד.",
+      "detailed": "היטב במקרר, ומגישים קר מאוד.",
+      "doneWhen": "הקומפוט קר מאוד."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים בסיר בינוני",
+      "time": "שעה"
+    },
+    {
+      "upTo": 2.1,
+      "setup": "מבשלים בסיר גדול",
+      "time": "שעה"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר גדול מאוד, 8 ליטר",
+      "time": "שעה",
+      "note": "סיר מלא רותח לאט. סופרים את הזמן מרגע הרתיחה."
+    }
+  ]
+}

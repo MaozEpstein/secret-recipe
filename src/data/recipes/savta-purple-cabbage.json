@@ -1,0 +1,142 @@
+{
+  "id": "savta-purple-cabbage",
+  "title": "סלט כרוב סגול",
+  "category": "salads",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "רבע שעה",
+  "totalMinutes": 15,
+  "illustration": {
+    "id": "g-purple-cabbage",
+    "alt": "סלט כרוב סגול עם עגבנייה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות המלח והפלפל. רבע כרוב נכתב כ-4 כוסות, וכף גדושה של מיונז כ-2 כפות."
+  },
+  "parts": [
+    {
+      "name": "לסלט",
+      "ingredients": [
+        {
+          "id": "cabbage",
+          "name": "כרוב סגול קצוץ דק",
+          "short": "כרוב סגול",
+          "amount": 4,
+          "unit": "cup",
+          "metric": {
+            "per": 70,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#8E4BA8"
+        },
+        {
+          "id": "tomato",
+          "name": "עגבניות גדולות בקוביות",
+          "singular": "עגבנייה גדולה בקוביות",
+          "short": "עגבניות",
+          "shortSingular": "עגבנייה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#F04A36"
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "short": "שום",
+          "amount": 2,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF"
+        },
+        {
+          "id": "mayo",
+          "name": "מיונז",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 14.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#FFF6D6"
+        },
+        {
+          "id": "lemon",
+          "name": "מיץ לימון",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#FFE23F"
+        },
+        {
+          "id": "cumin",
+          "name": "כמון",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#A9793B"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.25,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מערבבים",
+      "time": "{time}",
+      "short": "{cabbage}, {tomato}, {garlic}, {mayo}, {lemon}, {cumin}, {salt} ו-{pepper}, לפני ההגשה.",
+      "detailed": "{cabbage}, {tomato}, {garlic}, {mayo}, {lemon}, {cumin}, {salt} ו-{pepper}. מערבבים רק לפני ההגשה, כי העגבנייה מגירה נוזלים.",
+      "doneWhen": "הרוטב עוטף את כל הכרוב."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 4,
+      "setup": "מערבבים בקערה גדולה",
+      "time": "3 דק׳"
+    }
+  ]
+}

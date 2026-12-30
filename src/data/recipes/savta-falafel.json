@@ -1,0 +1,234 @@
+{
+  "id": "savta-falafel",
+  "title": "פלאפל (מחומוס)",
+  "category": "sides",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 35,
+    "one": "יחידה אחת",
+    "many": "יחידות"
+  },
+  "totalTime": "שעה ו-10 דקות",
+  "totalMinutes": 70,
+  "illustration": {
+    "id": "g-falafel",
+    "alt": "כדורי פלאפל חומים"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמות השמן לטיגון וזמן הטיגון. זר פטרוזיליה וזר כוסברה נכתבו ככוס קצוצה, וחצי בצל כחצי כוס."
+  },
+  "parts": [
+    {
+      "name": "לתערובת",
+      "ingredients": [
+        {
+          "id": "chickpeas",
+          "name": "גרגרי חומוס יבשים, מושרים לילה",
+          "short": "גרגרי חומוס",
+          "amount": 500,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#E8C383"
+        },
+        {
+          "id": "bread",
+          "name": "פרוסות חלה רטובות ומפוררות",
+          "singular": "פרוסת חלה רטובה ומפוררת",
+          "short": "פרוסות חלה",
+          "shortSingular": "פרוסת חלה",
+          "amount": 5,
+          "unit": "piece",
+          "vessel": "pack",
+          "color": "#D99A4E"
+        },
+        {
+          "id": "onion",
+          "name": "בצל קצוץ",
+          "short": "בצל",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 130,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "short": "שום",
+          "amount": 5,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF"
+        },
+        {
+          "id": "soda",
+          "name": "סודה לשתייה",
+          "amount": 2,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "parsley",
+          "name": "פטרוזיליה קצוצה דק",
+          "short": "פטרוזיליה",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 28,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#6FB64F"
+        },
+        {
+          "id": "coriander",
+          "name": "כוסברה קצוצה דק",
+          "short": "כוסברה",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 28,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#6FB64F"
+        },
+        {
+          "id": "cumin",
+          "name": "כמון",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#A9793B"
+        },
+        {
+          "id": "paprika",
+          "name": "פפריקה מתוקה",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D4552A"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        }
+      ]
+    },
+    {
+      "name": "לטיגון",
+      "ingredients": [
+        {
+          "id": "fry",
+          "name": "שמן לטיגון עמוק",
+          "short": "שמן לטיגון",
+          "amount": 4,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#F4B728"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "משרים",
+      "time": "מראש",
+      "short": "את החומוס במים, לילה שלם.",
+      "detailed": "את החומוס בהרבה מים, לילה שלם, ומסננים. לא מבשלים אותו: חומוס מבושל מתפרק בשמן.",
+      "doneWhen": "הגרגרים גדלו ונשברים בין האצבעות."
+    },
+    {
+      "id": "s2",
+      "verb": "טוחנים",
+      "time": "10 דק׳",
+      "short": "{chickpeas} במטחנת בשר.",
+      "detailed": "{chickpeas} במטחנת בשר, או במעבד מזון עד פירורים דקים.",
+      "doneWhen": "הטחינה דקה ואחידה."
+    },
+    {
+      "id": "s3",
+      "verb": "מערבבים",
+      "time": "5 דק׳",
+      "short": "עם {bread}, {onion}, {garlic}, {soda}, {parsley}, {coriander}, {cumin}, {paprika}, {salt} ו-{pepper}.",
+      "detailed": "את החומוס הטחון עם {bread}, {onion}, {garlic}, {soda}, {parsley}, {coriander}, {cumin}, {paprika}, {salt} ו-{pepper}, היטב.",
+      "doneWhen": "התערובת אחידה ונדבקת כשלוחצים."
+    },
+    {
+      "id": "s4",
+      "verb": "מקררים",
+      "time": "30 דק׳",
+      "short": "את התערובת.",
+      "detailed": "את התערובת במקרר כחצי שעה, כדי שהכדורים יחזיקו.",
+      "doneWhen": "התערובת קרה ויציבה."
+    },
+    {
+      "id": "s5",
+      "verb": "מטגנים",
+      "time": "{time}",
+      "short": "כדורים ב-{fry}, {time} לסבב, עד הזהבה.",
+      "detailed": "יוצרים כדורים ומטגנים ב-{fry} חם, {time} לסבב. מנסים קודם כדור אחד: אם הוא מתפרק, מוסיפים כף קמח.",
+      "doneWhen": "הכדורים חומים ופריכים מבחוץ."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מטגנים בסיר קטן ועמוק, בסבבים",
+      "time": "4 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מטגנים בסיר רחב ועמוק, בסבבים",
+      "time": "4 דק׳",
+      "note": "הזמן הוא לכל סבב. לא מצופפים, כדי שהשמן יישאר חם."
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+{
+  "id": "savta-tall-cheesecake",
+  "title": "עוגת גבינה גבוהה",
+  "category": "cakes",
+  "topic": "עוגת גבינה",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא",
+    "שבועות",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 12,
+    "one": "פרוסה אחת",
+    "many": "פרוסות"
+  },
+  "totalTime": "4 שעות וחצי",
+  "totalMinutes": 270,
+  "illustration": {
+    "id": "g-tall-cheesecake",
+    "alt": "עוגת גבינה גבוהה וזהובה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: חצי גביע שמנת חמוצה נכתב כ-100 גרם. שקית אבקת אפייה נכתבה כ-2 כפיות, ושקית סוכר וניל כ-2½ כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבצק (מספיק ל-3 עוגות)",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 3,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "butter",
+          "name": "חמאה",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 0.75,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "vanilla",
+          "name": "סוכר וניל",
+          "amount": 2.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 4,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#F3E9D2"
+        }
+      ]
+    },
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "cheese",
+          "name": "גבינה לבנה 5%",
+          "short": "גבינה לבנה",
+          "amount": 500,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#FFFDF4"
+        },
+        {
+          "id": "yolks",
+          "name": "חלמונים",
+          "singular": "חלמון",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        },
+        {
+          "id": "cream",
+          "name": "שמנת חמוצה 15%",
+          "short": "שמנת חמוצה",
+          "amount": 100,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFFDF4"
+        },
+        {
+          "id": "extract",
+          "name": "תמצית וניל",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "מ״ל"
+          },
+          "vessel": "tsp",
+          "color": "#8A5A2B"
+        },
+        {
+          "id": "whites",
+          "name": "חלבונים",
+          "singular": "חלבון",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FBF3DF"
+        },
+        {
+          "id": "fsugar",
+          "name": "סוכר למילוי",
+          "short": "סוכר",
+          "amount": 1.5,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "lemon",
+          "name": "מיץ לימון",
+          "amount": 0.3333333333333333,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#FFE23F"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 0.25,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "corn",
+          "name": "קורנפלור",
+          "amount": 7,
+          "unit": "tbsp",
+          "metric": {
+            "per": 8,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#F3EFE2"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "לשים",
+      "time": "8 דק׳",
+      "short": "{flour}, {powder}, {eggs}, {butter}, {sugar} ו-{vanilla}.",
+      "detailed": "{flour}, {powder}, {eggs}, {butter}, {sugar} ו-{vanilla}, לבצק. מחלקים לשלוש: שליש לעוגה הזאת, ושני כדורים להקפאה, לשבוע הבא.",
+      "doneWhen": "הבצק אחיד ומחולק לשלושה כדורים."
+    },
+    {
+      "id": "s2",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לרפד תבנית עגולה.",
+      "detailed": "תנור ל-180 מעלות ומרפדים תבנית עגולה בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s3",
+      "verb": "אופים",
+      "time": "20 דק׳",
+      "short": "שליש מהבצק, משוטח בתבנית. 180°. לקרר.",
+      "detailed": "משטחים שליש מהבצק על התבנית ואופים ב-180 מעלות כעשרים דקות. מקררים.",
+      "doneWhen": "הבצק זהוב וקר."
+    },
+    {
+      "id": "s4",
+      "verb": "מערבבים",
+      "time": "3 דק׳",
+      "short": "{cheese}, {yolks}, {cream} ו-{extract}, עד שחלק.",
+      "detailed": "{cheese}, {yolks}, {cream} ו-{extract}, עד שחלק.",
+      "doneWhen": "הבלילה חלקה."
+    },
+    {
+      "id": "s5",
+      "verb": "מקציפים",
+      "time": "7 דק׳",
+      "short": "{whites}, ולאחד עם הגבינות.",
+      "detailed": "{whites} לקצף, ומאחדים עם תערובת הגבינות בתנועות קיפול.",
+      "doneWhen": "אין פסים לבנים."
+    },
+    {
+      "id": "s6",
+      "verb": "מרתיחים",
+      "time": "5 דק׳",
+      "short": "{fsugar}, {lemon} ו-{water}, ולהוסיף לגבינה.",
+      "detailed": "{fsugar}, {lemon} ו-{water} בסיר, עד בלילה אחידה. מוסיפים לתערובת הגבינה בזרם דק ותוך כדי ערבוב, כי הסירופ רותח.",
+      "doneWhen": "הסוכר נמס והתערובת אחידה."
+    },
+    {
+      "id": "s7",
+      "verb": "מערבבים",
+      "time": "3 דק׳",
+      "short": "פנימה {corn}, בלי גושים.",
+      "detailed": "פנימה {corn}, היטב, עד שהבלילה חלקה. כדאי לנפות אותו.",
+      "doneWhen": "אין גושים."
+    },
+    {
+      "id": "s8",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "200° לרבע שעה, ואז 170° ל-45 דקות.",
+      "detailed": "שופכים את התערובת על הבצק האפוי. אופים ב-200 מעלות רבע שעה, מורידים ל-170 מעלות וממשיכים עוד 45 דקות. בסך הכול {time}.",
+      "doneWhen": "העוגה גבוהה וזהובה, והמרכז רוטט רק מעט."
+    },
+    {
+      "id": "s9",
+      "verb": "מקררים",
+      "time": "שעתיים",
+      "short": "לפחות, לפני ההגשה.",
+      "detailed": "את העוגה, לפחות שעתיים לפני ההגשה.",
+      "doneWhen": "העוגה קרה ויציבה."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "אופים בתבנית עגולה, 20 ס״מ",
+      "time": "שעה",
+      "note": "כמות קטנה נאפית מהר יותר. בודקים 5 דקות קודם."
+    },
+    {
+      "upTo": 1.3,
+      "setup": "אופים בתבנית עגולה, 24 ס״מ",
+      "time": "שעה"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות עגולות, 24 ס״מ",
+      "time": "שעה",
+      "note": "מחלקים ל-{n} תבניות. זמן האפייה לא מוכפל."
+    }
+  ]
+}

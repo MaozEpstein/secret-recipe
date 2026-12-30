@@ -1,0 +1,209 @@
+{
+  "id": "savta-choc-chip-cake",
+  "title": "עוגת שוקולד צ׳יפס",
+  "category": "cakes",
+  "topic": "עוגת שוקולד",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 20,
+    "one": "חתיכה אחת",
+    "many": "חתיכות"
+  },
+  "totalTime": "שעה ורבע",
+  "totalMinutes": 75,
+  "illustration": {
+    "id": "g-choc-chip-cake",
+    "alt": "עוגה עם שוקולד וקצף זהוב"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: בחוברת לא כתוב מתי מורחים את הקצף, ולכן הוא נכתב לפני האפייה. שקית אבקת אפייה נכתבה כ-2 כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 2,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 2,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "butter",
+          "name": "חמאה מומסת",
+          "short": "חמאה",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "yolks",
+          "name": "חלמונים",
+          "singular": "חלמון",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        }
+      ]
+    },
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "chocolate",
+          "name": "שוקולד מריר קצוץ",
+          "short": "שוקולד מריר",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#5B3218"
+        }
+      ]
+    },
+    {
+      "name": "לקצף",
+      "ingredients": [
+        {
+          "id": "whites",
+          "name": "חלבונים",
+          "singular": "חלבון",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FBF3DF"
+        },
+        {
+          "id": "wsugar",
+          "name": "סוכר לקצף",
+          "short": "סוכר",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "pudding",
+          "name": "אינסטנט פודינג וניל",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 10,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#F7DFA0"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לרפד תבנית בנייר אפייה.",
+      "detailed": "תנור ל-180 מעלות ומרפדים תבנית בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s2",
+      "verb": "לשים",
+      "time": "5 דק׳",
+      "short": "{flour}, {powder}, {butter}, {sugar} ו-{yolks}, לבצק רך.",
+      "detailed": "{flour}, {powder}, {butter}, {sugar} ו-{yolks}, לבצק רך.",
+      "doneWhen": "הבצק רך ואחיד."
+    },
+    {
+      "id": "s3",
+      "verb": "מרדדים",
+      "time": "5 דק׳",
+      "short": "את הבצק בתבנית, ומעל {chocolate}.",
+      "detailed": "את הבצק בתבנית, בידיים, ומפזרים מעליו {chocolate}.",
+      "doneWhen": "השוקולד מכסה את כל הבצק."
+    },
+    {
+      "id": "s4",
+      "verb": "מקציפים",
+      "time": "7 דק׳",
+      "short": "{whites}, {wsugar} ו-{pudding} לקצף יציב, ולמרוח מעל.",
+      "detailed": "{whites}, {wsugar} ו-{pudding} לקצף יציב, ומורחים אותו על השוקולד.",
+      "doneWhen": "הקצף יציב ומכסה את העוגה."
+    },
+    {
+      "id": "s5",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}.",
+      "detailed": "ב-180 מעלות, {time}. אם הקצף משחים מהר, מכסים בנייר אפייה.",
+      "doneWhen": "הקצף זהוב ויציב."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.6,
+      "setup": "אופים בתבנית ריבועית, 20 ס״מ",
+      "time": "40 דק׳",
+      "note": "כמות קטנה נאפית מהר יותר. בודקים 5 דקות קודם."
+    },
+    {
+      "upTo": 1.1,
+      "setup": "אופים בתבנית, 30 על 20 ס״מ",
+      "time": "40 דק׳"
+    },
+    {
+      "upTo": 1.6,
+      "setup": "אופים בתבנית, 35 על 25 ס״מ",
+      "time": "40 דק׳",
+      "note": "שכבה גבוהה יותר צריכה עוד כמה דקות."
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות, 30 על 20 ס״מ",
+      "time": "40 דק׳",
+      "note": "מחלקים ל-{n} תבניות. זמן האפייה לא מוכפל."
+    }
+  ]
+}

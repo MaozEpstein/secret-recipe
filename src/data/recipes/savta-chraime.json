@@ -1,0 +1,218 @@
+{
+  "id": "savta-chraime",
+  "title": "חריימי",
+  "category": "fish",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "35 דקות",
+  "totalMinutes": 35,
+  "illustration": {
+    "id": "g-chraime",
+    "alt": "חריימי ברוטב אדום"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמות השמן. קופסה קטנה של רסק נכתבה כ-100 גרם, ראש שום כ-12 שיניים, וחצי לימון כ-2 כפות מיץ."
+  },
+  "parts": [
+    {
+      "name": "לרוטב",
+      "ingredients": [
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "onion",
+          "name": "בצלים גדולים קצוצים",
+          "singular": "בצל גדול קצוץ",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "short": "שום",
+          "amount": 12,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF"
+        },
+        {
+          "id": "lemon",
+          "name": "מיץ לימון",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#FFE23F"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        },
+        {
+          "id": "paprika",
+          "name": "פפריקה אדומה",
+          "short": "פפריקה",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D4552A"
+        },
+        {
+          "id": "cumin",
+          "name": "כמון",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#A9793B"
+        },
+        {
+          "id": "paste",
+          "name": "רסק עגבניות",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#C22A1E"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        }
+      ]
+    },
+    {
+      "name": "לסיום",
+      "ingredients": [
+        {
+          "id": "tuna",
+          "name": "קופסאות טונה",
+          "singular": "קופסת טונה",
+          "amount": 3,
+          "unit": "piece",
+          "metric": {
+            "per": 160,
+            "unit": "גרם"
+          },
+          "vessel": "pack",
+          "color": "#F2A07A"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מטגנים",
+      "time": "7 דק׳",
+      "short": "{onion} ב-{oil}.",
+      "detailed": "{onion} ב-{oil}, במחבת עמוקה, על אש בינונית.",
+      "doneWhen": "הבצל רך וזהוב."
+    },
+    {
+      "id": "s2",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{garlic}, {lemon}, {salt}, {pepper}, {paprika} ו-{cumin}, ולערבב.",
+      "detailed": "{garlic}, {lemon}, {salt}, {pepper}, {paprika} ו-{cumin}, ומערבבים. פפריקה נשרפת מהר, אז לא עוזבים.",
+      "doneWhen": "הבצל אדום והריח חזק."
+    },
+    {
+      "id": "s3",
+      "verb": "מבשלים",
+      "time": "5 דק׳",
+      "short": "עם {paste}.",
+      "detailed": "מוסיפים {paste}, מערבבים ומבשלים כחמש דקות.",
+      "doneWhen": "הרסק התכהה מעט."
+    },
+    {
+      "id": "s4",
+      "verb": "מוזגים",
+      "time": "10 דק׳",
+      "short": "{water}, ולבשל.",
+      "detailed": "{water}, מערבבים ומבשלים כעשר דקות על אש נמוכה.",
+      "doneWhen": "הרוטב אחיד וסמיך."
+    },
+    {
+      "id": "s5",
+      "verb": "מוסיפים",
+      "time": "{time}",
+      "short": "{tuna}, ולבשל {time}.",
+      "detailed": "{tuna} אחרי סינון, ומבשלים {time}. מערבבים בעדינות, כדי שיישארו נתחים.",
+      "doneWhen": "הטונה חמה והרוטב עוטף אותה."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים במחבת עמוקה, 26 ס״מ",
+      "time": "5 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר רחב",
+      "time": "8 דק׳"
+    }
+  ]
+}

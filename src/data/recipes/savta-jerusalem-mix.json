@@ -1,0 +1,169 @@
+{
+  "id": "savta-jerusalem-mix",
+  "title": "מעורב ירושלמי",
+  "category": "meat",
+  "kosher": "בשרי",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "45 דקות",
+  "totalMinutes": 45,
+  "illustration": {
+    "id": "g-jerusalem-mix",
+    "alt": "מעורב ירושלמי עם בצל מזהיב"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמות השמן וזמני הטיגון."
+  },
+  "parts": [
+    {
+      "name": "למעורב",
+      "ingredients": [
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 4,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "onions",
+          "name": "בצלים גדולים בחצאי ירח",
+          "singular": "בצל גדול בחצאי ירח",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "thighs",
+          "name": "פרגיות בקוביות קטנות",
+          "short": "פרגיות",
+          "amount": 300,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#F7B79C"
+        },
+        {
+          "id": "spleen",
+          "name": "טחול עוף",
+          "amount": 300,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#F7B79C"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        },
+        {
+          "id": "cumin",
+          "name": "כמון",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#A9793B"
+        },
+        {
+          "id": "liver",
+          "name": "כבד עוף צלוי, בקוביות",
+          "short": "כבד עוף",
+          "amount": 300,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#F7B79C"
+        },
+        {
+          "id": "hearts",
+          "name": "לבבות עוף צלויים, חצויים",
+          "short": "לבבות עוף",
+          "amount": 300,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#F7B79C"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מטגנים",
+      "time": "12 דק׳",
+      "short": "{onions} ב-{oil}, עד שמזהיב.",
+      "detailed": "{onions} ב-{oil}, במחבת גדולה, על אש בינונית.",
+      "doneWhen": "הבצל זהוב ורך."
+    },
+    {
+      "id": "s2",
+      "verb": "מוסיפים",
+      "time": "{time}",
+      "short": "{thighs}, {spleen}, {salt}, {pepper} ו-{cumin}, ולטגן {time}.",
+      "detailed": "{thighs} ואחר כך {spleen}, {salt}, {pepper} ו-{cumin}. מגבירים את האש ומטגנים {time}, תוך ערבוב.",
+      "doneWhen": "הפרגיות שחומות מבחוץ, ולבנות עד המרכז בלי ורוד."
+    },
+    {
+      "id": "s3",
+      "verb": "מוסיפים",
+      "time": "3 דק׳",
+      "short": "{liver} ו-{hearts}, לטיגון קל.",
+      "detailed": "{liver} ו-{hearts} בסוף, רק לטיגון קל. הם כבר צלויים, ובישול ארוך מקשה אותם.",
+      "doneWhen": "הכבד והלבבות חמים לגמרי."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מטגנים במחבת רחבה, 30 ס״מ",
+      "time": "10–12 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מטגנים בשתי מחבתות, או בסבבים",
+      "time": "10–12 דק׳",
+      "note": "במחבת צפופה הבשר מתבשל בנוזלים ולא משחים."
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "id": "savta-soup-dumplings",
+  "title": "בצקניות למרק",
+  "category": "soups",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "רבע שעה",
+  "totalMinutes": 15,
+  "illustration": {
+    "id": "g-soup-dumplings",
+    "alt": "מרק עם בצקניות"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: מספר המנות."
+  },
+  "parts": [
+    {
+      "name": "לבלילה",
+      "ingredients": [
+        {
+          "id": "egg",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 0.3333333333333333,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.25,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מערבבים",
+      "time": "2 דק׳",
+      "short": "{egg}, {water}, {flour}, {salt} ו-{pepper}, עד שחלק.",
+      "detailed": "{egg}, {water}, {flour}, {salt} ו-{pepper}, עד שחלק. הבלילה צריכה להיות נוזלית מספיק כדי לטפטף מהכף.",
+      "doneWhen": "אין גושים."
+    },
+    {
+      "id": "s2",
+      "verb": "מטפטפים",
+      "time": "3 דק׳",
+      "short": "לתוך מרק רותח, דרך כף מחוררת.",
+      "detailed": "את הבלילה לתוך מרק מוכן ורותח. קל לעשות את זה דרך כף מחוררת, כזאת שמוציאים איתה צ׳יפס מהשמן.",
+      "doneWhen": "הטיפות עולות למעלה."
+    },
+    {
+      "id": "s3",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "במרק, {time}.",
+      "detailed": "את הבצקניות במרק, {time}.",
+      "doneWhen": "הבצקניות תפוחות ורכות."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר של מרק רותח",
+      "time": "10 דק׳"
+    }
+  ]
+}

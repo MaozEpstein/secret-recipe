@@ -1,0 +1,116 @@
+{
+  "id": "savta-friday-cheese",
+  "title": "גבינה מתובלת של יום שישי",
+  "category": "spreads",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "10 דקות",
+  "totalMinutes": 10,
+  "illustration": {
+    "id": "g-friday-cheese",
+    "alt": "גבינה מתובלת בפפריקה ובצל ירוק"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: גודל גביע השמנת החמוצה (200 גרם)."
+  },
+  "parts": [
+    {
+      "name": "לגבינה",
+      "ingredients": [
+        {
+          "id": "cheese",
+          "name": "גבינה לבנה 5%",
+          "short": "גבינה לבנה",
+          "amount": 250,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFFDF4"
+        },
+        {
+          "id": "cream",
+          "name": "שמנת חמוצה 15%",
+          "short": "שמנת חמוצה",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFFDF4"
+        },
+        {
+          "id": "paprika",
+          "name": "פפריקה מתוקה",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D4552A"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        },
+        {
+          "id": "green",
+          "name": "גבעולי בצל ירוק קצוצים",
+          "singular": "גבעול בצל ירוק קצוץ",
+          "short": "גבעולי בצל ירוק",
+          "shortSingular": "גבעול בצל ירוק",
+          "amount": 5,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#6FB64F"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מערבבים",
+      "time": "{time}",
+      "short": "{cheese}, {cream}, {paprika}, {salt}, {pepper} ו-{green}.",
+      "detailed": "{cheese}, {cream}, {paprika}, {salt}, {pepper} ו-{green}, עד שאחיד. שומרים במקרר עד ההגשה.",
+      "doneWhen": "הגבינה ורודה ואחידה."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 4,
+      "setup": "מערבבים בקערה גדולה",
+      "time": "3 דק׳"
+    }
+  ]
+}

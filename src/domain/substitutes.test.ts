@@ -56,7 +56,7 @@ describe('substitutes', () => {
   it('do not confuse similar names', () => {
     expect(say(item('חמאת בוטנים', 1, 'cup'), { category: 'cakes', kosher: 'פרווה' })).toEqual([]);
     expect(say(item('שומשום', 1, 'tbsp'), { category: 'breads', kosher: 'פרווה' })).toEqual([]);
-    expect(say(item('סוכר וניל', 1, 'tbsp'), { category: 'cakes', kosher: 'פרווה' })).toEqual([]);
+    expect(say(item('סוכר וניל', 1, 'tbsp'), { category: 'cakes', kosher: 'פרווה' })).toEqual(['1 כף סוכר + 1¼ כפיות תמצית וניל']);
   });
   it('prefer what was written for this recipe', () => {
     const own = { ...item('ביצים', 2, 'piece'), substitutes: [{ name: 'טופו רך', amount: 0.5, unit: 'cup' as const, note: 'נבדק.' }] };

@@ -1,0 +1,318 @@
+{
+  "id": "savta-cheese-pastries",
+  "title": "גביניות",
+  "category": "cakes",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא",
+    "שבועות"
+  ],
+  "servings": {
+    "amount": 18,
+    "one": "יחידה אחת",
+    "many": "יחידות"
+  },
+  "totalTime": "3 שעות ו-10 דקות",
+  "totalMinutes": 190,
+  "illustration": {
+    "id": "g-cheese-pastries",
+    "alt": "משולשי גבינה זהובים ומבריקים"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: מספר היחידות והביצה להברשה."
+  },
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 3.5,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "yeast",
+          "name": "שמרים יבשים",
+          "short": "שמרים",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 10,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#CDA66C"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים גדולות",
+          "singular": "ביצה גדולה",
+          "short": "ביצים",
+          "shortSingular": "ביצה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "butter",
+          "name": "חמאה רכה",
+          "short": "חמאה",
+          "amount": 80,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "oil",
+          "name": "שמן קנולה",
+          "short": "שמן",
+          "amount": 0.25,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#F4B728"
+        },
+        {
+          "id": "milk",
+          "name": "חלב פושר",
+          "short": "חלב",
+          "amount": 0.75,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        }
+      ]
+    },
+    {
+      "name": "למילוי הגבינה",
+      "ingredients": [
+        {
+          "id": "cheese",
+          "name": "גבינת טוב טעם",
+          "amount": 500,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#D8B4E2"
+        },
+        {
+          "id": "icing",
+          "name": "אבקת סוכר",
+          "amount": 0.75,
+          "unit": "cup",
+          "metric": {
+            "per": 120,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#EAD7F0"
+        },
+        {
+          "id": "fegg",
+          "name": "ביצים למילוי",
+          "singular": "ביצה למילוי",
+          "short": "ביצים",
+          "shortSingular": "ביצה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "vanilla",
+          "name": "תמצית וניל",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "מ״ל"
+          },
+          "vessel": "tsp",
+          "color": "#8A5A2B"
+        },
+        {
+          "id": "corn",
+          "name": "קורנפלור",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 8,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#F3EFE2"
+        }
+      ]
+    },
+    {
+      "name": "להברשה ולסירופ",
+      "ingredients": [
+        {
+          "id": "wash",
+          "name": "ביצים טרופות להברשה",
+          "singular": "ביצה טרופה להברשה",
+          "short": "ביצים טרופות",
+          "shortSingular": "ביצה טרופה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "ssugar",
+          "name": "סוכר לסירופ",
+          "short": "סוכר",
+          "amount": 0.25,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 0.25,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "לשים",
+      "time": "10 דק׳",
+      "short": "{flour}, {yeast}, {sugar}, {eggs}, {butter}, {oil}, {milk} ו-{salt}.",
+      "detailed": "{flour}, {yeast}, {sugar}, {eggs}, {butter}, {oil}, {milk} ו-{salt}, לבצק אחיד.",
+      "doneWhen": "הבצק חלק ורך."
+    },
+    {
+      "id": "s2",
+      "verb": "מתפיחים",
+      "time": "שעה וחצי",
+      "short": "מכוסה.",
+      "detailed": "מכוסה, במקום חמים, כשעה וחצי.",
+      "doneWhen": "הבצק הכפיל את הנפח."
+    },
+    {
+      "id": "s3",
+      "verb": "מערבבים",
+      "time": "3 דק׳",
+      "short": "{cheese}, {icing}, {fegg}, {vanilla} ו-{corn}.",
+      "detailed": "{cheese}, {icing}, {fegg}, {vanilla} ו-{corn}.",
+      "doneWhen": "המילוי אחיד."
+    },
+    {
+      "id": "s4",
+      "verb": "מרדדים",
+      "time": "10 דק׳",
+      "short": "שני חלקים לריבועים של 30 על 30 ס״מ, ולחתוך לריבועים שווים.",
+      "detailed": "מחלקים את הבצק לשניים, מרדדים כל חלק לריבוע של 30 על 30 ס״מ, וחותכים בסכין או בגלגלת פיצה לריבועים שווים.",
+      "doneWhen": "כל הריבועים באותו גודל."
+    },
+    {
+      "id": "s5",
+      "verb": "ממלאים",
+      "time": "12 דק׳",
+      "short": "כפית גבינה במרכז כל ריבוע, לסגור למשולש ולהדק.",
+      "detailed": "כפית מהגבינה במרכז כל ריבוע, סוגרים למשולש ומהדקים היטב את השוליים.",
+      "doneWhen": "כל המשולשים סגורים."
+    },
+    {
+      "id": "s6",
+      "verb": "מתפיחים",
+      "time": "30 דק׳",
+      "short": "אחרי שמברישים ב-{wash}.",
+      "detailed": "מברישים ב-{wash} ומניחים להתפחה של כחצי שעה.",
+      "doneWhen": "המשולשים תפוחים."
+    },
+    {
+      "id": "s7",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°.",
+      "detailed": "תנור ל-180 מעלות, בזמן שהמשולשים תופחים.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s8",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}.",
+      "detailed": "ב-180 מעלות, {time}.",
+      "doneWhen": "הגביניות זהובות."
+    },
+    {
+      "id": "s9",
+      "verb": "מבשלים",
+      "time": "8 דק׳",
+      "short": "{ssugar} ו-{water} לסירופ, ולהבריש.",
+      "detailed": "מרתיחים {ssugar} ו-{water} בסיר קטן, מורידים את האש ומבשלים 7–8 דקות, עד שזה סירופ. מברישים את הגביניות.",
+      "doneWhen": "הגביניות מבריקות."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "אופים בתבנית תנור, על נייר אפייה",
+      "time": "25–30 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות תנור",
+      "time": "25–30 דק׳",
+      "note": "אופים תבנית אחת או שתיים בכל פעם. זמן האפייה לא מוכפל."
+    }
+  ]
+}

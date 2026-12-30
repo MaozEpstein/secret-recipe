@@ -97,19 +97,26 @@ const askedWords = (query: string) => wordsOf(understand(query).text);
 const IN_CATEGORY = 60;
 interface Match { score: number; reason: string }
 
+/** Foods in the name of a category that only some of its dishes have: liver stands under "בשר ועוף", and it is not chicken. */
+const ONLY_SOME: Array<[food: string, means: RegExp]> = [['עוף', /עופ|פרגי|הודו/], ['אורז', /אורז/], ['פסטה', /פסט|אטרי|ספגטי|פתיתי/]];
+const standsFor = (r: Recipe, asked: string) => {
+  const food = ONLY_SOME.find(([name]) => contains(name, asked));
+  return !food || r.parts.some(p => p.ingredients.some(i => food[1].test(plain(i.name))));
+};
+
 /** Why one asked word fits this recipe; the strongest place wins. */
 function matchWord(r: Recipe, asked: string): Match | null {
   if (contains(dishName(r), asked) || contains(r.title, asked)) return { score: 100, reason: '' };
   if (r.topic && contains(r.topic, asked)) return { score: 80, reason: '' };
-  if (contains(CATEGORIES[r.category].name, asked)) return { score: IN_CATEGORY, reason: '' };
+  if (contains(CATEGORIES[r.category].name, asked) && standsFor(r, asked)) return { score: IN_CATEGORY, reason: '' };
   const ingredient = r.parts.flatMap(p => p.ingredients).find(i => contains(i.name, asked) || (i.singular && contains(i.singular, asked)));
   if (ingredient) {
     const s = scaleIngredient(ingredient, 1);
     return { score: 40, reason: `יש בו ${[s.amount === '1' ? '' : s.amount, s.unit, s.name].filter(Boolean).join(' ')}` };
   }
+  if (contains(r.source.label, asked)) return { score: 30, reason: `מקור: ${r.source.label}` };
   const tag = r.tags.find(t => contains(t, asked));
   if (tag) return { score: 30, reason: `תגית: ${tag}` };
-  if (contains(r.source.label, asked)) return { score: 30, reason: `מקור: ${r.source.label}` };
   if (contains(r.kosher, asked)) return { score: 20, reason: '' };
   return null;
 }

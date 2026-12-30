@@ -1,0 +1,333 @@
+{
+  "id": "savta-fricassee",
+  "title": "פריקסה",
+  "category": "breads",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא",
+    "אירוח"
+  ],
+  "servings": {
+    "amount": 23,
+    "one": "יחידה אחת",
+    "many": "יחידות"
+  },
+  "totalTime": "שעתיים וחצי",
+  "totalMinutes": 150,
+  "illustration": {
+    "id": "g-fricassee",
+    "alt": "פריקסה ממולאת טונה, ביצה וירקות"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות כל המילויים (בחוברת יש רק רשימה), השמן לטיגון וזמן הטיגון."
+  },
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 1000,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "yeast",
+          "name": "שמרים יבשים",
+          "short": "שמרים",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 10,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#CDA66C"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 4,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 18,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 4,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "water",
+          "name": "מים פושרים",
+          "short": "מים",
+          "amount": 625,
+          "unit": "ml",
+          "vessel": "cup",
+          "vesselHolds": 240,
+          "color": "#7FD0EE"
+        }
+      ]
+    },
+    {
+      "name": "לטיגון",
+      "ingredients": [
+        {
+          "id": "fry",
+          "name": "שמן לטיגון עמוק",
+          "short": "שמן לטיגון",
+          "amount": 4,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#F4B728"
+        }
+      ]
+    },
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "tuna",
+          "name": "קופסאות טונה",
+          "singular": "קופסת טונה",
+          "amount": 4,
+          "unit": "piece",
+          "metric": {
+            "per": 160,
+            "unit": "גרם"
+          },
+          "vessel": "pack",
+          "color": "#F2A07A"
+        },
+        {
+          "id": "eggplant",
+          "name": "חצילים בקוביות, מטוגנים",
+          "singular": "חציל בקוביות, מטוגן",
+          "short": "חצילים",
+          "shortSingular": "חציל",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#5B3A78"
+        },
+        {
+          "id": "potatoes",
+          "name": "תפוחי אדמה מבושלים, בקוביות",
+          "singular": "תפוח אדמה מבושל, בקוביות",
+          "short": "תפוחי אדמה",
+          "shortSingular": "תפוח אדמה",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "lemon",
+          "color": "#E3BE78"
+        },
+        {
+          "id": "harissa",
+          "name": "אריסה חריפה",
+          "short": "אריסה",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#E4572E"
+        },
+        {
+          "id": "cumin",
+          "name": "כמון",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#A9793B"
+        },
+        {
+          "id": "psalt",
+          "name": "מלח לתיבול",
+          "short": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים קשות",
+          "singular": "ביצה קשה",
+          "short": "ביצים",
+          "shortSingular": "ביצה",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "lemon",
+          "name": "לימון כבוש",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#FFD21F"
+        },
+        {
+          "id": "schug",
+          "name": "סחוג חריף",
+          "short": "סחוג",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#E4572E"
+        },
+        {
+          "id": "cucumbers",
+          "name": "מלפפונים קצוצים",
+          "singular": "מלפפון קצוץ",
+          "short": "מלפפונים",
+          "shortSingular": "מלפפון",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#5FB548"
+        },
+        {
+          "id": "tomatoes",
+          "name": "עגבניות: חצי קצוצות, חצי מגורדות",
+          "singular": "עגבנייה",
+          "short": "עגבניות",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#F04A36"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "לשים",
+      "time": "10 דק׳",
+      "short": "{flour}, {yeast}, {sugar}, {oil}, {salt} ו-{water}.",
+      "detailed": "{flour}, {yeast}, {sugar}, {oil}, {salt} ו-{water}, עד בצק נעים.",
+      "doneWhen": "הבצק רך, חלק ואלסטי."
+    },
+    {
+      "id": "s2",
+      "verb": "מתפיחים",
+      "time": "שעה",
+      "short": "עד שהבצק מכפיל נפח.",
+      "detailed": "בקערה מכוסה, במקום חמים.",
+      "doneWhen": "הבצק הכפיל את הנפח."
+    },
+    {
+      "id": "s3",
+      "verb": "יוצרים",
+      "time": "10 דק׳",
+      "short": "כדורים של 70 גרם בצורת אליפסה.",
+      "detailed": "מחלקים את הבצק לכדורים של כ-70 גרם, ונותנים להם צורה של אליפסה.",
+      "doneWhen": "כל הלחמניות באותו גודל."
+    },
+    {
+      "id": "s4",
+      "verb": "מתפיחים",
+      "time": "30 דק׳",
+      "short": "שוב, עד שהלחמניות מכפילות נפח.",
+      "detailed": "את הלחמניות על משטח מקומח, מכוסות במגבת.",
+      "doneWhen": "הלחמניות תפוחות וקלות."
+    },
+    {
+      "id": "s5",
+      "verb": "מתבלים",
+      "time": "5 דק׳",
+      "short": "{potatoes} ב-{harissa}, {cumin}, {psalt} ו-{pepper}.",
+      "detailed": "{potatoes} ב-{harissa}, {cumin}, {psalt} ו-{pepper}, ומערבבים בעדינות.",
+      "doneWhen": "הקוביות צבועות באדום."
+    },
+    {
+      "id": "s6",
+      "verb": "מטגנים",
+      "time": "{time}",
+      "short": "ב-{fry}, בחום 170°, {time} לסבב. להניח על מסננת.",
+      "detailed": "מחממים {fry} ל-170 מעלות ומטגנים כמה לחמניות בכל פעם, {time} לסבב, והופכים באמצע. מניחים על מסננת. לא עוזבים שמן חם.",
+      "doneWhen": "הלחמניות חומות־זהובות וקלות ביד."
+    },
+    {
+      "id": "s7",
+      "verb": "ממלאים",
+      "time": "10 דק׳",
+      "short": "{tuna}, {eggplant}, תפוחי האדמה, {eggs}, {lemon}, {schug}, {cucumbers} ו-{tomatoes}.",
+      "detailed": "חותכים כל לחמנייה לאורך, ושמים בפנים קצת מכל דבר: {tuna}, {eggplant}, תפוחי האדמה, {eggs}, {lemon}, {schug}, {cucumbers} ו-{tomatoes}.",
+      "doneWhen": "הלחמנייה מלאה ועדיין נסגרת."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מטגנים בסיר קטן ועמוק, בסבבים",
+      "time": "5 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מטגנים בסיר רחב ועמוק, בסבבים",
+      "time": "5 דק׳",
+      "note": "הזמן הוא לכל סבב. לא מצופפים, כדי שהשמן יישאר חם."
+    }
+  ]
+}

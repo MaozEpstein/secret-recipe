@@ -1,0 +1,346 @@
+{
+  "id": "savta-white-black-white",
+  "title": "עוגת לבן־שחור־לבן",
+  "category": "cakes",
+  "topic": "עוגת שכבות",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 24,
+    "one": "חתיכה אחת",
+    "many": "חתיכות"
+  },
+  "totalTime": "שעתיים",
+  "totalMinutes": 120,
+  "illustration": {
+    "id": "g-white-black-white",
+    "alt": "עוגה בשכבות: בצק, שוקולד ובצק"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמות אבקת הסוכר לפיזור. שקית אבקת אפייה נכתבה כ-2 כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבצק",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 3,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "butter",
+          "name": "חמאה",
+          "amount": 300,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "water",
+          "name": "מים קרים",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "yolks",
+          "name": "חלמונים",
+          "singular": "חלמון",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        }
+      ]
+    },
+    {
+      "name": "למילוי",
+      "ingredients": [
+        {
+          "id": "chocolate",
+          "name": "שוקולד מריר",
+          "amount": 200,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#5B3218"
+        },
+        {
+          "id": "cocoa",
+          "name": "אבקת קקאו",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#6B3E22"
+        },
+        {
+          "id": "fsugar",
+          "name": "סוכר למילוי",
+          "short": "סוכר",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "fwater",
+          "name": "מים",
+          "amount": 0.25,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "fbutter",
+          "name": "חמאה למילוי",
+          "short": "חמאה",
+          "amount": 50,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 250,
+          "color": "#FFE08A"
+        },
+        {
+          "id": "cognac",
+          "name": "קוניאק",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#B5652B"
+        },
+        {
+          "id": "fyolks",
+          "name": "חלמונים למילוי",
+          "singular": "חלמון למילוי",
+          "short": "חלמונים",
+          "shortSingular": "חלמון",
+          "amount": 5,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        },
+        {
+          "id": "fflour",
+          "name": "קמח למילוי",
+          "short": "קמח",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 9,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "fpowder",
+          "name": "אבקת אפייה למילוי",
+          "short": "אבקת אפייה",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "whites",
+          "name": "חלבונים",
+          "singular": "חלבון",
+          "amount": 7,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FBF3DF"
+        },
+        {
+          "id": "wsugar",
+          "name": "סוכר לקצף",
+          "short": "סוכר",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        }
+      ]
+    },
+    {
+      "name": "מעל",
+      "ingredients": [
+        {
+          "id": "icing",
+          "name": "אבקת סוכר",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#EAD7F0"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "לשים",
+      "time": "8 דק׳",
+      "short": "{flour}, {powder}, {butter}, {water}, {sugar} ו-{yolks}, לבצק שומני.",
+      "detailed": "{flour}, {powder}, {butter}, {water}, {sugar} ו-{yolks}, רק עד שנוצר בצק שומני ואחיד.",
+      "doneWhen": "הבצק מתאחד לכדור."
+    },
+    {
+      "id": "s2",
+      "verb": "מקררים",
+      "time": "30 דק׳",
+      "short": "את הבצק.",
+      "detailed": "את הבצק במקרר, רצוי חצי שעה, כדי שיהיה נוח לשטח אותו.",
+      "doneWhen": "הבצק קר ויציב."
+    },
+    {
+      "id": "s3",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לרפד תבנית בנייר אפייה.",
+      "detailed": "תנור ל-180 מעלות ומרפדים תבנית בנייר אפייה.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s4",
+      "verb": "מבשלים",
+      "time": "6 דק׳",
+      "short": "{chocolate}, {cocoa}, {fsugar} ו-{fwater}, עד שחלק.",
+      "detailed": "{chocolate}, {cocoa}, {fsugar} ו-{fwater} בסיר על אש נמוכה, ומערבבים.",
+      "doneWhen": "הבלילה חלקה ומבריקה."
+    },
+    {
+      "id": "s5",
+      "verb": "מוסיפים",
+      "time": "5 דק׳",
+      "short": "{fbutter}, {cognac}, {fyolks}, {fflour} ו-{fpowder}, לפי הסדר.",
+      "detailed": "מורידים מהאש, מחכים דקה או שתיים, ומוסיפים {fbutter}, {cognac}, {fyolks}, {fflour} ו-{fpowder}, לפי הסדר. מערבבים בין אחד לשני, כדי שהחלמונים לא יתבשלו.",
+      "doneWhen": "התערובת אחידה וסמיכה."
+    },
+    {
+      "id": "s6",
+      "verb": "מקציפים",
+      "time": "7 דק׳",
+      "short": "{whites} עם {wsugar}, ולאחד עם השוקולד.",
+      "detailed": "{whites} עם {wsugar} לקצף, ומאחדים עם תערובת השוקולד בתנועות קיפול.",
+      "doneWhen": "אין פסים לבנים."
+    },
+    {
+      "id": "s7",
+      "verb": "מרכיבים",
+      "time": "15 דק׳",
+      "short": "קצת יותר מחצי הבצק, מעליו השוקולד, ומעל שאר הבצק.",
+      "detailed": "משטחים קצת יותר מחצי הבצק על התבנית, שופכים מעל את תערובת השוקולד, ומניחים עליה את יתרת הבצק, משוטחת.",
+      "doneWhen": "השוקולד מכוסה כולו."
+    },
+    {
+      "id": "s8",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}, עד שהבצק מזהיב.",
+      "detailed": "ב-180 מעלות, {time}.",
+      "doneWhen": "הבצק זהוב."
+    },
+    {
+      "id": "s9",
+      "verb": "מפזרים",
+      "short": "{icing} מעל, ולחתוך למעוינים.",
+      "detailed": "{icing} מעל אחרי שהעוגה מתקררת, וחותכים למעוינים.",
+      "doneWhen": "העוגה קרה ונחתכת נקי."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.6,
+      "setup": "אופים בתבנית ריבועית, 20 ס״מ",
+      "time": "35–40 דק׳",
+      "note": "כמות קטנה נאפית מהר יותר. בודקים 5 דקות קודם."
+    },
+    {
+      "upTo": 1.1,
+      "setup": "אופים בתבנית, 30 על 20 ס״מ",
+      "time": "35–40 דק׳"
+    },
+    {
+      "upTo": 1.6,
+      "setup": "אופים בתבנית, 35 על 25 ס״מ",
+      "time": "35–40 דק׳",
+      "note": "שכבה גבוהה יותר צריכה עוד כמה דקות."
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות, 30 על 20 ס״מ",
+      "time": "35–40 דק׳",
+      "note": "מחלקים ל-{n} תבניות. זמן האפייה לא מוכפל."
+    }
+  ]
+}

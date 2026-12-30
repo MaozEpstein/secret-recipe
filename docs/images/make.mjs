@@ -1,12 +1,12 @@
 /*
- * Takes the pictures of the README again: npm run dev, and in another window: node docs/images/make.mjs
+ * Takes the pictures of the README again: npm run build && npx vite preview, and in another window: node docs/images/make.mjs
  * Two kinds: screens of the app, and those screens arranged on a coloured ground.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 
-const APP = process.env.APP ?? 'http://localhost:5173';
+const APP = process.env.APP ?? 'http://localhost:4173';
 const OUT = fileURLToPath(new URL('.', import.meta.url));
 const PHONE = { width: 390, height: 844 }, DESK = { width: 1280, height: 800 };
 const AT_HOME = ['salt', 'blackpepper', 'oil', 'oliveoil', 'onion', 'garlic', 'carrot', 'tomato', 'chickenbreast', 'eggs', 'rice', 'lemon', 'pepper', 'soy', 'honey'];

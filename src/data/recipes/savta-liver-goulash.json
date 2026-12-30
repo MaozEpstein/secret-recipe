@@ -1,0 +1,189 @@
+{
+  "id": "savta-liver-goulash",
+  "title": "גולש כבד",
+  "category": "meat",
+  "kosher": "בשרי",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "45 דקות",
+  "totalMinutes": 45,
+  "illustration": {
+    "id": "g-liver-goulash",
+    "alt": "גולש כבד עם בצל ופלפל ירוק"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות השמן והתבלינים."
+  },
+  "parts": [
+    {
+      "name": "לגולש",
+      "ingredients": [
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "onions",
+          "name": "בצלים קצוצים",
+          "singular": "בצל קצוץ",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "greenpepper",
+          "name": "פלפלים ירוקים קצוצים",
+          "singular": "פלפל ירוק קצוץ",
+          "short": "פלפלים ירוקים",
+          "shortSingular": "פלפל ירוק",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "pepper",
+          "color": "#E8412F"
+        },
+        {
+          "id": "liver",
+          "name": "כבד",
+          "amount": 1000,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#9C4A3C"
+        },
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 9,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת מרק",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 3.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#E8B04A"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "צולים",
+      "time": "15 דק׳",
+      "short": "{liver} כדי להכשיר, לקרר ולחתוך.",
+      "detailed": "{liver} על אש גלויה, כדי להכשיר אותו. כשמתקרר חותכים לחתיכות בינוניות. מי שקונה כבד צלוי ומוכשר מדלג על השלב.",
+      "doneWhen": "הכבד צלוי מכל הצדדים והדם יצא."
+    },
+    {
+      "id": "s2",
+      "verb": "מטגנים",
+      "time": "10 דק׳",
+      "short": "{onions} ו-{greenpepper} ב-{oil}, עד שמזהיב.",
+      "detailed": "{onions} ו-{greenpepper} ב-{oil}, על אש בינונית.",
+      "doneWhen": "הבצל זהוב."
+    },
+    {
+      "id": "s3",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "את הכבד החתוך, ולערבב.",
+      "detailed": "את הכבד החתוך לבצל ומערבבים.",
+      "doneWhen": "הכבד מצופה בבצל."
+    },
+    {
+      "id": "s4",
+      "verb": "מערבבים",
+      "time": "3 דק׳",
+      "short": "פנימה {flour} ו-{water}.",
+      "detailed": "מוסיפים {flour} ו-{water} ומערבבים היטב, כדי שלא יהיו גושים.",
+      "doneWhen": "הרוטב מתחיל להסמיך."
+    },
+    {
+      "id": "s5",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "עם {salt}, {pepper} ו-{powder}, עוד {time}.",
+      "detailed": "מתבלים ב-{salt}, {pepper} ו-{powder}, ומבשלים עוד {time}. לא יותר מזה, כי כבד מתקשה.",
+      "doneWhen": "הרוטב סמיך, והכבד חם ומבושל גם במרכז."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים במחבת רחבה, 28 ס״מ",
+      "time": "5 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר רחב",
+      "time": "8 דק׳"
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "id": "savta-kneidlach",
+  "title": "קניידלך",
+  "category": "soups",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 16,
+    "one": "יחידה אחת",
+    "many": "יחידות"
+  },
+  "totalTime": "45 דקות",
+  "totalMinutes": 45,
+  "illustration": {
+    "id": "g-kneidlach",
+    "alt": "קניידלך במרק"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות המלח והפלפל."
+  },
+  "parts": [
+    {
+      "name": "לבלילה",
+      "ingredients": [
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 0.3333333333333333,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#F4B728"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.25,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        },
+        {
+          "id": "matzo",
+          "name": "קמח מצה",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 120,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#EBCB90"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מרתיחים",
+      "time": "4 דק׳",
+      "short": "{oil}, {water}, {salt} ו-{pepper}.",
+      "detailed": "{oil}, {water}, {salt} ו-{pepper} בסיר קטן.",
+      "doneWhen": "הנוזל מבעבע."
+    },
+    {
+      "id": "s2",
+      "verb": "מוסיפים",
+      "time": "דקה",
+      "short": "{matzo}, לערבב היטב ולכבות.",
+      "detailed": "{matzo} בבת אחת, מערבבים היטב ומכבים את האש.",
+      "doneWhen": "נוצר גוש סמיך ואחיד."
+    },
+    {
+      "id": "s3",
+      "verb": "מקררים",
+      "time": "10 דק׳",
+      "short": "ואז להוסיף {eggs} ולערבב היטב.",
+      "detailed": "את הבלילה, כדי שהביצים לא יתבשלו בה. מוסיפים {eggs} ומערבבים היטב.",
+      "doneWhen": "הבלילה חלקה ונוחה לגלגול."
+    },
+    {
+      "id": "s4",
+      "verb": "מגלגלים",
+      "time": "7 דק׳",
+      "short": "כדורים, לתוך סיר עם הרבה מים רותחים ומלח.",
+      "detailed": "כדורים קטנים בידיים רטובות, ומכניסים לסיר עם הרבה מים רותחים ומלח. הם גדלים, אז משאירים רווח.",
+      "doneWhen": "כל הכדורים במים."
+    },
+    {
+      "id": "s5",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{time}.",
+      "detailed": "על אש נמוכה, מכוסה, {time}.",
+      "doneWhen": "הכדורים צפים, תפוחים ורכים עד המרכז."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים בסיר רחב עם הרבה מים",
+      "time": "20 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר רחב מאוד, או בכמה סבבים",
+      "time": "20 דק׳",
+      "note": "לא מצופפים: הקניידלך גדלים בזמן הבישול."
+    }
+  ]
+}

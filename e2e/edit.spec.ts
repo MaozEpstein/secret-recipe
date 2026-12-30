@@ -1,7 +1,10 @@
+import { readdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { watchErrors } from './checks';
 import { allowEditing, fakeGitHub } from './github';
 
+/** How many recipes the app is built with. */
+const BOOK = readdirSync('src/data/recipes', { recursive: true }).filter(f => String(f).endsWith('.json')).length;
 const CAKE = 'src/data/recipes/samples/lemon-cake.json';
 const ownFile = (gh: { files: Map<string, string> }) => [...gh.files.keys()].find(f => f.includes('/own-'))!;
 const waiting = (page: Page) => page.getByRole('link', { name: /לשליחה|בדרך|לא תקף|לבחור גרסה/ });
@@ -209,7 +212,7 @@ test.describe('with a key', () => {
     await expect(page.getByLabel('שם המתכון')).toBeVisible();
     page.once('dialog', d => d.accept());
     await page.getByRole('button', { name: 'למחוק את המתכון' }).click();
-    await expect(page.getByText('24 מתכונים')).toBeVisible();
+    await expect(page.getByText(`${BOOK} מתכונים`)).toBeVisible();
     await expect.poll(() => gh.recipe(file)).toBeNull();
   });
 });

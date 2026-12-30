@@ -1,0 +1,270 @@
+{
+  "id": "savta-gefilte-fish",
+  "title": "גפילטע פיש",
+  "category": "fish",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא",
+    "שבת",
+    "חג"
+  ],
+  "servings": {
+    "amount": 20,
+    "one": "יחידה אחת",
+    "many": "יחידות"
+  },
+  "totalTime": "שעתיים ו-10 דקות",
+  "totalMinutes": 130,
+  "illustration": {
+    "id": "g-gefilte-fish",
+    "alt": "גפילטע פיש עם פרוסת גזר על כל קציצה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות המים, העצמות, הפלפל והמלח שבקציצות. במלח ובסוכר של הציר היה טווח, ונבחר האמצע."
+  },
+  "parts": [
+    {
+      "name": "לקציצות",
+      "ingredients": [
+        {
+          "id": "fish",
+          "name": "קרפיון טחון (דג)",
+          "short": "קרפיון טחון",
+          "amount": 1000,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#F2A07A"
+        },
+        {
+          "id": "onions",
+          "name": "בצלים בינוניים, טחונים",
+          "singular": "בצל בינוני, טחון",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 4,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "matzo",
+          "name": "קמח מצה",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#EBCB90"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 2,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        }
+      ]
+    },
+    {
+      "name": "לציר",
+      "ingredients": [
+        {
+          "id": "bones",
+          "name": "עצמות וראשים של דג",
+          "short": "עצמות דג",
+          "amount": 500,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#F2A07A"
+        },
+        {
+          "id": "bonions",
+          "name": "בצלים ברבעים",
+          "singular": "בצל ברבעים",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "carrots",
+          "name": "גזרים פרוסים",
+          "singular": "גזר פרוס",
+          "short": "גזרים",
+          "shortSingular": "גזר",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "carrot",
+          "color": "#FF8A2B"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 8,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        },
+        {
+          "id": "bsalt",
+          "name": "מלח לציר",
+          "short": "מלח",
+          "amount": 1.5,
+          "unit": "tbsp",
+          "metric": {
+            "per": 18,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "bsugar",
+          "name": "סוכר לציר",
+          "short": "סוכר",
+          "amount": 2.5,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "bpepper",
+          "name": "פלפל שחור לציר",
+          "short": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מערבבים",
+      "time": "5 דק׳",
+      "short": "{fish}, {onions}, {eggs}, {sugar}, {matzo}, {salt} ו-{pepper}.",
+      "detailed": "{fish}, {onions}, {eggs}, {sugar}, {matzo}, {salt} ו-{pepper}.",
+      "doneWhen": "התערובת אחידה ודביקה מעט."
+    },
+    {
+      "id": "s2",
+      "verb": "מקררים",
+      "time": "30 דק׳",
+      "short": "את התערובת.",
+      "detailed": "את התערובת במקרר כחצי שעה, כדי שיהיה נוח לגלגל.",
+      "doneWhen": "התערובת קרה ומחזיקה צורה."
+    },
+    {
+      "id": "s3",
+      "verb": "מבשלים",
+      "time": "30 דק׳",
+      "short": "{bones}, {bonions}, {carrots}, {bsalt}, {bsugar} ו-{bpepper} ב-{water}. לטעום.",
+      "detailed": "ציר: {bones}, {bonions}, {carrots}, {bsalt}, {bsugar} ו-{bpepper} ב-{water}. טועמים ומתקנים מלח וסוכר עכשיו, לפני שהדג נכנס.",
+      "doneWhen": "הציר ריחני והגזר רך."
+    },
+    {
+      "id": "s4",
+      "verb": "מגלגלים",
+      "time": "10 דק׳",
+      "short": "כדורים מאורכים, לתוך הציר.",
+      "detailed": "כדורים מאורכים בידיים רטובות, ומכניסים לציר המבעבע.",
+      "doneWhen": "כל הקציצות מכוסות בציר."
+    },
+    {
+      "id": "s5",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{time}, על אש נמוכה.",
+      "detailed": "{time}, על אש נמוכה ובמכסה חלקי.",
+      "doneWhen": "הקציצות יציבות, ובמרכז הדג לבן ואטום לגמרי."
+    },
+    {
+      "id": "s6",
+      "verb": "מסדרים",
+      "time": "10 דק׳",
+      "short": "בכלי, פרוסת גזר על כל קציצה, ומעל ציר מסונן.",
+      "detailed": "את הקציצות בכלי, ומניחים פרוסת גזר על כל אחת. מסננים את הציר ושופכים מעל, בלי הבצל והעצמות.",
+      "doneWhen": "הציר מכסה חצי מגובה הקציצות."
+    },
+    {
+      "id": "s7",
+      "verb": "מקררים",
+      "short": "היטב במקרר.",
+      "detailed": "היטב במקרר, כמה שעות או לילה.",
+      "doneWhen": "הציר נקרש והדג קר."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים בסיר רחב, 28 ס״מ",
+      "time": "45 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר גדול מאוד, או בשני סירים",
+      "time": "45 דק׳",
+      "note": "הקציצות צריכות להיות בשכבה אחת או שתיים, מכוסות בציר."
+    }
+  ]
+}

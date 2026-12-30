@@ -1,0 +1,188 @@
+{
+  "id": "savta-sour-cream-cheesecake",
+  "title": "עוגת גבינה בציפוי שמנת",
+  "category": "cakes",
+  "topic": "עוגת גבינה",
+  "kosher": "חלבי",
+  "tags": [
+    "של סבתא",
+    "שבועות"
+  ],
+  "servings": {
+    "amount": 16,
+    "one": "חתיכה אחת",
+    "many": "חתיכות"
+  },
+  "totalTime": "שעה וחצי",
+  "totalMinutes": 90,
+  "illustration": {
+    "id": "g-sour-cream-cheesecake",
+    "alt": "עוגת גבינה בציפוי שמנת לבן"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: גביע שמנת חמוצה נכתב כ-200 גרם. שקית סוכר וניל כ-2½ כפיות."
+  },
+  "parts": [
+    {
+      "name": "לעוגה",
+      "ingredients": [
+        {
+          "id": "whites",
+          "name": "חלבונים",
+          "singular": "חלבון",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FBF3DF"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 1,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "cheese",
+          "name": "גבינה לבנה",
+          "amount": 500,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#FFFDF4"
+        },
+        {
+          "id": "yolks",
+          "name": "חלמונים",
+          "singular": "חלמון",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        },
+        {
+          "id": "corn",
+          "name": "קורנפלור",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 8,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#F3EFE2"
+        }
+      ]
+    },
+    {
+      "name": "לציפוי",
+      "ingredients": [
+        {
+          "id": "cream",
+          "name": "שמנת חמוצה 15%",
+          "short": "שמנת חמוצה",
+          "amount": 400,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 500,
+          "color": "#FFFDF4"
+        },
+        {
+          "id": "vanilla",
+          "name": "סוכר וניל",
+          "amount": 5,
+          "unit": "tsp",
+          "metric": {
+            "per": 4,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#F3E9D2"
+        },
+        {
+          "id": "csugar",
+          "name": "סוכר לציפוי",
+          "short": "סוכר",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 12.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D9E4F2"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לשמן תבנית.",
+      "detailed": "תנור ל-180 מעלות ומשמנים תבנית בינונית, קצת קטנה מ-30 על 20 ס״מ.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s2",
+      "verb": "מקציפים",
+      "time": "7 דק׳",
+      "short": "{whites} עם {sugar}, לקצף חזק.",
+      "detailed": "{whites} עם {sugar}, לקצף חזק.",
+      "doneWhen": "הקצף יציב ומבריק."
+    },
+    {
+      "id": "s3",
+      "verb": "מוסיפים",
+      "time": "4 דק׳",
+      "short": "{cheese}, {yolks} ו-{corn}, במהירות נמוכה.",
+      "detailed": "מנמיכים את המהירות ומוסיפים {cheese}, {yolks} ו-{corn}, אחד אחרי השני.",
+      "doneWhen": "הבלילה אחידה ואוורירית."
+    },
+    {
+      "id": "s4",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}.",
+      "detailed": "ב-180 מעלות, {time}, ומוציאים מהתנור.",
+      "doneWhen": "העוגה זהובה, והמרכז רוטט רק מעט."
+    },
+    {
+      "id": "s5",
+      "verb": "מורחים",
+      "time": "3 דק׳",
+      "short": "{cream}, {vanilla} ו-{csugar} מעורבבים, על העוגה.",
+      "detailed": "מערבבים היטב {cream}, {vanilla} ו-{csugar}, ומורחים על העוגה.",
+      "doneWhen": "הציפוי מכסה את כל העוגה."
+    },
+    {
+      "id": "s6",
+      "verb": "אופים",
+      "time": "10 דק׳",
+      "short": "שוב, 180°.",
+      "detailed": "את העוגה עוד עשר דקות, ב-180 מעלות. מקררים לפני שחותכים.",
+      "doneWhen": "הציפוי יציב ועדיין לבן."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 1.3,
+      "setup": "אופים בתבנית, 28 על 18 ס״מ",
+      "time": "40–45 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים ב-{n} תבניות, 28 על 18 ס״מ",
+      "time": "40–45 דק׳",
+      "note": "מחלקים ל-{n} תבניות. זמן האפייה לא מוכפל."
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "id": "savta-apple-cake",
+  "title": "עוגת תפוחי עץ בחושה",
+  "category": "cakes",
+  "topic": "עוגה בחושה",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא",
+    "קל"
+  ],
+  "servings": {
+    "amount": 40,
+    "one": "פרוסה אחת",
+    "many": "פרוסות"
+  },
+  "totalTime": "שעה ורבע",
+  "totalMinutes": 75,
+  "illustration": {
+    "id": "g-apple-cake",
+    "alt": "עוגת תפוחים בחושה עם תפוח ירוק"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: מספר הפרוסות. שקית אבקת אפייה נכתבה כ-2 כפיות."
+  },
+  "parts": [
+    {
+      "name": "לבלילה",
+      "ingredients": [
+        {
+          "id": "apples",
+          "name": "תפוחים ירוקים, קלופים ובקוביות",
+          "singular": "תפוח ירוק, קלוף ובקוביות",
+          "short": "תפוחים",
+          "shortSingular": "תפוח",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#E5574A"
+        },
+        {
+          "id": "eggs",
+          "name": "ביצים גדולות",
+          "singular": "ביצה גדולה",
+          "short": "ביצים",
+          "shortSingular": "ביצה",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 2,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#F4B728"
+        },
+        {
+          "id": "sugar",
+          "name": "סוכר",
+          "amount": 2,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        },
+        {
+          "id": "cinnamon",
+          "name": "קינמון",
+          "amount": 2,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#A9793B"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 2,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 4,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "nuts",
+          "name": "אגוזי מלך קצוצים",
+          "short": "אגוזי מלך",
+          "amount": 0.5,
+          "unit": "cup",
+          "vessel": "cup",
+          "color": "#F2B8A0"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לשמן תבניות אינגליש קייק.",
+      "detailed": "תנור ל-180 מעלות ומשמנים את התבניות.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s2",
+      "verb": "מערבבים",
+      "time": "7 דק׳",
+      "short": "{apples}, {eggs}, {oil}, {sugar}, {cinnamon}, {powder}, {flour} ו-{nuts}.",
+      "detailed": "{apples}, {eggs}, {oil}, {sugar}, {cinnamon}, {powder}, {flour} ו-{nuts}, עד בלילה אחידה ללא גושים. מתאימים תפוחי גרנד סמית. האגוזים הם רשות.",
+      "doneWhen": "אין קמח יבש, והתפוחים מצופים בבלילה."
+    },
+    {
+      "id": "s3",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}, עד שקיסם יוצא יבש.",
+      "detailed": "ב-180 מעלות, {time}. נועצים קיסם, ואם הוא יוצא יבש העוגה מוכנה.",
+      "doneWhen": "קיסם יוצא יבש, בלי בלילה."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.6,
+      "setup": "אופים בשתי תבניות אינגליש קייק",
+      "time": "45 דק׳"
+    },
+    {
+      "upTo": 1.1,
+      "setup": "אופים בארבע תבניות אינגליש קייק",
+      "time": "45 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים בתבניות אינגליש קייק, ארבע לכל פעם אחת של המתכון",
+      "time": "45 דק׳",
+      "note": "ממלאים כל תבנית עד שני שלישים. זמן האפייה לא מוכפל."
+    }
+  ]
+}

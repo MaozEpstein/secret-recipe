@@ -1,0 +1,199 @@
+{
+  "id": "savta-orange-cake",
+  "title": "עוגת תפוזים בחושה",
+  "category": "cakes",
+  "topic": "עוגה בחושה",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 20,
+    "one": "פרוסה אחת",
+    "many": "פרוסות"
+  },
+  "totalTime": "שעה ו-5 דקות",
+  "totalMinutes": 65,
+  "illustration": {
+    "id": "g-orange-cake",
+    "alt": "עוגת תפוזים בחושה עם פרוסות תפוז"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: מספר הפרוסות. שקית אבקת אפייה נכתבה כ-2 כפיות, ושקית סוכר וניל כ-2½ כפיות."
+  },
+  "parts": [
+    {
+      "name": "לקצף",
+      "ingredients": [
+        {
+          "id": "whites",
+          "name": "חלבונים",
+          "singular": "חלבון",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FBF3DF"
+        },
+        {
+          "id": "wsugar",
+          "name": "סוכר",
+          "amount": 1.25,
+          "unit": "cup",
+          "metric": {
+            "per": 200,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#D9E4F2"
+        }
+      ]
+    },
+    {
+      "name": "לבלילה",
+      "ingredients": [
+        {
+          "id": "yolks",
+          "name": "חלמונים",
+          "singular": "חלמון",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFC23C"
+        },
+        {
+          "id": "zest",
+          "name": "תפוזים, רק הגרידה",
+          "singular": "תפוז, רק הגרידה",
+          "short": "תפוזים",
+          "shortSingular": "תפוז",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#FFA62B"
+        },
+        {
+          "id": "juice",
+          "name": "מיץ תפוזים",
+          "amount": 0.75,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#FFA62B"
+        },
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#F4B728"
+        },
+        {
+          "id": "vanilla",
+          "name": "סוכר וניל",
+          "amount": 2.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 4,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#F3E9D2"
+        },
+        {
+          "id": "flour",
+          "name": "קמח",
+          "amount": 2,
+          "unit": "cup",
+          "metric": {
+            "per": 140,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#F6D9A0"
+        },
+        {
+          "id": "powder",
+          "name": "אבקת אפייה",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מחממים",
+      "time": "מראש",
+      "short": "תנור ל-180°. לשמן שתי תבניות אינגליש קייק.",
+      "detailed": "תנור ל-180 מעלות ומשמנים שתי תבניות אינגליש קייק.",
+      "doneWhen": "התנור הגיע לחום."
+    },
+    {
+      "id": "s2",
+      "verb": "מקציפים",
+      "time": "7 דק׳",
+      "short": "{whites} עם {wsugar}, לקצף חזק.",
+      "detailed": "{whites} עם {wsugar}, לקצף חזק. מוסיפים את הסוכר בהדרגה.",
+      "doneWhen": "הקצף יציב ומבריק."
+    },
+    {
+      "id": "s3",
+      "verb": "מערבבים",
+      "time": "4 דק׳",
+      "short": "{yolks}, גרידה {zest?מתפוז אחד|מ-# תפוזים}, {juice}, {oil}, {vanilla}, {flour} ו-{powder}.",
+      "detailed": "בקערה אחרת {yolks}, גרידה {zest?מתפוז אחד|מ-# תפוזים}, {juice}, {oil}, {vanilla}, {flour} ו-{powder}. מגרדים רק את החלק הכתום, כי הלבן מר.",
+      "doneWhen": "הבלילה חלקה."
+    },
+    {
+      "id": "s4",
+      "verb": "מקפלים",
+      "time": "2 דק׳",
+      "short": "את הקצף לתוך הבלילה.",
+      "detailed": "את הקצף לתוך הבלילה, בתנועות רחבות, כדי שהאוויר לא יברח.",
+      "doneWhen": "אין פסים לבנים."
+    },
+    {
+      "id": "s5",
+      "verb": "אופים",
+      "time": "{time}",
+      "short": "180°, {time}, עד שקיסם יוצא יבש.",
+      "detailed": "מחלקים לתבניות ואופים ב-180 מעלות, {time}.",
+      "doneWhen": "קיסם יוצא יבש."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.6,
+      "setup": "אופים בתבנית אינגליש קייק אחת",
+      "time": "40 דק׳"
+    },
+    {
+      "upTo": 1.1,
+      "setup": "אופים בשתי תבניות אינגליש קייק",
+      "time": "40 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "אופים בתבניות אינגליש קייק, שתיים לכל פעם אחת של המתכון",
+      "time": "40 דק׳",
+      "note": "ממלאים כל תבנית עד שני שלישים. זמן האפייה לא מוכפל."
+    }
+  ]
+}

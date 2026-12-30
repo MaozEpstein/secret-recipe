@@ -1,0 +1,129 @@
+{
+  "id": "savta-mayo-eggplant",
+  "title": "סלט חציל עם מיונז",
+  "category": "salads",
+  "topic": "סלט חצילים",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 6,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "שעה",
+  "totalMinutes": 60,
+  "illustration": {
+    "id": "g-mayo-eggplant",
+    "alt": "סלט חציל עם מיונז בקערה"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמות המלח וזמן הקלייה. כף גדושה של מיונז נכתבה כ-2 כפות."
+  },
+  "parts": [
+    {
+      "name": "לסלט",
+      "ingredients": [
+        {
+          "id": "eggplants",
+          "name": "חצילים",
+          "singular": "חציל",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#5B3A78"
+        },
+        {
+          "id": "garlic",
+          "name": "שום כתוש",
+          "short": "שום",
+          "amount": 4,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF"
+        },
+        {
+          "id": "lemon",
+          "name": "מיץ לימון",
+          "amount": 0.25,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#FFE23F"
+        },
+        {
+          "id": "mayo",
+          "name": "מיונז",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 14.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#FFF6D6"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "קולים",
+      "time": "{time}",
+      "short": "{eggplants} בתנור או על האש, {time}.",
+      "detailed": "{eggplants} בתנור חם מאוד או על האש, {time}, והופכים מדי פעם. בתנור מחוררים קודם את הקליפה.",
+      "doneWhen": "החצילים רכים לגמרי והקליפה שרופה."
+    },
+    {
+      "id": "s2",
+      "verb": "מסננים",
+      "time": "15 דק׳",
+      "short": "עד שהנוזל ניגר והחצילים מתקררים.",
+      "detailed": "מניחים במסננת ומחכים שהנוזל יגיר ושהחצילים יתקררו.",
+      "doneWhen": "כמעט לא יוצא עוד נוזל."
+    },
+    {
+      "id": "s3",
+      "verb": "מקלפים",
+      "time": "5 דק׳",
+      "short": "ולמעוך במזלג.",
+      "detailed": "את החצילים ומועכים במזלג.",
+      "doneWhen": "החציל מעוך ואין בו קליפה."
+    },
+    {
+      "id": "s4",
+      "verb": "מערבבים",
+      "time": "2 דק׳",
+      "short": "עם {garlic}, {lemon}, {mayo} ו-{salt}.",
+      "detailed": "את החציל עם {garlic}, {lemon}, {mayo} ו-{salt}, היטב.",
+      "doneWhen": "הסלט אחיד ובהיר."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 4,
+      "setup": "קולים בתנור, בחום הגבוה ביותר",
+      "time": "30–40 דק׳",
+      "note": "מסדרים בשכבה אחת, בלי שהחצילים נוגעים זה בזה."
+    }
+  ]
+}

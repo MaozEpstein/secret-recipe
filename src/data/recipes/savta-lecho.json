@@ -1,0 +1,175 @@
+{
+  "id": "savta-lecho",
+  "title": "לצ׳ו (שקשוקה)",
+  "category": "salads",
+  "kosher": "פרווה",
+  "tags": [
+    "של סבתא"
+  ],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "55 דקות",
+  "totalMinutes": 55,
+  "illustration": {
+    "id": "g-lecho",
+    "alt": "לצ׳ו עם ביצה, קישוא ועגבניות"
+  },
+  "source": {
+    "kind": "book",
+    "label": "ספר המתכונים של סבתא",
+    "story": "המצרכים וסדר ההכנה הם מהספר. ההסברים, הסימנים שזה מוכן והכלים לכמויות אחרות נוספו. גם אלה הושלמו: כמויות השמן, המלח והפלפל. ראש שום נכתב כ-12 שיניים."
+  },
+  "parts": [
+    {
+      "name": "לתבשיל",
+      "ingredients": [
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 3,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "onion",
+          "name": "בצלים קצוצים",
+          "singular": "בצל קצוץ",
+          "short": "בצלים",
+          "shortSingular": "בצל",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "onion",
+          "color": "#E9B7D3"
+        },
+        {
+          "id": "zucchini",
+          "name": "קישואים בקוביות",
+          "singular": "קישוא בקוביות",
+          "short": "קישואים",
+          "shortSingular": "קישוא",
+          "amount": 2,
+          "unit": "piece",
+          "vessel": "cucumber",
+          "color": "#79BE58"
+        },
+        {
+          "id": "garlic",
+          "name": "שום",
+          "amount": 12,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF"
+        },
+        {
+          "id": "tomatoes",
+          "name": "עגבניות קצוצות",
+          "singular": "עגבנייה קצוצה",
+          "short": "עגבניות",
+          "shortSingular": "עגבנייה",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "tomato",
+          "color": "#F04A36"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "pepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        }
+      ]
+    },
+    {
+      "name": "לסיום",
+      "ingredients": [
+        {
+          "id": "eggs",
+          "name": "ביצים",
+          "singular": "ביצה",
+          "amount": 6,
+          "unit": "piece",
+          "vessel": "egg",
+          "color": "#FFBE86"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "s1",
+      "verb": "מטגנים",
+      "time": "7 דק׳",
+      "short": "{onion} ב-{oil}.",
+      "detailed": "{onion} ב-{oil}, במחבת עמוקה או בסיר רחב.",
+      "doneWhen": "הבצל רך ומתחיל להזהיב."
+    },
+    {
+      "id": "s2",
+      "verb": "מוסיפים",
+      "time": "5 דק׳",
+      "short": "{zucchini}, {garlic}, {tomatoes}, {salt} ו-{pepper}, אחד אחרי השני.",
+      "detailed": "{zucchini}, {garlic}, {tomatoes}, {salt} ו-{pepper}, אחד אחרי השני, ומערבבים בין אחד לשני.",
+      "doneWhen": "העגבניות מתחילות להגיר נוזל."
+    },
+    {
+      "id": "s3",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{time}, עד שהכול רך.",
+      "detailed": "על אש בינונית־נמוכה, {time}, ומערבבים מדי פעם.",
+      "doneWhen": "הירקות רכים והרוטב סמיך."
+    },
+    {
+      "id": "s4",
+      "verb": "מערבבים",
+      "time": "10 דק׳",
+      "short": "פנימה {eggs} מקושקשות, על אש קטנה.",
+      "detailed": "מקשקשים {eggs} בקערה, מוסיפים לתבשיל ומערבבים היטב. ממשיכים על אש קטנה כעשר דקות.",
+      "doneWhen": "הביצה התבשלה כולה ואין נוזל שקוף."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "מבשלים במחבת עמוקה, 24 ס״מ",
+      "time": "25 דק׳"
+    },
+    {
+      "upTo": 1.3,
+      "setup": "מבשלים במחבת עמוקה, 28 ס״מ",
+      "time": "30 דק׳"
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים בסיר רחב",
+      "time": "40 דק׳",
+      "note": "בסיר מלא הנוזלים מתאדים לאט, ולכן צריך יותר זמן."
+    }
+  ]
+}
