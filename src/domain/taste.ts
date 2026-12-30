@@ -17,8 +17,8 @@ export const tasteName = (id: TasteId) => TASTES.find(t => t.id === id)!.name;
 const SAID: ReadonlyArray<readonly [TasteId, RegExp]> = [
   ['sweet', /^(מתוק|מתקתק)(ה|ים|ות)?$/],
   ['salty', /^(מלוח|מליח)(ה|ים|ות)?$/],
-  ['spicy', /^(חריפ?ף?(ה|ים|ות)?|פיקנטי(ת|ים|ות)?|ספייסי)$/],
-  ['sour', /^(חמוצ?ץ?(ה|ות)?|חמצמצ?ץ?(ה|ים|ות)?|לימוני(ת|ים|ות)?)$/],
+  ['spicy', /^(חריף|חריפ(ה|ים|ות)|פיקנטי(ת|ים|ות)?|ספייסי)$/],
+  ['sour', /^(חמוץ|חמוצ(ה|ות)|חמצמץ|חמצמצ(ה|ים|ות)|לימוני(ת|ים|ות)?)$/],
   ['creamy', /^(קרמי|שמנתי)(ת|ים|ות)?$/],
 ];
 /** "חמוצים" alone are pickles, so it is not a taste. */
@@ -35,13 +35,14 @@ type Giver = readonly [names: string[], tastes: Partial<Record<TasteId, number>>
 const GIVERS: Giver[] = [
   [['גרידה', 'גרידת', 'קליפת'], {}],
   [['צ׳ילי מתוק'], { sweet: 0.5 }],
-  [['פלפל חריף', 'פפריקה חריפה', 'צ׳ילי', 'חריסה', 'סחוג', 'שאטה', 'שטה', 'טבסקו', 'ג׳לפניו', 'חלפיניו', 'קאיין', 'סריראצ׳ה', 'חריף'], { spicy: 1 }],
+  [['פלפל חריף', 'פפריקה חריפה', 'צ׳ילי', 'חריסה', 'סחוג', 'שאטה', 'טבסקו', 'ג׳לפניו', 'חלפיניו', 'קאיין', 'סריראצ׳ה', 'חריף'], { spicy: 1 }],
   [['סוכר', 'דבש', 'סילאן', 'מייפל', 'ריבה'], { sweet: 1 }],
   [['חלב מרוכז', 'שוקולד', 'צימוקים', 'תמרים', 'חמוציות'], { sweet: 0.4 }, ['מריר']],
   [['מיץ תפוזים', 'קטשופ'], { sweet: 0.12 }],
   [['סויה'], { salty: 1 }, ['משקה', 'חלב', 'שמן']],
   [['אנשובי', 'צלפים'], { salty: 0.6 }],
-  [['זיתים', 'פרמזן', 'בולגרית', 'פטה', 'צפתית', 'חלומי'], { salty: 0.15 }],
+  [['פרמזן'], { salty: 0.25 }],
+  [['זיתים', 'בולגרית', 'פטה', 'צפתית', 'חלומי'], { salty: 0.2 }],
   [['מלפפון חמוץ', 'מלפפונים חמוצים', 'כרוב חמוץ'], { salty: 0.15, sour: 0.3 }],
   [['לימון', 'חומץ', 'ליים', 'רכז רימונים', 'סומק'], { sour: 1 }],
   [['שמנת חמוצה', 'יוגורט'], { creamy: 0.7, sour: 0.12 }],
@@ -73,7 +74,7 @@ export function tastesOf(r: Recipe): Set<TasteId> {
   // Yogurt inside a cake makes it soft, not creamy.
   if (r.category === 'cakes' || r.category === 'breads') found.delete('creamy');
   // Who named the dish knows best: "עוגה פחות מתוקה" is the one thing a name can say the other way round.
-  if (!/(לא|פחות|בלי)\s/.test(r.title)) for (const w of r.title.split(/[\s,.־-]+/)) { const t = tasteFrom(w); if (t) found.add(t); }
+  if (!/(לא|פחות|בלי)\s/.test(r.title)) for (const w of [r.title, ...r.tags].join(' ').split(/[\s,.־-]+/)) { const t = tasteFrom(w); if (t) found.add(t); }
   known.set(r, found);
   return found;
 }
@@ -85,8 +86,9 @@ const against = (asked: readonly TasteId[]): TasteId[] => (asked.includes('salty
 export function tasteMiss(r: Recipe, asked: readonly TasteId[]): string | null {
   const has = tastesOf(r), not = asked.filter(t => !has.has(t)), wrong = against(asked).filter(t => has.has(t));
   if (!not.length && !wrong.length) return null;
-  const is = [...has].filter(t => !asked.includes(t)).map(tasteName);
-  return [...(is.length ? [is.join(' ו')] : []), ...(not.length ? [`לא ${not.map(tasteName).join(' ו')}`] : [])].join(', ');
+  // When all that was asked is there and something is against it, the whole taste is told: "מתוק ומלוח".
+  const is = [...has].filter(t => !not.length || !asked.includes(t)).map(tasteName);
+  return [...(is.length ? [is.join(' ו')] : []), ...(not.length ? [`לא ${not.map(tasteName).join(' ולא ')}`] : [])].join(', ');
 }
 /** Whether it tastes the opposite of what was asked. */
 export const isAgainst = (r: Recipe, asked: readonly TasteId[]) => against(asked).some(t => tastesOf(r).has(t));

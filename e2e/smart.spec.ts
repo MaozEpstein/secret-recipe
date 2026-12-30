@@ -42,6 +42,9 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['wide',
       await expect(none.locator('p').first()).toContainText('לא מצאתי');
       await expect(none.locator('h2')).toHaveText(['הכי קרוב מהמתכונים שלך', 'לאלתר משהו חדש']);
       await expect(none.locator('.dish-row').first()).toContainText('חזה עוף');
+      // The taste is understood: the dishes are salty, and the recipes say how they taste instead.
+      await expect(none.locator('.dish-row').first()).toContainText('לא מלוח');
+      await expect(none.locator('.mixes a').first()).toContainText('סויה ושום');
       const card = none.locator('.mixes a').first(), title = await card.locator('b').innerText();
       await card.click();
       await expect(page.locator('h1').filter({ hasText: title })).toBeVisible();
@@ -77,6 +80,26 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['wide',
       expect(errors).toEqual([]);
     });
   });
+
+test('a taste is typed, chosen in the window, and put into an improvised dish', async ({ page }) => {
+  await page.goto('/#/');
+  await page.locator('.search-field input').fill('דג חריף');
+  await expect(page.locator('.dish-row, .dish-tile').filter({ hasText: 'דג מרוקאי חריף' })).toBeVisible();
+  await expect(page.locator('.asked')).toContainText('טעם חריף');
+  await page.locator('.search-field input').fill('');
+  await page.locator('.chip-more').click();
+  await page.locator('.filter-sheet').getByRole('region', { name: 'טעם' }).getByRole('button', { name: /חמצמץ/ }).click();
+  await page.locator('.filter-foot .main-btn').click();
+  await expect(page.locator('.results')).toContainText('לימונדה');
+  await page.getByRole('button', { name: 'להסיר: טעם חמצמץ' }).click();
+  await expect(page.locator('.results')).toHaveCount(0);
+  await page.goto('/#/improvise/mix-soup--veg-carrot-onion--body-redlentils--taste-lemon--texture-smooth');
+  await expect(page.locator('.mix-hero p')).toContainText('חמצמץ');
+  await page.getByRole('button', { name: 'פלפל חריף' }).click();
+  await expect(page.locator('h1')).toContainText('חריף');
+  await page.locator('.mix-foot a').click();
+  await expect(page.getByText('פלפל חריף').first()).toBeVisible();
+});
 
 test('choosing changes the dish, and coming back finds the same choice', async ({ page }) => {
   const errors = watchErrors(page);

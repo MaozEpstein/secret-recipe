@@ -1,3 +1,4 @@
+import type { TasteId } from '../taste';
 import type { CategoryId } from '../../theme/categories';
 import { lookOf } from '../pantry';
 import type { Ingredient, Recipe, Unit } from '../recipe';
@@ -14,6 +15,8 @@ export interface Option {
   kosher?: 'בשרי' | 'חלבי';
   /** Options of other slots that it does not work with. */
   except?: string[];
+  /** What it makes the whole dish taste of. */
+  tastes?: TasteId[];
 }
 
 export interface Slot { id: string; title: string; min: number; max: number; /** How many are chosen by themselves. */ best?: number; options: Option[] }
@@ -113,6 +116,15 @@ export function vegetables(ids: string[], grams: number, cut: string): Vegetable
   const of = (cooks: Vegetable['cooks']) => all.filter((_, k) => VEGETABLES[ids[k]!]!.cooks === cooks);
   return { all, hard: of('hard'), mid: of('mid'), soft: of('soft'), titles: ids.map(id => VEGETABLES[id]!.title) };
 }
+
+/* ---------- hot ---------- */
+
+/** Never chosen by itself: not everyone at the table likes it. */
+export const HEAT: Slot = { id: 'hot', title: 'שיהיה חריף?', min: 0, max: 1, best: 0, options: [{ id: 'chiliflakes', name: 'צ׳ילי גרוס', tastes: ['spicy'] }, { id: 'hotpepper', name: 'פלפל חריף', tastes: ['spicy'] }] };
+export const heat = (p: Picks): Ingredient | undefined => ({
+  chiliflakes: ing('hot', 'צ׳ילי גרוס', 1, 'tsp'),
+  hotpepper: ing('hot', 'פלפלים חריפים קצוצים, בלי גרעינים', 1, 'piece', { singular: 'פלפל חריף קצוץ, בלי גרעינים', short: 'פלפלים חריפים', shortSingular: 'פלפל חריף' }),
+})[p.hot?.[0] ?? ''];
 
 /* ---------- steps and pans ---------- */
 

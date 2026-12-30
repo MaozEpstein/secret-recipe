@@ -4,8 +4,10 @@ import { Pic } from '../components/Pic';
 import { Vessels, VesselDefs } from '../components/Vessel';
 import { scaleIngredient } from '../domain/amounts';
 import { ideaNote } from '../domain/ideas';
+import { HEAT } from '../domain/mix/kit';
 import { choose, clash, isHome, lacking, mixId, mixRecipe, needsOf, readMix, toggle, type Picks } from '../domain/mix/mix';
 import { servingsLabel } from '../domain/scaling';
+import { tasteName, tastesOf } from '../domain/taste';
 import { STOCK, stockItem } from '../domain/stock';
 import { hasChosen, useStock } from '../kitchen/stock';
 import { themeStyle } from '../theme/themeStyle';
@@ -28,7 +30,7 @@ export function MixScreen({ id }: { id: string }) {
   const setPicks = (p: Picks) => { setPicksState(p); history.replaceState(history.state, '', `#/improvise/${mixId(t, p)}`); };
   const surprise = () => {
     const now = mixId(t, picks);
-    for (let k = 0; k < 12; k++) { const p = choose(t, known ? have : ALL, Math.random); if (mixId(t, p) !== now) { setPicks(p); return; } }
+    for (let k = 0; k < 12; k++) { const p = { ...choose(t, known ? have : ALL, Math.random), ...(picks.hot?.length && { hot: picks.hot }) }; if (mixId(t, p) !== now) { setPicks(p); return; } }
   };
   const shown = recipe.parts.flatMap(p => p.ingredients).filter(i => !PLAIN.test(i.id) && i.name !== 'פלפל שחור');
   return (
@@ -38,7 +40,7 @@ export function MixScreen({ id }: { id: string }) {
         <header className="mix-hero">
           <a href="#/pantry/ideas"><Back /><span>כל הרעיונות</span></a>
           <h1 aria-live="polite">{recipe.title}</h1>
-          <p>{[recipe.kosher, servingsLabel(recipe, 1), recipe.totalTime].join(' · ')}</p>
+          <p>{[recipe.kosher, servingsLabel(recipe, 1), recipe.totalTime, ...[...tastesOf(recipe)].map(tasteName)].join(' · ')}</p>
           <div className="mix-table" aria-hidden="true">{shown.map(i => <Vessels key={i.id} ingredient={i} scaled={scaleIngredient(i, 1)} empty={false} cup={30} room={70} />)}</div>
         </header>
         <div className="mix-body">
@@ -51,10 +53,11 @@ export function MixScreen({ id }: { id: string }) {
                 <div className="mix-options">
                   {slot.options.map(o => {
                     const on = picks[slot.id]!.includes(o.id), item = stockItem(needsOf(o)[0] ?? ''), home = isHome(o, have);
+                    const small = [slot !== HEAT && o.tastes?.map(tasteName).join(' ו'), known && !home && 'אין בבית'].filter(Boolean).join(' · ');
                     return (
                       <button key={o.id} type="button" className={known && !home ? 'mix-away' : ''} aria-pressed={on} disabled={Boolean(clash(t, picks, slot.id, o))} onClick={() => { const next = toggle(t, picks, slot.id, o.id); setAtLeast(next === picks && slot.max > 1 ? slot.id : ''); setPicks(next); }}>
                         {item && <Pic item={item} size={32} />}
-                        <span>{o.name}{known && !home && <small>אין בבית</small>}</span>
+                        <span>{o.name}{small && <small>{small}</small>}</span>
                       </button>
                     );
                   })}

@@ -18,13 +18,20 @@ describe('a sentence', () => {
     ['עוף עד 4', { text: 'עוף עד 4', diets: [], without: [] }],
     ['חזה עוף', { text: 'חזה עוף', diets: [], without: [] }],
     ['עוף בתנור', { text: 'עוף', diets: [], without: [], ways: ['oven'] }],
+    ['חזה עוף מלוח', { text: 'חזה עוף', tastes: ['salty'], tasteWords: ['מלוח'], without: [], diets: [] }],
+    ['משהו חריף ומתוק עד שעה', { text: '', maxMinutes: 60, tastes: ['spicy', 'sweet'], tasteWords: ['חריף', 'ומתוק'], without: [], diets: [] }],
+    ['דג לא חריף', { text: 'דג', noTastes: ['spicy'], without: [], diets: [] }],
+    ['עוף בלי פלפל חריף', { text: 'עוף', noTastes: ['spicy'], without: [], diets: [] }],
+    ['שמנת חמוצה', { text: 'שמנת חמוצה', without: [], diets: [] }],
+    ['פפריקה חריפה', { text: 'פפריקה חריפה', without: [], diets: [] }],
+    ['חמוצים', { text: 'חמוצים', without: [], diets: [] }],
     ['עוגה בלי מיקסר ובלי חלב', { text: 'עוגה', diets: ['milk'], without: [], noWays: ['mixer'] }],
     ['סלט רק לחבר', { text: 'סלט', diets: [], without: [], ways: ['cold'] }],
     ['סיר אורז', { text: 'סיר אורז', diets: [], without: [] }],
     ['עם', { text: 'עם', diets: [], without: [] }],
     ['בלי', { text: '', diets: [], without: [] }],
     ['', { text: '', diets: [], without: [] }],
-  ])('"%s"', (sentence, asked) => expect(understand(sentence)).toEqual({ ways: [], noWays: [], ...asked }));
+  ])('"%s"', (sentence, asked) => expect(understand(sentence)).toEqual({ ways: [], noWays: [], tastes: [], noTastes: [], tasteWords: [], ...asked }));
 
   it('finds what it asks for', () => {
     expect(ids('עוף עד חצי שעה')).toEqual(['lemon-chicken', 'sweet-chicken-crispy', 'sweet-chicken-orange']);

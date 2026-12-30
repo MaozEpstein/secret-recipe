@@ -91,14 +91,14 @@ function Asked({ filter, onFilter }: { filter: Filter; onFilter: (f: Filter) => 
 }
 
 export function Results({ recipes, hits, filter, look, onFilter, onClear }: { recipes: Recipe[]; hits: Hit[]; filter: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void }) {
-  const query = understand(filter.text).text, asks = <Asked filter={filter} onFilter={onFilter} />;
+  const said = understand(filter.text), query = [said.text, ...said.tasteWords].join(' '), asks = <Asked filter={filter} onFilter={onFilter} />;
   const count = hits.reduce((n, h) => n + h.versions.length, 0);
   const asked = query.trim();
   if (!count)
     return (
       <section className="results results-none">
-        {asks}
         <p role="status">{asked ? <>לא מצאתי מתכון שמתאים ל<b>״{asked}״</b>.</> : 'אין מתכון שמתאים לסינון הזה.'}</p>
+        {asks}
         <Instead recipes={recipes} filter={filter} />
         <button type="button" className="results-clear" onClick={onClear}>לנקות ולחזור לכל המתכונים</button>
       </section>

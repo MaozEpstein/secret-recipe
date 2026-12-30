@@ -73,7 +73,7 @@ describe('choosing', () => {
   const at = (...ids: string[]) => new Set([...BASICS, ...ids]);
   it('takes what is at home', () => {
     const picks = choose(templateOf('stirfry')!, at('chickenbreast', 'carrot', 'cabbage', 'soy', 'honey', 'garlic', 'rice'));
-    expect(picks).toEqual({ main: ['chickenbreast'], veg: ['carrot', 'cabbage'], taste: ['soy'], grain: ['rice'] });
+    expect(picks).toEqual({ main: ['chickenbreast'], veg: ['carrot', 'cabbage'], taste: ['soy'], grain: ['rice'], hot: [] });
     expect(lacking(mixRecipe(templateOf('stirfry')!, picks), at('chickenbreast', 'carrot', 'cabbage', 'soy', 'honey', 'garlic', 'rice'))).toEqual([]);
   });
   it('puts first what is possible', () => {

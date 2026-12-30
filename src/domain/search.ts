@@ -5,6 +5,7 @@ import { dishName, groupDishes, type Dish } from './book';
 import { containsOf, DIETS, type DietId } from './diet';
 import type { Recipe } from './recipe';
 import { AVOIDED, avoidedName, needsWay, wayName, WAYS, waysOf, type WayId } from './ways';
+import { tasteMiss, tasteName, TASTES, tastesOf, type TasteId } from './taste';
 import { isMinor, stockIdOf, stockItem, WATER } from './stock';
 
 /** Everything the reader asked for. */
@@ -23,6 +24,7 @@ export interface Filter {
   /** What making it must involve, and what it must not. */
   ways: WayId[];
   noWays: WayId[];
+  tastes: TasteId[];
 }
 
 export const SPANS = [
@@ -35,9 +37,9 @@ export const SPANS = [
 export type SpanId = (typeof SPANS)[number]['id'];
 const inSpan = (minutes: number, id: SpanId) => { const s = SPANS.find(x => x.id === id)!; return minutes > s.over && minutes <= s.to; };
 
-export const NO_FILTER: Filter = { text: '', spans: [], tags: [], with: [], diets: [], ways: [], noWays: [] };
+export const NO_FILTER: Filter = { text: '', spans: [], tags: [], with: [], diets: [], ways: [], noWays: [], tastes: [] };
 /** How many things were chosen, apart from the text. */
-export const chosenCount = (f: Filter) => Number(Boolean(f.maxMinutes)) + Number(Boolean(f.kosher)) + Number(Boolean(f.category)) + f.tags.length + f.with.length + f.diets.length + f.spans.length + f.ways.length + f.noWays.length;
+export const chosenCount = (f: Filter) => Number(Boolean(f.maxMinutes)) + Number(Boolean(f.kosher)) + Number(Boolean(f.category)) + f.tags.length + f.with.length + f.diets.length + f.spans.length + f.ways.length + f.noWays.length + f.tastes.length;
 export const isFiltering = (f: Filter) => Boolean(f.text.trim() || chosenCount(f));
 
 /* ---------- Hebrew words ---------- */
@@ -84,7 +86,7 @@ export interface Piece { text: string; hit: boolean }
 
 /** Splits a text so that the words that were searched for can be marked. */
 export function markMatches(text: string, query: string): Piece[] {
-  const asked = askedWords(query);
+  const said = understand(query), asked = [...wordsOf(said.text), ...said.tasteWords.map(plain)];
   return text.split(/([\s,.:·()־-]+)/).filter(Boolean).map(t => ({ text: t, hit: wordsOf(t).some(w => asked.some(a => matchesWord(w, a) || matchesWord(w, withoutPrefix(a)))) }));
 }
 
@@ -123,7 +125,7 @@ export interface Hit extends Dish { reason: string }
 
 /** Something that was asked for and that a recipe does not give. */
 export interface Miss {
-  kind: 'time' | 'way' | 'item' | 'tag' | 'category' | 'never';
+  kind: 'time' | 'taste' | 'way' | 'item' | 'tag' | 'category' | 'never';
   /** For a reader: "לוקח שעה ורבע". */
   text: string;
 }
@@ -140,6 +142,9 @@ export function missesOf(r: Recipe, filter: Filter, said = understand(filter.tex
   if ([...filter.diets, ...said.diets].some(d => containsOf(r).has(d))) miss('never');
   if ([...filter.noWays, ...said.noWays].some(w => needsWay(r, w))) miss('never');
   if (said.without.some(w => r.parts.some(p => p.ingredients.some(i => contains(i.name, w))))) miss('never');
+  if (said.noTastes.some(t => tastesOf(r).has(t))) miss('never');
+  const taste = tasteMiss(r, [...filter.tastes, ...said.tastes]);
+  if (taste !== null) miss('taste', taste);
   for (const w of [...filter.ways, ...said.ways]) if (!waysOf(r).has(w)) miss('way', w === 'cold' ? 'צריך אש או תנור' : `בלי ${wayName(w)}`);
   if (filter.category && r.category !== filter.category) miss('category');
   for (const t of filter.tags) if (!r.tags.includes(t)) miss('tag', `לא מסומן ״${t}״`);
@@ -174,6 +179,10 @@ export function search(recipes: Recipe[], filter: Filter): Hit[] {
   let found = run(asked);
   // "בלימון" is read as "לימון" only when it finds nothing as it was typed.
   if (!found.size) found = run(asked.map(withoutPrefix));
+
+  // A taste is worked out, so a dish that says it in its name comes first.
+  const named = (r: Recipe) => (said.tasteWords.some(w => contains(r.title, plain(w))) ? 50 : 0);
+  for (const [r, m] of found) found.set(r, { ...m, score: m.score + named(r) });
 
   const best = (d: Dish) => d.versions.map(v => found.get(v)!).reduce((a, b) => (b.score > a.score ? b : a));
   return groupDishes([...found.keys()])
@@ -215,6 +224,7 @@ export function choicesFor(recipes: Recipe[], f: Filter): ChoiceGroup[] {
     { title: 'כמה זמן יש', choices: TIMES.map(([m, label]) => choice(label, f.maxMinutes === m, { ...f, maxMinutes: f.maxMinutes === m ? undefined : m, spans: [] })) },
     { title: 'או טווחים, אפשר לסמן כמה', choices: SPANS.map(s => choice(s.name, f.spans.includes(s.id), { ...f, spans: swap(f.spans, s.id), maxMinutes: undefined })) },
     { title: 'כשרות', choices: (['בשרי', 'חלבי', 'פרווה'] as const).map(k => one('kosher', k, k)) },
+    { title: 'טעם', note: 'לפי המצרכים והכמויות של כל מתכון.', choices: TASTES.filter(t => recipes.some(r => tastesOf(r).has(t.id))).map(t => choice(t.name, f.tastes.includes(t.id), { ...f, tastes: swap(f.tastes, t.id) })) },
     { title: 'מה כולל', choices: WAYS.filter(w => recipes.some(r => waysOf(r).has(w.id))).map(w => choice(w.name, f.ways.includes(w.id), { ...f, ways: swap(f.ways, w.id), noWays: f.noWays.filter(x => x !== w.id) })) },
     { title: 'אפשר בלי', note: 'לפי הוראות ההכנה של כל מתכון.', choices: AVOIDED.filter(w => recipes.some(r => waysOf(r).has(w.id))).map(w => choice(`בלי ${w.name}`, f.noWays.includes(w.id), { ...f, noWays: swap(f.noWays, w.id), ways: f.ways.filter(x => x !== w.id) })) },
     { title: 'יש בו', choices: shown.map(id => choice(stockItem(id)!.name, f.with.includes(id), { ...f, with: swap(f.with, id) })) },
@@ -232,10 +242,13 @@ export function summary(f: Filter): Array<{ label: string; without: Filter | nul
   return [
     ...(said.maxMinutes ? [{ label: timeLabel(said.maxMinutes), without: null }] : []),
     ...[...said.diets.map(dietName), ...said.without].map(w => ({ label: `בלי ${w}`, without: null })),
+    ...said.tastes.map(t => ({ label: `טעם ${tasteName(t)}`, without: null })),
+    ...said.noTastes.map(t => ({ label: `לא ${tasteName(t)}`, without: null })),
     ...said.ways.map(w => ({ label: wayName(w), without: null })),
     ...said.noWays.map(w => ({ label: `בלי ${avoidedName(w)}`, without: null })),
     ...(f.maxMinutes ? [{ label: timeLabel(f.maxMinutes), without: { ...f, maxMinutes: undefined } }] : []),
     ...f.spans.map(id => ({ label: SPANS.find(s => s.id === id)!.name, without: { ...f, spans: f.spans.filter(x => x !== id) } })),
+    ...f.tastes.map(t => ({ label: `טעם ${tasteName(t)}`, without: { ...f, tastes: f.tastes.filter(x => x !== t) } })),
     ...f.ways.map(w => ({ label: wayName(w), without: { ...f, ways: f.ways.filter(x => x !== w) } })),
     ...f.noWays.map(w => ({ label: `בלי ${avoidedName(w)}`, without: { ...f, noWays: f.noWays.filter(x => x !== w) } })),
     ...(f.kosher ? [{ label: f.kosher, without: { ...f, kosher: undefined } }] : []),

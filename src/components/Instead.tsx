@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { ideaNote } from '../domain/ideas';
-import { nearest, offers } from '../domain/instead';
+import { nearest, offers, tastesAsked } from '../domain/instead';
 import { mixId } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
 import { hasWord, type Filter } from '../domain/search';
 import { stockItem } from '../domain/stock';
 import { hasChosen, useStock } from '../kitchen/stock';
+import { tasteName } from '../domain/taste';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { DishRow } from './Dishes';
@@ -21,6 +22,7 @@ export function Instead({ recipes, filter }: { recipes: Recipe[]; filter: Filter
   const near = useMemo(() => nearest(recipes, filter), [recipes, filter]);
   const mixes = useMemo(() => offers(filter, have), [filter, have]);
   // Only what is in every one of them: otherwise the line would promise a dish that has it all.
+  const tastes = tastesAsked(filter);
   const uses = (mixes[0]?.uses ?? []).filter(id => mixes.every(m => m.uses.includes(id))).map(id => stockItem(id)!.name);
   return (
     <div className="instead">
@@ -34,11 +36,11 @@ export function Instead({ recipes, filter }: { recipes: Recipe[]; filter: Filter
       {mixes.length > 0 && (
         <section aria-labelledby="mix-title">
           <h2 id="mix-title">לאלתר משהו חדש</h2>
-          <p>{uses.length > 0 && `עם ${uses.join(', ')}. `}לפי תבנית ויחסים מקובלים. עוד לא נוסה.</p>
+          <p>{(uses.length > 0 || tastes.length > 0) && `${[...(uses.length ? [`עם ${uses.join(', ')}`] : []), ...(tastes.length ? [`בטעם ${tastes.map(tasteName).join(' ו')}`] : [])].join(', ')}. `}לפי תבנית ויחסים מקובלים. עוד לא נוסה.</p>
           <ul className="mixes">
-            {mixes.map(({ template, picks, recipe, missing, uses: used }) => (
+            {mixes.map(({ template, picks, recipe, missing, uses: used, by }) => (
               <li key={template.id} style={themeStyle(recipe.category)}>
-                <a href={`#/improvise/${mixId(template, picks)}`}><b>{recipe.title}</b><span>{[recipe.kosher, recipe.totalTime, ...unsaid(recipe, used)].join(' · ')}</span>{have && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}</a>
+                <a href={`#/improvise/${mixId(template, picks)}`}><b>{recipe.title}</b><span>{[recipe.kosher, recipe.totalTime, ...unsaid(recipe, used), ...by].join(' · ')}</span>{have && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}</a>
               </li>
             ))}
           </ul>

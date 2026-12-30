@@ -25,6 +25,7 @@ const heap = (c: string, dots: string): Layer[] => [['M4 42C4 30 12 20 22 20S40 
 
 const DRAWN: Record<string, Layer[]> = {
   pepper: [['M22 13C28 8 39 12 37 24C36 35 31 42 27 42C25 42 24 40 22 40S19 42 17 42C13 42 8 35 7 24C5 12 16 8 22 13Z', '#E8442E'], ['M22 13C22 8 23 5 27 3', undefined], ['M16 18C14 23 15 30 17 34M28 18C30 23 29 30 27 34']],
+  hotpepper: [['M31 11C40 12 40 22 34 29C27 37 16 42 5 41C14 37 20 31 23 23C24 17 26 11 31 11Z', '#4FA04A'], ['M31 12C31 8 33 5 37 3', undefined], ['M30 18C28 25 24 30 19 34']],
   potato: [['M12 16C20 8 36 10 39 22C42 34 32 42 20 42C8 42 2 34 5 26C6 21 9 19 12 16Z', '#D9B27A'], ['M15 25h.1M25 20h.1M31 30h.1M19 35h.1']],
   sweetpotato: [['M3 36C6 22 18 11 41 12C40 30 28 43 12 42C7 42 3 40 3 36Z', '#E07F3E'], ['M14 31l6-2M25 23l6-2M23 34l5-2']],
   zucchini: [['M7 40C2 34 6 28 12 24L29 9L37 16L22 33C17 39 11 44 7 40Z', '#5FA845'], ['M29 9L35 3L42 9L37 16Z', '#A9CE7A'], ['M14 32L29 17']],
@@ -63,7 +64,7 @@ const DRAWN: Record<string, Layer[]> = {
   bakingpowder: can('#F58FB0'), bakingsoda: can('#8EC5F5'), cocoa: can('#7A4A2E'), yeast: [['M9 12H35V42H9Z', '#E9B44C'], ['M9 6H35V12H9Z', '#C98B2E'], ['M15 21H29V33H15Z', WHITE]],
   chocolate: [['M8 4H36V26H8Z', '#6B3E26'], ['M8 15H36M22 4V26'], ['M6 22H38V42H6Z', '#D9534A']],
   vanilla: bottle('#6B4226', '#3A2A20'),
-  salt: spice('#F4F6FA'), blackpepper: spice('#5A5048'), paprika: spice('#D4552A'), cumin: spice('#B98A4B'), turmeric: spice('#F2B01E'), curry: spice('#E0A21B'), cinnamon: spice('#A5653A'),
+  salt: spice('#F4F6FA'), blackpepper: spice('#5A5048'), paprika: spice('#D4552A'), chiliflakes: spice('#C8321E'), cumin: spice('#B98A4B'), turmeric: spice('#F2B01E'), curry: spice('#E0A21B'), cinnamon: spice('#A5653A'),
   oil: bottle('#FFD84A', '#F2922C'), oliveoil: bottle('#A9B83A', '#4F5B1E'), soy: bottle('#4A2A1C', '#D9534A'), vinegar: bottle('#F3E9CF', '#7A4A6B'), silan: bottle('#7A3B1E', '#E9B44C'), chilisauce: bottle('#E8442E', DARK),
   honey: jar('#F5A623', '#FFD84A'), tahini: jar('#E3C79A', '#8A5A34'), mustard: jar('#F2C12E', '#8A5A34'), mayo: jar('#FFF8E3', '#5AA9E6'), olives: jar('#7E9440', '#4F5B1E'),
 };

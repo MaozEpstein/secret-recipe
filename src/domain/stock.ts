@@ -22,6 +22,7 @@ export const SHELVES: Shelf[] = [
     { id: 'tomato', name: 'עגבניות', words: ['עגבניות', 'עגבנייה'], not: ['רסק', 'רוטב', 'מרוסקות'] },
     { id: 'cucumber', name: 'מלפפון', not: ['חמוץ'] },
     { id: 'pepper', name: 'פלפל', words: ['פלפל', 'גמבה', 'גמבות'], not: ['שחור', 'לבן', 'חריף', 'אנגלי'] },
+    { id: 'hotpepper', name: 'פלפל חריף' },
     { id: 'carrot', name: 'גזר' },
     { id: 'potato', name: 'תפוחי אדמה', words: ['תפוח אדמה', 'תפוחי אדמה'], not: ['קמח'] },
     { id: 'sweetpotato', name: 'בטטה' },
@@ -128,6 +129,7 @@ export const SHELVES: Shelf[] = [
     { id: 'chilisauce', name: 'צ׳ילי מתוק' },
     { id: 'olives', name: 'זיתים' },
     { id: 'paprika', name: 'פפריקה' },
+    { id: 'chiliflakes', name: 'צ׳ילי גרוס', words: ['צ׳ילי גרוס', 'פתיתי צ׳ילי', 'שאטה'] },
     { id: 'cumin', name: 'כמון' },
     { id: 'turmeric', name: 'כורכום' },
     { id: 'curry', name: 'קארי' },
@@ -143,7 +145,7 @@ const BY_ID = new Map(STOCK.map(i => [i.id, i]));
 export const stockItem = (id: string) => BY_ID.get(id);
 export const BASICS = STOCK.filter(i => i.basic).map(i => i.id);
 /** Small things that a dish can be made without, if need be. */
-const MINOR = new Set(SHELVES.filter(s => s.id === 'herbs' || s.id === 'sauces').flatMap(s => s.items.map(i => i.id)).concat('sesame', 'seeds', 'garlic', 'ginger', 'vanilla'));
+const MINOR = new Set(SHELVES.filter(s => s.id === 'herbs' || s.id === 'sauces').flatMap(s => s.items.map(i => i.id)).concat('hotpepper', 'sesame', 'seeds', 'garlic', 'ginger', 'vanilla'));
 export const isMinor = (id: string) => MINOR.has(id);
 
 /** Nobody needs to say that there is water in the tap. */
