@@ -21,7 +21,7 @@ export const SHELVES: Shelf[] = [
     { id: 'garlic', name: 'שום', not: ['אבקת'] },
     { id: 'tomato', name: 'עגבניות', words: ['עגבניות', 'עגבנייה'], not: ['רסק', 'רוטב', 'מרוסקות'] },
     { id: 'cucumber', name: 'מלפפון', not: ['חמוץ'] },
-    { id: 'pepper', name: 'פלפל', not: ['שחור', 'לבן', 'חריף', 'אנגלי'] },
+    { id: 'pepper', name: 'פלפל', words: ['פלפל', 'גמבה', 'גמבות'], not: ['שחור', 'לבן', 'חריף', 'אנגלי'] },
     { id: 'carrot', name: 'גזר' },
     { id: 'potato', name: 'תפוחי אדמה', words: ['תפוח אדמה', 'תפוחי אדמה'], not: ['קמח'] },
     { id: 'sweetpotato', name: 'בטטה' },

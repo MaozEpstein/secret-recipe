@@ -1,0 +1,298 @@
+{
+  "id": "moroccan-fish",
+  "title": "דג מרוקאי חריף - אמנון",
+  "category": "fish",
+  "kosher": "פרווה",
+  "tags": [],
+  "servings": {
+    "amount": 4,
+    "one": "מנה אחת",
+    "many": "מנות"
+  },
+  "totalTime": "50 דקות",
+  "totalMinutes": 50,
+  "illustration": {
+    "id": "moroccan-fish",
+    "alt": "פילה אמנון ברוטב אדום עם גמבה, חומוס ופטרוזיליה, במחבת"
+  },
+  "source": {
+    "kind": "family",
+    "label": "מהבית",
+    "story": "מתכון מהבית. סדר ההכנה, זמני הבישול והמצרכים הם מהמקור. במקור לא היו כמויות מדויקות של הדג, השמן, התבלינים, המים, החומוס והפטרוזיליה, ולכן הן הושלמו לפי מה שמקובל. גם הזמנים של הטיגון, ומה לעשות בכמות אחרת, הושלמו. ״רוטב אדום, קופסה קטנה״ נכתב כאן כרסק עגבניות, 100 גרם."
+  },
+  "parts": [
+    {
+      "name": "לדג",
+      "ingredients": [
+        {
+          "id": "fish",
+          "name": "פילטים של אמנון",
+          "singular": "פילה אמנון",
+          "short": "פילטים",
+          "shortSingular": "פילה",
+          "amount": 4,
+          "unit": "piece",
+          "metric": {
+            "per": 180,
+            "unit": "גרם"
+          },
+          "vessel": "fish",
+          "color": "#F2A07A"
+        },
+        {
+          "id": "chickpeas",
+          "name": "גרגרי חומוס מבושלים",
+          "short": "גרגרי חומוס",
+          "amount": 1.5,
+          "unit": "cup",
+          "metric": {
+            "per": 160,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#E8C383"
+        },
+        {
+          "id": "parsley",
+          "name": "פטרוזיליה קצוצה",
+          "short": "פטרוזיליה",
+          "amount": 0.5,
+          "unit": "cup",
+          "metric": {
+            "per": 30,
+            "unit": "גרם"
+          },
+          "vessel": "cup",
+          "color": "#6FB64F"
+        }
+      ]
+    },
+    {
+      "name": "לרוטב",
+      "ingredients": [
+        {
+          "id": "oil",
+          "name": "שמן",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "gamba",
+          "name": "גמבות ברצועות",
+          "singular": "גמבה ברצועות",
+          "short": "גמבות",
+          "shortSingular": "גמבה",
+          "amount": 1,
+          "unit": "piece",
+          "vessel": "pepper",
+          "color": "#E8412F"
+        },
+        {
+          "id": "garlic",
+          "name": "שום קלוף, שלם",
+          "short": "שום",
+          "amount": 10,
+          "unit": "clove",
+          "vessel": "clove",
+          "color": "#F4E8CF"
+        },
+        {
+          "id": "hot",
+          "name": "פלפלים חריפים ברצועות, בלי גרעינים",
+          "singular": "פלפל חריף ברצועות, בלי גרעינים",
+          "short": "פלפלים חריפים",
+          "shortSingular": "פלפל חריף",
+          "amount": 3,
+          "unit": "piece",
+          "vessel": "pepper",
+          "color": "#4FA04A"
+        },
+        {
+          "id": "paste",
+          "name": "רסק עגבניות",
+          "amount": 100,
+          "unit": "gram",
+          "vessel": "pack",
+          "vesselHolds": 100,
+          "color": "#C22A1E"
+        },
+        {
+          "id": "water",
+          "name": "מים",
+          "amount": 2.5,
+          "unit": "cup",
+          "metric": {
+            "per": 240,
+            "unit": "מ״ל"
+          },
+          "vessel": "cup",
+          "color": "#7FD0EE"
+        }
+      ]
+    },
+    {
+      "name": "לתיבול",
+      "ingredients": [
+        {
+          "id": "spiceoil",
+          "name": "שמן לתבלינים",
+          "short": "שמן",
+          "amount": 2,
+          "unit": "tbsp",
+          "metric": {
+            "per": 15,
+            "unit": "מ״ל"
+          },
+          "vessel": "tbsp",
+          "color": "#F4B728"
+        },
+        {
+          "id": "salt",
+          "name": "מלח",
+          "amount": 1.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 6,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#D5DEE8"
+        },
+        {
+          "id": "blackpepper",
+          "name": "פלפל שחור",
+          "amount": 0.5,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#4A4038"
+        },
+        {
+          "id": "paprika",
+          "name": "פפריקה מתוקה",
+          "amount": 1,
+          "unit": "tbsp",
+          "metric": {
+            "per": 7.5,
+            "unit": "גרם"
+          },
+          "vessel": "tbsp",
+          "color": "#D4552A"
+        },
+        {
+          "id": "hotpaprika",
+          "name": "פפריקה חריפה",
+          "amount": 1,
+          "unit": "tsp",
+          "metric": {
+            "per": 2.5,
+            "unit": "גרם"
+          },
+          "vessel": "tsp",
+          "color": "#B8321A"
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "id": "gamba",
+      "verb": "מטגנים",
+      "time": "5 דק׳",
+      "short": "{gamba} ב-{oil}, אש בינונית-גבוהה.",
+      "detailed": "{gamba} ב-{oil}, במחבת גדולה ועמוקה או בסיר רחב, על אש בינונית-גבוהה. מערבבים מדי פעם.",
+      "doneWhen": "הרצועות מתחילות לקבל צבע."
+    },
+    {
+      "id": "garlic",
+      "verb": "מוסיפים",
+      "time": "3 דק׳",
+      "short": "{garlic}, ולהמשיך לטגן.",
+      "detailed": "{garlic}, ישר אל הגמבה. השיניים נשארות שלמות, וככה הן מתרככות ברוטב ולא נשרפות.",
+      "doneWhen": "השום זהוב מבחוץ."
+    },
+    {
+      "id": "hot",
+      "verb": "מוסיפים",
+      "time": "4 דק׳",
+      "short": "{hot}. לטגן עד שהכול מעט חרוך.",
+      "detailed": "{hot}, וממשיכים לטגן. את הגרעינים מוציאים לפני כן, ואחר כך שוטפים ידיים ולא נוגעים בעיניים.",
+      "doneWhen": "כל הירקות קיבלו קצת צבע חרוך."
+    },
+    {
+      "id": "spices",
+      "verb": "מתבלים",
+      "time": "2 דק׳",
+      "short": "{spiceoil}, {salt}, {blackpepper}, {paprika} ו-{hotpaprika}. להנמיך את האש ולערבב.",
+      "detailed": "מנמיכים את האש ומוסיפים {spiceoil}, ולתוכו {salt}, {blackpepper}, {paprika} ו-{hotpaprika}. מערבבים דקה או שתיים, כדי שהתבלינים ייפתחו. פפריקה נשרפת מהר ונעשית מרה, אז לא עוזבים.",
+      "doneWhen": "השמן אדום והריח חזק."
+    },
+    {
+      "id": "paste",
+      "verb": "מטגנים",
+      "time": "1 דק׳",
+      "short": "{paste}, תוך כדי ערבוב.",
+      "detailed": "{paste}, ומערבבים כמה שניות עד דקה, כדי שהטעם יתעגל לפני שמוסיפים מים.",
+      "doneWhen": "הרסק התערבב בשמן והתכהה מעט."
+    },
+    {
+      "id": "sauce",
+      "verb": "מבשלים",
+      "time": "10 דק׳",
+      "short": "{water}. להביא לרתיחה ולהנמיך.",
+      "detailed": "מוסיפים {water}, עד שיש שכבה יפה של נוזל. מביאים לרתיחה, מנמיכים ומבשלים 10 דקות. טועמים ומתקנים מלח לפני שהדג נכנס.",
+      "doneWhen": "הרוטב מבעבע בעדינות והתעבה מעט."
+    },
+    {
+      "id": "fish",
+      "verb": "מבשלים",
+      "time": "{time}",
+      "short": "{fish} לתוך הרוטב. מכוסה, אש נמוכה, {time}.",
+      "detailed": "מניחים {fish} ברוטב בשכבה אחת, ומצקת רוטב מעל. מכסים ומבשלים על אש נמוכה {time}. לא מערבבים, רק מנענעים את המחבת, כדי שהדג לא יתפרק.",
+      "doneWhen": "הדג לבן ואטום גם במרכז, ומתפורר בקלות במזלג.",
+      "showsScalingNote": true
+    },
+    {
+      "id": "finish",
+      "verb": "מוסיפים",
+      "time": "2 דק׳",
+      "short": "{chickpeas} ו-{parsley}.",
+      "detailed": "{chickpeas} ו-{parsley}, מסביב לדג, ומחממים עוד רגע.",
+      "doneWhen": "החומוס חם. מגישים עם הרבה רוטב."
+    }
+  ],
+  "scaling": [
+    {
+      "upTo": 0.75,
+      "setup": "מבשלים במחבת עמוקה, 24 ס״מ",
+      "time": "12–15 דק׳",
+      "note": "בכמות קטנה הרוטב מצטמצם מהר. אם הוא סמיך מדי, מוסיפים מעט מים."
+    },
+    {
+      "upTo": 1.1,
+      "setup": "מבשלים במחבת עמוקה, 28 ס״מ",
+      "time": "15 דק׳"
+    },
+    {
+      "upTo": 2.1,
+      "setup": "מבשלים בסיר רחב מאוד, 32 ס״מ",
+      "time": "15 דק׳",
+      "note": "הדגים צריכים להיות בשכבה אחת. אם אין מקום, מחלקים לשני כלים."
+    },
+    {
+      "upTo": 4,
+      "setup": "מבשלים ב-{n} כלים רחבים",
+      "time": "15 דק׳",
+      "note": "מחלקים ל-{n} כלים. דגים בערימה מתפרקים, וזמן הבישול לא מוכפל."
+    }
+  ]
+}

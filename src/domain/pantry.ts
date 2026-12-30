@@ -56,6 +56,7 @@ const KNOWN: Known[] = [
   { names: ['מלפפון', 'מלפפונים'], color: '#5FB548', cup: 130, vessel: 'cucumber', singular: 'מלפפון' },
   { names: ['קישוא', 'קישואים'], color: '#79BE58', cup: 125, vessel: 'cucumber', singular: 'קישוא' },
   { names: ['חציל', 'חצילים'], color: '#5B3A78', vessel: 'cucumber', singular: 'חציל' },
+  { names: ['גמבה', 'גמבות'], color: '#E8412F', vessel: 'pepper', singular: 'גמבה' },
   { names: ['פלפל', 'פלפלים'], color: '#E8412F', vessel: 'pepper', singular: 'פלפל' },
   { names: ['ברוקולי'], color: '#4FA04A', cup: 90 },
   { names: ['כרובית'], color: '#F6EFDC', cup: 100 },
