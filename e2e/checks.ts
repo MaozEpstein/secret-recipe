@@ -46,6 +46,14 @@ export const problems = (page: Page) => page.evaluate(() => {
   for (const [t, a] of hero) for (const [o, b] of obstacles) if (overlap(a, b)) found.push(`hero text ${name(t)} is over ${o.className}`);
   for (const [i, [t, a]] of hero.entries()) for (const [u, b] of hero.slice(i + 1)) if (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 12 && overlap(a, b)) found.push(`hero texts collide: ${name(t)} / ${name(u)}`);
 
+  const appName = document.querySelector('.home h1 > span'), tools = document.querySelector('.home-tools');
+  if (appName && tools && overlap(letters(appName), tools.getBoundingClientRect())) found.push('the buttons lie over the name of the app');
+  // On the shopping list the name, the amount and what stands beside them keep apart.
+  for (const row of document.querySelectorAll('.aisle li')) {
+    const parts = [...row.querySelectorAll('.aisle-name, .aisle-amount, .aisle-pic svg, .aisle-pic img, .aisle-drop, .aisle-need, .tick')].map(e => [e, e.matches('.aisle-name, .aisle-amount') ? letters(e) : e.getBoundingClientRect()] as const);
+    for (const [i, [e, a]] of parts.entries()) for (const [f, b] of parts.slice(i + 1)) if (overlap(a, b)) found.push(`shopping row collides: ${name(e)} / ${name(f)}`);
+  }
+
   for (const tab of document.querySelectorAll('.card-tab')) {
     const art = tab.querySelector('img')!.getBoundingClientRect(), box = tab.getBoundingClientRect();
     for (const t of tab.querySelectorAll('.card-name, .card-count')) {
@@ -54,7 +62,7 @@ export const problems = (page: Page) => page.evaluate(() => {
       if (r.top < box.top || r.bottom > box.bottom + 1) found.push(`card text cut: ${name(t)}`);
     }
   }
-  for (const e of document.querySelectorAll('.versions a, .dish-versions a, .chips button, .views button, .cook-nav button, .timer-steps button, .timer-actions button, .jar-name, .mix-options button, .mix-foot > *, .filter-foot button, .sounds-list button, .sounds-volume button, .export-views button, .export-way, .topbar-export, .import-go button'))
+  for (const e of document.querySelectorAll('.versions a, .dish-versions a, .chips button, .views button, .cook-nav button, .timer-steps button, .timer-actions button, .jar-name, .mix-options button, .mix-foot > *, .filter-foot button, .sounds-list button, .sounds-volume button, .export-views button, .export-way, .topbar-export, .import-go button, .shop-btn, .shop-state a, .shopping-recipes a, .aisle-need, .shopping-title h1'))
     if (e.scrollWidth > e.clientWidth + 1) found.push(`label cut: ${name(e)}`);
 
   for (const item of document.querySelectorAll('.item')) {

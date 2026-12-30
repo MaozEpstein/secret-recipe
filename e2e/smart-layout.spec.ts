@@ -29,7 +29,31 @@ for (const [width, height] of SIZES)
     await page.locator('.search-field input').fill('מרק דלעת עד 20 דקות');
     await expect(page.locator('.instead section')).toHaveCount(1);
     await look('nothing-near');
+    await page.goto('/#/shopping');
+    await look('shopping-empty');
+    await page.goto('/#/savta-orange-cake');
+    await look('recipe-to-shop');
+    await page.locator('.shop-btn').first().click();
+    await page.getByRole('button', { name: 'יותר, רבע כמות' }).first().click();
+    await expect(page.locator('.shop-state').getByRole('button', { name: /^לעדכן ל/ })).toBeVisible();
+    await look('recipe-listed');
+    // Long names, many recipes, things of one's own, things that are taken and things that are at home.
+    await page.evaluate(() => {
+      localStorage.setItem('secret-recipe:shopping', JSON.stringify({ recipes: [['savta-challah', 1], ['savta-orange-cake', 1], ['savta-kneidlach', 2], ['savta-jerusalem-mix', 1.5], ['savta-gefilte-fish', 3], ['savta-stuffed-cabbage', 1]].map(([id, scale]) => ({ id, scale })), own: [{ id: 'a', text: 'נייר סופג' }, { id: 'b', text: 'שקיות אשפה גדולות עם שרוך לפח של המטבח' }], done: { sugar: 1e6, onion: 1e6 }, need: [] }));
+      localStorage.setItem('secret-recipe:stock', JSON.stringify(['flour', 'oil', 'salt', 'blackpepper']));
+    });
+    await page.goto('/#/');
+    await page.reload();
+    await look('home-shopping');
+    await page.goto('/#/shopping');
+    await look('shopping');
+    await page.locator('.pantry-main').evaluate(e => e.scrollTo(0, e.scrollHeight));
+    await look('shopping-end');
+    await page.locator('.pantry-foot .main-btn').click();
+    await look('shopping-finish');
+    await page.evaluate(() => localStorage.removeItem('secret-recipe:stock'));
     await page.goto('/#/pantry');
+    await page.reload();
     await look('shelves-empty');
     await page.evaluate(have => localStorage.setItem('secret-recipe:stock', JSON.stringify(have)), HAVE);
     await page.reload();

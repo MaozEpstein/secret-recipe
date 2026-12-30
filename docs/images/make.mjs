@@ -51,6 +51,12 @@ await Promise.all([
   shot('form', '#/import', PHONE, async p => { await p.getByRole('textbox').fill(CAPTION); await p.getByRole('button', { name: 'להמשיך' }).click(); }),
   shot('share', '#/meatballs', PHONE, async p => { await p.locator('.topbar-export').click(); }),
 ]);
+const toBuy = async p => { await p.evaluate(() => localStorage.setItem('secret-recipe:shopping', JSON.stringify({ recipes: [['savta-challah', 1], ['savta-orange-cake', 1], ['savta-vegetable-soup', 1]].map(([id, scale]) => ({ id, scale })), own: [{ id: 'a', text: 'נייר סופג' }], done: {}, need: [] }))); await p.evaluate(() => localStorage.setItem('secret-recipe:stock', '["oil","salt","flour","blackpepper"]')); await p.reload(); await p.waitForTimeout(700); };
+await Promise.all([
+  shot('toList', '#/savta-orange-cake', PHONE, async p => { await p.locator('.shop-btn').first().click(); }),
+  shot('shopping', '#/shopping', PHONE, toBuy),
+  shot('taken', '#/shopping', PHONE, async p => { await toBuy(p); for (let k = 0; k < 4; k++) await p.locator('.shopping-aisles .aisle-row').first().click(); await p.locator('.aisle-done').evaluate(e => e.scrollIntoView({ block: 'center' })); }),
+]);
 
 /* ---------- arranging ---------- */
 
@@ -80,6 +86,7 @@ await arrange('hero', 1600, 860, '#FFD94A', `
   <div class="at" style="left:720px;top:236px">${phone('home')}</div>`);
 await arrange('cook', 1200, 800, '#54DAD8', row([['recipe', 'רואים'], ['double', 'משנים כמות'], ['cook', 'מבשלים']]));
 await arrange('improvise', 1200, 800, '#FFB36E', row([['pantry', 'מה יש בבית'], ['ideas', 'מה אפשר להכין'], ['mix', 'מאלתרים']]));
+await arrange('shopping', 1200, 800, '#A3E57A', row([['toList', 'מוסיפים מתכון'], ['shopping', 'רואים מה לקנות'], ['taken', 'מסמנים בחנות']]));
 await arrange('import', 1200, 800, '#CEB5FD', row([['import', 'קישור או טקסט'], ['form', 'הטופס מתמלא'], ['share', 'שולחים הלאה']]));
 await arrange('search', 1600, 860, '#FFAFC1', `<div class="at desk" style="left:70px;top:70px;width:1060px"><img src="${shots.deskHome}"></div><div class="at" style="right:80px;top:110px">${phone('search')}</div>`);
 await arrange('colours', 1600, 800, 'linear-gradient(90deg, #F4F6FC 50%, #FFD94A 50%)', row([['home', 'מעודנים'], ['recipe', 'מעודנים'], ['recipeStrong', 'חזקים'], ['homeStrong', 'חזקים']]));

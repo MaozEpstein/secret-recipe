@@ -6,6 +6,7 @@ import { IngredientList, type ListSize } from '../components/IngredientList';
 import { Chevron } from '../components/icons';
 import { Footer, Illustration, SetupNote, Title, TopBar, ViewSwitch } from '../components/RecipeParts';
 import { SaveMix } from '../components/SaveMix';
+import { ShopButton, ShopState } from '../components/ShopButton';
 import { ScaleBar, ScaleJug, Stepper } from '../components/Scale';
 import { StepList } from '../components/StepList';
 import { VersionPicker } from '../components/VersionPicker';
@@ -44,7 +45,7 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
     if (page.current && body.current) page.current.scrollTop = Math.min(page.current.scrollTop, body.current.offsetTop);
   }, [view]);
 
-  const list = (size: ListSize) => <IngredientList recipe={recipe} scale={scale} pulse={pulse} ticked={state.ticked} onToggle={state.toggle} size={size} />;
+  const list = (size: ListSize) => <>{size !== 'compact' && <div className="shop-row"><ShopButton recipe={recipe} scale={scale} /><ShopState recipe={recipe} scale={scale} /></div>}<IngredientList recipe={recipe} scale={scale} pulse={pulse} ticked={state.ticked} onToggle={state.toggle} size={size} /></>;
   const steps = <StepList recipe={recipe} scale={scale} pulse={pulse} detailed={view === 'detailed'} />;
   const scaleProps = { scale, onScale: state.setScale };
   const setView = (v: View) => state.setView(v);
@@ -72,9 +73,10 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
     : isPhone
       ? (
         <>
-          <button type="button" className="fold" aria-expanded={unfolded} onClick={() => setUnfolded(u => !u)}>
+          <div className="fold-row"><button type="button" className="fold" aria-expanded={unfolded} onClick={() => setUnfolded(u => !u)}>
             <span>{count} מצרכים{ticked > 0 && `, ${ticked} מסומנים`}</span><small>{unfolded ? 'לסגור' : 'להציג'}</small><Chevron up={unfolded} />
-          </button>
+          </button><ShopButton recipe={recipe} scale={scale} small /></div>
+          <ShopState recipe={recipe} scale={scale} />
           {unfolded && list('compact')}
           {steps}
           {footer}

@@ -1,6 +1,7 @@
 import { isolate, scaleIngredient } from '../domain/amounts';
 import type { Ingredient, Recipe } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
+import { byDepartment, type Row } from '../domain/shopping';
 import { renderStepText, type Segment } from '../domain/stepText';
 
 /** The same three ways in which a recipe is shown in the app. */
@@ -84,6 +85,16 @@ export function messageOf(c: Content, link?: string): string {
 
 /** What goes with a picture of the recipe, which already says the rest. */
 export const captionOf = (c: Content, link?: string) => [bold(c.title), link].filter(Boolean).join('\n');
+
+/** The shopping list as a message: by the departments of the shop, and at the end what is only worth checking at home. */
+export function shoppingMessage(buy: Row[], home: Row[], recipes: string[]): string {
+  const line = (r: Row) => `${ITEM}${plain(r.name)}${r.amount && `: ${r.amount}`}`;
+  return [
+    [`🛒 ${bold('רשימת קניות')}`, recipes.length > 0 && `בשביל: ${recipes.map(plain).join(', ')}`].filter(Boolean).join('\n'),
+    ...byDepartment(buy).map(d => [bold(d.name), ...d.rows.map(line)].join('\n')),
+    home.length > 0 && [bold('לבדוק אם יש בבית'), ...home.map(line)].join('\n'),
+  ].filter(Boolean).join('\n\n');
+}
 
 export const whatsAppLink = (message: string) => `https://wa.me/?text=${encodeURIComponent(message)}`;
 

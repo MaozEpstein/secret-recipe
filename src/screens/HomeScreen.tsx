@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Divider } from '../components/Divider';
 import { DishGroups, recipeCount, Results } from '../components/Dishes';
 import { categoryArtUrl } from '../components/illustrations';
-import { Back, Gear, History, Plus } from '../components/icons';
+import { Back, Cart, Gear, History, Plus } from '../components/icons';
 import { Pic } from '../components/Pic';
 import { VesselDefs } from '../components/Vessel';
 import { FilterSheet } from '../components/FilterSheet';
@@ -12,6 +12,7 @@ import { useLibrary } from '../data/library';
 import { buildBook, type CategoryPage } from '../domain/book';
 import { isFiltering, NO_FILTER, quickFilters, search, type Filter } from '../domain/search';
 import { stockItem } from '../domain/stock';
+import { useShopping } from '../kitchen/shopping';
 import { CATEGORIES, type CategoryId } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory, lastCategory, rememberCategory } from './homeMemory';
@@ -31,6 +32,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
 
   const setFilter = (f: Filter) => { homeMemory.filter = f; setFilterState(f); if (page.current) page.current.scrollTop = 0; };
   const filtering = isFiltering(filter);
+  const left = useShopping().buy.length;
   const hits = useMemo(() => (filtering ? search(recipes, filter) : []), [recipes, filter, filtering]);
 
   const filled = book.filter(c => c.count);
@@ -69,7 +71,10 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
       </nav>
       <SendingNote />
       <SearchBar filter={filter} quick={quick} onFilter={setFilter} onMore={() => setMore(true)} />
+      <div className="home-ways">
       <a className="home-pantry" href="#/pantry"><VesselDefs /><span className="home-pantry-pics" aria-hidden="true">{['carrot', 'eggs', 'flour'].map(id => <Pic key={id} item={stockItem(id)!} size={30} />)}</span><b>מה מכינים ממה שיש?</b><Back /></a>
+      <a className="home-shopping" href="#/shopping" aria-label={left ? `רשימת קניות, נשארו ${left}` : 'רשימת קניות'}><Cart />{left > 0 && <span aria-hidden="true">{left}</span>}</a>
+      </div>
       {more && <FilterSheet recipes={recipes} filter={filter} onFilter={setFilter} onClose={() => setMore(false)} />}
     </header>
   );
