@@ -37,6 +37,19 @@ export function ShoppingScreen() {
             {!empty && <><a className="shopping-send" href={whatsAppLink(message)} target="_blank" rel="noreferrer" aria-label="לשלוח בוואטסאפ"><WhatsApp /></a><button type="button" className="shopping-copy" aria-label="להעתיק את הרשימה" onClick={() => void copy()}><Copy /></button></>}
           </div>
           <p className="pantry-said" role="status">{said}</p>
+          {wants.length > 0 && (
+            <section className="shopping-making">
+              <h2>מה מכינים</h2>
+              <ul className="shopping-recipes">
+                {wants.map(({ recipe, scale }) => (
+                  <li key={recipe.id} style={themeStyle(recipe.category)}>
+                  <a href={`#/${recipe.id}`}>{recipe.title}{scale !== 1 && <small>פי <bdi dir="ltr">{toFraction(scale)}</bdi></small>}</a>
+                  <button type="button" aria-label={`להסיר מהרשימה: ${recipe.title}`} onClick={() => dropRecipe(recipe.id)}><Clear /></button>
+                </li>
+              ))}
+              </ul>
+            </section>
+          )}
           <form className="search-field pantry-add" onSubmit={submit}>
             <input type="text" enterKeyHint="done" autoComplete="off" aria-label="להוסיף לרשימה" placeholder="נייר סופג, 2 בננות" value={text} onChange={e => setText(e.target.value)} />
             <button type="submit" className="pantry-plus" aria-label="להוסיף לרשימה" disabled={!text.trim()}><Plus /></button>
@@ -61,19 +74,6 @@ export function ShoppingScreen() {
                 {home.map(r => (
                   <li key={r.key}><span className="aisle-row"><span className="aisle-name"><b>{r.name}</b></span><span className="aisle-amount">{r.amount}</span></span><button type="button" className="aisle-need" aria-label={`חסר לי: ${r.name}`} onClick={() => isMissing(r.key)}>חסר לי</button></li>
                 ))}
-              </ul>
-            </section>
-          )}
-          {wants.length > 0 && (
-            <section className="aisle">
-              <h2>המתכונים שברשימה</h2>
-              <ul className="shopping-recipes">
-                {wants.map(({ recipe, scale }) => (
-                  <li key={recipe.id} style={themeStyle(recipe.category)}>
-                  <a href={`#/${recipe.id}`}>{recipe.title}{scale !== 1 && <small>פי <bdi dir="ltr">{toFraction(scale)}</bdi></small>}</a>
-                  <button type="button" aria-label={`להסיר מהרשימה: ${recipe.title}`} onClick={() => dropRecipe(recipe.id)}><Clear /></button>
-                </li>
-              ))}
               </ul>
             </section>
           )}

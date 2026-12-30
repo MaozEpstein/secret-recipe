@@ -714,7 +714,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 .shopping-title { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-block-end: 8px; } .shopping-title h1 { flex: 1; min-width: 0; font-size: clamp(27px, 8.6vw, 36px); white-space: nowrap; }
 .shopping-title :is(a, button) { flex: none; display: grid; place-items: center; width: 50px; height: 48px; border-radius: 24px; background: var(--mist); color: var(--ink); } .shopping-title .shopping-send { background: #d3f5dc; color: #0f5132; }
 .shopping-title + .pantry-said:not(:empty) { padding-block: 0 8px; }
-.shopping-recipes { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 10px 4px; }
+.shopping-recipes { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 6px 14px; }
 .shopping-recipes li { display: flex; align-items: center; max-width: 100%; border-radius: 22px; background: var(--hero-soft); color: var(--deep); }
 .shopping-recipes a { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; min-width: 0; min-height: 44px; padding-inline: 15px 2px; color: inherit; font-size: 16px; line-height: 1.2; font-weight: 500; text-decoration: none; } .shopping-recipes small { font-size: 15px; font-weight: 400; }
 .shopping-recipes button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; } .shopping-recipes button svg { width: 15px; }
@@ -724,7 +724,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 .aisle { break-inside: avoid; padding-block-start: 20px; }
 .aisle h2 { display: inline-block; padding: 3px 15px 4px; border-radius: 16px; background: var(--hero, var(--mist)); color: var(--deep); font-size: 19px; line-height: 1.35; }
 .aisle > p { margin-block-start: 5px; color: var(--line); font-size: 16px; }
-.aisle ul:not(.shopping-recipes) li { display: flex; align-items: center; border-block-end: 1px solid color-mix(in srgb, var(--line) 22%, white); }
+.aisle li { display: flex; align-items: center; border-block-end: 1px solid color-mix(in srgb, var(--line) 22%, white); }
 .aisle-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 7px 0; color: var(--ink); text-align: start; }
 .aisle-row .tick { flex: none; width: 28px; height: 28px; }
 .aisle-name { flex: 1; min-width: 0; } .aisle-name b { display: block; font-size: 20px; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; } .aisle-name small { display: block; margin-block-start: 2px; color: var(--line); font-size: 15px; line-height: 1.3; }
