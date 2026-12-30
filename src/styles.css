@@ -395,7 +395,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 /* ---------- settings ---------- */
 .settings { --ink: #1c2450; --line: #565b80; height: 100%; overflow: hidden auto; background: #fcfcfd; color: var(--ink); font-size: 18px; line-height: 1.5; padding: 10px max(18px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
 .settings > * { max-width: 620px; margin-inline: auto; }
-.settings-back { display: flex; align-items: center; gap: 4px; min-height: 46px; margin-inline-start: auto; font-weight: 500; text-decoration: none; }
+.settings-back { width: 100%; display: flex; align-items: center; gap: 4px; min-height: 46px; margin-inline-start: auto; font-weight: 500; text-decoration: none; }
 .settings h1 { margin-block: 6px 12px; font-size: 38px; line-height: 1.1; }
 .settings h2 { margin-block: 26px 4px; font-size: 23px; } .settings h3 { margin-block: 20px 4px; font-size: 19px; }
 .settings-steps { margin-block: 14px 10px; padding-inline-start: 26px; list-style: decimal; }
@@ -405,6 +405,14 @@ textarea { display: block; resize: none; overflow: hidden; }
 .settings form { display: flex; flex-wrap: wrap; gap: 10px; }
 .settings form input { flex: 1 1 240px; height: 50px; }
 .settings-problem { margin-block-start: 12px; padding: 12px 16px; border-radius: 14px; background: #fff0ee; }
+.import textarea { display: block; width: 100%; min-height: 110px; padding: 13px 16px; border: 0; border-radius: 16px; background: #eef0f8; color: inherit; font: inherit; line-height: 1.5; resize: vertical; box-shadow: inset 0 0 0 1.5px #a9adc6; outline: none; }
+.import textarea:focus { box-shadow: inset 0 0 0 3px var(--ink); }
+.import form { display: block; margin-block-start: 14px; } .import form > p { margin-block-start: 12px; }
+.import-go { display: flex; flex-wrap: wrap; gap: 10px; margin-block-start: 12px; } .import-go button { flex: 1 1 130px; }
+.import p a, .edit-checks a { display: inline-block; padding-block: 11px; margin-block: -10px; text-underline-offset: 4px; }
+.import-known { padding: 12px 16px; margin-block-end: 12px; border-radius: 14px; background: #ffe98a; }
+.import iframe { display: block; width: 100%; height: min(640px, 74vh); margin-block-start: 18px; border: 0; border-radius: 16px; background: #eef0f8; }
+@media (min-width: 900px) { .import-post > * { max-width: 1040px; } .import-two { display: grid; grid-template-columns: 1fr minmax(0, 460px); gap: 34px; } .import iframe { margin-block-start: 0; } }
 .settings-small { margin-block-start: 18px; font-size: 16px; color: var(--line); }
 .settings-small button { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 .settings-changes li { padding-block: 12px; border-block-end: 1px solid #dfe2ef; }
@@ -423,6 +431,11 @@ textarea { display: block; resize: none; overflow: hidden; }
 .edit-top > button { display: flex; align-items: center; gap: 4px; min-height: 46px; margin-inline-start: -6px; font-size: 17px; font-weight: 500; }
 .edit .edit-title { min-height: 60px; padding: 8px 14px; border-radius: 18px; background: var(--hero-soft); box-shadow: none; color: var(--deep); font-family: 'Fredoka Variable', 'Rubik Variable', Arial, sans-serif; font-size: 34px; line-height: 1.15; font-weight: 700; }
 .edit .edit-title::placeholder { color: var(--deep); opacity: .75; }
+.edit-import { display: flex; align-items: center; justify-content: center; width: fit-content; max-width: 100%; min-height: 48px; margin-block-start: 10px !important; margin-inline-start: 0 !important; padding: 6px 20px; border-radius: 24px; background: var(--deep); color: var(--pop); font-weight: 600; text-align: center; text-decoration: none; }
+.edit-checks { max-width: 1240px; margin: 0 auto 20px; padding: 14px 18px 6px; border-radius: 18px; background: color-mix(in srgb, var(--hero-soft) 55%, white); }
+.edit-checks h2 { color: var(--deep); font-size: 20px; } .edit-checks ul { margin-block-start: 4px; } .edit-checks li + li { border-block-start: 1px solid color-mix(in srgb, var(--line) 30%, transparent); }
+.edit-checks li button { width: 100%; min-height: 44px; padding-block: 8px; text-align: start; font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; }
+.edit-checks p { padding-block: 8px; font-size: 16px; } .edit-checks-end { display: flex; flex-wrap: wrap; gap: 0 22px; align-items: center; } .edit-checks-end button { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 .edit-top > p { margin-block-start: 8px; font-size: 16px; font-weight: 500; }
 .edit-top > p button { min-height: 44px; text-decoration: underline; text-underline-offset: 4px; }
 .edit-body { max-width: 1272px; margin-inline: auto; padding: 14px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }

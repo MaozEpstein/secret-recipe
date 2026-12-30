@@ -12,16 +12,11 @@ import { UNITS, type Recipe, type Unit } from '../domain/recipe';
 import { parseAmount } from '../domain/scaling';
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
+import { keep, loadKept } from './formMemory';
 import { homeMemory } from './homeMemory';
 
 /** How the number of pans is shown inside a text. */
 const PANS = '[מספר]';
-
-/* What was typed is kept on the device until it is saved, so that a closed app loses nothing. */
-interface Kept { form: Form; from: Recipe | null }
-const keptKey = (id: string | null) => `secret-recipe:form:${id ?? 'new'}`;
-const loadKept = (id: string | null): Kept | null => { try { return JSON.parse(localStorage.getItem(keptKey(id)) ?? 'null') as Kept | null; } catch { return null; } };
-const keep = (id: string | null, value: Kept | null) => { try { if (value) localStorage.setItem(keptKey(id), JSON.stringify(value)); else localStorage.removeItem(keptKey(id)); } catch { /* full or private: the form still works */ } };
 
 export function EditScreen({ id, category }: { id: string | null; category: CategoryId | null }) {
   const [ready, setReady] = useState(!id);
@@ -36,6 +31,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
   const [kept] = useState(() => loadKept(id));
   const [form, setForm] = useState<Form>(kept?.form ?? fresh);
   const [resumed, setResumed] = useState(Boolean(kept));
+  const [checks, setChecks] = useState(kept?.checks);
   const [errors, setErrors] = useState<Problem[]>([]);
   const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState<string | null>(null);
@@ -44,9 +40,9 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
 
   const isChanged = JSON.stringify(form) !== JSON.stringify(fresh);
   useEffect(() => {
-    const timer = setTimeout(() => keep(id, isChanged ? { form, from: original } : null), 300);
+    const timer = setTimeout(() => keep(id, isChanged ? { form, from: original, checks } : null), 300);
     return () => clearTimeout(timer);
-  }, [form, isChanged, id, original]);
+  }, [form, isChanged, id, original, checks]);
 
   const set = (patch: Partial<Form>) => { setForm(f => ({ ...f, ...patch })); setErrors([]); };
   const labels = useMemo(() => labelsOf(form), [form]);
@@ -54,7 +50,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
   const isSample = Boolean(original?.isSample);
   const locked = original && !isSample ? versionsOf(original, recipes).length > 1 : false;
   const outdated = resumed && kept && !sameRecipe(kept.from, original);
-  const missing = useMemo(() => buildRecipe(form, { id: id ?? 'new', original, book: recipes }).missing, [form, id, original, recipes]);
+  const { missing, beside } = useMemo(() => buildRecipe(form, { id: id ?? 'new', original, book: recipes }), [form, id, original, recipes]);
 
   const show = (field: string) => {
     const target = page.current?.querySelector<HTMLElement>(`[data-field="${CSS.escape(field)}"]`);
@@ -84,7 +80,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
     location.replace(homeMemory.hash);
   };
   const leave = () => { if (id) location.replace(`#/${id}`); else location.replace(homeMemory.hash); };
-  const restart = () => { setForm(fresh); setResumed(false); setErrors([]); keep(id, null); };
+  const restart = () => { setForm(fresh); setResumed(false); setChecks(undefined); setErrors([]); keep(id, null); };
 
   const setIngredient = (iid: string, patch: Partial<FormIngredient>) => set({ parts: form.parts.map(p => ({ ...p, ingredients: p.ingredients.map(i => (i.id === iid ? { ...i, ...patch } : i)) })) });
   const setStep = (sid: string, patch: Partial<FormStep>) => set({ steps: form.steps.map(s => (s.id === sid ? { ...s, ...patch } : s)) });
@@ -102,10 +98,19 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
         <button type="button" onClick={leave}><Back />{isChanged ? 'לצאת בלי לשמור' : 'חזרה'}</button>
         <AutoTextarea className="edit-title" aria-label="שם המתכון" placeholder="שם המתכון" value={form.title} onChange={e => set({ title: e.target.value.replace(/\n/g, ' ') })} {...field('title')} />
         {isSample && <p>זה מתכון לדוגמה. השינויים יישמרו כמתכון שלך, לידו.</p>}
-        {resumed && <p role="status">{outdated ? 'המשכנו מהמקום שעצרת, אבל המתכון השתנה מאז. ' : 'המשכנו מהמקום שעצרת. '}<button type="button" onClick={restart}>להתחיל מחדש</button></p>}
+        {!id && !isChanged && <a className="edit-import" href="#/import">לייבא מקישור, מאינסטגרם או מטקסט</a>}
+        {resumed && !checks && <p role="status">{outdated ? 'המשכנו מהמקום שעצרת, אבל המתכון השתנה מאז. ' : 'המשכנו מהמקום שעצרת. '}<button type="button" onClick={restart}>להתחיל מחדש</button></p>}
       </header>
 
       <div className="edit-body">
+        {checks && (
+          <section className="edit-checks" aria-label="מה לבדוק">
+            <h2>מולא לבד. כדאי לעבור על זה לפני ששומרים</h2>
+            <ul>{checks.map(c => <li key={c.field + c.text}><button type="button" onClick={() => show(c.field)}>{c.text}</button></li>)}</ul>
+            {beside && <p>כבר יש אצלך ״{form.title.trim()}״. המתכון הזה יישמר כגרסה נוספת לידו.</p>}
+            <p className="edit-checks-end">{form.source?.url && <a href={form.source.url} target="_blank" rel="noreferrer">למתכון המקורי</a>}<button type="button" onClick={() => { if (confirm('למחוק את מה שיובא ולהתחיל מטופס ריק?')) restart(); }}>להתחיל מחדש</button></p>
+          </section>
+        )}
         <section className="edit-facts" aria-label="פרטים">
           <label><span>קטגוריה</span>
             <select value={form.category} disabled={locked} onChange={e => set({ category: e.target.value as CategoryId })} {...field('category')}>
@@ -127,6 +132,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
           </label>
           <label><span>זמן, בדקות</span><input inputMode="numeric" value={form.minutes} onChange={e => set({ minutes: e.target.value })} {...field('minutes')} /></label>
           <label><span>תגיות, עם פסיק</span><input value={form.tags} placeholder="קל, שבת" onChange={e => set({ tags: e.target.value })} /></label>
+          {form.source && <label><span>המקור</span><input maxLength={14} value={form.source.label} onChange={e => set({ source: { ...form.source!, label: e.target.value } })} {...field('source')} /></label>}
           {!locked && <label><span>נושא, אם יש</span><input value={form.topic} placeholder="למשל: חזה עוף" onChange={e => set({ topic: e.target.value })} /></label>}
         </section>
 

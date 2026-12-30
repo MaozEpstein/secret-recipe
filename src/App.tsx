@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useLibrary } from './data/library';
 import { EditScreen } from './screens/EditScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { ImportScreen } from './screens/ImportScreen';
 import { RecipeScreen } from './screens/RecipeScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { MixScreen } from './screens/MixScreen';
@@ -23,6 +24,7 @@ const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as Cate
  * #/cook/lemon-cake   the same recipe, one step at a time
  * #/category/meat     the book, open at a category
  * #/edit/lemon-cake   editing; #/new and #/new/meat start a recipe
+ * #/import           a recipe from a link or from text, on its way to #/new
  * #/pantry           what is at home; #/pantry/ideas is what can be made of it
  * #/improvise/mix-…   choosing what goes into an improvised dish; #/mix-… is its recipe
  * #/settings          the timer's sound, this device's permission to edit, and what waits to be sent
@@ -35,10 +37,10 @@ export function App() {
   const id = (page === 'edit' || page === 'cook' || page === 'improvise' ? detail : path) ?? '';
   const recipe = recipes.find(r => r.id === id) ?? (page === 'edit' ? undefined : recipeOfId(id));
   const editing = canEdit && ((page === 'edit' && recipe) || page === 'new');
-  const settings = page === 'settings' || ((page === 'edit' || page === 'new') && !canEdit);
+  const settings = page === 'settings' || ((page === 'edit' || page === 'new' || page === 'import') && !canEdit);
   const category = page === 'category' ? asCategory(detail) : null;
 
-  const here = settings ? 'הגדרות' : page === 'new' ? 'מתכון חדש' : page === 'pantry' ? 'מה יש בבית' : recipe ? recipe.title : category && CATEGORIES[category].name;
+  const here = settings ? 'הגדרות' : page === 'new' ? 'מתכון חדש' : page === 'import' ? 'לייבא מתכון' : page === 'pantry' ? 'מה יש בבית' : recipe ? recipe.title : category && CATEGORIES[category].name;
   const strip = !settings && recipe ? CATEGORIES[recipe.category].hero : '#fcfcfd';
   useEffect(() => {
     document.title = here ? `${here} · המתכון הסודי` : 'המתכון הסודי';
@@ -48,6 +50,7 @@ export function App() {
 
   const screen = settings ? <SettingsScreen editing={page !== 'settings'} />
     : editing ? <EditScreen key={path} id={page === 'edit' ? recipe!.id : null} category={asCategory(detail)} />
+    : page === 'import' ? <ImportScreen />
     : page === 'pantry' ? <PantryScreen ideas={detail === 'ideas'} />
     : !recipe ? <HomeScreen category={category} />
     : page === 'improvise' ? <MixScreen key={path} id={recipe.id} />

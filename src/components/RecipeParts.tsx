@@ -70,7 +70,7 @@ export function Footer({ recipe, canEdit, canReset, onReset }: { recipe: Recipe;
       {canEdit && <a href={`#/edit/${recipe.id}`}>{recipe.isSample ? 'לערוך ולשמור כמתכון שלי' : 'עריכת המתכון'}</a>}
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}>מקור המתכון</button>
       {canReset && <button type="button" onClick={onReset}>להתחיל מחדש</button>}
-      {open && <p><b>{recipe.source.label}.</b> {recipe.source.story}</p>}
+      {open && <p><b>{recipe.source.label}.</b> {recipe.source.story}{recipe.source.url && <a href={recipe.source.url} target="_blank" rel="noreferrer">למתכון המקורי</a>}</p>}
     </footer>
   );
 }

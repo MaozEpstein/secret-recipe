@@ -26,6 +26,8 @@ export interface Form {
   parts: FormPart[];
   steps: FormStep[];
   rules: FormRule[];
+  /** Where an imported recipe came from. */
+  source?: Recipe['source'];
 }
 
 export const UNIT_LABELS: Record<Unit, string> = { cup: 'כוס', tbsp: 'כף', tsp: 'כפית', pinch: 'קורט', gram: 'גרם', ml: 'מ״ל', clove: 'שן', piece: 'יחידה' };
@@ -168,6 +170,8 @@ export interface Built {
   errors: Problem[];
   /** Not an obstacle: what keeps the recipe a draft. */
   missing: string[];
+  /** An imported recipe for a dish that is already in the book joins it, as another version. */
+  beside?: Recipe;
 }
 
 export interface Target {
@@ -237,17 +241,22 @@ export function buildRecipe(form: Form, { id, original, versionLabel, book }: Ta
   const label = versionLabel === undefined ? undefined : tidy(versionLabel);
   if (label === '') fail('version', 'חסר שם לגרסה');
 
+  // Another recipe for a dish that is already here, from somewhere else, is one more version of it.
+  const twinOf = form.source && !original ? book.find(r => r.id !== id && dishName(r) === title) : undefined;
+  if (twinOf && form.category && form.category !== twinOf.category) fail('category', `כבר יש ״${title}״ בקטגוריה אחרת. צריך לבחור את אותה קטגוריה, או שם אחר`);
+  if (twinOf && versionsOf(twinOf, book).some(r => r.source.label === form.source!.label)) fail('source', `כבר יש ״${title}״ מהמקור ״${form.source!.label}״. צריך שם אחר למקור`);
+
   // What the form does not show is carried over from the original.
   const { isSample: _sample, draft: _draft, notes, ...kept } = original ?? ({} as Partial<Recipe>);
   const dish = versionLabel !== undefined && original ? dishName(original) : siblings.length ? dishName(original!) : original?.dish;
-  const topic = siblings.length ? original!.topic : tidy(form.topic) || undefined;
+  const topic = twinOf ? twinOf.topic : siblings.length ? original!.topic : tidy(form.topic) || undefined;
   const many = tidy(form.servingsMany) || 'מנות';
   const base = {
     ...kept, id, title, category: form.category, topic, dish: dish === title && !original?.dish ? undefined : dish, kosher: form.kosher,
     tags: [...new Set(form.tags.split(',').map(tidy).filter(Boolean))],
     servings: original && original.servings.many === many ? { ...original.servings, amount: servings } : { amount: servings, one: SERVINGS[many] ?? `1 ${many}`, many },
     totalTime: original?.totalMinutes === minutes ? original.totalTime : timeText(minutes), totalMinutes: minutes,
-    source: label !== undefined ? { kind: 'own', label, story: original ? `גרסה שלי, לפי ״${original.title}״.` : undefined } : original?.source ?? { kind: 'own', label: 'שלי' },
+    source: label !== undefined ? { kind: 'own', label, story: original ? `גרסה שלי, לפי ״${original.title}״.` : undefined } : original?.source ?? (form.source && { ...form.source, label: tidy(form.source.label) || 'שלי' }) ?? { kind: 'own', label: 'שלי' },
     ...(original?.isSample && versionLabel === undefined && { isSample: true }),
     ...(notes?.length && versionLabel === undefined && { notes }),
     parts: parts.map(p => ({ name: tidy(p.name) || 'מצרכים', ingredients: ingredientsOf(p) })),
@@ -276,12 +285,12 @@ export function buildRecipe(form: Form, { id, original, versionLabel, book }: Ta
   const others = book.filter(r => r.id !== id);
   if (label !== undefined && others.some(r => r.category === parsed.data.category && dishName(r) === dishName(parsed.data) && r.source.label === label))
     return { recipe: null, errors: [{ field: 'version', text: `כבר יש גרסה בשם ״${label}״. צריך שם אחר` }], missing };
-  const twin = versionLabel === undefined && others.find(r => dishName(r) === dishName(parsed.data) && !siblings.includes(r));
+  const twin = versionLabel === undefined && !twinOf && others.find(r => dishName(r) === dishName(parsed.data) && !siblings.includes(r));
   if (twin)
     return { recipe: null, errors: [{ field: 'title', text: `כבר יש מתכון בשם ״${dishName(twin)}״. אפשר לפתוח אותו ולשמור כגרסה חדשה, או לבחור שם אחר` }], missing };
   const clash = [...bookProblems([...others, parsed.data]), ...readingProblems(parsed.data)];
   if (clash.length) return { recipe: null, errors: [{ field: '', text: `אי אפשר לשמור כך: ${clash.join('; ')}` }], missing };
-  return { recipe: parsed.data, errors: [], missing };
+  return { recipe: parsed.data, errors: [], missing, ...(twinOf && { beside: twinOf }) };
 }
 
 /** Ingredients whose name is written in the text but not yet as a label, so that its amount can be linked. */

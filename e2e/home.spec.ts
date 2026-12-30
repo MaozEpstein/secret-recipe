@@ -33,8 +33,10 @@ test.describe('phone', () => {
     await page.goto('/');
     await card(page, /ממרחים/).click();
     const scroller = page.locator('.home-stack');
-    await page.waitForTimeout(700);
-    const before = await scroller.evaluate(e => e.scrollTop);
+    // The card slides to its place, which takes longer on a busy computer.
+    const at = () => scroller.evaluate(e => e.scrollTop);
+    let before = -1;
+    await expect.poll(async () => { const was = before; before = await at(); return before > 100 && before === was; }, { intervals: [300] }).toBe(true);
     expect(before).toBeGreaterThan(100);
     await page.getByRole('link', { name: /טחינה ירוקה/ }).click();
     await expect(page.locator('.title h1')).toContainText('טחינה');

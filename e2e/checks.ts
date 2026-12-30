@@ -54,7 +54,7 @@ export const problems = (page: Page) => page.evaluate(() => {
       if (r.top < box.top || r.bottom > box.bottom + 1) found.push(`card text cut: ${name(t)}`);
     }
   }
-  for (const e of document.querySelectorAll('.versions a, .dish-versions a, .chips button, .views button, .cook-nav button, .timer-steps button, .timer-actions button, .jar-name, .mix-options button, .mix-foot > *, .filter-foot button, .sounds-list button, .sounds-volume button, .export-views button, .export-way, .topbar-export'))
+  for (const e of document.querySelectorAll('.versions a, .dish-versions a, .chips button, .views button, .cook-nav button, .timer-steps button, .timer-actions button, .jar-name, .mix-options button, .mix-foot > *, .filter-foot button, .sounds-list button, .sounds-volume button, .export-views button, .export-way, .topbar-export, .import-go button'))
     if (e.scrollWidth > e.clientWidth + 1) found.push(`label cut: ${name(e)}`);
 
   for (const item of document.querySelectorAll('.item')) {
