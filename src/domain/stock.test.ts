@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { recipes } from '../data';
-import { containsOf } from './diet';
+import { breaksDiet, containsOf, DIETS, isMeat } from './diet';
 import { readList, STOCK, stockIdOf } from './stock';
 
 describe('the shelves', () => {
@@ -20,6 +20,22 @@ describe('the shelves', () => {
     ['עוף, גזר, 2 בצלים', ['chickenbreast', 'carrot', 'onion']], ['שתי עגבניות וגזר', ['tomato', 'carrot']], ['סוכר חום קמח וביצים', ['brownsugar', 'flour', 'eggs']],
     ['יש לי תפוח אדמה ותפוח', ['potato', 'apple']], ['שמנת חמוצה', ['sourcream']], ['משהו מוזר', []], ['', []], ['בשר טחון, פסטה ורוטב עגבניות', ['ground', 'pasta', 'crushedtomatoes']],
   ])('reads "%s"', (text, ids) => expect(readList(text)).toEqual(ids));
+});
+
+describe('what is in a name', () => {
+  const eats = (name: string) => DIETS.filter(d => breaksDiet(name, [d.id])).map(d => d.id);
+  it.each<[string, string[]]>([
+    ['חלה', ['gluten', 'eggs']], ['אבקת מרק עוף', ['gluten']], ['אטריות אורז', []], ['קמח ללא גלוטן', []], ['פנקו', ['gluten']], ['לבן', ['milk']], ['יין לבן', []], ['בצל לבן', []],
+    ['שוקולד לבן', ['milk', 'sugar']], ['חמאת קקאו', []], ['חלב אורז', []], ['נוטלה', ['milk', 'nuts', 'sugar']], ['שקדי מרק', ['gluten']], ['ביצי דגים', []], ['ביצי חופש', ['eggs']], ['חלבה', ['sugar']],
+  ])('%s', (name, has) => expect(eats(name)).toEqual(has));
+  it('knows meat from what is only shaped like it', () => {
+    for (const n of ['סטייק', 'שניצל עוף', 'צלי בקר', 'קורקבנים', 'שווארמה']) expect(isMeat(n), n).toBe(true);
+    for (const n of ['סטייק כרובית', 'שניצל תירס', 'לבבות דקל', 'חציל צלוי', 'סטייק טונה', 'תפוחי אדמה']) expect(isMeat(n), n).toBe(false);
+  });
+  it('does not put different things on one shelf', () => {
+    for (const n of ['חלבה', 'קמח ללא גלוטן', 'חלב אורז', 'עגבניות מיובשות', 'כוסברה טחונה', 'כרוב כבוש', 'מיץ תפוחים', 'חמאת קקאו', 'סוכר קוקוס', 'פלפל לבן', 'אבקת חלב']) expect(stockIdOf(n), n).toBeNull();
+    expect(stockIdOf('פלפל צ׳ילי')).toBe('hotpepper');
+  });
 });
 
 describe('what a recipe contains', () => {

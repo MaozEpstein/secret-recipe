@@ -15,6 +15,7 @@ function load(): ReadonlySet<string> {
 let have = load();
 const listeners = new Set<() => void>();
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+window.addEventListener('storage', e => { if (e.key === KEY) { have = load(); listeners.forEach(f => f()); } });
 export const useStock = () => useSyncExternalStore(subscribe, () => have);
 
 function set(next: ReadonlySet<string>) {

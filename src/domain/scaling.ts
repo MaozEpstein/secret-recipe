@@ -13,13 +13,13 @@ export function nudge(scale: number, direction: 1 | -1): number {
   return clampScale(next / 4);
 }
 
-const GLYPHS: Record<string, number> = { '½': 1 / 2, '¼': 1 / 4, '¾': 3 / 4, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 1 / 8 };
+const GLYPHS: Record<string, number> = { '½': 1 / 2, '¼': 1 / 4, '¾': 3 / 4, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 1 / 8, '⅞': 7 / 8 };
 
 /** Reads what a person may type: 1.25, 1,25, 1¼, 1 1/4, 1/2. Null when it is not an amount. */
 export function parseAmount(input: string): number | null {
   const s = input.trim().replace(',', '.');
   let value: number | null = null;
-  const glyph = s.match(/^(\d*)\s*([½¼¾⅓⅔⅛])$/);
+  const glyph = s.match(/^(\d*)\s*([½¼¾⅓⅔⅛⅞])$/);
   const mixed = s.match(/^(?:(\d+)\s+)?(\d+)\/(\d+)$/);
   if (glyph) value = Number(glyph[1] || 0) + GLYPHS[glyph[2]!]!;
   else if (mixed) value = Number(mixed[1] || 0) + Number(mixed[2]) / Number(mixed[3]);

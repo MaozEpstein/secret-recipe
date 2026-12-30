@@ -14,6 +14,14 @@ const say = (i: Ingredient, r: Pick<Recipe, 'category' | 'kosher'>, scale = 1) =
 const item = (name: string, amount: number, unit: Ingredient['unit']): Ingredient => ({ id: 'x', name, amount, unit, vessel: 'cup', color: '#FFFFFF' });
 
 describe('substitutes', () => {
+  it('do not offer applesauce for a boiled egg, nor sugar for sweet nuts', () => {
+    expect(say(item('ביצים קשות', 2, 'piece'), { category: 'salads', kosher: 'פרווה' })).toEqual([]);
+    expect(say(item('ביצים קשות', 2, 'piece'), { category: 'cakes', kosher: 'פרווה' })).toEqual([]);
+    expect(say(item('פקאן מסוכר', 0.5, 'cup'), { category: 'salads', kosher: 'פרווה' }).join()).toMatch(/אגוזי מלך/);
+    expect(say(item('שמן קנולה לאפייה', 4, 'cup'), { category: 'cakes', kosher: 'פרווה' }).join()).not.toMatch(/חמאה|תפוחים/);
+    expect(say(item('קמח שקדים', 1, 'cup'), { category: 'cakes', kosher: 'פרווה' }).join()).not.toMatch(/כוסמין/);
+    expect(say(item('חלבה', 1, 'cup'), { category: 'cakes', kosher: 'פרווה' })).toEqual([]);
+  });
   it('know what an egg does: it lifts a cake and binds a meatball', () => {
     const cake = recipe('lemon-cake');
     expect(say(find(cake, 'eggs'), cake)[0]).toBe('¾ כוס רסק תפוחים');

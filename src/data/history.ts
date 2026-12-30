@@ -9,13 +9,13 @@ export interface Opened { id: string; at: number }
 /** A recipe that is opened again moves to the top, and is not listed twice. */
 export const withOpened = (list: Opened[], id: string, at: number): Opened[] => [{ id, at }, ...list.filter(o => o.id !== id)].slice(0, KEPT);
 
-let kept: Opened[] | null = null;
+let kept: Opened[] = [];
+/** Read each time, because a second window of the app adds to it as well. */
 export function opened(): Opened[] {
-  if (kept) return kept;
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown;
     kept = Array.isArray(saved) ? saved.filter((o): o is Opened => typeof o?.id === 'string' && typeof o.at === 'number') : [];
-  } catch { kept = []; }
+  } catch { /* what this window remembers is all there is */ }
   return kept;
 }
 

@@ -15,7 +15,11 @@ const stepText = (id: string, scale: number, kind: 'short' | 'detailed' = 'short
 
 describe('amounts', () => {
   it('writes numbers the way a cook reads them', () => {
-    expect([0.25, 1 / 3, 1.25, 2.5, 2.99, 3].map(toFraction)).toEqual(['¼', '⅓', '1¼', '2½', '3', '3']);
+    expect([0.25, 1 / 3, 0.875, 1.25, 2.5, 2.99, 3].map(toFraction)).toEqual(['¼', '⅓', '⅞', '1¼', '2½', '3', '3']);
+  });
+  it('tells a small part of a cup in spoons, when no mark on the cup is near it', () => {
+    const sugar = (amount: number) => { const s = scaleIngredient({ ...ing('sugar'), amount }, 1); return `${s.amount} ${s.unit}`; };
+    expect([3 / 16, 1 / 6, 1 / 16, 1 / 8, 1 / 4].map(sugar)).toEqual(['3 כפות', '2⅔ כפות', '1 כף', '⅛ כוס', '¼ כוס']);
   });
   it('never writes zero', () => expect(toFraction(0.01)).toBe('⅛'));
   it('chooses one or many', () => {

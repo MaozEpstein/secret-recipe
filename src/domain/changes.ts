@@ -17,6 +17,8 @@ export interface Change {
   theirs?: { recipe: Recipe | null; sha: string | null };
   /** Grows with every edit, so that an edit made while the previous one is on its way is not lost. */
   edit: number;
+  /** Sending was attempted, so GitHub may have it even if no answer came. */
+  tried?: true;
 }
 
 /** The recipes as they are with this device's changes. */
@@ -32,9 +34,21 @@ export const without = (changes: Change[], id: string) => changes.filter(c => c.
 /** Adds an edit or a deletion. A recipe that was never sent and is deleted leaves nothing to send. */
 export function record(changes: Change[], id: string, recipe: Recipe | null, base: { path: string; recipe: Recipe | null; sha: string | null }): Change[] {
   const was = changes.find(c => c.id === id);
-  if (was && !recipe && !was.sha && was.state === 'waiting' && !was.before) return without(changes, id);
+  if (was && !recipe && !was.sha && was.state === 'waiting' && !was.before && !was.tried) return without(changes, id);
   if (was) return replace(changes, { ...was, recipe, before: was.state === 'sent' ? was.recipe : was.before, state: was.state === 'conflict' ? 'conflict' : 'waiting', edit: was.edit + 1 });
   return replace(changes, { id, path: base.path, recipe, before: base.recipe, sha: base.sha, state: 'waiting', edit: 1 });
+}
+
+/**
+ * Saves a form that was opened from `opened`, while the recipe has become something else: another device or another window
+ * changed it. The two are joined when that is safe; otherwise a person chooses, and nothing is lost.
+ */
+export function recordLate(changes: Change[], id: string, recipe: Recipe | null, opened: Recipe | null, here: { path: string; recipe: Recipe | null; sha: string | null }): Change[] {
+  const was = changes.find(c => c.id === id);
+  const mine: Change = { id, path: here.path, recipe, before: opened, sha: here.sha, state: 'waiting', edit: (was?.edit ?? 0) + 1 };
+  const joined = merge(mine, here.recipe);
+  if (joined) return record(changes, id, joined, here);
+  return replace(changes, { ...mine, state: 'conflict', theirs: { recipe: here.recipe, sha: here.sha } });
 }
 
 /** GitHub took the change. If it was edited again meanwhile, the newer edit still waits, on top of the version just sent. */

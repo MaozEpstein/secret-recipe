@@ -31,7 +31,7 @@
         {
           "id": "tomatoes",
           "name": "עגבניות",
-          "singular": "עגבניה",
+          "singular": "עגבנייה",
           "amount": 4,
           "unit": "piece",
           "vessel": "tomato",

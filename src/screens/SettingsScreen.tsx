@@ -17,6 +17,7 @@ const CONNECT_PROBLEMS: Record<Failure | 'storage', string> = {
   key: 'גיטהאב לא מכיר את המפתח הזה. אולי חסר בו חלק, או שהתוקף שלו נגמר.',
   permission: 'המפתח תקין, אבל אין לו הרשאה לשמור. בטופס צריך לבחור את secret-recipe, ותחת Permissions להשאיר Contents עם Read and write.',
   changed: 'גיטהאב לא קיבל את הבקשה. כדאי לנסות שוב.',
+  'old-app': 'המתכון נשמר בגרסה חדשה יותר של האפליקציה. צריך לסגור ולפתוח אותה כדי שתתעדכן.',
   server: 'לגיטהאב יש תקלה כרגע. כדאי לנסות שוב בעוד כמה דקות.',
   storage: 'הדפדפן לא מאפשר לשמור במכשיר. ייתכן שזו גלישה פרטית.',
 };
@@ -85,6 +86,7 @@ function Connected() {
     <>
       <p>המכשיר הזה מחובר, ואפשר לשנות בו מתכונים.</p>
       {(problem === 'key' || problem === 'permission') && <p role="alert" className="settings-problem">{CONNECT_PROBLEMS[problem]} מה שכתבת שמור כאן. צריך לנתק ולחבר מפתח חדש.</p>}
+      {problem === 'old-app' && <p role="alert" className="settings-problem">{CONNECT_PROBLEMS[problem]} מה שכתבת שמור כאן.</p>}
       {changes.length > 0 && (
         <>
           <h3>שינויים מהמכשיר הזה</h3>

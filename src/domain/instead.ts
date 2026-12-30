@@ -66,7 +66,7 @@ export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 
   // "משהו חריף": any dish will do, as long as it is hot.
   const anything = tastes.length > 0 && !spoken.length && !filter.with.length;
   const words = spoken.filter(w => !wanted.some(id => (stockItem(id)!.words ?? [stockItem(id)!.name]).some(n => hasWord(n, w))));
-  const allowed = (name: string) => !breaksDiet(name, diets) && !said.without.some(w => hasWord(name, w))
+  const allowed = (name: string) => !breaksDiet(name, diets) && !(said.noKinds.includes('meat') && isMeat(name)) && !(said.noKinds.includes('dairy') && isDairy(name)) && !said.without.some(w => hasWord(name, w))
     && !(isDairy(name) && (filter.kosher === 'בשרי' || filter.kosher === 'פרווה')) && !(isMeat(name) && (filter.kosher === 'חלבי' || filter.kosher === 'פרווה'));
   const all = STOCK.filter(i => allowed(i.name)).map(i => i.id);
   const home = new Set([...(have ? all.filter(id => have.has(id)) : all), ...wanted.filter(id => all.includes(id))]), any = new Set(all);

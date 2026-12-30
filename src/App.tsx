@@ -10,6 +10,7 @@ import { SettingsScreen } from './screens/SettingsScreen';
 import { MixScreen } from './screens/MixScreen';
 import { PantryScreen } from './screens/PantryScreen';
 import { CookScreen } from './screens/CookScreen';
+import { Rescue } from './components/Rescue';
 import { SubstituteSheet } from './components/SubstituteSheet';
 import { TimerDock } from './components/TimerDock';
 import { recipeOfId } from './domain/mix/mix';
@@ -66,5 +67,5 @@ export function App() {
     : page === 'improvise' ? <MixScreen key={path} id={recipe.id} />
     : page === 'cook' ? <CookScreen key={path} recipe={recipe} />
     : <RecipeScreen key={recipe.id} recipe={recipe} />;
-  return <><TimerDock /><div className="screen">{screen}</div><SubstituteSheet /></>;
+  return <Rescue path={path}><TimerDock /><div className="screen">{screen}</div><SubstituteSheet /></Rescue>;
 }

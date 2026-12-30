@@ -23,6 +23,8 @@ const TSP = 1 / 48;
 const COOKED: CategoryId[] = ['meat', 'soups', 'fish', 'sides'];
 const BAKED: CategoryId[] = ['cakes', 'breads'];
 
+const NOT_WHEAT = ['חומוס', 'תירס', 'מצה', 'שקדים', 'אורז', 'אדמה', 'גלוטן', 'קוקוס'];
+
 /** Common kitchen ratios. The first rule that fits is the one that is used, so special names come first. */
 const RULES: Rule[] = [
   // Pasteurised whites and yolks: also the safe choice where the egg is not cooked.
@@ -30,16 +32,16 @@ const RULES: Rule[] = [
   { for: ['חלמונים'], per: 'piece', with: [{ parts: [{ name: 'חלמון ביצה נוזלי מפוסטר', cups: 1.25 * TBSP }], note: 'טוב במיוחד כשהביצה לא מבושלת.' }] },
   { for: ['סוכר וניל'], per: 'cup', with: [{ parts: [{ name: 'סוכר', cups: 1 }, { name: 'תמצית וניל', cups: 0.4 }], note: 'כפית תמצית במקום כל שקית, ועוד 2 כפיות סוכר.' }] },
   { for: ['תמצית וניל'], per: 'cup', with: [{ parts: [{ name: 'סוכר וניל', cups: 2.5 }], note: 'להפחית אותה כמות מהסוכר שבמתכון.' }] },
-  { for: ['ביצים טרופות'], per: 'piece', in: ['breads'], with: [
+  { for: ['ביצים טרופות'], per: 'piece', in: BAKED, with: [
     { parts: [{ name: 'מים', cups: TBSP }, { name: 'דבש', cups: TSP }], note: 'לערבב ולהבריש. המאפה ייצא שחום, אבל פחות מבריק.' },
     { parts: [{ name: 'שמן זית', cups: TBSP }], note: 'להבריש לפני האפייה. צבע עדין, בלי ברק.' }] },
-  { for: ['ביצים'], per: 'piece', in: ['cakes'], with: [
+  { for: ['ביצים'], not: ['קשות', 'מבושלות', 'שליו'], per: 'piece', in: ['cakes'], with: [
     { parts: [{ name: 'רסק תפוחים', cups: 1 / 4 }], note: 'העוגה תצא לחה ודחוסה יותר. מתאים כשיש עד 3 ביצים.' },
     { parts: [{ name: 'זרעי פשתן טחונים', cups: TBSP }, { name: 'מים', cups: 3 * TBSP }], note: 'לערבב ולחכות 10 דקות, עד שמסמיך. נותן טעם קל של אגוזים.' },
     { parts: [{ name: 'בננה בשלה מעוכה', cups: 1 / 4 }], note: 'מוסיפה מתיקות וטעם של בננה. אפשר להפחית מעט סוכר.' }] },
-  { for: ['ביצים'], per: 'piece', in: ['breads'], with: [
+  { for: ['ביצים'], not: ['קשות', 'מבושלות', 'שליו'], per: 'piece', in: ['breads'], with: [
     { parts: [{ name: 'מים', cups: 3 * TBSP }, { name: 'שמן', cups: TBSP }], note: 'הבצק יעבוד, אבל ייצא פחות עשיר ופחות צהוב.' }] },
-  { for: ['ביצים'], per: 'piece', in: ['meat', 'dairy', 'sides', 'fish', 'soups'], with: [
+  { for: ['ביצים'], not: ['קשות', 'מבושלות', 'שליו'], per: 'piece', in: ['meat', 'dairy', 'sides', 'fish', 'soups'], with: [
     { parts: [{ name: 'קמח חומוס', cups: 3 * TBSP }, { name: 'מים', cups: 3 * TBSP }], note: 'לערבב לבלילה חלקה. מחזיק היטב, והמרקם דחוס יותר.' },
     { parts: [{ name: 'תפוח אדמה מגורר וסחוט', cups: 1 / 4 }], note: 'מתאים לקציצות ולקניידלך, לא לציפוי. מחזיק פחות חזק מביצה.' }] },
 
@@ -48,10 +50,10 @@ const RULES: Rule[] = [
     { parts: [{ name: 'סוכר לבן', cups: 1 }], note: 'פחות לח ובלי טעם הקרמל. עוגיות ייצאו פריכות יותר.' }] },
   { for: ['אבקת סוכר'], per: 'cup', with: [
     { parts: [{ name: 'סוכר לבן, טחון דק בבלנדר', cups: 0.6 }], note: 'לטחון עד שנהיה אבקה. בציפוי ייתכן שיישאר מעט גרגירי.' }] },
-  { for: ['סוכר'], not: ['וניל'], per: 'cup', in: BAKED, with: [
+  { for: ['סוכר'], not: ['וניל', 'מסוכר'], per: 'cup', in: BAKED, with: [
     { parts: [{ name: 'סוכר חום', cups: 1 }], note: 'לח יותר, עם טעם קרמל וצבע כהה.' },
     { parts: [{ name: 'דבש', cups: 3 / 4 }], note: 'על כל כוס דבש מפחיתים כ-¼ כוס נוזלים, ומורידים את התנור ב-15 מעלות. מזהיב מהר.' }] },
-  { for: ['סוכר'], not: ['וניל'], per: 'cup', with: [
+  { for: ['סוכר'], not: ['וניל', 'מסוכר'], per: 'cup', with: [
     { parts: [{ name: 'דבש', cups: 3 / 4 }], note: 'מתוק יותר ועם טעם משלו. להתחיל בפחות ולטעום.' },
     { parts: [{ name: 'סילאן', cups: 3 / 4 }], note: 'טעם של תמרים וצבע כהה. להתחיל בפחות ולטעום.' }] },
   { for: ['דבש'], per: 'cup', with: [
@@ -63,7 +65,7 @@ const RULES: Rule[] = [
     { parts: [{ name: 'קמח מצה', cups: 1 }], note: 'סופח יותר נוזלים. לתת לתערובת לנוח 10 דקות.' },
     { parts: [{ name: 'שיבולת שועל דקה', cups: 1 }], note: 'מחזיק טוב, והמרקם רך.' }] },
   { for: ['קמח לחם'], per: 'cup', with: [{ parts: [{ name: 'קמח לבן רגיל', cups: 1 }], note: 'הבצק רך ופחות אלסטי. להתחיל עם מעט פחות מים.' }] },
-  { for: ['קמח'], not: ['חומוס'], per: 'cup', in: BAKED, with: [
+  { for: ['קמח'], not: NOT_WHEAT, per: 'cup', in: BAKED, with: [
     { parts: [{ name: 'קמח כוסמין לבן', cups: 1 }], note: 'מתפורר יותר. לא ללוש או לערבב הרבה.' },
     { parts: [{ name: 'קמח מלא', cups: 1 }], note: 'כבד יותר. להוסיף 1–2 כפות נוזלים לכל כוס.' }] },
   { for: ['קורנפלור', 'עמילן'], per: 'cup', with: [{ parts: [{ name: 'קמח תפוחי אדמה', cups: 1 }], note: 'אותה כמות. פריך בציפוי ושקוף ברוטב.' }] },
@@ -75,15 +77,15 @@ const RULES: Rule[] = [
     { parts: [{ name: 'שמן קנולה', cups: 3 / 4 }], note: 'פרווה. עוגיות ייצאו רכות ופחות פריכות.' },
     { parts: [{ name: 'מרגרינה', cups: 1 }], note: 'אותה כמות ומרקם דומה. טעם פחות עשיר.' }] },
   { for: ['שמן זית'], per: 'cup', with: [{ parts: [{ name: 'שמן קנולה', cups: 1 }], note: 'אותה כמות, טעם ניטרלי.' }] },
-  { for: ['שמן'], not: ['טיגון', 'שומשום'], per: 'cup', in: BAKED, with: [
+  { for: ['שמן'], not: ['טיגון', 'שומשום', 'לאפייה'], per: 'cup', in: BAKED, with: [
     { parts: [{ name: 'חמאה מומסת', cups: 1.25 }], note: 'טעם עשיר, ומתקשה יותר כשמתקרר.' },
     { parts: [{ name: 'רסק תפוחים', cups: 1 }], note: 'קל יותר, אבל דחוס. עדיף להחליף רק חצי מהשמן.' }] },
 
-  { for: ['חלב'], not: ['קוקוס', 'שקדים', 'סויה'], per: 'cup', with: [
+  { for: ['חלב'], not: ['קוקוס', 'שקדים', 'סויה', 'שוקולד', 'אורז', 'אבקת', 'שיבולת'], per: 'cup', with: [
     { parts: [{ name: 'משקה שיבולת שועל', cups: 1 }], note: 'פרווה, מתוק וסמיך במעט.' },
     { parts: [{ name: 'משקה סויה', cups: 1 }], note: 'פרווה. עדיף לא ממותק.' }] },
   { for: ['שמנת חמוצה'], per: 'cup', with: [{ parts: [{ name: 'יוגורט סמיך', cups: 1 }], note: 'קליל וחמצמץ יותר.' }] },
-  { for: ['שמנת'], per: 'cup', with: [{ parts: [{ name: 'קרם קוקוס', cups: 1 }], note: 'פרווה, עם טעם קל של קוקוס.' }] },
+  { for: ['שמנת'], not: ['גבינת'], per: 'cup', with: [{ parts: [{ name: 'קרם קוקוס', cups: 1 }], note: 'פרווה, עם טעם קל של קוקוס.' }] },
   { for: ['יוגורט'], per: 'cup', with: [{ parts: [{ name: 'שמנת חמוצה', cups: 1 }], note: 'שמנה וסמיכה יותר.' }] },
   { for: ['גבינת ריקוטה', 'ריקוטה'], per: 'cup', with: [{ parts: [{ name: 'קוטג׳, מרוסק חלק', cups: 1 }], note: 'מלוח יותר. לסנן נוזלים ולהפחית מלח.' }] },
   { for: ['גבינה לבנה'], per: 'cup', with: [
@@ -157,8 +159,8 @@ const RULES: Rule[] = [
 
   // What the recipes of the family's book use.
   { for: ['קמח תירס'], per: 'cup', with: [{ parts: [{ name: 'פולנטה מהירה', cups: 1 }], note: 'מתבשלת מהר. לבדוק אחרי 3–4 דקות.' }] },
-  { for: ['קמח'], not: ['חומוס', 'תירס', 'מצה'], per: 'cup', in: ['dairy', 'soups'], with: [{ parts: [{ name: 'קמח כוסמין לבן', cups: 1 }], note: 'הבצק רך יותר ונקרע בקלות. לא ללוש הרבה.' }] },
-  { for: ['קמח'], not: ['חומוס', 'תירס', 'מצה'], per: 'cup', in: ['meat'], with: [{ parts: [{ name: 'קורנפלור', cups: 1 / 2 }], note: 'להסמכת רוטב. להמיס קודם במעט מים קרים.' }] },
+  { for: ['קמח'], not: NOT_WHEAT, per: 'cup', in: ['dairy', 'soups'], with: [{ parts: [{ name: 'קמח כוסמין לבן', cups: 1 }], note: 'הבצק רך יותר ונקרע בקלות. לא ללוש הרבה.' }] },
+  { for: ['קמח'], not: NOT_WHEAT, per: 'cup', in: ['meat'], with: [{ parts: [{ name: 'קורנפלור', cups: 1 / 2 }], note: 'להסמכת רוטב. להמיס קודם במעט מים קרים.' }] },
   { for: ['אטריות'], per: 'gram', with: [{ parts: [{ name: 'ספגטי דק, שבור', grams: 1 }], note: 'לבשל 2–3 דקות יותר ולבדוק שהוא רך.' }] },
   { for: ['אורז'], per: 'cup', in: ['meat'], with: [{ parts: [{ name: 'בורגול דק', cups: 1 }], note: 'מתרכך מהר יותר. לא מתאים למי שלא אוכל גלוטן.' }] },
   { for: ['חלה', 'לחם'], not: ['קמח', 'פירורי'], per: 'piece', in: ['meat', 'sides'], with: [{ parts: [{ name: 'פירורי לחם', cups: 1 / 3 }], note: 'שליש כוס לכל פרוסה. להוסיף כף מים, כי הם יבשים.' }] },

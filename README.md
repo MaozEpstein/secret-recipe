@@ -89,6 +89,8 @@ npm install
 npm run dev      # http://localhost:5173
 npm test         # unit tests
 npm run e2e      # browser tests, 12 screen sizes (Microsoft Edge)
+ENGINE=webkit npm run e2e   # the same in Safari's engine, after: npx playwright install webkit
+npm run check    # only what would break the app; runs before every publication
 npm run build
 ```
 

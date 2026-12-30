@@ -28,7 +28,7 @@ export function parseDuration(text: string): Duration | null {
   const [from, to] = [single(sides[0]!), single(sides.at(-1)!)];
   if (from === null || to === null || from <= 0) return null;
   // "2–3 שעות": the first number is in hours as well.
-  const inHours = sides.length === 2 && /^\d+$/.test(sides[0]!.trim()) && /שעות/.test(sides[1]!);
+  const inHours = sides.length === 2 && /^\d+(?:[.,]\d+)?$/.test(sides[0]!.trim()) && /שעות/.test(sides[1]!);
   return inHours ? { from: from * 60, to } : { from: Math.min(from, to), to: Math.max(from, to) };
 }
 

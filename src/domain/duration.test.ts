@@ -3,6 +3,7 @@ import { recipes } from '../data';
 import { clock, parseDuration } from './duration';
 
 describe('times', () => {
+  it('reads a range of hours with a part of an hour in it', () => expect(parseDuration('1.5–2 שעות')).toEqual({ from: 90, to: 120 }));
   it.each<[string, number, number]>([
     ['2 דק׳', 2, 2], ['45–50 דק׳', 45, 50], ['\u206645–50\u2069 דק׳', 45, 50], ['45-50 דקות', 45, 50], ['דקה', 1, 1], ['רבע שעה', 15, 15], ['חצי שעה', 30, 30],
     ['שעה', 60, 60], ['שעה–שעה וחצי', 60, 90], ['שעתיים', 120, 120], ['שעתיים וחצי', 150, 150], ['3 שעות', 180, 180], ['2–3 שעות', 120, 180],

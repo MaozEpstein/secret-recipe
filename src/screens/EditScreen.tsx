@@ -38,11 +38,13 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
   const page = useRef<HTMLElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
+  /** What the form was filled from. It is saved against this, whatever happened to the recipe since. */
+  const opened = resumed && kept ? kept.from : original;
   const isChanged = JSON.stringify(form) !== JSON.stringify(fresh);
   useEffect(() => {
-    const timer = setTimeout(() => keep(id, isChanged ? { form, from: original, checks } : null), 300);
+    const timer = setTimeout(() => keep(id, isChanged ? { form, from: opened, checks } : null), 300);
     return () => clearTimeout(timer);
-  }, [form, isChanged, id, original, checks]);
+  }, [form, isChanged, id, opened, checks]);
 
   const set = (patch: Partial<Form>) => { setForm(f => ({ ...f, ...patch })); setErrors([]); };
   const labels = useMemo(() => labelsOf(form), [form]);
@@ -68,7 +70,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
       return;
     }
     dialog.current?.close();
-    if (!saveRecipe(target, built.recipe)) { setFailed(true); return; }
+    if (!saveRecipe(target, built.recipe, target === id ? opened : undefined)) { setFailed(true); return; }
     keep(id, null);
     // Replaced, so that "back" from the recipe leads to the book and not into the form.
     location.replace(`#/${target}`);
@@ -76,7 +78,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
   const remove = () => {
     if (!id || !confirm(`למחוק את ״${original!.title}״?\n\nאפשר לשחזר אותו אחר כך מההיסטוריה בגיטהאב.`)) return;
     keep(id, null);
-    saveRecipe(id, null);
+    saveRecipe(id, null, original);
     location.replace(homeMemory.hash);
   };
   const leave = () => { if (id) location.replace(`#/${id}`); else location.replace(homeMemory.hash); };

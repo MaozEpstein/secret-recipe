@@ -29,8 +29,8 @@
       "ingredients": [
         {
           "id": "eggplant",
-          "name": "חצילים שלמים, קלויים",
-          "singular": "חציל שלם, קלוי",
+          "name": "חצילים שלמים",
+          "singular": "חציל שלם",
           "short": "חצילים",
           "shortSingular": "חציל",
           "amount": 1,

@@ -2,7 +2,7 @@ import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../theme/categories';
 import { scaleIngredient } from './amounts';
 import { dietName, understand } from './ask';
 import { dishName, groupDishes, type Dish } from './book';
-import { containsOf, DIETS, type DietId } from './diet';
+import { containsOf, DIETS, kindOf, type DietId } from './diet';
 import type { Recipe } from './recipe';
 import { AVOIDED, avoidedName, needsWay, wayName, WAYS, waysOf, type WayId } from './ways';
 import { tasteMiss, tasteName, TASTES, tastesOf, type TasteId } from './taste';
@@ -50,10 +50,14 @@ const FINALS: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ',
 const plain = (text: string) =>
   text.toLowerCase().replace(/[\u0591-\u05BD\u05BF-\u05C7"'׳״`’]/g, '').replace(/[ךםןףץ]/g, c => FINALS[c]!).replace(/יי+/g, 'י');
 
+/** A phrase as it was typed, with its spaces. */
+const unquoted = (text: string) => plain(text).trim();
 const wordsOf = (text: string) => plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 /** The word without its plural or feminine ending: עגבניה and עגבניות are both עגבני. */
 function stem(word: string): string {
+  // Halva is not milk.
+  if (word === 'חלבה') return word;
   const cut = word.replace(/(ימ|ות|ה)$/, '');
   return cut.length >= 2 ? cut : word;
 }
@@ -61,9 +65,40 @@ function stem(word: string): string {
 /** The word without a leading ו, ה, ב, ל, מ, ש or כ, when enough of it remains to be a word. */
 const withoutPrefix = (word: string) => (/^[והבלמשכ]/.test(word) && word.length >= 4 ? word.slice(1) : word);
 
-const sameWord = (word: string, asked: string) => word.startsWith(asked) || stem(word) === stem(asked);
-const matchesWord = (word: string, asked: string) => sameWord(word, asked) || (withoutPrefix(word) !== word && sameWord(withoutPrefix(word), asked));
+/** The form that joins the next word: פשטידה in "פשטידת ברוקולי", אגוזים in "אגוזי מלך". */
+const joins = (word: string, asked: string) => !/^(תפוחימ|ביצימ)$/.test(asked) && ((asked.endsWith('ה') && word === `${asked.slice(0, -1)}ת`) || (asked.length > 3 && asked.endsWith('ימ') && word === asked.slice(0, -1)));
+const isWord = (word: string, asked: string) => stem(word) === stem(asked) || joins(word, asked);
+const sameWord = (word: string, asked: string) => word.startsWith(asked) || isWord(word, asked);
+/** As it stands, or after a leading letter such as ב or ו. */
+const either = (test: typeof isWord) => (word: string, asked: string) => test(word, asked) || (withoutPrefix(word) !== word && test(withoutPrefix(word), asked));
+const matchesWord = either(sameWord), isTheWord = either(isWord);
 const contains = (text: string, asked: string) => wordsOf(text).some(w => matchesWord(w, asked));
+
+/** A word that is whole as it is: "שום" is garlic, and not the beginning of שומשום. */
+const WHOLE = /^(ינ|קל|עופ|דג|דגימ|חג)$/;
+/** Several things on the shelves that one word stands for. */
+const FAMILY: Array<[word: string, ids: string[]]> = [
+  ['שמנ', ['oil', 'oliveoil']], ['בצל', ['onion', 'springonion']], ['עגבניה', ['tomato', 'crushedtomatoes', 'tomatopaste']], ['גבינה', ['whitecheese', 'cottage', 'yellowcheese', 'mozzarella', 'parmesan', 'feta', 'ricotta']],
+  ['עופ', ['chickenbreast', 'chickenparts']], ['דג', ['fish', 'salmon', 'tuna']], ['שמנת', ['cream', 'sourcream']], ['פלפל', ['pepper', 'hotpepper']], ['עדשימ', ['lentils', 'redlentils']], ['קמח', ['flour', 'matzomeal']],
+  ['סוכר', ['sugar', 'brownsugar', 'icingsugar']], ['בשר', ['beef', 'ground']], ['אגוז', ['nuts']],
+];
+/** The things on the shelves that a word stands for; null when none is known. */
+function meantBy(asked: string): string[] | null {
+  const family = FAMILY.find(([w]) => stem(w) === stem(asked));
+  if (family) return family[1];
+  const id = stockIdOf(asked.replace(/[כמנפצ]$/, c => 'ךםןףץ'['כמנפצ'.indexOf(c)]!));
+  return id && id !== WATER ? [id] : null;
+}
+const isWhole = (asked: string) => WHOLE.test(asked) || meantBy(asked) !== null;
+const names = (text: string, asked: string) => (isWhole(asked) ? wordsOf(text).some(w => isTheWord(w, asked)) : contains(text, asked));
+/** Whether an ingredient is what the word asks for: black pepper is not a pepper, and potatoes are not apples. */
+function isThing(name: string, asked: string): boolean {
+  const ids = asked.includes(' ') ? [stockIdOf(asked)] : meantBy(asked), id = stockIdOf(name);
+  if (ids?.includes(id) && id) return true;
+  // What is on another shelf is something else, unless the word is not from the shelves at all.
+  if (ids && id && ids[0]) return false;
+  return asked.includes(' ') ? mentions(name, asked) : names(name, asked);
+}
 
 /** Whether a text has every word of a phrase, in any form of it. Unlike the search, a mere beginning is not enough: שום is not שומשום. */
 export const mentions = (text: string, phrase: string) => {
@@ -86,8 +121,9 @@ export interface Piece { text: string; hit: boolean }
 
 /** Splits a text so that the words that were searched for can be marked. */
 export function markMatches(text: string, query: string): Piece[] {
+  const fits = (w: string, a: string) => (isWhole(a) ? isTheWord(w, a) : matchesWord(w, a));
   const said = understand(query), asked = [...wordsOf(said.text), ...said.tasteWords.map(plain)];
-  return text.split(/([\s,.:·()־-]+)/).filter(Boolean).map(t => ({ text: t, hit: wordsOf(t).some(w => asked.some(a => matchesWord(w, a) || matchesWord(w, withoutPrefix(a)))) }));
+  return text.split(/([\s,.:·()־-]+)/).filter(Boolean).map(t => ({ text: t, hit: wordsOf(t).some(w => asked.some(a => fits(w, a) || matchesWord(w, withoutPrefix(a)))) }));
 }
 
 const askedWords = (query: string) => wordsOf(understand(query).text);
@@ -105,24 +141,43 @@ const standsFor = (r: Recipe, asked: string) => {
 };
 
 /** Why one asked word fits this recipe; the strongest place wins. */
-function matchWord(r: Recipe, asked: string): Match | null {
-  if (contains(dishName(r), asked) || contains(r.title, asked)) return { score: 100, reason: '' };
+function matchWord(r: Recipe, asked: string, loose = false): Match | null {
+  if (loose ? contains(r.title, asked) : names(dishName(r), asked) || names(r.title, asked)) return { score: 100, reason: '' };
   if (r.topic && contains(r.topic, asked)) return { score: 80, reason: '' };
   if (contains(CATEGORIES[r.category].name, asked) && standsFor(r, asked)) return { score: IN_CATEGORY, reason: '' };
-  const ingredient = r.parts.flatMap(p => p.ingredients).find(i => contains(i.name, asked) || (i.singular && contains(i.singular, asked)));
+  const is = (name: string) => (loose ? contains(name, asked) : asked !== 'קל' && isThing(name, asked));
+  const ingredient = r.parts.flatMap(p => p.ingredients).find(i => is(i.name) || (i.singular && is(i.singular)));
   if (ingredient) {
     const s = scaleIngredient(ingredient, 1);
     return { score: 40, reason: `יש בו ${[s.amount === '1' ? '' : s.amount, s.unit, s.name].filter(Boolean).join(' ')}` };
   }
   if (contains(r.source.label, asked)) return { score: 30, reason: `מקור: ${r.source.label}` };
-  const tag = r.tags.find(t => contains(t, asked));
+  const tag = r.tags.find(t => names(t, asked));
   if (tag) return { score: 30, reason: `תגית: ${tag}` };
   if (contains(r.kosher, asked)) return { score: 20, reason: '' };
   return null;
 }
 
-function matchText(r: Recipe, asked: string[]): Match | null {
-  const found = asked.map(a => matchWord(r, a));
+/** "בלימון" and "לשבת" also mean לימון and שבת, when that is a word the book or the shelves know. */
+const alsoMeans = (asked: string, tags: ReadonlySet<string>): string | null => {
+  if (!/^[הבלמ]/.test(asked) || asked.length < 3 || meantBy(asked)) return null;
+  const rest = asked.slice(1);
+  return tags.has(rest) || meantBy(rest) ? rest : null;
+};
+
+/** Whether a word is part of a longer name that was asked for: the פלפל of "פלפל שחור" is not a pepper. */
+const inLongerName = (asked: string[], k: number) => [k - 1, k].some(at => {
+  const both = asked.slice(at, at + 2);
+  if (at < 0 || both.length < 2) return false;
+  const id = stockIdOf(both.join(' ')), item = id ? stockItem(id) : undefined;
+  return (item?.words ?? [item?.name ?? '']).some(w => w.includes(' ') && mentions(both.join(' '), w));
+});
+
+function matchText(r: Recipe, asked: string[], tags: ReadonlySet<string>): Match | null {
+  const found = asked.map((a, k) => {
+    const m = matchWord(r, a, inLongerName(asked, k)), also = m && m.score > 30 ? null : alsoMeans(a, tags), other = also && matchWord(r, also);
+    return other && (!m || other.score * 0.9 > m.score) ? { ...other, score: other.score * 0.9 } : m;
+  });
   if (found.some(m => !m)) return null;
   const all = found as Match[];
   return { score: all.reduce((n, m) => n + m.score, 0), reason: [...new Set(all.map(m => m.reason).filter(Boolean))].join(' · ') };
@@ -148,7 +203,8 @@ export function missesOf(r: Recipe, filter: Filter, said = understand(filter.tex
   if (filter.kosher && r.kosher !== filter.kosher) miss('never');
   if ([...filter.diets, ...said.diets].some(d => containsOf(r).has(d))) miss('never');
   if ([...filter.noWays, ...said.noWays].some(w => needsWay(r, w))) miss('never');
-  if (said.without.some(w => r.parts.some(p => p.ingredients.some(i => contains(i.name, w))))) miss('never');
+  if (said.without.some(w => r.parts.some(p => p.ingredients.some(i => isThing(i.name, unquoted(w)))) || (/^דג(ים)?$/.test(w) && r.category === 'fish'))) miss('never');
+  if (said.noKinds.some(k => kindOf(r)[k])) miss('never');
   if (said.noTastes.some(t => tastesOf(r).has(t))) miss('never');
   const taste = tasteMiss(r, [...filter.tastes, ...said.tastes]);
   if (taste !== null) miss('taste', taste);
@@ -174,14 +230,15 @@ export function wordsIn(r: Recipe, filter: Filter): { score: number; found: stri
 }
 
 /** Whether a name has a word that was asked for. */
-export const hasWord = (name: string, word: string) => contains(name, plain(word));
+export const hasWord = (name: string, word: string) => (word.includes(' ') ? mentions(name, word) : names(name, plain(word)));
 
 /** Dishes that fit, best first. A dish holds only the versions that fit. */
 export function search(recipes: Recipe[], filter: Filter): Hit[] {
   const said = understand(filter.text);
   const pool = recipes.filter(r => !missesOf(r, filter, said).length);
 
-  const run = (asked: string[]) => new Map(pool.flatMap(r => { const m = matchText(r, asked); return m ? [[r, m] as const] : []; }));
+  const tags = new Set(recipes.flatMap(r => r.tags.flatMap(wordsOf)));
+  const run = (asked: string[]) => new Map(pool.flatMap(r => { const m = matchText(r, asked, tags); return m ? [[r, m] as const] : []; }));
   const asked = askedWords(filter.text);
   let found = run(asked);
   // "בלימון" is read as "לימון" only when it finds nothing as it was typed.
@@ -249,6 +306,7 @@ export function summary(f: Filter): Array<{ label: string; without: Filter | nul
   return [
     ...(said.maxMinutes ? [{ label: timeLabel(said.maxMinutes), without: null }] : []),
     ...[...said.diets.map(dietName), ...said.without].map(w => ({ label: `בלי ${w}`, without: null })),
+    ...said.noKinds.map(k => ({ label: k === 'meat' ? 'בלי בשר' : 'לא חלבי', without: null })),
     ...said.tastes.map(t => ({ label: `טעם ${tasteName(t)}`, without: null })),
     ...said.noTastes.map(t => ({ label: `לא ${tasteName(t)}`, without: null })),
     ...said.ways.map(w => ({ label: wayName(w), without: null })),

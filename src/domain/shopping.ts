@@ -1,4 +1,4 @@
-import { isolate, toFraction } from './amounts';
+import { isolate, scaleIngredient, toFraction } from './amounts';
 import { cupWeight } from './pantry';
 import type { Ingredient, Recipe } from './recipe';
 import { mentions } from './search';
@@ -49,6 +49,10 @@ const SPECIAL: Array<{ words: string[]; name: string; one?: string; department: 
   { words: ['סוכר וניל'], name: 'סוכר וניל', department: 'baking', stock: 'vanilla', sold: SACHET },
   { words: ['תמצית וניל', 'וניל'], name: 'תמצית וניל', department: 'baking', stock: 'vanilla', sold: SPOONS },
   { words: ['פפריקה חריפה'], name: 'פפריקה חריפה', department: 'sauces', stock: 'paprika', sold: SPOONS },
+  { words: ['פפריקה מעושנת'], name: 'פפריקה מעושנת', department: 'sauces', sold: SPOONS },
+  { words: ['חומץ בלסמי'], name: 'חומץ בלסמי', department: 'sauces', sold: SPOONS },
+  { words: ['פלפל לבן'], name: 'פלפל לבן', department: 'sauces', sold: SPOONS },
+  { words: ['חלבה'], name: 'חלבה', department: 'dry', sold: weight() },
   { words: ['פפריקה'], name: 'פפריקה מתוקה', department: 'sauces', stock: 'paprika', sold: SPOONS },
   { words: ['תרד קפוא'], name: 'תרד קפוא', department: 'greens', stock: 'spinach', sold: count(500, undefined, ['חבילה', 'חבילות']) },
   { words: ['מיץ תפוזים'], name: 'מיץ תפוזים', department: 'drinks', sold: VOLUME },
@@ -127,9 +131,11 @@ const DEPARTMENT_OF = new Map(SHELVES.flatMap(s => s.items.map(i => [i.id, SHELF
 /** For names that no shelf has. */
 const GUESS: Array<[DepartmentId, RegExp]> = [
   ['drinks', /יין|קוניאק|ברנדי|(^|\s)רום($|\s)|ויסקי|כוהל|וודקה|ליקר|בירה|מיץ|סודה|קולה|משקה/],
-  ['sauces', /אבקת|תבלין|בהרט|ראס אל|סחוג|אריסה|רוטב|זעתר|סומאק|הל($|\s)|ציפורן|מוסקט|קטשופ|ריבה|מייפל/],
+  ['baking', /קמח|סוכר|חמאת קקאו|אבקת חלב|בצק/],
+  ['sauces', /אבקת|תבלין|זרעי|טחונה|בהרט|ראס אל|סחוג|אריסה|רוטב|זעתר|סומאק|הל($|\s)|ציפורן|מוסקט|קטשופ|ריבה|מייפל/],
   ['bread', /לחם|פית(ה|ות)|לחמני|חל(ה|ות)($|\s)|טורטי|בגט/],
-  ['meat', /עוף|הודו|בשר|כבד|טחול|לבבות|לשון|נקניק|קבב|כבש|שניצל|אנשובי/],
+  ['dry', /נודלס|אטריות|שקדי|גריסי|מצ(ה|ות)($|\s)|מיובשות|כבוש|דקל|עוגיות|נוטלה|קינואה/],
+  ['meat', /סטייק|צלי($|\s)|צלעות|אווז|ברווז|עוף|הודו|בשר|כבד|טחול|לבבות|לשון|נקניק|קבב|כבש|שניצל|אנשובי/],
   ['dairy', /גבינ|אשל|שמנת|לבן($|\s)|מעדן|יוגורט|חלב/],
   ['dry', /ביסקוויט|תמרים|קורנפלקס|גרנולה|קרקר|תה($|\s)|קינואה|כוסמת|חטיף/],
   ['greens', /ירק|פירות|סלט|אגס|ענב|אבטיח|מלון|מנגו|אננס|אפרסק|שזיף|רימון|קולורבי|שומר|לפת|ארטישוק|נבט/],
@@ -189,7 +195,8 @@ function measure(i: Ingredient, scale: number, sold: Sold): Sum {
   const spoons = i.unit === 'cup' || i.unit === 'tbsp' || i.unit === 'tsp' || i.unit === 'pinch' ? raw * TSP[i.unit] : 0;
   // A cup of something unknown weighs about as much as a cup of flour.
   const grams = i.unit === 'gram' || i.unit === 'ml' ? raw : i.unit === 'clove' ? raw * CLOVE : i.metric ? raw * i.metric.per : spoons * ((cupWeight(i.name) ?? 120) / 48);
-  const pieces = i.unit === 'piece' ? raw : 0;
+  // The recipe asks for whole ones, so there are never fewer to take than its steps say.
+  const pieces = i.unit === 'piece' ? Math.max(raw, scaleIngredient(i, scale).value) : 0;
   switch (sold.as) {
     case 'count': return { ...NONE, n: pieces ? pieces * ((sold.piece ?? sold.each) / sold.each) : grams / sold.each };
     case 'weight': return pieces && !i.metric ? (sold.piece ? { ...NONE, g: pieces * sold.piece } : { ...NONE, n: pieces }) : { ...NONE, g: grams };

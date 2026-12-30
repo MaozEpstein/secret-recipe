@@ -28,6 +28,11 @@ function loadPasts(): Past[] {
 let kept = load(), pasts = loadPasts();
 const listeners = new Set<() => void>();
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+// A second window of the app changed it.
+window.addEventListener('storage', e => {
+  if (e.key === KEY) kept = load(); else if (e.key === PAST_KEY) pasts = loadPasts(); else return;
+  listeners.forEach(f => f());
+});
 function set(next: Partial<Kept>) {
   kept = { ...kept, ...next };
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* private mode: it lasts until the page is closed */ }
@@ -63,7 +68,7 @@ export const dropRecipe = (id: string) => set({ recipes: kept.recipes.filter(r =
 
 /** Several things may be written at once, with commas between them. */
 export function addOwn(text: string) {
-  const texts = text.split(/[,\n]+/).map(t => t.trim()).filter(Boolean);
+  const texts = text.split(/,(?!\d)|\n/).map(t => t.trim()).filter(Boolean);
   const at = Date.now().toString(36);
   set({ own: [...kept.own, ...texts.map((t, i) => ({ id: `${at}${i}`, text: t }))] });
 }

@@ -207,7 +207,7 @@
       "id": "s1",
       "verb": "לשים",
       "time": "8 דק׳",
-      "short": "{flour}, {powder}, {eggs}, {butter}, {sugar} ו-{vanilla}.",
+      "short": "{flour}, {powder}, {eggs}, {butter}, {sugar} ו-{vanilla}. לחלק לשלושה.",
       "detailed": "{flour}, {powder}, {eggs}, {butter}, {sugar} ו-{vanilla}, לבצק. מחלקים לשלוש: שליש לעוגה הזאת, ושני כדורים להקפאה, לשבוע הבא.",
       "doneWhen": "הבצק אחיד ומחולק לשלושה כדורים."
     },

@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { applyChanges, dropPublished, inOrder, markSent, merge, newId, record, sameRecipe, without, type Change } from '../domain/changes';
+import { applyChanges, dropPublished, inOrder, markSent, merge, newId, record, recordLate, sameRecipe, without, type Change } from '../domain/changes';
 import { recipeSchema, type Recipe } from '../domain/recipe';
 import { createClient, GitHubError, type Client, type Failure } from '../github/client';
 import { paths, recipes as published, shas } from './index';
@@ -57,9 +57,18 @@ const client = (): Client => createClient(read(KEY));
 
 const pathOf = (id: string) => library.changes.find(c => c.id === id)?.path ?? paths[id] ?? `src/data/recipes/${id}.json`;
 
-/** Keeps the change and starts sending it. False when this device has no room to keep it. */
-export function saveRecipe(id: string, recipe: Recipe | null): boolean {
-  const path = pathOf(id);
+/**
+ * Keeps the change and starts sending it. False when this device has no room to keep it.
+ * `opened` is the recipe that a form was filled from: it may have been changed elsewhere while the form was open.
+ */
+export function saveRecipe(id: string, recipe: Recipe | null, opened?: Recipe | null): boolean {
+  const path = pathOf(id), here = findRecipe(id) ?? null;
+  if (opened !== undefined && !sameRecipe(opened, here)) {
+    const sha = library.changes.find(c => c.id === id)?.sha ?? (library.changes.some(c => c.id === id) ? null : shas[path] ?? null);
+    const stored = setChanges(recordLate(library.changes, id, inOrder(recipe), opened, { path, recipe: here, sha }));
+    void send();
+    return stored;
+  }
   const base = published.find(r => r.id === id) ?? null;
   const stored = setChanges(record(library.changes, id, inOrder(recipe), { path, recipe: base, sha: shas[path] ?? null }));
   void send();
@@ -121,6 +130,12 @@ const message = (c: Change) => `${c.recipe ? (c.sha ? 'Edit' : 'Add') : 'Delete'
 
 async function sendOne(change: Change): Promise<void> {
   const github = client();
+  if (change.recipe && !change.sha && !change.tried) setChanges(library.changes.map(c => (c.id === change.id ? { ...c, tried: true } : c)));
+  // A new recipe that was deleted before GitHub answered: it may be there all the same.
+  if (!change.recipe && !change.sha && change.tried) {
+    const there = await github.read(change.path);
+    if (there) change = { ...change, sha: there.sha };
+  }
   try {
     let sha: string | null = null;
     if (change.recipe) sha = await github.write(change.path, change.recipe, change.sha, message(change));
@@ -130,6 +145,8 @@ async function sendOne(change: Change): Promise<void> {
   } catch (e) {
     if (!(e instanceof GitHubError) || e.failure !== 'changed') throw e;
     const now = await github.read(change.path);
+    // Written by a newer version of the app: it is there, and only cannot be read here.
+    if (now && !now.recipe) throw new GitHubError('old-app');
     const theirs = { recipe: now?.recipe ?? null, sha: now?.sha ?? null };
     // The answer to an earlier attempt was lost on the way: the change is already there.
     if (sameRecipe(change.recipe, theirs.recipe)) { setChanges(markSent(library.changes, change, theirs.sha)); return; }

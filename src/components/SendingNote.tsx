@@ -8,6 +8,7 @@ export function sendingText({ changes, sending, problem }: Pick<Library, 'change
   const what = waiting === 1 ? 'שינוי אחד' : `${waiting} שינויים`;
   if (problem === 'key') return `המפתח לא תקף. ${what} ${waiting === 1 ? 'שמור' : 'שמורים'} במכשיר`;
   if (problem === 'permission') return `למפתח אין הרשאה לשמור. ${what} ${waiting === 1 ? 'שמור' : 'שמורים'} במכשיר`;
+  if (problem === 'old-app') return `צריך לעדכן את האפליקציה. ${what} ${waiting === 1 ? 'שמור' : 'שמורים'} במכשיר`;
   return sending ? `${what} בדרך…` : `${what} ${waiting === 1 ? 'ממתין' : 'ממתינים'} לשליחה`;
 }
 

@@ -3,21 +3,24 @@ import { mentions } from './search';
 
 /** What people leave out, each with the ingredients that contain it. Read from names only: a label on a package may say more. */
 export const DIETS = [
-  { id: 'gluten', name: 'גלוטן', has: ['קמח', 'פסטה', 'ספגטי', 'אטריות', 'לזניה', 'קוסקוס', 'בורגול', 'פתיתים', 'סולת', 'פירורי לחם', 'לחם', 'רוטב סויה', 'שעורה', 'גריסים', 'קניידלך', 'ביסקוויטים', 'חלה', 'שיבולת שועל', 'פיתה', 'פיתות', 'שמרי בירה'], not: ['קמח תירס', 'קמח אורז', 'קמח שקדים', 'קמח חומוס', 'קמח תפוחי אדמה', 'קמח טפיוקה', 'ללא גלוטן'] },
-  { id: 'milk', name: 'חלב', has: ['חלב', 'חמאה', 'גבינה', 'גבינת', 'שמנת', 'יוגורט', 'קוטג׳', 'ריקוטה', 'מוצרלה', 'פרמזן', 'צ׳דר', 'בולגרית', 'פטה', 'לאבנה', 'מסקרפונה', 'שוקולד חלב'], not: ['חלב קוקוס', 'חלב שקדים', 'חלב סויה', 'חמאת בוטנים', 'חמאת שקדים'] },
-  { id: 'eggs', name: 'ביצים', has: ['ביצים', 'ביצה', 'חלמונים', 'חלמון', 'חלבונים', 'חלבון', 'מיונז'], not: [] },
-  { id: 'nuts', name: 'אגוזים', has: ['אגוזים', 'אגוזי', 'שקדים', 'פקאן', 'קשיו', 'פיסטוק', 'בוטנים', 'לוז', 'נוטלה'], not: ['אגוז מוסקט'] },
-  { id: 'sugar', name: 'סוכר', has: ['סוכר', 'דבש', 'סילאן', 'מייפל', 'ריבה', 'שוקולד', 'צ׳ילי מתוק'], not: [] },
+  { id: 'gluten', name: 'גלוטן', has: ['קמח', 'פסטה', 'ספגטי', 'אטריות', 'לזניה', 'קוסקוס', 'בורגול', 'פתיתים', 'סולת', 'פירורי לחם', 'לחם', 'רוטב סויה', 'שעורה', 'גריסים', 'קניידלך', 'ביסקוויטים', 'חלה', 'שיבולת שועל', 'פיתה', 'פיתות', 'שמרי בירה', 'אבקת מרק', 'מצה', 'מצות', 'לחמניות', 'לחמנייה', 'בצק', 'טורטיות', 'טורטייה', 'בגט', 'פנקו', 'קרקרים', 'קורנפלקס', 'שקדי מרק', 'קרוטונים', 'בישקוטים', 'בייגלה', 'עוגיות', 'פנה', 'נודלס', 'איטריות', 'טריאקי', 'בירה', 'גריסי', 'כוסמין', 'שיפון'], not: ['קמח תירס', 'קמח אורז', 'קמח שקדים', 'קמח חומוס', 'קמח תפוחי אדמה', 'קמח טפיוקה', 'קמח קוקוס', 'קמח כוסמת', 'גריסי כוסמת', 'גריסי תירס', 'ללא גלוטן', 'אטריות אורז', 'איטריות אורז', 'נודלס אורז', 'דפי אורז', 'טורטיות תירס', 'בצק שקדים'] },
+  { id: 'milk', name: 'חלב', has: ['חלב', 'חמאה', 'גבינה', 'גבינת', 'שמנת', 'יוגורט', 'קוטג׳', 'ריקוטה', 'מוצרלה', 'פרמזן', 'צ׳דר', 'בולגרית', 'פטה', 'לאבנה', 'מסקרפונה', 'שוקולד חלב', 'שוקולד לבן', 'אשל', 'קשקבל', 'גאודה', 'גהי', 'נוטלה'], not: ['חלב קוקוס', 'חלב שקדים', 'חלב סויה', 'חלב אורז', 'חלב שיבולת שועל', 'חמאת בוטנים', 'חמאת שקדים', 'חמאת קקאו', 'חמאת קשיו', 'קרם קוקוס', 'טבעוני', 'טבעונית', 'צמחי', 'צמחית', 'תחליף'] },
+  { id: 'eggs', name: 'ביצים', has: ['ביצים', 'ביצה', 'חלמונים', 'חלמון', 'חלבונים', 'חלבון', 'ביצי', 'מיונז', 'חלה', 'מרנג'], not: ['ביצי דגים', 'טבעוני', 'תחליף'] },
+  { id: 'nuts', name: 'אגוזים', has: ['אגוזים', 'אגוזי', 'שקדים', 'פקאן', 'קשיו', 'פיסטוק', 'בוטנים', 'לוז', 'נוטלה', 'מרציפן', 'נוגט', 'פרלין'], not: ['אגוז מוסקט', 'שקדי מרק'] },
+  { id: 'sugar', name: 'סוכר', has: ['סוכר', 'דבש', 'סילאן', 'מייפל', 'ריבה', 'שוקולד', 'צ׳ילי מתוק', 'חלבה', 'נוטלה'], not: ['ללא סוכר', 'בלי סוכר'] },
 ] as const;
 export type DietId = (typeof DIETS)[number]['id'];
 
 const names = (name: string, has: readonly string[], not: readonly string[]) => has.some(w => mentions(name, w)) && !not.some(w => mentions(name, w));
+/** The drink; in any other name לבן is only a colour. */
+const LEBEN = /^לבן(\s+\d+%?)?$/;
+const has = (name: string, d: (typeof DIETS)[number]) => (d.id === 'milk' ? isDairy(name) : names(name, d.has, d.not));
 const MILK = DIETS.find(d => d.id === 'milk')!;
 /** Told from the name, so that it does not depend on anybody remembering to mark it. */
-export const isDairy = (name: string) => names(name, MILK.has, MILK.not);
+export const isDairy = (name: string) => names(name, MILK.has, MILK.not) || LEBEN.test(name);
 export const isMeat = (name: string) => names(name,
-  ['עוף', 'הודו', 'פרגית', 'פרגיות', 'בשר', 'בקר', 'כבש', 'טלה', 'עגל', 'שוקיים', 'כרעיים', 'כנפיים', 'ירכיים', 'אסאדו', 'אנטריקוט', 'אנטרקוט', 'נקניקיות', 'נקניק', 'סלמי', 'פסטרמה', 'כבד', 'טחול', 'לבבות', 'לשון', 'קבב', 'המבורגר', 'מח עצם', 'שומן אווז'],
-  ['צמחי', 'טבעוני', 'פרווה', 'תחליף', 'סויה', 'טופו']);
+  ['עוף', 'הודו', 'פרגית', 'פרגיות', 'בשר', 'בקר', 'כבש', 'טלה', 'עגל', 'שוקיים', 'כרעיים', 'כנפיים', 'ירכיים', 'אסאדו', 'אנטריקוט', 'אנטרקוט', 'נקניקיות', 'נקניק', 'סלמי', 'פסטרמה', 'כבד', 'טחול', 'לבבות', 'לשון', 'קבב', 'המבורגר', 'מח עצם', 'אווז', 'ברווז', 'סטייק', 'שניצל', 'שווארמה', 'קורקבנים', 'צלעות', 'צלי', 'רוסטביף', 'מרגז'],
+  ['צמחי', 'טבעוני', 'פרווה', 'תחליף', 'סויה', 'טופו', 'שמנת', 'ארטישוק', 'דקל', 'דג', 'דגים', 'טונה', 'סלמון', 'תירס', 'חציל', 'כרובית']);
 
 /** What a dish is by its ingredients or by what is written on it, whichever is stricter. */
 export function kindOf(recipe: Pick<Recipe, 'kosher'> & Partial<Pick<Recipe, 'parts'>>): { meat: boolean; dairy: boolean } {
@@ -26,7 +29,7 @@ export function kindOf(recipe: Pick<Recipe, 'kosher'> & Partial<Pick<Recipe, 'pa
 }
 
 /** Whether an ingredient by this name breaks one of the diets. */
-export const breaksDiet = (name: string, diets: readonly DietId[]) => DIETS.some(d => diets.includes(d.id) && names(name, d.has, d.not));
+export const breaksDiet = (name: string, diets: readonly DietId[]) => DIETS.some(d => diets.includes(d.id) && has(name, d));
 
 const cache = new WeakMap<Recipe, Set<DietId>>();
 
@@ -35,7 +38,7 @@ export function containsOf(recipe: Recipe): Set<DietId> {
   let found = cache.get(recipe);
   if (!found) {
     const all = recipe.parts.flatMap(p => p.ingredients.map(i => i.name));
-    found = new Set(DIETS.filter(d => all.some(n => names(n, d.has, d.not))).map(d => d.id));
+    found = new Set(DIETS.filter(d => all.some(n => has(n, d))).map(d => d.id));
     // What the recipe says about itself is stronger than the names.
     if (recipe.kosher === 'חלבי') found.add('milk');
     cache.set(recipe, found);

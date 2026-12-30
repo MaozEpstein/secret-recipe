@@ -37,7 +37,8 @@ const GIVERS: Giver[] = [
   [['צ׳ילי מתוק'], { sweet: 0.5 }],
   [['פלפל חריף', 'פפריקה חריפה', 'צ׳ילי', 'חריסה', 'סחוג', 'שאטה', 'טבסקו', 'ג׳לפניו', 'חלפיניו', 'קאיין', 'סריראצ׳ה', 'חריף'], { spicy: 1 }],
   [['סוכר', 'דבש', 'סילאן', 'מייפל', 'ריבה'], { sweet: 1 }],
-  [['חלב מרוכז', 'שוקולד', 'צימוקים', 'תמרים', 'חמוציות'], { sweet: 0.4 }, ['מריר']],
+  [['שוקולד מריר'], { sweet: 0.2 }],
+  [['חלב מרוכז', 'שוקולד', 'צימוקים', 'תמרים', 'חמוציות'], { sweet: 0.4 }],
   [['מיץ תפוזים', 'קטשופ'], { sweet: 0.12 }],
   [['סויה'], { salty: 1 }, ['משקה', 'חלב', 'שמן']],
   [['אנשובי', 'צלפים'], { salty: 0.6 }],
@@ -51,6 +52,8 @@ const GIVERS: Giver[] = [
 ];
 
 /** From how much in one portion it can be tasted. Anything hot at all is hot. */
+/** A little sugar only feeds the yeast; a cake is sweet with very little of it. */
+const SWEET_FROM: Partial<Record<Recipe['category'], number>> = { breads: 0.9, cakes: 0.15 };
 const FROM: Record<TasteId, number> = { sweet: 0.45, salty: 0.45, spicy: 0, sour: 0.45, creamy: 1.2 };
 /** In tablespoons. A piece is about the juice of one lemon. */
 const SPOONS: Record<Ingredient['unit'], number> = { cup: 16, tbsp: 1, tsp: 1 / 3, pinch: 0.02, gram: 1 / 15, ml: 1 / 15, clove: 0.3, piece: 2 };
@@ -70,7 +73,7 @@ export function tastesOf(r: Recipe): Set<TasteId> {
   const sum: Record<TasteId, number> = { sweet: 0, salty: 0, spicy: 0, sour: 0, creamy: 0 };
   for (const i of r.parts.flatMap(p => p.ingredients))
     for (const [taste, strength] of Object.entries(givenBy(i.name))) sum[taste as TasteId] += (strength * i.amount * SPOONS[i.unit]) / r.servings.amount;
-  found = new Set(TASTES.map(t => t.id).filter(id => sum[id] > FROM[id]));
+  found = new Set(TASTES.map(t => t.id).filter(id => sum[id] > (id === 'sweet' ? SWEET_FROM[r.category] ?? FROM.sweet : FROM[id])));
   // Yogurt inside a cake makes it soft, not creamy.
   if (r.category === 'cakes' || r.category === 'breads') found.delete('creamy');
   // Who named the dish knows best: "עוגה פחות מתוקה" is the one thing a name can say the other way round.

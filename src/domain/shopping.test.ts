@@ -18,6 +18,13 @@ describe('from recipes to a shopping list', () => {
     const ids = new Set(STOCK.map(i => i.id));
     for (const r of rowsOf(recipes.map(recipe => ({ recipe, scale: 1 })))) if (r.stock) expect(ids).toContain(r.stock);
   });
+  it('never buys fewer than the steps ask for', () => {
+    const r = of('עוגה', { name: 'ביצים', singular: 'ביצה', amount: 1 });
+    expect(amounts({ recipe: r, scale: 0.5 }, { recipe: { ...r, id: 'b', title: 'ב' }, scale: 0.5 })).toEqual({ ביצים: '2' });
+  });
+  it('keeps apart what is not the same thing', () => {
+    expect(['חומץ', 'חומץ בלסמי', 'פפריקה', 'פפריקה מעושנת', 'חלב', 'חלבה', 'פלפל לבן'].map(n => goodOf(n)!.name)).toEqual(['חומץ', 'חומץ בלסמי', 'פפריקה מתוקה', 'פפריקה מעושנת', 'חלב', 'חלבה', 'פלפל לבן']);
+  });
   it('gives every ingredient of every recipe a line with an amount, in every quantity', () => {
     for (const recipe of recipes)
       for (const scale of [0.5, 1, 3]) {

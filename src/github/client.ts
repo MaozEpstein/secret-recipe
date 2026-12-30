@@ -10,9 +10,10 @@ export interface Remote { recipe: Recipe | null; sha: string }
  * key         the key is wrong, expired or cancelled
  * permission  the key is good, but may not write to this repository
  * changed     the file is not the version that was sent along
+ * old-app     the file was written by a newer version of the app than this one
  * server      anything else, worth trying again later
  */
-export type Failure = 'offline' | 'key' | 'permission' | 'changed' | 'server';
+export type Failure = 'offline' | 'key' | 'permission' | 'changed' | 'old-app' | 'server';
 export class GitHubError extends Error {
   constructor(readonly failure: Failure, detail = '') { super(`${failure} ${detail}`.trim()); }
 }
@@ -37,17 +38,19 @@ export function parseRecipe(text: string): Recipe | null {
 }
 
 export function createClient(key: string | null): Client {
-  async function call(method: string, path: string, body?: unknown): Promise<Response> {
+  async function call(method: string, path: string, body?: unknown, withKey = key): Promise<Response> {
     let response: Response;
     try {
       response = await fetch(REPOSITORY + path, {
         method, cache: 'no-store', signal: AbortSignal.timeout(20_000),
-        headers: { Accept: 'application/vnd.github+json', ...(key && { Authorization: `Bearer ${key}` }) },
+        headers: { Accept: 'application/vnd.github+json', ...(withKey && { Authorization: `Bearer ${withKey}` }) },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     } catch { throw new GitHubError('offline'); }
     if (response.ok || (response.status === 404 && method === 'GET')) return response;
     const { status } = response;
+    // The recipes are open to everyone. Only a key that is no longer good is refused, so reading goes on without it.
+    if (status === 401 && method === 'GET' && withKey) return call(method, path, body, null);
     if (status === 401) throw new GitHubError('key');
     // 403 is also how GitHub asks to slow down; that passes by itself.
     if (status === 403 && response.headers.get('X-RateLimit-Remaining') !== '0' && !response.headers.get('Retry-After')) throw new GitHubError('permission');

@@ -26,7 +26,7 @@ function load(): Timer[] {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? '[]') as Timer[];
     // A timer that ended yesterday helps nobody.
-    return saved.filter(t => typeof t.id === 'string' && !(t.endsAt !== null && Date.now() - t.endsAt > DAY));
+    return saved.filter(t => typeof t?.id === 'string' && typeof t.name === 'string' && Number.isFinite(t.left) && Number.isFinite(t.length) && (t.endsAt === null ? t.state === 'paused' : Number.isFinite(t.endsAt)) && !(t.endsAt !== null && Date.now() - t.endsAt > DAY));
   } catch { return []; }
 }
 

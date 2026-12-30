@@ -122,12 +122,12 @@ function without(html, tag) {
 export function linesOf(html) {
   let body = html;
   for (const tag of ['script', 'style', 'noscript', 'svg', 'nav', 'footer', 'template', 'select']) body = without(body, tag);
-  return plain(body.replace(/\s+/g, ' ').replace(/<(?:br|\/?(?:p|div|li|h[1-6]|tr|ul|ol|table|section|article|dd|dt))\b[^>]*>/gi, '\n').replace(/<[^>]*>/g, ''))
+  return plain(body.replace(/\s+/g, ' ').replace(/<(?:br|\/?(?:p|div|li|h[1-6]|tr|ul|ol|table|section|article|dd|dt))\b[^<>]*>/gi, '\n').replace(/<[^<>]*>/g, ''))
     .split('\n').map(s => s.trim()).filter(Boolean);
 }
 
 /** @param {unknown} v @returns {string} */
-const str = v => (typeof v === 'string' ? plain(v.replace(/<[^>]*>/g, ' ')) : typeof v === 'number' ? String(v) : Array.isArray(v) ? v.map(str).filter(Boolean).join(', ') : '').replace(/\s+/g, ' ').trim();
+const str = v => (typeof v === 'string' ? plain(v.replace(/<[^<>]*>/g, ' ')) : typeof v === 'number' ? String(v) : Array.isArray(v) ? v.map(str).filter(Boolean).join(', ') : '').replace(/\s+/g, ' ').trim();
 /** @param {unknown} v @returns {any[]} */
 const list = v => (Array.isArray(v) ? v : v === undefined || v === null || v === '' ? [] : [v]);
 
@@ -153,7 +153,7 @@ function stepsOf(how) {
 
 /** @param {string} html @returns {Found | null} */
 export function readData(html) {
-  for (const m of html.matchAll(/<script[^>]*ld\+json[^>]*>/gi)) {
+  for (const m of html.matchAll(/<script[^<>]*ld\+json[^<>]*>/gi)) {
     const from = m.index + m[0].length, to = html.indexOf('</script', from);
     const text = html.slice(from, to < 0 ? undefined : to).replace(/^\s*(?:<!--|\/\*<!\[CDATA\[\*\/|<!\[CDATA\[)|(?:-->|\/\*\]\]>\*\/|\]\]>)\s*$/g, '');
     let data;
@@ -174,7 +174,7 @@ export function readData(html) {
 }
 
 /** @param {string} html */
-const titleOf = html => str(/<meta[^>]+property=["']og:title["'][^>]*content=(?:"([^"]*)"|'([^']*)')/i.exec(html)?.slice(1).find(Boolean) ?? /<title[^>]*>([^<]*)/i.exec(html)?.[1] ?? '');
+const titleOf = html => str(/<meta[^<>]+property=["']og:title["'][^<>]*content=(?:"([^"]*)"|'([^']*)')/i.exec(html)?.slice(1).find(Boolean) ?? /<title[^<>]*>([^<]*)/i.exec(html)?.[1] ?? '');
 
 const HEADING = /^[^א-ת\w]*(?:ה?(?:מצרכים|מרכיבים|חומרים|רכיבים)(?![א-ת])|ingredients\b)/i;
 const AMOUNT = /(?:^|\s)(?:\d|[½¼¾⅓⅔]|חצי |כף |כפית |כוס |רבע )/;

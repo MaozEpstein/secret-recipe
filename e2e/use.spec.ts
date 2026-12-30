@@ -111,7 +111,7 @@ test('reduced motion turns movement off', async ({ page }) => {
 });
 
 test('another palette is one press away, and so is the way back', async ({ page }) => {
-  const hero = () => page.evaluate(() => { const e = document.querySelector('.hero, .page, .app')!; return getComputedStyle(e).getPropertyValue('--hero').trim(); });
+  const hero = () => page.evaluate(() => { const e = document.querySelector('.hero, .page, .app'); return e && getComputedStyle(e).getPropertyValue('--hero').trim(); });
   await page.goto('/#/meatballs');
   await expect(page.locator('.title h1')).toBeVisible();
   const before = await hero();
@@ -147,21 +147,22 @@ test('the history has the last recipes that were opened, the newest first', asyn
   await button.click();
   await expect(page.locator('.history')).toContainText('עוד לא נפתח');
 
-  const open = async (id: string) => { await page.goto(`/#/${id}`); await expect(page.locator('.title h1')).toBeVisible(); };
-  for (const id of ['lemon-cake', 'meatballs', 'challah', 'lemon-cake']) await open(id);
+  // The title itself is waited for: the one of the recipe before may still be there.
+  const open = async (id: string, title: string) => { await page.goto(`/#/${id}`); await expect(page.locator('.title h1')).toHaveText(title); };
+  for (const [id, title] of [['lemon-cake', 'עוגת לימון בחושה'], ['meatballs', 'קציצות ברוטב עגבניות'], ['challah', 'חלה'], ['lemon-cake', 'עוגת לימון בחושה']] as const) await open(id, title);
   await page.goto('/#/history');
   const ids = () => page.locator('.history .dish-main').evaluateAll(all => all.map(e => e.getAttribute('href')));
-  expect(await ids()).toEqual(['#/lemon-cake', '#/challah', '#/meatballs']);
+  await expect.poll(ids).toEqual(['#/lemon-cake', '#/challah', '#/meatballs']);
   await expect(page.locator('.history .dish').first()).toContainText('היום');
 
   // It leads back here, with that recipe at the top, and it is remembered after closing.
   await page.locator('.history .dish-main').nth(2).click();
   await page.getByRole('link', { name: 'חזרה להיסטוריה' }).click();
-  expect(await ids()).toEqual(['#/meatballs', '#/lemon-cake', '#/challah']);
+  await expect.poll(ids).toEqual(['#/meatballs', '#/lemon-cake', '#/challah']);
   await page.reload();
-  expect(await ids()).toEqual(['#/meatballs', '#/lemon-cake', '#/challah']);
+  await expect.poll(ids).toEqual(['#/meatballs', '#/lemon-cake', '#/challah']);
   await page.getByRole('link', { name: 'חזרה למתכונים' }).click();
   await page.locator('.card').first().waitFor();
-  await open('challah');
+  await open('challah', 'חלה');
   await expect(page.getByRole('link', { name: 'חזרה להיסטוריה' })).toHaveCount(0);
 });

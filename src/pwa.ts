@@ -5,15 +5,14 @@
 export function keepOnDevice(isBusy: () => boolean) {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
 
-  let reloading = false;
-  const takeOver = (waiting: ServiceWorker) => {
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (reloading) return;
-      reloading = true;
-      window.location.reload();
-    });
-    waiting.postMessage('take-over');
-  };
+  // A new version may also be let in by another window. This one follows as soon as nothing is in the middle here.
+  let had = Boolean(navigator.serviceWorker.controller), asked = false, late = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!had) { had = true; return; } // the first visit: this is the same version
+    if (asked || !isBusy()) window.location.reload(); else late = true;
+  });
+  window.addEventListener('hashchange', () => { if (late && !isBusy()) window.location.reload(); });
+  const takeOver = (waiting: ServiceWorker) => { asked = true; waiting.postMessage('take-over'); };
 
   navigator.serviceWorker.register('/sw.js').then(registration => {
     if (registration.waiting && navigator.serviceWorker.controller) takeOver(registration.waiting);

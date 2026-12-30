@@ -158,8 +158,8 @@
       "id": "s2",
       "verb": "מוסיפים",
       "time": "5 דק׳",
-      "short": "{potatoes}, {carrots} ו-{zucchini}, {powder}, {salt} ו-{pepper}. לכסות ב-{water}.",
-      "detailed": "חותכים את הירקות לקוביות ומוסיפים {potatoes}, {carrots} ו-{zucchini}, {powder}, {salt} ו-{pepper}. מכסים ב-{water}.",
+      "short": "{potatoes}, {carrots}, {zucchini}, {powder}, {salt} ו-{pepper}. לכסות ב-{water}.",
+      "detailed": "חותכים את הירקות לקוביות ומוסיפים {potatoes}, {carrots}, {zucchini}, {powder}, {salt} ו-{pepper}. מכסים ב-{water}.",
       "doneWhen": "המים מכסים את הירקות."
     },
     {
@@ -191,7 +191,7 @@
     },
     {
       "upTo": 4,
-      "setup": "מבשלים בסיר גדול מאוד, 8 ליטר",
+      "setup": "מבשלים בסיר גדול מאוד, או בשני סירים",
       "time": "שעה",
       "note": "סיר מלא רותח לאט. סופרים את הזמן מרגע הרתיחה."
     }

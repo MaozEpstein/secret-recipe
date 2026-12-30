@@ -7,7 +7,7 @@ import { tidyText } from './words';
 
 /* ---------- amounts ---------- */
 
-const GLYPH = '[½¼¾⅓⅔⅛]';
+const GLYPH = '[½¼¾⅓⅔⅛⅞]';
 const NUMBER = String.raw`(?:\d+(?:\s+|\s*ו-?\s*)\d+\/\d+|\d+\s*(?:ו-?\s*)?${GLYPH}|\d+\/\d+|${GLYPH}|\d+(?:[.,]\d+)?)`;
 const WORDS: Record<string, number> = {
   'שלושת רבעי': 0.75, 'שלושה רבעי': 0.75, 'שני שליש': 2 / 3, 'שני שלישי': 2 / 3, חצי: 0.5, מחצית: 0.5, רבע: 0.25, שליש: 1 / 3, שמינית: 1 / 8, אחד: 1, אחת: 1, שני: 2, שתי: 2, שניים: 2, שתיים: 2,
@@ -112,7 +112,7 @@ function pairIn(text: string): [string, string] | null {
 export function readIngredient(line: string): ReadIngredient[] {
   const pair = pairIn(tidyText(line));
   if (pair) return pair.flatMap(readIngredient);
-  const text = tidyText(line).replace(/^[^\p{L}\p{N}½¼¾⅓⅔⅛(]+/u, '').replace(/(\d)(?=[א-תa-z])/gi, '$1 ').replace(/[.,;]+$/, '');
+  const text = tidyText(line).replace(/^[^\p{L}\p{N}½¼¾⅓⅔⅛⅞(]+/u, '').replace(/(\d)(?=[א-תa-z])/gi, '$1 ').replace(/[.,;]+$/, '');
   if (!/\p{L}/u.test(text) || NOT_FOOD.test(tidyText(line))) return [];
   // "מיץ מ-½ לימון" is half a lemon, of which only the juice is used.
   const fruit = new RegExp(String.raw`^(מיץ|גרידה|גרידת קליפה) (?:מ-?\s*|של )(?:(${NUMBER}|${WORD})\s+)?(לימון|לימונים|תפוז|תפוזים|ליים)(?:\s+(אחד|שלם))?$`).exec(text);

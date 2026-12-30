@@ -132,3 +132,31 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['wide',
       await expect(page.locator('.aisle-row').filter({ hasText: 'חזה עוף' })).toBeVisible();
     });
   });
+
+test('two windows share one list, and neither erases what the other added', async ({ page, context }) => {
+  await page.goto('/#/shopping');
+  const other = await context.newPage();
+  await other.goto('/#/shopping');
+  const add = async (p: Page, text: string) => { await p.getByRole('textbox', { name: 'להוסיף לרשימה' }).fill(text); await p.keyboard.press('Enter'); };
+  await add(page, 'נייר סופג');
+  await expect(buying(other).getByRole('button', { name: 'נייר סופג', exact: true })).toBeVisible();
+  await add(other, '1.5 ליטר חלב');
+  await expect(buying(page).getByRole('button', { name: '1.5 ליטר חלב', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(buying(page).getByRole('button', { name: 'נייר סופג', exact: true })).toBeVisible();
+  await expect(buying(page).getByRole('button', { name: '1.5 ליטר חלב', exact: true })).toBeVisible();
+});
+
+test('a screen that fails says so, and the rest of the app goes on', async ({ page }) => {
+  await page.goto('/#/');
+  // Something the shopping screen cannot do without fails, and only there.
+  await page.evaluate(() => {
+    const real = Array.prototype.flatMap;
+    Array.prototype.flatMap = function (this: unknown[], ...a: Parameters<typeof real>) { if (location.hash === '#/shopping') throw new Error('test'); return real.apply(this, a); } as typeof real;
+  });
+  await page.evaluate(() => { location.hash = '#/shopping'; });
+  await expect(page.getByRole('alert')).toContainText('המתכונים והשינויים ששמרת לא נמחקו');
+  await page.getByRole('link', { name: 'למסך הבית' }).click();
+  await expect(page.getByRole('heading', { name: 'המסך הזה לא נפתח' })).toHaveCount(0);
+  await expect(page.getByRole('searchbox').or(page.getByRole('textbox')).first()).toBeVisible();
+});

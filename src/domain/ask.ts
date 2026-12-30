@@ -1,7 +1,11 @@
 import { DIETS, type DietId } from './diet';
 import { parseDuration } from './duration';
+import { mentions } from './search';
+import { stockIdOf, stockItem } from './stock';
 import { isNameWithTaste, tasteFrom, type TasteId } from './taste';
 import { wayFrom, type WayId } from './ways';
+
+export type KindId = 'meat' | 'dairy';
 
 /** A sentence, taken apart: "עוף בלי ביצים עד 40 דקות" asks for chicken, no eggs, at most 40 minutes. */
 export interface Asked {
@@ -13,6 +17,8 @@ export interface Asked {
   /** "בתנור", and "בלי תנור". */
   ways: WayId[];
   noWays: WayId[];
+  /** "בלי בשר", "לא חלבי": not a dish with any of it, and not only without the word. */
+  noKinds: KindId[];
   /** "חריף", and "לא חריף". */
   tastes: TasteId[];
   noTastes: TasteId[];
@@ -20,19 +26,45 @@ export interface Asked {
   tasteWords: string[];
 }
 
-const NUMBERS: Record<string, string> = { חמש: '5', עשר: '10', עשרים: '20', שלושים: '30', ארבעים: '40', חמישים: '50' };
-const DIET_WORDS: Record<string, DietId> = { גלוטן: 'gluten', חלב: 'milk', חלבי: 'milk', ביצים: 'eggs', ביצה: 'eggs', אגוזים: 'nuts', סוכר: 'sugar' };
+const NUMBERS: Record<string, string> = { שתי: '2', שלוש: '3', ארבע: '4', חמש: '5', עשר: '10', עשרים: '20', שלושים: '30', ארבעים: '40', חמישים: '50' };
+const DIET_WORDS: Record<string, DietId> = { גלוטן: 'gluten', חלב: 'milk', לקטוז: 'milk', 'מוצרי חלב': 'milk', ביצים: 'eggs', ביצה: 'eggs', אגוזים: 'nuts', סוכר: 'sugar' };
+const KIND_WORDS: Record<string, KindId> = { בשר: 'meat', בשרי: 'meat', בשרית: 'meat', בשריים: 'meat', חלבי: 'dairy', חלבית: 'dairy', חלביים: 'dairy' };
 /** They join the words of a request and ask for nothing themselves. */
-const FILLER = /^(עם|מתכון|מתכונים|למתכון|משהו|אני|רוצה|רוצים|צריך|צריכה|בא|לי|לנו|של|יש|שיש|בו|גם|זה|קצת|לא|יותר|להכין|שלוקח|לוקח|בערך|טעם|בטעם|מדי|ממש|מאוד)$/;
-const TIME = /(?:^|\s)(?:עד|פחות מ-?|תוך|ב-?(?=\d))\s*((?:חצי שעה|רבע שעה|שלושת רבעי שעה|שעתיים|שעה|\d+|חמש|עשר|עשרים|שלושים|ארבעים|חמישים)(?:\s+(?:וחצי|ורבע|ושלושת רבעי))?(?:\s*(?:דקות|דקה|דק[׳'’]?|שעות))?)(?=\s|$|,)/;
+const FILLER = /^(עם|מתכון|מתכונים|למתכון|משהו|אני|רוצה|רוצים|צריך|צריכה|צריכים|בא|לי|לנו|של|יש|שיש|בו|גם|זה|קצת|לא|ולא|יותר|להכין|שלוקח|לוקח|בערך|טעם|בטעם|מדי|ממש|מאוד|מוכן|מוכנה|או)$/;
+
+const NUMBER = String.raw`(?:\d+(?:[.,]\d+)?|שתי|שלוש|ארבע|חמש|עשר|עשרים|שלושים|ארבעים|חמישים)`;
+const MINUTES = String.raw`(?:דקות|דקה|דק[׳'’]?)`;
+/** A length of time that says so itself: "חצי שעה", "20 דקות", "שעה ו-20 דקות". */
+const LENGTH = String.raw`(?:(?:חצי|רבע|שלושת רבעי) שעה|(?:שעתיים|שעה|${NUMBER}\s*שעות)(?:\s+(?:וחצי|ורבע|ושלושת רבעי|ו-?\s?\d+\s*${MINUTES}))?|${NUMBER}\s*${MINUTES})`;
+const TIMES = [
+  new RegExp(String.raw`(?:^|\s)(?:(?:עד|לא יותר מ-?|ב?פחות מ-?|תוך|ב-?)\s*)?(${LENGTH})(?=\s|$|,)`),
+  // A bare number is minutes only when nothing is counted after it: "עד 5 מצרכים" is not a time.
+  new RegExp(String.raw`(?:^|\s)(?:עד|לא יותר מ-?|ב?פחות מ-?|תוך)\s*(${NUMBER})(?=\s*$|\s*,|\s+(?:עם|בלי|ללא)(?:\s|$))`),
+];
+
+/** Words that only begin a name: "אגוזי מלך", "רוטב סויה". */
+const BEGINS = /^(אגוזי|מיץ|רסק|רוטב|אבקת|גבינת|תפוחי|פירורי|פירות|חמאת|קרם|דפי|גרגרי|גרעיני)$/;
+const STOP = /^(ו?בלי|ו?ללא|ו?עם|עד|אבל|ו?לא)$/;
+const bare = (word: string) => word.replace(/^ו?ה(?=[א-ת]{3})/, '');
+const isKnown = (name: string) => Boolean(DIET_WORDS[name] ?? KIND_WORDS[name] ?? stockIdOf(name)) || /^(עוף|הודו|דגים|גבינה|שמנת|יין)$/.test(name);
+
+/** What is named at a place in the sentence, in as many words as it takes: "שמן זית" is not oil and something else. */
+function nameAt(words: string[], k: number): { name: string; length: number } {
+  const [one, two] = [words[k]!, words[k + 1]];
+  if (two && two !== ',' && !STOP.test(two)) {
+    const both = `${one} ${two}`, id = stockIdOf(both), item = id ? stockItem(id) : undefined;
+    if (DIET_WORDS[both] || BEGINS.test(one) || isNameWithTaste(one, two) || (item?.words ?? [item?.name ?? '']).some(w => w.includes(' ') && mentions(both, w))) return { name: both, length: 2 };
+  }
+  return { name: one, length: 1 };
+}
 
 export function understand(sentence: string): Asked {
-  const found: Asked = { text: '', without: [], diets: [], ways: [], noWays: [], tastes: [], noTastes: [], tasteWords: [] };
-  let rest = sentence.replace(/[,.!?]+/g, ' ').replace(/\s+/g, ' ');
+  const found: Asked = { text: '', without: [], diets: [], ways: [], noWays: [], noKinds: [], tastes: [], noTastes: [], tasteWords: [] };
+  let rest = sentence.replace(/[!?]+|\.(?!\d)/g, ' ').replace(/,(?!\d)/g, ' , ').replace(/\s+/g, ' ');
 
-  const time = rest.match(TIME);
+  const time = rest.match(TIMES[0]!) ?? rest.match(TIMES[1]!);
   if (time) {
-    const minutes = parseDuration(time[1]!.trim().replace(/^[א-ת]+(?=$|\s+דק)/, w => NUMBERS[w] ?? w));
+    const minutes = parseDuration(time[1]!.trim().replace(/^[א-ת]+(?=$|\s+(?:דק|שעות))/, w => NUMBERS[w] ?? w));
     // While "עד 4" is still being typed it may become 40, and is not a time to filter by.
     if (minutes && minutes.to >= 5) { found.maxMinutes = Math.round(minutes.to); rest = rest.replace(time[0], ' '); }
   }
@@ -46,31 +78,48 @@ export function understand(sentence: string): Asked {
 
   const words = rest.trim().split(/\s+/).filter(Boolean);
   const left: string[] = [];
+  /** Leaves out what is named at a place, and returns how many words that took. */
+  const leaveOut = (at: string[], k: number): number => {
+    let { name, length } = nameAt(at, k);
+    if (!isKnown(name) && isKnown(bare(name))) name = bare(name);
+    const diet = DIET_WORDS[name], kind = KIND_WORDS[name], way = wayFrom(name), taste = tasteFrom(name);
+    // "בלי פלפל חריף": without anything hot. "בלי שמנת חמוצה": without that cream.
+    if (length === 2 && tasteFrom(at[k + 1]!) === 'spicy') found.noTastes.push('spicy');
+    else if (taste) found.noTastes.push(taste); else if (diet) found.diets.push(diet); else if (kind) found.noKinds.push(kind); else if (way) found.noWays.push(way); else found.without.push(name);
+    return length;
+  };
   for (let k = 0; k < words.length; k++) {
     const word = words[k]!;
-    if (/^(לא|פחות)$/.test(word) && tasteOf(words[k + 1])) { found.noTastes.push(tasteOf(words[++k])!); continue; }
+    if (word === ',') continue;
+    if (/^ו?(לא|פחות)$/.test(word)) {
+      // "אני לא רוצה עוף": what is not wanted may stand a little further on.
+      let at = k + 1;
+      while (words[at] && FILLER.test(words[at]!)) at++;
+      const next = words[at];
+      if (next && next !== ',' && (tasteOf(next) || wayFrom(next) || isKnown(next) || isKnown(bare(next)))) { k = at + leaveOut(words, at) - 1; continue; }
+    }
     const taste = tasteOf(word);
     if (taste && !(k && isNameWithTaste(words[k - 1]!, word))) { found.tastes.push(taste); found.tasteWords.push(word); continue; }
     if (!/^(ו?בלי|ו?ללא)$/.test(word)) { const way = wayFrom(word); if (way) found.ways.push(way); else left.push(word); continue; }
-    // "בלי ביצים וחלב": what follows with ו is left out as well.
-    let any = false;
-    while (k + 1 < words.length && (!any || /^ו[א-ת]{2}/.test(words[k + 1]!)) && !/^(ו?בלי|ו?ללא|ו?עם|עד)$/.test(words[k + 1]!)) {
-      const name = any ? words[k + 1]!.slice(1) : words[k + 1]!;
-      const diet = DIET_WORDS[name], way = wayFrom(name), not = tasteFrom(name);
-      if (words[k + 2] && isNameWithTaste(name, words[k + 2]!)) {
-        // "בלי פלפל חריף": without anything hot. "בלי שמנת חמוצה": without that cream.
-        if (tasteFrom(words[k + 2]!) === 'spicy') found.noTastes.push('spicy'); else found.without.push(name);
-        k++;
-      } else if (not) found.noTastes.push(not); else if (diet) found.diets.push(diet); else if (way) found.noWays.push(way); else found.without.push(name);
-      any = true;
-      k++;
+    // A list goes on after a comma, "או" or ו: "בלי חלב, ביצים ואגוזים".
+    for (let first = true; k + 1 < words.length; first = false) {
+      let at = k + 1;
+      const joined = !first && /^(,|או)$/.test(words[at]!);
+      if (joined) { at++; if (words[at] === 'או') at++; }
+      let next = words[at];
+      if (!next || next === ',' || STOP.test(next)) break;
+      const list = [...words];
+      if (!first && /^ו[א-ת]{2}/.test(next) && (isKnown(next.slice(1)) || !isKnown(next))) list[at] = next = next.slice(1);
+      else if (!first && !(joined ? isKnown(nameAt(words, at).name) || wayFrom(next) || tasteFrom(next) : DIET_WORDS[next])) break;
+      k = at + leaveOut(list, at) - 1;
     }
   }
   const useful = left.filter(w => !FILLER.test(w));
   // "עם" by itself may be the beginning of a word.
-  found.text = (useful.length || found.maxMinutes || found.without.length || found.diets.length || found.ways.length || found.noWays.length || found.tastes.length || found.noTastes.length ? useful : left).join(' ');
+  found.text = (useful.length || found.maxMinutes || found.without.length || found.diets.length || found.ways.length || found.noWays.length || found.noKinds.length || found.tastes.length || found.noTastes.length ? useful : left).join(' ');
   found.diets = [...new Set(found.diets)];
   found.without = [...new Set(found.without)];
+  found.noKinds = [...new Set(found.noKinds)];
   found.tastes = [...new Set(found.tastes)];
   found.noTastes = [...new Set(found.noTastes)];
   return found;

@@ -286,7 +286,7 @@
       "verb": "מניחים",
       "time": "15 דק׳",
       "short": "בסיר לחץ {tongue}, {bay}, {allspice}, {onion}, {bpepper}, {bturmeric}, {bsalt} ו-{boil}. לכסות במים ולהרתיח.",
-      "detailed": "בסיר לחץ {tongue}, {bay}, {allspice}, {onion}, {bpepper}, {bturmeric}, {bsalt} ו-{boil}. לכסות במים ולהרתיח.",
+      "detailed": "בסיר לחץ {tongue}, {bay}, {allspice}, {onion}, {bpepper}, {bturmeric}, {bsalt} ו-{boil}. מכסים במים ומרתיחים.",
       "doneWhen": "הסיר רותח והגיע ללחץ."
     },
     {

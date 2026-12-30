@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bookProblems, buildBook, versionsOf } from './book';
+import { bookProblems, buildBook, settled, versionsOf } from './book';
 import type { Recipe } from './recipe';
 import { isFiltering, markMatches, NO_FILTER, quickFilters, search } from './search';
 
@@ -41,6 +41,13 @@ describe('several recipes for the same thing', () => {
     ['one dish under two topics', make({ ...chicken, from: 'ספר', topic: 'עוף' })],
     ['the same id twice', make({ id: mom.id, title: 'אחר' })],
   ])('refuses %s', (_, bad) => expect(bookProblems([...book, bad])).toHaveLength(1));
+  it('settles what two devices added without knowing of each other', () => {
+    expect(settled(book)).toBe(book);
+    const clash = [...book, make({ ...chicken, from: 'אמא' }), make({ ...chicken, from: 'אמא' }), make({ ...chicken, from: 'ספר', category: 'fish', topic: 'דג' })];
+    const fixed = settled(clash);
+    expect(bookProblems(fixed)).toEqual([]);
+    expect(fixed.slice(-3).map(r => [r.source.label, r.category, r.topic])).toEqual([['אמא 2', 'meat', 'חזה עוף'], ['אמא 3', 'meat', 'חזה עוף'], ['ספר', 'meat', 'חזה עוף']]);
+  });
 });
 
 describe('search', () => {

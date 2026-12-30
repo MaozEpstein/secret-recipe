@@ -13,6 +13,8 @@ export const categoryArtUrl = (id: CategoryId) => urlOf(`categories/${id}`);
 
 /** The dish's own drawing, or its category's when it has none. */
 export function pictureOf({ illustration, category }: Recipe) {
-  if (illustration) return { url: urlOf(`dishes/${illustration.id}`), alt: illustration.alt, whole: Boolean(illustration.whole) };
+  // A recipe may arrive before the version of the app that has its drawing.
+  const own = illustration && files[`../assets/dishes/${illustration.id}.svg`];
+  if (own) return { url: own, alt: illustration.alt, whole: Boolean(illustration.whole) };
   return { url: categoryArtUrl(category), alt: CATEGORIES[category].name, whole: false };
 }

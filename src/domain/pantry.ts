@@ -92,6 +92,7 @@ const KNOWN: Known[] = [
   { names: ['פסטה', 'לזניה', 'אטריות', 'ספגטי'], color: '#F7D488', cup: 100 },
   { names: ['עדשים'], color: '#F58A3C', cup: 190 },
   { names: ['חומוס', 'שעועית'], color: '#E8C383', cup: 160 },
+  { names: ['משקה'], color: '#FBF6EA', cup: 'ml' },
   { names: ['שיבולת שועל', 'גרנולה'], color: '#D9B98A', cup: 90 },
   { names: ['מוצרלה'], color: '#FFE9A8', cup: 110 },
   { names: ['גבינה צהובה', 'פרמזן', 'צ׳דר'], color: '#FFC93C', cup: 100 },

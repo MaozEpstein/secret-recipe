@@ -4,6 +4,7 @@ import { isDairy, isMeat } from '../diet';
 import { lookOf } from '../pantry';
 import type { Ingredient, Recipe } from '../recipe';
 import { mentions } from '../search';
+import { goodOf } from '../shopping';
 import { stockIdOf, stockItem } from '../stock';
 import type { Found } from './found';
 import { readIngredient, takeQuantity } from './ingredient';
@@ -21,7 +22,7 @@ export interface Imported {
 const FINAL: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
 const stem = (w: string) => { const p = w.toLowerCase().replace(/[׳״'"]/g, '').replace(/[ךםןףץ]/g, c => FINAL[c]!).replace(/יי+/g, 'י').replace(/וו+/g, 'ו'); const cut = p.replace(/(ימ|יות|ות|יה|ה|(?<=..)י|s)$/, ''); return cut.length >= 2 ? cut : p; };
 interface Word { at: number; end: number; text: string }
-const wordsIn = (text: string): Word[] => [...text.matchAll(/[\p{L}\p{N}½¼¾⅓⅔⅛]+(?:[׳״'"/.][\p{L}\p{N}]+)*׳?/gu)].map(m => ({ at: m.index, end: m.index + m[0].length, text: m[0] }));
+const wordsIn = (text: string): Word[] => [...text.matchAll(/[\p{L}\p{N}½¼¾⅓⅔⅛⅞]+(?:[׳״'"/.][\p{L}\p{N}]+)*׳?/gu)].map(m => ({ at: m.index, end: m.index + m[0].length, text: m[0] }));
 
 /** The letters that Hebrew puts before a name, when what is left is that name: "והשום" → "וה". */
 const jointOf = (word: string, name: string): string | null => {
@@ -241,6 +242,8 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   form.kosher = foreign || (meat && dairy) ? '' : meat ? 'בשרי' : dairy ? 'חלבי' : 'פרווה';
   if (foreign) checks.push({ field: 'kosher', text: 'המתכון לא בעברית, אז לא בחרתי כשרות' });
   else if (!form.kosher) checks.push({ field: 'kosher', text: 'יש במצרכים גם בשר וגם חלב, אז לא בחרתי כשרות' });
+  const strange = form.kosher === 'פרווה' ? names.filter(n => !goodOf(n)?.stock && goodOf(n)?.department === 'other') : [];
+  if (strange.length) checks.push({ field: 'kosher', text: `לא הכרתי ${strange.slice(0, 3).map(n => `״${n}״`).join(', ')}. כדאי לבדוק שהמתכון באמת פרווה` });
   if (!form.category) checks.push({ field: 'category', text: 'לא ידעתי לאיזו קטגוריה זה שייך' });
   const chosen = [form.kosher, form.category && `בקטגוריה ״${CATEGORIES[form.category].name}״`].filter(Boolean);
   if (chosen.length) checks.push({ field: form.kosher ? 'kosher' : 'category', text: `בחרתי לפי השם והמצרכים: ${chosen.join(', ')}` });

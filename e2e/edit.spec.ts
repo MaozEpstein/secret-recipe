@@ -201,6 +201,26 @@ test.describe('with a key', () => {
     await expect.poll(() => gh.recipe(file).title).toBe('שם מהמחשב');
   });
 
+  test('a form that was open while the recipe changed in another window loses neither', async ({ page, context }) => {
+    const gh = await fakeGitHub(context);
+    await makeOwn(page);
+    await expect.poll(() => gh.state.log.length).toBe(1);
+    await page.getByRole('link', { name: 'עריכת המתכון' }).click();
+    await page.getByLabel('שם המתכון').fill('שם חדש');
+    const other = await context.newPage();
+    await other.goto(page.url().replace('edit/', ''));
+    await other.getByRole('button', { name: 'הערה לפעם הבאה' }).click();
+    await other.getByLabel('הערה לפעם הבאה').fill('פחות סוכר');
+    await other.getByRole('button', { name: 'לשמור' }).click();
+    await expect.poll(() => gh.recipe(ownFile(gh)).notes?.[0]?.text).toBe('פחות סוכר');
+    // Even when the form itself was closed in the middle and came back.
+    await page.waitForTimeout(450);
+    await page.reload();
+    await expect(page.getByLabel('שם המתכון')).toHaveValue('שם חדש');
+    await page.getByRole('button', { name: 'לשמור', exact: true }).click();
+    await expect.poll(() => { const r = gh.recipe(ownFile(gh)); return [r.title, r.notes?.[0]?.text]; }).toEqual(['שם חדש', 'פחות סוכר']);
+  });
+
   test('deleting asks first, and removes only that recipe', async ({ page, context }) => {
     const gh = await fakeGitHub(context);
     await makeOwn(page);

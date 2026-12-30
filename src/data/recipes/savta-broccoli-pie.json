@@ -106,7 +106,7 @@
       "verb": "מערבבים",
       "time": "3 דק׳",
       "short": "{eggs}, {mayo}, {mushroom} ו-{onions}, ולהוסיף לברוקולי.",
-      "detailed": "{eggs}, {mayo}, {mushroom} ו-{onions}, ולהוסיף לברוקולי.",
+      "detailed": "{eggs}, {mayo}, {mushroom} ו-{onions}, ומוסיפים לברוקולי.",
       "doneWhen": "הברוקולי מצופה כולו."
     },
     {

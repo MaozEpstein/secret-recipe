@@ -61,6 +61,25 @@ export const buildBook = (recipes: Recipe[]): CategoryPage[] => CATEGORY_IDS.map
 export const versionsOf = (recipe: Recipe, recipes: Recipe[]): Recipe[] =>
   recipes.filter(r => dishName(r) === dishName(recipe) && r.category === recipe.category).sort(byKind);
 
+/**
+ * Two devices may each add a version with the same name, or move a dish while the other adds to it, before they hear of
+ * each other. Such a pair is settled here: the first one decides for the dish, and the second gets a number.
+ */
+export function settled(recipes: Recipe[]): Recipe[] {
+  if (!bookProblems(recipes).length) return recipes;
+  const first = new Map<string, Recipe>(), labels = new Set<string>();
+  return recipes.map(r => {
+    const name = dishName(r), lead = first.get(name);
+    let next = r;
+    if (!lead) first.set(name, r);
+    else if (lead.category !== r.category || lead.topic !== r.topic) { const { topic: _, ...rest } = r; next = { ...rest, category: lead.category, ...(lead.topic && { topic: lead.topic }) }; }
+    const { label } = r.source;
+    for (let n = 2; labels.has(`${name}/${next.source.label}`); n++) next = { ...next, source: { ...next.source, label: `${label.slice(0, 11)} ${n}` } };
+    labels.add(`${name}/${next.source.label}`);
+    return next;
+  });
+}
+
 /** What must hold between recipes, which no single recipe file can check. */
 export function bookProblems(recipes: Recipe[]): string[] {
   const problems: string[] = [];

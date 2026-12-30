@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 
 /** The parts of the wide screens whose width can be changed, each kept on this device. */
 const PARTS = { panel: 'החלק עם שם המתכון', items: 'המצרכים', home: 'הכרטיסיות', pantry: 'המדפים' } as const;
@@ -6,7 +6,7 @@ type Part = keyof typeof PARTS;
 
 const KEY = 'secret-recipe:widths';
 let widths: Partial<Record<Part, number>> = {};
-try { widths = JSON.parse(localStorage.getItem(KEY) ?? '{}') as typeof widths; } catch { /* the usual widths */ }
+try { widths = (JSON.parse(localStorage.getItem(KEY) ?? '{}') as typeof widths | null) ?? {}; } catch { /* the usual widths */ }
 
 /** The width is a variable of the page, and the styles keep it between the least and the most that each screen can take. */
 function apply(part: Part) {
@@ -41,6 +41,7 @@ export function Divider({ part }: { part: Part }) {
     if (widths[part] !== undefined) set(part, before());
     from.current = null;
   };
+  useEffect(() => { line.current!.setAttribute('aria-valuenow', String(Math.round(before()))); });
   const key = (e: KeyboardEvent) => {
     const by = { ArrowLeft: STEP, ArrowRight: -STEP }[e.key];
     if (by) set(part, before() + by); else if (e.key === 'Home') set(part, null); else return;
