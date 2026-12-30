@@ -12,6 +12,7 @@ import { SubstituteSheet } from './components/SubstituteSheet';
 import { TimerDock } from './components/TimerDock';
 import { recipeOfId } from './domain/mix/mix';
 import { onPalette, palette } from './theme/palette';
+import { fieldOf } from './theme/themeStyle';
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from './theme/categories';
 
 const subscribe = (onChange: () => void) => {
@@ -44,7 +45,7 @@ export function App() {
   const category = page === 'category' ? asCategory(detail) : null;
 
   const here = settings ? 'הגדרות' : page === 'new' ? 'מתכון חדש' : page === 'import' ? 'לייבא מתכון' : page === 'pantry' ? 'מה יש בבית' : recipe ? recipe.title : category && CATEGORIES[category].name;
-  const strip = !settings && recipe ? CATEGORIES[recipe.category].hero : '#fcfcfd';
+  const strip = settings || !recipe ? '#fcfcfd' : ['edit', 'cook', 'improvise'].includes(page!) ? CATEGORIES[recipe.category].hero : fieldOf(recipe.category);
   useEffect(() => {
     document.title = here ? `${here} · המתכון הסודי` : 'המתכון הסודי';
     // The strip behind the phone's clock continues the colour at the top of the screen.

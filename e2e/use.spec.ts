@@ -118,6 +118,9 @@ test('another palette is one press away, and so is the way back', async ({ page 
   await page.goto('/#/settings');
   const pick = (name: string) => page.getByRole('radiogroup', { name: 'צבעים' }).getByRole('radio', { name: new RegExp(`^${name}`) });
   await expect(pick('מעודנים')).toHaveAttribute('aria-checked', 'true');
+  // The two looks have to be told apart at a glance: one is light behind the words, the other is colour all over.
+  const ground = (look: string) => page.locator(`.look-${look} i`).first().evaluate(e => getComputedStyle(e).backgroundColor);
+  expect(await ground('soft')).not.toBe(await ground('strong'));
   await pick('חזקים').click();
   await page.goto('/#/meatballs');
   await expect.poll(hero).not.toBe(before);
