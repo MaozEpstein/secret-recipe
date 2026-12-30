@@ -7,7 +7,7 @@ import { toFraction } from '../domain/amounts';
 import { byDepartment, type DepartmentId, type Row } from '../domain/shopping';
 import { stockItem } from '../domain/stock';
 import { shoppingMessage, whatsAppLink } from '../export/content';
-import { addOwn, dropOwn, dropRecipe, finish, isMissing, tick, useShopping } from '../kitchen/shopping';
+import { addOwn, dropOwn, dropRecipe, finish, isMissing, tick, usePastLists, useShopping } from '../kitchen/shopping';
 import type { CategoryId } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory } from './homeMemory';
@@ -18,6 +18,7 @@ const COLOUR: Record<DepartmentId, CategoryId> = { greens: 'salads', dairy: 'dai
 /** What to buy for the recipes that were chosen, each thing once, by the departments of the shop. */
 export function ShoppingScreen() {
   const { wants, buy, home, done } = useShopping();
+  const hasPast = usePastLists().length > 0;
   const [text, setText] = useState('');
   const [said, setSaid] = useState('');
   const [ending, setEnding] = useState(false);
@@ -55,7 +56,7 @@ export function ShoppingScreen() {
             <button type="submit" className="pantry-plus" aria-label="להוסיף לרשימה" disabled={!text.trim()}><Plus /></button>
           </form>
 
-          {empty && <div className="shopping-empty"><Cart /><p>הרשימה ריקה.</p><p>פותחים מתכון, בוחרים כמות ולוחצים על העגלה שליד המצרכים. מצרכים מכמה מתכונים מתחברים לבד.</p></div>}
+          {empty && <div className="shopping-empty"><Cart /><p>הרשימה ריקה.</p><p>פותחים מתכון, בוחרים כמות ולוחצים על העגלה שליד המצרכים. מצרכים מכמה מתכונים מתחברים לבד.</p>{hasPast && <a href="#/history/shopping">לשחזר רשימה קודמת</a>}</div>}
           {!empty && !buy.length && <p className="shopping-all">{done.length ? 'הכול נקנה.' : 'אין מה לקנות. כדאי לבדוק שיש מספיק ממה שבבית.'}</p>}
           <div className="shopping-aisles">
             {byDepartment(buy).map(d => (
@@ -103,16 +104,17 @@ function Item({ row, on }: { row: Row; on: boolean }) {
 }
 
 function Ending({ done, left, onClose }: { done: Row[]; left: Row[]; onClose: () => void }) {
-  const end = (keep: Row[]) => { finish(done, keep); onClose(); };
+  const end = (keep: boolean) => { finish(done, left, keep); onClose(); };
   const known = done.some(r => r.stock);
   return (
     <dialog className="sheet shopping-end" aria-labelledby="ending-title" {...useSheet(onClose)}>
       <div>
         <h2 id="ending-title">{done.length ? 'סיימנו לקנות' : 'לרוקן את הרשימה?'}</h2>
+        <p>הרשימה תישמר בהיסטוריה, ואפשר יהיה לשחזר אותה.</p>
         {known && <p>מה שנקנה יסומן גם ב״מה יש בבית״.</p>}
         {left.length > 0 && <p>{left.length === 1 ? 'נשאר דבר אחד שלא סומן.' : `נשארו ${left.length} דברים שלא סומנו.`}</p>}
-        {done.length > 0 && left.length > 0 && <button type="button" className="main-btn" onClick={() => end(left)}>להשאיר לפעם הבאה</button>}
-        <button type="button" className={`main-btn ${done.length && left.length ? 'main-btn-soft' : ''}`} onClick={() => end([])}>{done.length && !left.length ? 'לסיים' : 'לרוקן הכול'}</button>
+        {done.length > 0 && left.length > 0 && <button type="button" className="main-btn" onClick={() => end(true)}>להשאיר לפעם הבאה</button>}
+        <button type="button" className={`main-btn ${done.length && left.length ? 'main-btn-soft' : ''}`} onClick={() => end(false)}>{done.length && !left.length ? 'לסיים' : 'לרוקן הכול'}</button>
         <button type="button" className="sheet-close" onClick={onClose}>חזרה לרשימה</button>
       </div>
     </dialog>

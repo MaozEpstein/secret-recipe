@@ -10,8 +10,8 @@ export const homeMemory = {
   scroll: 0,
   /** Set by the search button of the recipe screen. */
   focusSearch: false,
-  /** The history was the last list seen, so a recipe leads back to it. */
-  fromHistory: false,
+  /** The part of the history that was the last list seen, so a recipe leads back to it. */
+  fromHistory: null as string | null,
 };
 
 const read = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };

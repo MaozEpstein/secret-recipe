@@ -34,6 +34,15 @@ for (const [width, height] of SIZES)
     await page.reload();
     await expect(page.locator('.dish')).toHaveCount(20);
     await check('history');
+    await page.evaluate(() => {
+      const list = (at: number, recipes: Array<[string, number]>, own: string[]) => ({ at, recipes: recipes.map(([id, scale]) => ({ id, scale })), own: own.map((text, i) => ({ id: `${at}${i}`, text })), need: ['eggs', 'sugar', 'onion', 'garlic', 'chickpeas'] });
+      localStorage.setItem('secret-recipe:shopping-past', JSON.stringify([list(Date.now(), [['savta-challah', 1], ['savta-orange-cake', 1.5], ['savta-kneidlach', 2], ['savta-falafel', 1]], ['נייר סופג']), list(Date.now() - 9e8, [], ['שקיות אשפה גדולות עם שרוך לפח של המטבח', 'חלב'])]));
+    });
+    await page.goto('/#/history/shopping');
+    await page.reload();
+    await expect(page.locator('.past-list')).toHaveCount(2);
+    for (const more of await page.locator('.past-list summary').all()) await more.click();
+    await check('history-lists');
     // Whoever may edit has one more button beside the name.
     await page.evaluate(() => localStorage.setItem('secret-recipe:key', 'none'));
     await page.goto('/#/');

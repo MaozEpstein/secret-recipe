@@ -50,7 +50,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
       el.scrollTo({ top: openCard.current.offsetTop - 6, behavior: still ? 'auto' : 'smooth' });
     } else if (isWide) el.scrollTop = 0;
     homeMemory.hash = location.hash || '#/';
-    homeMemory.fromHistory = false;
+    homeMemory.fromHistory = null;
     if (category) rememberCategory(category);
   }, [category, isWide]);
   useEffect(() => { homeMemory.scroll = page.current?.scrollTop ?? 0; }, [filter]);

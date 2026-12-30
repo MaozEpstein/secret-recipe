@@ -74,6 +74,38 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['wide',
       expect(errors.filter(e => !/ERR_INTERNET_DISCONNECTED/.test(e))).toEqual([]);
     });
 
+    test('a list that is over can be brought back from the history', async ({ page }) => {
+      const eggs = () => row(page, 'ביצים');
+      await page.goto('/#/history/shopping');
+      await expect(page.locator('.history')).toContainText('עוד אין רשימות קודמות');
+      await page.goto('/#/savta-orange-cake');
+      await page.locator('.shop-btn').first().click();
+      await page.goto('/#/shopping');
+      await page.getByRole('textbox', { name: 'להוסיף לרשימה' }).fill('נייר סופג');
+      await page.keyboard.press('Enter');
+      const before = await buying(page).locator('.aisle-name b').allInnerTexts();
+      await eggs().click();
+      await page.getByRole('button', { name: 'סיימתי לקנות' }).click();
+      await page.getByRole('button', { name: 'להשאיר לפעם הבאה' }).click();
+      // It is kept also after the app is closed, in its own part of the history.
+      await page.goto('/#/history');
+      await page.reload();
+      await page.getByRole('link', { name: 'רשימת קניות' }).click();
+      await expect(page.locator('.past-list')).toHaveCount(1);
+      await expect(page.locator('.past-list')).toContainText('היום');
+      await expect(page.locator('.past-list')).toContainText('עוגת תפוזים בחושה');
+      // A recipe that is opened from here leads back here.
+      await page.locator('.past-list .shopping-recipes a').click();
+      await page.getByRole('link', { name: 'חזרה להיסטוריה' }).click();
+      await page.getByRole('button', { name: /^לשחזר את הרשימה/ }).click();
+      // Everything is to be bought again: also the eggs, which are at home by now, and nothing twice.
+      await expect(eggs()).toBeVisible();
+      expect(await buying(page).locator('.aisle-name b').allInnerTexts()).toEqual(before);
+      await expect(page.locator('.aisle-done')).toHaveCount(0);
+      await page.goto('/#/history');
+      await expect(page.locator('.history .dish')).toHaveCount(1);
+    });
+
     test('what is at home waits aside, and a recipe can be taken off', async ({ page }) => {
       await page.addInitScript(() => localStorage.setItem('secret-recipe:stock', '["flour","oil"]'));
       await page.goto('/#/savta-orange-cake');

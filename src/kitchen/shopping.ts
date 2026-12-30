@@ -1,27 +1,31 @@
-import { useMemo, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useLibrary } from '../data/library';
 import { recipeOfId } from '../domain/mix/mix';
-import { listOf, type Kept, type Row } from '../domain/shopping';
+import { listOf, withPast, withRestored, type Kept, type Past, type Row } from '../domain/shopping';
 import { addStock, useStock } from './stock';
 
 /** The shopping list. Kept on this device only, and it works without the internet. */
 const KEY = 'secret-recipe:shopping';
+const PAST_KEY = 'secret-recipe:shopping-past';
 const EMPTY: Kept = { recipes: [], own: [], done: {}, need: [] };
 
+const clean = (s: Partial<Kept> | null): Kept => ({
+  recipes: (Array.isArray(s?.recipes) ? s.recipes : []).filter(r => typeof r?.id === 'string' && r.scale > 0),
+  own: (Array.isArray(s?.own) ? s.own : []).filter(o => typeof o?.id === 'string' && typeof o.text === 'string'),
+  done: s?.done && typeof s.done === 'object' ? s.done : {},
+  need: (Array.isArray(s?.need) ? s.need : []).filter(k => typeof k === 'string'),
+});
 function load(): Kept {
+  try { return clean(JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Kept> | null); } catch { return EMPTY; }
+}
+function loadPasts(): Past[] {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<Kept> | null;
-    if (!s) return EMPTY;
-    return {
-      recipes: (Array.isArray(s.recipes) ? s.recipes : []).filter(r => typeof r?.id === 'string' && r.scale > 0),
-      own: (Array.isArray(s.own) ? s.own : []).filter(o => typeof o?.id === 'string' && typeof o.text === 'string'),
-      done: s.done && typeof s.done === 'object' ? s.done : {},
-      need: (Array.isArray(s.need) ? s.need : []).filter(k => typeof k === 'string'),
-    };
-  } catch { return EMPTY; }
+    const saved = JSON.parse(localStorage.getItem(PAST_KEY) ?? '[]') as unknown;
+    return (Array.isArray(saved) ? saved as Partial<Past>[] : []).filter(p => typeof p?.at === 'number').map(p => { const { recipes, own, need } = clean(p); return { at: p.at!, recipes, own, need }; });
+  } catch { return []; }
 }
 
-let kept = load();
+let kept = load(), pasts = loadPasts();
 const listeners = new Set<() => void>();
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 function set(next: Partial<Kept>) {
@@ -34,11 +38,21 @@ const useKept = () => useSyncExternalStore(subscribe, () => kept);
 
 /** The list with everything worked out. A recipe that was deleted leaves it, and one that was changed is counted as it is now. */
 export function useShopping() {
-  const now = useKept(), have = useStock(), { recipes } = useLibrary();
-  return useMemo(() => {
-    const wants = now.recipes.flatMap(({ id, scale }) => { const recipe = recipes.find(r => r.id === id) ?? recipeOfId(id); return recipe ? [{ recipe, scale }] : []; });
-    return { wants, ...listOf(now, wants, have) };
-  }, [now, have, recipes]);
+  const now = useKept(), have = useStock(), wantsOf = useWants();
+  return useMemo(() => { const wants = wantsOf(now); return { wants, ...listOf(now, wants, have) }; }, [now, have, wantsOf]);
+}
+function useWants() {
+  const { recipes } = useLibrary();
+  return useCallback((list: Pick<Kept, 'recipes'>) => list.recipes.flatMap(({ id, scale }) => { const recipe = recipes.find(r => r.id === id) ?? recipeOfId(id); return recipe ? [{ recipe, scale }] : []; }), [recipes]);
+}
+
+/** The lists that are over, the newest first, with what had to be bought for each. One that only had recipes that were deleted is left out. */
+export function usePastLists() {
+  const all = useSyncExternalStore(subscribe, () => pasts), wantsOf = useWants();
+  return useMemo(() => all.map(past => {
+    const wants = wantsOf(past), need = new Set(past.need);
+    return { past, wants, rows: listOf({ ...EMPTY, own: past.own }, wants, new Set()).buy.filter(r => r.key.startsWith('own:') || need.has(r.key)) };
+  }).filter(p => p.wants.length || p.past.own.length), [all, wantsOf]);
 }
 
 /** For how many times the recipe it is on the list; null when it is not. */
@@ -63,9 +77,12 @@ export function tick(row: Row, on: boolean) {
 /** It is on the shelves, but there is not enough of it. */
 export const isMissing = (key: string) => set({ need: [...kept.need, key] });
 
-/** The shopping is over: what was taken is at home now. What is left may stay for the next time. */
-export function finish(done: Row[], left: Row[]) {
+/** The shopping is over: what was taken is at home now. What is left may stay for the next time. The whole list goes to the history. */
+export function finish(done: Row[], left: Row[], keep: boolean) {
   addStock([...new Set(done.map(r => r.stock).filter(s => s !== null))]);
-  const at = Date.now().toString(36);
-  set({ ...EMPTY, own: left.map((r, i) => ({ id: `${at}${i}`, text: r.name, ...(r.amount && { amount: r.amount }) })) });
+  const now = Date.now(), at = now.toString(36);
+  pasts = withPast(pasts, kept, [...done, ...left], now);
+  try { localStorage.setItem(PAST_KEY, JSON.stringify(pasts)); } catch { /* private mode: it lasts until the page is closed */ }
+  set({ ...EMPTY, own: keep ? left.map((r, i) => ({ id: `${at}${i}`, text: r.name, past: now, ...(r.amount && { amount: r.amount }) })) : [] });
 }
+export const restore = (past: Past) => set(withRestored(kept, past));

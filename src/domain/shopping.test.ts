@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { recipes } from '../data';
 import { shoppingMessage } from '../export/content';
 import type { Recipe } from './recipe';
-import { byDepartment, goodOf, listOf, rowsOf, type Kept, type Want } from './shopping';
+import { byDepartment, goodOf, listOf, rowsOf, withPast, withRestored, type Kept, type Past, type Want } from './shopping';
 import { STOCK } from './stock';
 
 const want = (id: string, scale = 1): Want => ({ recipe: recipes.find(r => r.id === id)!, scale });
@@ -79,5 +79,23 @@ describe('the list as it is shown', () => {
     expect(lines).toContain('▪️ גזרים: 2');
     expect(lines.at(-1)).toBe('▪️ קמח: 500 גרם');
     expect(byDepartment(buy).flatMap(d => d.rows)).toHaveLength(2);
+  });
+});
+
+describe('lists that are over', () => {
+  const one: Kept = { ...KEPT, recipes: [{ id: 'a', scale: 2 }], own: [{ id: '1', text: 'נייר סופג' }] };
+  it('are kept newest first, the same one once, and an empty one not at all', () => {
+    let pasts: Past[] = withPast([], KEPT, [], 1);
+    expect(pasts).toEqual([]);
+    pasts = withPast(withPast(withPast([], one, [], 1), { ...one, own: [] }, [], 2), { ...one, own: [{ id: '9', text: 'נייר סופג' }] }, [], 3);
+    expect(pasts.map(p => p.at)).toEqual([3, 2]);
+    for (let i = 0; i < 40; i++) pasts = withPast(pasts, { ...KEPT, own: [{ id: `${i}`, text: `דבר ${i}` }] }, [], 10 + i);
+    expect(pasts).toHaveLength(20);
+  });
+  it('join the present list with nothing twice, and without what was left of them', () => {
+    const past: Past = { at: 5, recipes: one.recipes, own: one.own, need: ['eggs'] };
+    const now: Kept = { recipes: [{ id: 'a', scale: 1 }, { id: 'b', scale: 1 }], own: [{ id: 'x', text: 'ביצים', amount: '6', past: 5 }, { id: 'y', text: 'חלב' }], done: {}, need: [] };
+    expect(withRestored(now, past)).toEqual({ recipes: now.recipes, own: [{ id: 'y', text: 'חלב' }, { id: '1', text: 'נייר סופג' }], done: {}, need: ['eggs'] });
+    expect(withRestored(withRestored(now, past), past)).toEqual(withRestored(now, past));
   });
 });

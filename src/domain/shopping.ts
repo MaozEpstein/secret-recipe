@@ -285,7 +285,8 @@ export function ownRow(text: string): Pick<Row, 'department' | 'stock'> {
 /** What was kept of the list: which recipes, what was written by hand, and what was already taken. */
 export interface Kept {
   recipes: Array<{ id: string; scale: number }>;
-  own: Array<{ id: string; text: string; amount?: string }>;
+  /** `past` is the list that a leftover came from: when that list is brought back, it already has it. */
+  own: Array<{ id: string; text: string; amount?: string; past?: number }>;
   /** How much of each thing was needed when it was ticked. */
   done: Record<string, number>;
   /** Things that are on the shelves at home, and are missing all the same. */
@@ -307,3 +308,29 @@ export function listOf(kept: Kept, wants: Want[], have: ReadonlySet<string>) {
 
 export const byDepartment = <T extends { department: DepartmentId }>(rows: T[]) =>
   DEPARTMENTS.map(d => ({ ...d, rows: rows.filter(r => r.department === d.id) })).filter(d => d.rows.length);
+
+/* ---------- lists that are over ---------- */
+
+/** A list that was finished or emptied. `need` is what had to be bought then, so that it is asked for again and does not hide among the things at home. */
+export type Past = Pick<Kept, 'recipes' | 'own' | 'need'> & { at: number };
+
+const PASTS = 20;
+const same = (p: Past) => JSON.stringify([p.recipes.map(r => `${r.id} ${r.scale}`).sort(), p.own.map(o => `${o.text} ${o.amount ?? ''}`).sort()]);
+
+/** The newest first. The very same list is not kept twice. */
+export function withPast(pasts: Past[], kept: Kept, toBuy: Row[], at: number): Past[] {
+  if (!kept.recipes.length && !kept.own.length) return pasts;
+  const past: Past = { at, recipes: kept.recipes, own: kept.own, need: toBuy.map(r => r.key).filter(k => !k.startsWith('own:')) };
+  return [past, ...pasts.filter(p => same(p) !== same(past))].slice(0, PASTS);
+}
+
+/** An old list joins what is on the list now. What is on both is there once, as it is now. */
+export function withRestored(kept: Kept, past: Past): Kept {
+  const own = kept.own.filter(o => o.past !== past.at);
+  return {
+    recipes: [...kept.recipes, ...past.recipes.filter(r => !kept.recipes.some(k => k.id === r.id))],
+    own: [...own, ...past.own.filter(o => !own.some(k => k.text === o.text && k.amount === o.amount))],
+    done: kept.done,
+    need: [...new Set([...kept.need, ...past.need])],
+  };
+}
