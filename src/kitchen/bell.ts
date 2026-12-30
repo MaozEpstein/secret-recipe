@@ -27,7 +27,7 @@ export function unlockBell() {
 
 const KEY = 'secret-recipe:sound';
 export interface Choice { sound: SoundId; volume: VolumeId }
-const USUAL: Choice = { sound: 'marimba', volume: 'loud' };
+const USUAL: Choice = { sound: 'kitchen', volume: 'loud' };
 
 /** Read each time it is needed, so that a choice made in another window counts as well. */
 export function chosenSound(): Choice {

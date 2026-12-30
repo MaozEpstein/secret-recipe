@@ -6,20 +6,22 @@ import { CATEGORIES } from '../theme/categories';
 import type { Content, ExportItem, ExportStep } from './content';
 import { A4, pdfOf, type Page } from './pdf';
 
-/** Pixels in a point. Three is 216 to the inch, where small print is still sharp on paper. */
-const SHARP = 3;
-const EDGE = 40, GAP = 26, FOOT = 44, ITEMS = 196;
-const RIGHT = A4.width - EDGE, BOTTOM = A4.height - FOOT - 14;
+interface Format { width: number; height: number; /** Pixels in a point. */ sharp: number; edge: number; foot: number; art: number; /** How wide the ingredients are beside the steps. Without it the steps come after them. */ items?: number; /** The last sheet ends where its text does. */ tight?: boolean }
+/** Three pixels are 216 to the inch, where small print is still sharp on paper. */
+const PAPER: Format = { ...A4, sharp: 3, edge: 40, foot: 44, art: 128, items: 196 };
+/** A picture for a phone: narrow, so that the text is large on it, and no larger than what WhatsApp keeps sharp. */
+const CARD: Format = { width: 400, height: 566, sharp: 2.7, edge: 22, foot: 34, art: 118 };
+const GAP = 26;
 const TITLE = '"Fredoka Variable", "Rubik Variable", Arial, sans-serif', TEXT = '"Rubik Variable", Arial, sans-serif';
 const font = (size: number, weight = 400, family = TEXT) => `${weight} ${size}px ${family}`;
 
 /** A drawing at a size of its own, since some browsers take an SVG without one for a small picture and blur it. */
-async function pictureAt(url: string, height: number): Promise<HTMLImageElement> {
+async function pictureAt(url: string, height: number, sharp: number): Promise<HTMLImageElement> {
   // Small drawings are part of the app's code, as an address that holds the drawing itself.
   const svg = url.startsWith('data:') ? decodeURIComponent(url.slice(url.indexOf(',') + 1)) : await (await fetch(url)).text();
   const box = /viewBox=["'][\d.-]+[ ,]+[\d.-]+[ ,]+([\d.]+)[ ,]+([\d.]+)["']/.exec(svg);
   const w = Number(box?.[1] ?? 1), h = Number(box?.[2] ?? 1);
-  const pixels = height * SHARP;
+  const pixels = height * sharp;
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace('<svg ', `<svg width="${Math.round((pixels * w) / h)}" height="${Math.round(pixels)}" `))}`;
   await image.decode();
@@ -28,11 +30,12 @@ async function pictureAt(url: string, height: number): Promise<HTMLImageElement>
 
 type Run = { text: string; font: string; color: string; mark?: string };
 
-/** Draws the recipe as the pages of a PDF: in its colours, with its drawing and its measuring cups. */
-export async function drawPdf(recipe: Recipe, content: Content, link?: string): Promise<{ file: Blob; preview: Blob; pages: number }> {
+/** Draws the recipe on sheets of one format. */
+async function draw(recipe: Recipe, content: Content, F: Format, link?: string): Promise<Array<{ canvas: HTMLCanvasElement; links: Page['links'] }>> {
+  const { sharp: SHARP, edge: EDGE, foot: FOOT, art: ART } = F, RIGHT = F.width - EDGE, BOTTOM = F.height - FOOT - 14;
   const theme = CATEGORIES[recipe.category], picture = pictureOf(recipe);
   const [art, icon] = await Promise.all([
-    pictureAt(picture.url, 128), pictureAt('/icon.svg', 20),
+    pictureAt(picture.url, ART, SHARP), pictureAt('/icon.svg', 20, SHARP),
     ...[font(30, 700, TITLE), font(12, 600, TITLE), font(12, 400), font(12, 600)].map(f => document.fonts.load(f, 'אבג 1½')),
   ]);
 
@@ -41,7 +44,7 @@ export async function drawPdf(recipe: Recipe, content: Content, link?: string): 
   const open = (k: number) => {
     while (sheets.length <= k) {
       const canvas = document.createElement('canvas');
-      canvas.width = Math.round(A4.width * SHARP); canvas.height = Math.round(A4.height * SHARP);
+      canvas.width = Math.round(F.width * SHARP); canvas.height = Math.round(F.height * SHARP);
       const x = canvas.getContext('2d', { alpha: false })!;
       x.fillStyle = '#fff'; x.fillRect(0, 0, canvas.width, canvas.height);
       x.scale(SHARP, SHARP);
@@ -107,18 +110,21 @@ export async function drawPdf(recipe: Recipe, content: Content, link?: string): 
   /* ---------- the top of the first page ---------- */
 
   open(0);
-  const artWidth = Math.min(190, (128 * art.width) / art.height), titleWidth = A4.width - EDGE * 2 - artWidth - 6;
-  let size = 34;
-  let title = wrap([{ text: content.title, font: font(size, 700, TITLE), color: theme.deep }], titleWidth);
-  while (size > 20 && (title.length > 2 || title.some(l => widthOf(l.map(r => r.text).join('').trim(), l[0]!.font) > titleWidth))) { size -= 2; title = wrap([{ text: content.title, font: font(size, 700, TITLE), color: theme.deep }], titleWidth); }
+  const artWidth = Math.min(F.items ? 190 : 170, (ART * art.width) / art.height), titleWidth = F.width - EDGE * 2 - artWidth - 6;
+  let size = F.items ? 34 : 30;
+  const most = F.items ? 2 : 3;
+  // A dash stays with what comes before it.
+  const name = content.title.replace(/ (?=[-–] )/g, '\u00a0');
+  let title = wrap([{ text: name, font: font(size, 700, TITLE), color: theme.deep }], titleWidth);
+  while (size > 20 && (title.length > most || title.some(l => widthOf(l.map(r => r.text).join('').trim(), l[0]!.font) > titleWidth))) { size -= 2; title = wrap([{ text: name, font: font(size, 700, TITLE), color: theme.deep }], titleWidth); }
   const HERO = 148;
-  c.fillStyle = theme.hero; c.fillRect(0, 0, A4.width, HERO);
+  c.fillStyle = theme.hero; c.fillRect(0, 0, F.width, HERO);
   c.save(); c.beginPath(); c.rect(0, 0, artWidth, HERO); c.clip();
   // The drawings run off the right edge of a screen, so on this side of the page they are turned around.
-  if (picture.whole) c.drawImage(art, 14, HERO - 124, artWidth - 14, (124 * (artWidth - 14)) / artWidth);
-  else { c.scale(-1, 1); c.drawImage(art, -(128 * art.width) / art.height, HERO - 128, (128 * art.width) / art.height, 128); }
+  if (picture.whole) c.drawImage(art, 14, HERO - ART + 4, artWidth - 14, ((ART - 4) * (artWidth - 14)) / artWidth);
+  else { c.scale(-1, 1); c.drawImage(art, -(ART * art.width) / art.height, HERO - ART, (ART * art.width) / art.height, ART); }
   c.restore();
-  line(0, A4.width, HERO, theme.deep, 2.4);
+  line(0, F.width, HERO, theme.deep, 2.4);
   const facts = wrap([{ text: content.facts.join(' · '), font: font(13, 500), color: theme.deep }], titleWidth);
   const tall = title.length * size * 1.08 + facts.length * 18 + (content.scaled ? 20 : 0);
   let y = write(title, RIGHT, (HERO - tall) / 2 + size * 0.86, size * 1.08);
@@ -135,8 +141,10 @@ export async function drawPdf(recipe: Recipe, content: Content, link?: string): 
     const strong = font(12, 600), name = wrap([
       { text: `\u2066${item.amount}\u2069${item.unit && ` ${item.unit}`} `, font: strong, color: theme.deep },
       { text: item.name, font: font(12), color: theme.deep2 },
+      // On a phone's picture the weight stands on the same line, so that fewer pictures are needed.
+      ...(!F.items && item.aside ? [{ text: ` (${item.aside.replace(/ /g, '\u00a0')})`, font: font(10.5), color: theme.line }] : []),
     ], width - 18 - 52);
-    return { name, height: Math.max(name.length * 15 + (item.aside ? 12 : 0) + 8, 26) };
+    return { name, height: Math.max(name.length * 15 + (item.aside && F.items ? 12 : 0) + 8, 26) };
   }
   function drawItems(parts: Content['parts'], right: number, width: number, place: { page: number; y: number }, turn: () => { right: number }) {
     for (const part of parts) {
@@ -148,7 +156,7 @@ export async function drawPdf(recipe: Recipe, content: Content, link?: string): 
         if (place.y - 12 + row.height > BOTTOM) { right = turn().right; open(place.page); }
         c.strokeStyle = theme.line; c.lineWidth = 1; c.beginPath(); c.arc(right - 5.5, place.y - 4, 5, 0, 7); c.stroke();
         const end = write(row.name, right - 18, place.y, 15);
-        if (item.aside) say(item.aside, right - 18, end - 2, font(10), theme.line);
+        if (item.aside && F.items) say(item.aside, right - 18, end - 2, font(10), theme.line);
         vessels(item, right - width, place.y + 3 + (row.height > 30 ? 4 : 0), 48);
         place.y += row.height;
         line(right - width, right, place.y - 14, theme.heroSoft, 0.8);
@@ -158,7 +166,10 @@ export async function drawPdf(recipe: Recipe, content: Content, link?: string): 
   }
 
   const place = { page: 0, y: TOP };
-  if (!content.steps.length) {
+  if (!F.items) {
+    drawItems(content.parts, RIGHT, RIGHT - EDGE, place, () => { place.page++; place.y = NEXT; return { right: RIGHT }; });
+    place.y += 6;
+  } else if (!content.steps.length) {
     // A shopping list: two columns, the right one first.
     const width = (RIGHT - EDGE - GAP) / 2;
     let column = 0;
@@ -180,14 +191,14 @@ export async function drawPdf(recipe: Recipe, content: Content, link?: string): 
     }
     place.y = Math.max(place.y, deepest) + 8;
   } else {
-    drawItems(content.parts, RIGHT, ITEMS, place, () => { below[place.page] = BOTTOM; place.page++; place.y = NEXT; return { right: RIGHT }; });
+    drawItems(content.parts, RIGHT, F.items, place, () => { below[place.page] = BOTTOM; place.page++; place.y = NEXT; return { right: RIGHT }; });
     below[place.page] = place.y;
     place.page = 0; place.y = TOP;
   }
 
   /* ---------- steps and notes ---------- */
 
-  const right = () => (below[place.page] ? RIGHT - ITEMS - GAP : RIGHT);
+  const right = () => (below[place.page] ? RIGHT - F.items! - GAP : RIGHT);
   const turnIf = (height: number) => { if (place.y - 12 + height > BOTTOM && place.y > (place.page ? NEXT : TOP)) { place.page++; place.y = NEXT; } open(place.page); };
   const plain = (text: string, size = 12, color: string = theme.deep2, weight = 400): Run => ({ text, font: font(size, weight), color });
   const paragraph = (runs: Run[], step: number, after: number) => {
@@ -220,7 +231,7 @@ export async function drawPdf(recipe: Recipe, content: Content, link?: string): 
   }
 
   if (content.steps.length) {
-    open(0);
+    if (F.items) open(0); else turnIf(110);
     place.y = heading('הכנה', right(), right() - EDGE, place.y);
     paragraph([plain(content.setup, 12, theme.line, 500)], 16, content.warning && !content.steps.some(s => s.note) ? 0 : 9);
     if (content.warning && !content.steps.some(s => s.note)) paragraph([plain(content.warning, 12, theme.deep, 500)], 16, 9);
@@ -234,13 +245,23 @@ export async function drawPdf(recipe: Recipe, content: Content, link?: string): 
 
   /* ---------- the bottom of every page ---------- */
 
+  const last = F.tight ? Math.min(F.height, place.y + FOOT + 2) : F.height;
+  if (last < F.height) {
+    const long = sheets.at(-1)!, short = document.createElement('canvas');
+    short.width = long.canvas.width; short.height = Math.round(last * SHARP);
+    const s = short.getContext('2d', { alpha: false })!;
+    s.drawImage(long.canvas, 0, 0);
+    s.scale(SHARP, SHARP);
+    s.direction = 'rtl'; s.textAlign = 'right'; s.lineJoin = s.lineCap = 'round';
+    long.canvas = short;
+  }
   sheets.forEach((sheet, k) => {
     open(k);
-    const base = A4.height - FOOT + 14;
-    line(EDGE, RIGHT, A4.height - FOOT - 4, theme.heroSoft, 1);
+    const height = k === sheets.length - 1 ? last : F.height, base = height - FOOT + 14;
+    line(EDGE, RIGHT, height - FOOT - 4, theme.heroSoft, 1);
     c.save(); c.beginPath(); c.roundRect(RIGHT - 18, base - 13, 18, 18, 5); c.clip(); c.drawImage(icon, RIGHT - 18, base - 13, 18, 18); c.restore();
     say('המתכון הסודי', RIGHT - 25, base, font(11, 600, TITLE), theme.deep);
-    if (sheets.length > 1) { c.textAlign = 'center'; say(`עמוד ${k + 1} מתוך ${sheets.length}`, A4.width / 2, base, font(10), theme.line); c.textAlign = 'right'; }
+    if (sheets.length > 1) { c.textAlign = 'center'; say(F.items ? `עמוד ${k + 1} מתוך ${sheets.length}` : `${k + 1} מתוך ${sheets.length}`, F.items ? F.width / 2 : EDGE + 22, base, font(10), theme.line); c.textAlign = 'right'; }
     if (link) {
       const text = 'לפתוח באפליקציה', width = widthOf(text, font(11, 500));
       say(text, EDGE + width, base, font(11, 500), theme.deep);
@@ -249,8 +270,34 @@ export async function drawPdf(recipe: Recipe, content: Content, link?: string): 
     }
   });
 
-  const blobOf = (canvas: HTMLCanvasElement) => new Promise<Blob>((done, failed) => canvas.toBlob(b => (b ? done(b) : failed(new Error('no picture'))), 'image/jpeg', 0.92));
+  return sheets;
+}
+
+const blobOf = (canvas: HTMLCanvasElement, type = 'image/jpeg') => new Promise<Blob>((done, failed) => canvas.toBlob(b => (b ? done(b) : failed(new Error('no picture'))), type, 0.92));
+
+/** The recipe as the pages of a PDF: in its colours, with its drawing and its measuring cups. */
+export async function drawPdf(recipe: Recipe, content: Content, link?: string): Promise<{ file: Blob; preview: Blob; pages: number }> {
+  const sheets = await draw(recipe, content, PAPER, link);
   const blobs = await Promise.all(sheets.map(s => blobOf(s.canvas)));
   const pages = await Promise.all(sheets.map(async (s, k) => ({ jpeg: new Uint8Array(await blobs[k]!.arrayBuffer()), width: s.canvas.width, height: s.canvas.height, links: s.links })));
   return { file: pdfOf(pages, content.title), preview: blobs[0]!, pages: pages.length };
+}
+
+/** The recipe as pictures that are read on a phone, in the order they are read. */
+export async function drawCards(recipe: Recipe, content: Content): Promise<Blob[]> {
+  return Promise.all((await draw(recipe, content, { ...CARD, tight: true })).map(s => blobOf(s.canvas)));
+}
+
+/** All the cards in one picture, the first on the right, since a computer can copy only one. */
+export async function drawPoster(recipe: Recipe, content: Content): Promise<Blob> {
+  let sheets = await draw(recipe, content, CARD);
+  if (sheets.length === 1) sheets = await draw(recipe, content, { ...CARD, tight: true });
+  const cards = sheets.map(s => s.canvas), { width: w, height: h } = cards[0]!;
+  const across = cards.length === 4 ? 2 : Math.min(3, cards.length), down = Math.ceil(cards.length / across), gap = cards.length > 1 ? 24 : 0;
+  const poster = document.createElement('canvas');
+  poster.width = across * w + (across + 1) * gap; poster.height = down * h + (down + 1) * gap;
+  const c = poster.getContext('2d', { alpha: false })!;
+  c.fillStyle = CATEGORIES[recipe.category].heroSoft; c.fillRect(0, 0, poster.width, poster.height);
+  cards.forEach((card, k) => c.drawImage(card, poster.width - ((k % across) + 1) * (w + gap), gap + Math.floor(k / across) * (h + gap)));
+  return blobOf(poster, 'image/png');
 }

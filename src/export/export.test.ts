@@ -17,8 +17,15 @@ describe('the message', () => {
   });
   it('is at the chosen amount, and says so', () => {
     expect(messageOf(contentOf(cake, 2, 'items'))).toContain('הכמויות פי 2');
-    expect(messageOf(contentOf(cake, 2, 'items'))).toContain('• 4 כוסות קמח לבן');
+    expect(messageOf(contentOf(cake, 2, 'items'))).toContain('▪️ 4 כוסות קמח לבן');
     expect(messageOf(contentOf(cake, 1, 'items'))).not.toContain('פי ');
+  });
+  it('is never turned by WhatsApp into a list that is set to the left', () => {
+    for (const r of recipes) for (const l of messageOf(contentOf(r, 1, 'detailed', true), 'https://example.com/#/x').split('\n')) {
+      expect(l, r.id).not.toMatch(/^\s*([•\-*>]|\d+[.)])\s/);
+      // The first letter with a direction decides the side of the whole line.
+      if (l && !l.startsWith('http')) expect(/[A-Za-z\u05d0-\u05ea\u200f]/.exec(l.replace(/[\u2066-\u2069]/g, ''))![0], l).toMatch(/[\u05d0-\u05ea\u200f]/);
+    }
   });
   it('stays within what WhatsApp was seen to take', () => { for (const r of recipes) expect(whatsAppLink(messageOf(contentOf(r, 4, 'detailed', true), `https://example.com/#/${r.id}`)).length, r.id).toBeLessThan(16_000); });
   it('has notes only when asked', () => {

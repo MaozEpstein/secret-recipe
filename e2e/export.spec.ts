@@ -9,7 +9,7 @@ test('WhatsApp gets the recipe at the amount and in the view that were chosen', 
   await page.addInitScript(() => localStorage.setItem('secret-recipe:lemon-cake', JSON.stringify({ scale: 2, view: 'short', ticked: [] })));
   await page.goto('/#/lemon-cake');
   await open(page);
-  const text = async () => { const u = new URL((await page.locator('.export-whatsapp').getAttribute('href'))!); expect(u.host).toBe('wa.me'); return u.searchParams.get('text')!; };
+  const text = async () => { const u = new URL((await page.locator('a.export-whatsapp').getAttribute('href'))!); expect(u.host).toBe('wa.me'); return u.searchParams.get('text')!; };
   expect(await text()).toContain('הכמויות פי 2');
   expect(await text()).toContain('*הכנה*');
   expect(await text()).toContain('/#/lemon-cake');
@@ -21,6 +21,18 @@ test('WhatsApp gets the recipe at the amount and in the view that were chosen', 
   await page.keyboard.press('Escape');
   await expect(page.locator('.export-sheet')).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test('a computer copies a picture of the recipe and opens WhatsApp', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await context.route('https://wa.me/**', r => r.fulfill({ body: 'ok' }));
+  await page.goto('/#/meatballs');
+  await open(page);
+  const [chat] = await Promise.all([page.waitForEvent('popup'), page.getByRole('button', { name: /וואטסאפ עם תמונה/ }).click()]);
+  expect(new URL(chat.url()).searchParams.get('text')).toContain('*קציצות ברוטב עגבניות*');
+  await page.bringToFront();
+  await expect(page.locator('.export-said')).toContainText('Ctrl+V');
+  expect(await page.evaluate(async () => { const [i] = await navigator.clipboard.read(); const b = await createImageBitmap(await i!.getType('image/png')); return b.width > 1000 && b.height > 1000; })).toBe(true);
 });
 
 test('a computer saves the PDF', async ({ page }) => {
@@ -49,6 +61,8 @@ test.describe('a phone', () => {
     await page.getByRole('button', { name: /^PDF/ }).click();
     await expect.poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared)).toEqual(['עוגת לימון בחושה.pdf application/pdf']);
     await expect(page.locator('.export-said')).toHaveText('');
+    await page.getByRole('button', { name: /וואטסאפ עם תמונה/ }).click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { shared: string[] }).shared.at(-1))).toMatch(/^עוגת לימון בחושה.*jpg image\/jpeg$/);
     expect(errors).toEqual([]);
   });
 });
@@ -83,9 +97,9 @@ test('a sound is heard, chosen and remembered, and the timer uses it', async ({ 
   const tones = () => page.evaluate(() => (window as unknown as { tones: number }).tones);
   await page.goto('/#/');
   await page.getByRole('link', { name: 'הגדרות' }).click();
-  await expect(page.getByRole('radio', { name: /^מרימבה/ })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'צלצול מטבח כמו' })).toBeChecked();
   let before = 0;
-  for (const name of ['פעמון', 'גיטרה', 'קוקייה', 'צלצול מטבח', 'צפצוף']) {
+  for (const name of ['צלצול מטבח רך', 'מרימבה', 'פעמון', 'גיטרה', 'קוקייה', 'צפצוף']) {
     await page.getByRole('radio', { name: new RegExp(`^${name}`) }).click();
     const now = await tones();
     expect(now, name).toBeGreaterThan(before);
@@ -110,13 +124,14 @@ test('the sounds are about as loud as each other, and none is distorted', async 
   });
   await page.goto('/#/settings');
   const loud: Record<string, number> = {};
-  for (const name of ['מרימבה', 'פעמון', 'גיטרה', 'קוקייה', 'צלצול מטבח', 'צפצוף']) {
+  for (const name of ['מרימבה', 'פעמון', 'גיטרה', 'קוקייה', 'צלצול מטבח כמו', 'צלצול מטבח רך', 'צפצוף']) {
     await page.getByRole('radio', { name: new RegExp(`^${name}`) }).click();
     // The loudest moment counts, whenever it comes.
     const [peak, power] = await page.evaluate(async () => { let top = 0, most = -99; for (let k = 0; k < 14; k++) { await new Promise(r => setTimeout(r, 100)); const a = (window as unknown as { heard: AnalyserNode }).heard, d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); top = Math.max(top, ...d.map(Math.abs)); most = Math.max(most, 10 * Math.log10(d.reduce((s, v) => s + v * v, 0) / d.length)); } return [top, most]; });
     expect(peak, name).toBeLessThan(0.97);
     expect(peak, name).toBeGreaterThan(0.4);
     loud[name] = power!;
+    if (process.env.SHOW) console.log(name, peak!.toFixed(2), power!.toFixed(1));
   }
   expect(Math.max(...Object.values(loud)) - Math.min(...Object.values(loud)), JSON.stringify(loud)).toBeLessThan(6);
 });

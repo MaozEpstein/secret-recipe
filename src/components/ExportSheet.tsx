@@ -2,24 +2,27 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLibrary } from '../data/library';
 import { servingsLabel } from '../domain/scaling';
 import type { Recipe } from '../domain/recipe';
-import { contentOf, fileName, messageOf, whatsAppLink } from '../export/content';
-import { drawPdf } from '../export/draw';
+import { captionOf, contentOf, fileName, messageOf, whatsAppLink } from '../export/content';
+import { drawCards, drawPdf, drawPoster } from '../export/draw';
 import { isApple } from '../kitchen/appleTimer';
 import { VIEWS, type View } from '../screens/useRecipeState';
 import { themeStyle } from '../theme/themeStyle';
-import { Copy, Paper, WhatsApp } from './icons';
+import { Copy, Paper, Photo, WhatsApp } from './icons';
 import { useSheet } from './useSheet';
 
 interface Props { recipe: Recipe; scale: number; view: View; onClose: () => void }
 interface Ready { file: File; preview: string; pages: number }
 
 /** A phone hands the file straight to WhatsApp, to a printer or to another app. A computer keeps it among the downloads. */
-const canSend = (file: File) => matchMedia('(pointer: coarse)').matches && Boolean(navigator.canShare?.({ files: [file] }));
+const canSend = (files: File[]) => matchMedia('(pointer: coarse)').matches && Boolean(navigator.canShare?.({ files }));
+const isTouch = () => matchMedia('(pointer: coarse)').matches;
 
 export function ExportSheet({ recipe, scale, view: shown, onClose }: Props) {
   const [view, setView] = useState<View>(shown);
   const [withNotes, setWithNotes] = useState(false);
   const [ready, setReady] = useState<Ready | null>(null);
+  /** The recipe as pictures: several for a phone, or one that a computer can copy. */
+  const [pictures, setPictures] = useState<File[] | null>(null);
   const [said, setSaid] = useState('');
   const { changes } = useLibrary();
   // A recipe that is still only on this device has no address that others could open.
@@ -40,7 +43,16 @@ export function ExportSheet({ recipe, scale, view: shown, onClose }: Props) {
     return () => { current = false; if (preview) URL.revokeObjectURL(preview); };
   }, [recipe, content, link]);
 
-  const save = ({ file }: Ready) => {
+  useEffect(() => {
+    let current = true;
+    setPictures(null);
+    (isTouch() ? drawCards(recipe, content) : drawPoster(recipe, content).then(p => [p])).then(made => {
+      if (current) setPictures(made.map((b, k) => new File([b], fileName(made.length > 1 ? `${recipe.title} ${k + 1}` : recipe.title, b.type === 'image/png' ? 'png' : 'jpg'), { type: b.type })));
+    }).catch((e: unknown) => { console.error(e); if (current) setSaid('לא הצלחתי להכין תמונה. אפשר לשלוח הודעה כתובה.'); });
+    return () => { current = false; };
+  }, [recipe, content]);
+
+  const save = (file: File) => {
     const url = URL.createObjectURL(file), a = document.createElement('a');
     a.href = url;
     a.download = file.name;
@@ -49,13 +61,20 @@ export function ExportSheet({ recipe, scale, view: shown, onClose }: Props) {
     setTimeout(() => URL.revokeObjectURL(url), 60_000);
     setSaid('הקובץ נשמר בהורדות.');
   };
-  const send = async (r: Ready) => {
-    try { await navigator.share({ files: [r.file], title: recipe.title }); }
+  const send = async (files: File[], text?: string) => {
+    try { await navigator.share({ files, title: recipe.title, ...(text && { text }) }); }
     // Closing the phone's window without choosing is not a failure.
-    catch (e) { if ((e as Error).name !== 'AbortError') save(r); }
+    catch (e) { if ((e as Error).name !== 'AbortError') files.forEach(save); }
+  };
+  /** An address cannot carry a picture into WhatsApp, so on a computer it is copied, and pasted there. */
+  const paste = async (picture: File) => {
+    try { await navigator.clipboard.write([new ClipboardItem({ [picture.type]: picture })]); }
+    catch { save(picture); setSaid('התמונה נשמרה בהורדות. אפשר לגרור אותה לשיחה בוואטסאפ.'); return; }
+    window.open(whatsAppLink(captionOf(content, link)), '_blank', 'noopener');
+    setSaid('התמונה הועתקה. בוואטסאפ בוחרים שיחה ולוחצים ' + (/Mac/.test(navigator.platform) ? '⌘V' : 'Ctrl+V') + '.');
   };
   const copy = () => navigator.clipboard.writeText(message).then(() => setSaid('הטקסט הועתק.'), () => setSaid('הדפדפן לא מאפשר להעתיק כאן.'));
-  const sends = ready !== null && canSend(ready.file);
+  const sends = ready !== null && canSend([ready.file]), sendsPictures = pictures !== null && canSend(pictures);
 
   return (
     <dialog className="sheet export-sheet" style={themeStyle(recipe.category)} aria-labelledby="export-title" {...useSheet(onClose)}>
@@ -69,11 +88,14 @@ export function ExportSheet({ recipe, scale, view: shown, onClose }: Props) {
         <div className="export-ways">
           <span className={`export-page ${ready ? '' : 'export-page-wait'}`} aria-hidden="true">{ready && <img src={ready.preview} alt="" />}</span>
           <div>
-            <a className="export-way export-whatsapp" href={whatsAppLink(message)} target="_blank" rel="noreferrer"><WhatsApp /><span><b>וואטסאפ</b><small>הודעה עם המתכון</small></span></a>
-            <button type="button" className="export-way" disabled={!ready} onClick={() => ready && (sends ? void send(ready) : save(ready))}>
+            <a className="export-way export-whatsapp" href={whatsAppLink(message)} target="_blank" rel="noreferrer"><WhatsApp /><span><b>וואטסאפ</b><small>הודעה כתובה</small></span></a>
+            <button type="button" className="export-way export-whatsapp" disabled={!pictures} onClick={() => pictures && (sendsPictures ? void send(pictures, captionOf(content, link)) : isTouch() ? pictures.forEach(save) : void paste(pictures[0]!))}>
+              <Photo /><span><b>וואטסאפ עם תמונה</b><small>{!pictures ? 'מכין…' : sendsPictures ? (pictures.length > 1 ? `${pictures.length} תמונות של המתכון` : 'תמונה של המתכון') : isTouch() ? 'לשמור את התמונות' : 'מעתיק תמונה, ושם מדביקים'}</small></span>
+            </button>
+            <button type="button" className="export-way" disabled={!ready} onClick={() => ready && (sends ? void send([ready.file]) : save(ready.file))}>
               <Paper /><span><b>PDF</b><small>{!ready ? 'מכין…' : `${sends ? 'לשלוח או להדפיס' : 'לשמור במחשב'}${ready.pages > 1 ? `, ${ready.pages} עמודים` : ''}`}</small></span>
             </button>
-            {sends && !isApple() && <button type="button" className="export-small" onClick={() => save(ready)}>לשמור את ה-PDF במכשיר</button>}
+            {sends && !isApple() && <button type="button" className="export-small" onClick={() => save(ready.file)}>לשמור את ה-PDF במכשיר</button>}
             <button type="button" className="export-small" onClick={() => void copy()}><Copy />להעתיק כטקסט</button>
           </div>
         </div>

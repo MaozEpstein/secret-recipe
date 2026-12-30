@@ -51,7 +51,14 @@ export function contentOf(recipe: Recipe, scale: number, view: ExportView, withN
 }
 
 /** A star or an underline inside a name would be read by WhatsApp as the end of the bold. */
-const bold = (t: string) => `*${t.replace(/[*_~]/g, '').trim()}*`;
+const plain = (t: string) => t.replace(/[*_~]/g, '').trim();
+const bold = (t: string) => `*${plain(t)}*`;
+
+/**
+ * WhatsApp on a computer makes a list of lines that begin with "• ", "- " or "1. ", and sets it to the left even in Hebrew.
+ * So an item begins with a mark that says right-to-left, and then a square that is not a list to it.
+ */
+const ITEM = '\u200f▪️ ';
 
 /** A message for WhatsApp, which also reads well anywhere else. */
 export function messageOf(c: Content, link?: string): string {
@@ -59,22 +66,26 @@ export function messageOf(c: Content, link?: string): string {
   return [
     block(bold(c.title), c.facts.join(' · '), c.scaled),
     ...c.parts.map((p, k) => block(
-      k === 0 && c.parts.length > 1 && `${bold('מצרכים')}\n`,
-      bold(c.parts.length > 1 ? p.name : 'מצרכים'),
-      ...p.items.map(i => `• ${isolate(i.amount)}${i.unit && ` ${i.unit}`} ${i.name}${i.aside && ` (${i.aside})`}`),
+      k === 0 && `🛒 ${bold('מצרכים')}${c.parts.length > 1 ? '\n' : ''}`,
+      c.parts.length > 1 && bold(p.name),
+      ...p.items.map(i => `${ITEM}${isolate(i.amount)}${i.unit && ` ${i.unit}`} ${i.name}${i.aside && ` (${i.aside})`}`),
     )),
-    c.steps.length > 0 && block(bold('הכנה'), c.setup, c.warning && !c.steps.some(s => s.note) && c.warning),
+    c.steps.length > 0 && block(`🍳 ${bold('הכנה')}`, c.setup, c.warning && !c.steps.some(s => s.note) && c.warning),
     ...c.steps.map((s, k) => block(
-      `${k + 1}. ${bold(s.verb)}${s.time && ` (${s.time})`}: ${s.text.map(t => t.text).join('')}`,
+      `${bold(`${k + 1}. ${s.verb}`)}${s.time && ` · ${s.time}`}`,
+      s.text.map(t => t.text).join(''),
       s.note,
-      s.done && `מוכן כש: ${s.done}`,
+      s.done && `_מוכן כש: ${plain(s.done)}_`,
     )),
-    c.notes.length > 0 && block(bold('הערות'), ...c.notes.map(n => `• ${n}`)),
-    link && `המתכון באפליקציה, עם כמויות שמשתנות:\n${link}`,
+    c.notes.length > 0 && block(`📝 ${bold('הערות')}`, ...c.notes.map(n => `${ITEM}${n}`)),
+    link && `📖 המתכון באפליקציה, עם כמויות שמשתנות:\n${link}`,
   ].filter(Boolean).join('\n\n');
 }
+
+/** What goes with a picture of the recipe, which already says the rest. */
+export const captionOf = (c: Content, link?: string) => [bold(c.title), link].filter(Boolean).join('\n');
 
 export const whatsAppLink = (message: string) => `https://wa.me/?text=${encodeURIComponent(message)}`;
 
 /** The name of the file, without what some systems do not allow in one. */
-export const fileName = (title: string) => `${title.replace(/[\\/:*?"<>|]/g, '').trim()}.pdf`;
+export const fileName = (title: string, kind = 'pdf') => `${title.replace(/[\\/:*?"<>|]/g, '').trim()}.${kind}`;

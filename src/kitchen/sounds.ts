@@ -1,6 +1,6 @@
 /** The sounds a timer can ring with. All are made here, note by note, so there is nothing to download. */
 
-export const SOUND_IDS = ['marimba', 'bell', 'guitar', 'cuckoo', 'kitchen', 'beep'] as const;
+export const SOUND_IDS = ['kitchen', 'gentle', 'marimba', 'bell', 'guitar', 'cuckoo', 'beep'] as const;
 export type SoundId = (typeof SOUND_IDS)[number];
 
 /** [when, pitch, how long it sounds] in seconds and Hz. */
@@ -77,6 +77,15 @@ const hammered: Instrument = (on, out, at, pitch, length) => {
   for (let k = 0; k * 0.055 < length; k++) strike(on, out, at + k * 0.055, k % 2 ? pitch : pitch * 1.12, 0.16);
 };
 
+/** The same two bells, made of something softer: slower, lower and warm, a third apart, and each ring swells instead of starting at once. */
+const trilled: Instrument = (on, out, at, pitch, length) => {
+  const strike = struck([[1, 0.9, 1], [2, 0.22, 0.5], [2.76, 0.1, 0.25]], 0.006), swell = on.createGain();
+  swell.gain.setValueAtTime(0.35, at);
+  swell.gain.linearRampToValueAtTime(1, at + length * 0.45);
+  swell.connect(out);
+  for (let k = 0; k * 0.078 < length; k++) strike(on, swell, at + k * 0.078, k % 2 ? pitch : pitch * 1.26, 0.42);
+};
+
 const MARIMBA: Parts = [[1, 1, 1], [2, 0.4, 0.6], [3, 0.16, 0.4], [4, 0.24, 0.22]];
 const BELL: Parts = [[0.5, 0.35, 1], [1, 1, 0.8], [1.19, 0.35, 0.6], [1.5, 0.25, 0.5], [2, 0.5, 0.45], [2.74, 0.25, 0.3], [4.07, 0.15, 0.15]];
 
@@ -86,6 +95,7 @@ export const SOUNDS: Record<SoundId, Sound> = {
   guitar: { name: 'גיטרה', about: 'רך ונעים', notes: [[0, 392, 1.8], [0.13, 494, 1.7], [0.26, 587, 1.6], [0.39, 784, 1.5], [0.8, 587, 1.2], [0.93, 784, 1.2], [1.06, 988, 1.6]], play: plucked, gain: 1.75, drive: 3, every: 3000 },
   cuckoo: { name: 'קוקייה', about: 'שעון קיר ישן', notes: [[0, 1175, 0.24], [0.34, 932, 0.42], [1, 1175, 0.24], [1.34, 932, 0.42]], play: held([1, 0.35, 0.12], 0.025, 0.03), gain: 1.35, drive: 1, every: 2700 },
   kitchen: { name: 'צלצול מטבח', about: 'כמו טיימר קפיצי. קשה לפספס', notes: [[0, 1760, 1.5]], play: hammered, gain: 1.9, drive: 4, every: 2400 },
+  gentle: { name: 'צלצול מטבח רך', about: 'אותו סגנון, חם ונעים יותר', notes: [[0, 1047, 0.7], [1.05, 1047, 0.9]], play: trilled, gain: 1.6, drive: 1.6, every: 3000 },
   beep: { name: 'צפצוף', about: 'חד וברור, למטבח רועש', notes: [[0, 1976, 0.1], [0.17, 1976, 0.1], [0.34, 1976, 0.1], [0.51, 1976, 0.16], [1.1, 1976, 0.1], [1.27, 1976, 0.1], [1.44, 1976, 0.1], [1.61, 1976, 0.16]], play: held([1, 0.3, 0.3, 0.05, 0.12], 0.006), gain: 1.45, drive: 1, every: 2600 },
 };
 
