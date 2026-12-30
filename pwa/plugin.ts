@@ -5,7 +5,7 @@ import type { Plugin } from 'vite';
 
 const sha256 = (data: string | Buffer) => createHash('sha256').update(data).digest('hex');
 
-const RECIPES = 'src/data/recipes';
+const RECIPES = 'src/data/recipes', TEST_RECIPES = 'src/test/recipes';
 const SHAS = 'virtual:recipe-shas';
 
 /**
@@ -13,17 +13,17 @@ const SHAS = 'virtual:recipe-shas';
  * whether a change that was sent to GitHub is already part of what is published.
  */
 export function recipeShas(): Plugin {
-  let root = '';
+  let root = '', dirs = [RECIPES];
   return {
     name: 'recipe-shas',
-    configResolved(config) { root = config.root; },
+    configResolved(config) { root = config.root; if (config.mode === 'test') dirs = [RECIPES, TEST_RECIPES]; },
     resolveId(id) { return id === SHAS ? `\0${SHAS}` : undefined; },
     async load(id) {
       if (id !== `\0${SHAS}`) return undefined;
-      const files = (await readdir(join(root, RECIPES), { recursive: true })).filter(f => f.endsWith('.json'));
+      const files = (await Promise.all(dirs.map(async dir => (await readdir(join(root, dir), { recursive: true })).filter(f => f.endsWith('.json')).map(f => `${dir}/${f.replaceAll('\\', '/')}`)))).flat();
       const shas = await Promise.all(files.map(async f => {
-        const data = await readFile(join(root, RECIPES, f));
-        return [`${RECIPES}/${f.replaceAll('\\', '/')}`, createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex')] as const;
+        const data = await readFile(join(root, f));
+        return [f, createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex')] as const;
       }));
       return `export default ${JSON.stringify(Object.fromEntries(shas))}`;
     },

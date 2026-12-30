@@ -7,7 +7,7 @@ const chip = (page: Page, name: string) => page.locator('.chips').getByRole('but
 const value = (page: Page) => page.locator('.step-value bdi');
 
 /** How many soups the app is built with. */
-const SOUPS = readdirSync('src/data/recipes', { recursive: true }).filter(f => String(f).endsWith('.json')).map(f => JSON.parse(readFileSync(`src/data/recipes/${f}`, 'utf8'))).filter(r => r.category === 'soups').length;
+const SOUPS = ['src/data/recipes', 'src/test/recipes'].flatMap(d => readdirSync(d).filter(f => f.endsWith('.json')).map(f => JSON.parse(readFileSync(`${d}/${f}`, 'utf8')))).filter(r => r.category === 'soups').length;
 
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });

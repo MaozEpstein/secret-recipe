@@ -33,7 +33,7 @@ async function shot(name, path, size, act, colours = 'soft') {
 }
 
 await Promise.all([
-  shot('desk', '#/lemon-cake', DESK),
+  shot('desk', '#/savta-orange-cake', DESK),
   shot('deskHome', '#/category/meat', DESK),
   shot('home', '#/', PHONE),
   shot('homeStrong', '#/', PHONE, undefined, 'strong'),
@@ -42,14 +42,14 @@ await Promise.all([
 ]);
 await Promise.all([
   shot('search', '#/', PHONE, async p => { await p.locator('.search-field input').fill('עוף בלי ביצים עד שעה'); }),
-  shot('double', '#/lemon-cake', PHONE, async p => { for (let k = 0; k < 4; k++) await p.getByRole('button', { name: /להגדיל|יותר|להוסיף רבע/ }).first().click(); await p.locator('.fold, .items-toggle, button[aria-expanded]').filter({ hasText: 'מצרכים' }).first().click(); }),
+  shot('double', '#/savta-orange-cake', PHONE, async p => { for (let k = 0; k < 4; k++) await p.getByRole('button', { name: /להגדיל|יותר|להוסיף רבע/ }).first().click(); await p.locator('.fold, .items-toggle, button[aria-expanded]').filter({ hasText: 'מצרכים' }).first().click(); }),
   shot('cook', '#/cook/moroccan-fish', PHONE),
   shot('pantry', '#/pantry', PHONE),
   shot('ideas', '#/pantry/ideas', PHONE),
   shot('mix', '#/pantry/ideas', PHONE, async p => { await p.locator('.mixes a').first().click(); }),
   shot('import', '#/import', PHONE, async p => { await p.getByRole('textbox').fill('https://www.mako.co.il/מתכון-לשקשוקה'); }),
   shot('form', '#/import', PHONE, async p => { await p.getByRole('textbox').fill(CAPTION); await p.getByRole('button', { name: 'להמשיך' }).click(); }),
-  shot('share', '#/meatballs', PHONE, async p => { await p.locator('.topbar-export').click(); }),
+  shot('share', '#/savta-beef-goulash', PHONE, async p => { await p.locator('.topbar-export').click(); }),
 ]);
 const toBuy = async p => { await p.evaluate(() => localStorage.setItem('secret-recipe:shopping', JSON.stringify({ recipes: [['savta-challah', 1], ['savta-orange-cake', 1], ['savta-vegetable-soup', 1]].map(([id, scale]) => ({ id, scale })), own: [{ id: 'a', text: 'נייר סופג' }], done: {}, need: [] }))); await p.evaluate(() => localStorage.setItem('secret-recipe:stock', '["oil","salt","flour","blackpepper"]')); await p.reload(); await p.waitForTimeout(700); };
 await Promise.all([

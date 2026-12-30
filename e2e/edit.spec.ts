@@ -4,8 +4,8 @@ import { watchErrors } from './checks';
 import { allowEditing, fakeGitHub } from './github';
 
 /** How many recipes the app is built with. */
-const BOOK = readdirSync('src/data/recipes', { recursive: true }).filter(f => String(f).endsWith('.json')).length;
-const CAKE = 'src/data/recipes/samples/lemon-cake.json';
+const BOOK = ['src/data/recipes', 'src/test/recipes'].flatMap(d => readdirSync(d)).filter(f => f.endsWith('.json')).length;
+const CAKE = 'src/test/recipes/lemon-cake.json';
 const ownFile = (gh: { files: Map<string, string> }) => [...gh.files.keys()].find(f => f.includes('/own-'))!;
 const waiting = (page: Page) => page.getByRole('link', { name: /לשליחה|בדרך|לא תקף|לבחור גרסה/ });
 /** Makes a recipe of one's own out of a sample, and stays on it. */

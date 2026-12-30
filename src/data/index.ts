@@ -2,8 +2,11 @@ import shas from 'virtual:recipe-shas';
 import { settled } from '../domain/book';
 import { recipeSchema, type Recipe } from '../domain/recipe';
 
-/** Real recipes are in recipes/, sample recipes only in recipes/samples/: deleting that folder removes them all. */
-const files = import.meta.glob<unknown>('./recipes/**/*.json', { eager: true, import: 'default' });
+const files = {
+  ...import.meta.glob<unknown>('./recipes/**/*.json', { eager: true, import: 'default' }),
+  // Made-up recipes that the tests stand on, so that editing or deleting a real recipe breaks none of them. Never published.
+  ...(import.meta.env.MODE === 'test' ? import.meta.glob<unknown>('../test/recipes/*.json', { eager: true, import: 'default' }) : {}),
+};
 
 /** Where each recipe is kept in the repository. */
 export const paths: Record<string, string> = {};
@@ -15,8 +18,8 @@ export const paths: Record<string, string> = {};
 export const recipes: Recipe[] = settled(Object.entries(files).map(([path, data]) => {
   const result = recipeSchema.safeParse(data);
   if (!result.success) throw new Error(`${path}: ${result.error.issues.map(i => `${i.path.join('.')} ${i.message}`).join('; ')}`);
-  if (path.includes('/samples/') !== Boolean(result.data.isSample)) throw new Error(`${path}: sample recipes, and only they, belong in recipes/samples/`);
-  paths[result.data.id] = path.replace('./', 'src/data/');
+  if (path.startsWith('../test/') !== Boolean(result.data.isSample)) throw new Error(`${path}: sample recipes, and only they, belong in src/test/recipes/`);
+  paths[result.data.id] = path.replace('../', 'src/').replace('./', 'src/data/');
   return result.data;
 }));
 

@@ -26,7 +26,7 @@ describe('opening and saving without a change', () => {
     }
   });
   it('writes files exactly as they are in the repository', () => {
-    const dir = 'src/data/recipes/samples';
+    const dir = 'src/test/recipes';
     for (const f of readdirSync(dir)) {
       const text = readFileSync(`${dir}/${f}`, 'utf8');
       expect(toFile(get((JSON.parse(text) as { id: string }).id)), f).toBe(text);
