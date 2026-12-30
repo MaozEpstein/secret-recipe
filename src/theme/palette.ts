@@ -2,7 +2,8 @@ import { CATEGORIES, CATEGORY_IDS, PALETTES, type PaletteId } from './categories
 
 /* Which palette this device shows. The choice is only here: nothing else in the app knows that there are two. */
 
-const KEY = 'secret-recipe:colours';
+/** A new name since the gentle look was made again: what was chosen before that was chosen between other looks, so every device starts from the gentle one. */
+const KEY = 'secret-recipe:look';
 const listeners = new Set<() => void>();
 let current: PaletteId = 'soft';
 

@@ -22,7 +22,7 @@ export function titleLines(title: string): string[] {
 export function TopBar({ label, back, onExport }: { label?: string; back?: { href: string; name: string }; onExport: () => void }) {
   return (
     <div className="topbar">
-      {back ? <a href={back.href}><Back /><span>{back.name}</span></a> : <a href={homeMemory.hash} aria-label="המתכון הסודי, חזרה לכל המתכונים"><Back /><span>המתכון הסודי</span></a>}
+      {!back && homeMemory.fromHistory ? <a href="#/history" aria-label="חזרה להיסטוריה"><Back /><span>היסטוריה</span></a> : back ? <a href={back.href}><Back /><span>{back.name}</span></a> : <a href={homeMemory.hash} aria-label="המתכון הסודי, חזרה לכל המתכונים"><Back /><span>המתכון הסודי</span></a>}
       {label && <span className="sample">{label}</span>}
       <button type="button" className="topbar-export" aria-haspopup="dialog" aria-label="ייצוא" onClick={onExport}><Share /><span>ייצוא</span></button>
       <button type="button" aria-label="חיפוש מתכון אחר" onClick={() => { homeMemory.focusSearch = true; homeMemory.scroll = 0; location.hash = homeMemory.hash; }}><Magnifier /></button>

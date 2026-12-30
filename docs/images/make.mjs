@@ -19,7 +19,7 @@ async function shot(name, path, size, act, colours = 'soft') {
   const context = await browser.newContext({ viewport: size, deviceScaleFactor: 2, locale: 'he-IL', serviceWorkers: 'block' });
   // Nothing is sent anywhere: the key is not a real one, and GitHub is not reached.
   await context.route('https://api.github.com/**', route => route.abort());
-  await context.addInitScript(([stock, look]) => { localStorage.setItem('secret-recipe:stock', JSON.stringify(stock)); localStorage.setItem('secret-recipe:colours', look); if (location.hash.startsWith('#/import')) localStorage.setItem('secret-recipe:key', 'none'); }, [AT_HOME, colours]);
+  await context.addInitScript(([stock, look]) => { localStorage.setItem('secret-recipe:stock', JSON.stringify(stock)); localStorage.setItem('secret-recipe:look', look); if (location.hash.startsWith('#/import')) localStorage.setItem('secret-recipe:key', 'none'); }, [AT_HOME, colours]);
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   try {

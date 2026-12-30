@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { problems, settle, SIZES, watchErrors } from './checks';
 
@@ -26,5 +27,20 @@ for (const [width, height] of SIZES)
     await field.fill('סושי');
     await expect(page.locator('.results-none')).toBeVisible();
     await check('none');
+    // The history, full, with short names and long ones.
+    const ids = readdirSync('src/data/recipes').filter(f => f.startsWith('savta-')).slice(0, 25).map(f => f.replace('.json', ''));
+    await page.evaluate(all => localStorage.setItem('secret-recipe:opened', JSON.stringify(all.map((id, i) => ({ id, at: Date.now() - i * 9e6 })))), ids);
+    await page.goto('/#/history');
+    await page.reload();
+    await expect(page.locator('.dish')).toHaveCount(20);
+    await check('history');
+    // Whoever may edit has one more button beside the name.
+    await page.evaluate(() => localStorage.setItem('secret-recipe:key', 'none'));
+    await page.goto('/#/');
+    await page.reload();
+    await expect(page.locator('.home-new')).toBeVisible();
+    await check('editor');
+    const apart = await page.evaluate(() => { const name = document.createRange(); name.selectNodeContents(document.querySelector('.home h1 > span')!); return name.getBoundingClientRect().left - document.querySelector('.home-tools')!.getBoundingClientRect().right; });
+    expect(apart).toBeGreaterThanOrEqual(0);
     expect({ errors, found }).toEqual({ errors: [], found: [] });
   });

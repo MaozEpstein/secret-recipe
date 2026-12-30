@@ -132,3 +132,36 @@ test('another palette is one press away, and so is the way back', async ({ page 
   await page.goto('/#/meatballs');
   await expect.poll(hero).toBe(before);
 });
+
+test('every device starts from the gentle look, whatever was chosen before it was made again', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('secret-recipe:colours', 'strong'));
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-colours', 'soft');
+});
+
+test('the history has the last recipes that were opened, the newest first', async ({ page }) => {
+  await page.goto('/');
+  const button = page.getByRole('link', { name: 'היסטוריה' }), gear = page.getByRole('link', { name: 'הגדרות' });
+  const [a, b] = [await button.boundingBox(), await gear.boundingBox()];
+  expect([a!.width, a!.height, a!.y]).toEqual([b!.width, b!.height, b!.y]);
+  await button.click();
+  await expect(page.locator('.history')).toContainText('עוד לא נפתח');
+
+  const open = async (id: string) => { await page.goto(`/#/${id}`); await expect(page.locator('.title h1')).toBeVisible(); };
+  for (const id of ['lemon-cake', 'meatballs', 'challah', 'lemon-cake']) await open(id);
+  await page.goto('/#/history');
+  const ids = () => page.locator('.history .dish-main').evaluateAll(all => all.map(e => e.getAttribute('href')));
+  expect(await ids()).toEqual(['#/lemon-cake', '#/challah', '#/meatballs']);
+  await expect(page.locator('.history .dish').first()).toContainText('היום');
+
+  // It leads back here, with that recipe at the top, and it is remembered after closing.
+  await page.locator('.history .dish-main').nth(2).click();
+  await page.getByRole('link', { name: 'חזרה להיסטוריה' }).click();
+  expect(await ids()).toEqual(['#/meatballs', '#/lemon-cake', '#/challah']);
+  await page.reload();
+  expect(await ids()).toEqual(['#/meatballs', '#/lemon-cake', '#/challah']);
+  await page.getByRole('link', { name: 'חזרה למתכונים' }).click();
+  await page.locator('.card').first().waitFor();
+  await open('challah');
+  await expect(page.getByRole('link', { name: 'חזרה להיסטוריה' })).toHaveCount(0);
+});

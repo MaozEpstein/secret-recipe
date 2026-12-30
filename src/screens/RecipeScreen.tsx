@@ -10,6 +10,7 @@ import { ScaleBar, ScaleJug, Stepper } from '../components/Scale';
 import { StepList } from '../components/StepList';
 import { VersionPicker } from '../components/VersionPicker';
 import { VesselDefs } from '../components/Vessel';
+import { rememberOpened } from '../data/history';
 import { useLibrary } from '../data/library';
 import { dishName, versionsOf } from '../domain/book';
 import { isMix } from '../domain/mix/mix';
@@ -32,6 +33,7 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const isPhone = layout === 'phone' || layout === 'compact';
 
   const mix = isMix(recipe.id);
+  useEffect(() => { rememberOpened(recipe.id); }, [recipe.id]);
   useEffect(() => { if (!mix) rememberVersion(dishName(recipe), recipe.id); }, [recipe, mix]);
 
   // Changing the view shows its beginning: never below the hero, never halfway down the old text.

@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useLibrary } from './data/library';
 import { EditScreen } from './screens/EditScreen';
+import { HistoryScreen } from './screens/HistoryScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { ImportScreen } from './screens/ImportScreen';
 import { RecipeScreen } from './screens/RecipeScreen';
@@ -29,6 +30,7 @@ const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as Cate
  * #/import           a recipe from a link or from text, on its way to #/new
  * #/pantry           what is at home; #/pantry/ideas is what can be made of it
  * #/improvise/mix-…   choosing what goes into an improvised dish; #/mix-… is its recipe
+ * #/history          the last recipes that were opened
  * #/settings          the timer's sound, this device's permission to edit, and what waits to be sent
  * anything else       the book
  */
@@ -44,7 +46,7 @@ export function App() {
   const settings = page === 'settings' || ((page === 'edit' || page === 'new' || page === 'import') && !canEdit);
   const category = page === 'category' ? asCategory(detail) : null;
 
-  const here = settings ? 'הגדרות' : page === 'new' ? 'מתכון חדש' : page === 'import' ? 'לייבא מתכון' : page === 'pantry' ? 'מה יש בבית' : recipe ? recipe.title : category && CATEGORIES[category].name;
+  const here = settings ? 'הגדרות' : page === 'new' ? 'מתכון חדש' : page === 'import' ? 'לייבא מתכון' : page === 'pantry' ? 'מה יש בבית' : page === 'history' ? 'היסטוריה' : recipe ? recipe.title : category && CATEGORIES[category].name;
   const strip = settings || !recipe ? '#fcfcfd' : ['edit', 'cook', 'improvise'].includes(page!) ? CATEGORIES[recipe.category].hero : fieldOf(recipe.category);
   useEffect(() => {
     document.title = here ? `${here} · המתכון הסודי` : 'המתכון הסודי';
@@ -56,6 +58,7 @@ export function App() {
     : editing ? <EditScreen key={path} id={page === 'edit' ? recipe!.id : null} category={asCategory(detail)} />
     : page === 'import' ? <ImportScreen />
     : page === 'pantry' ? <PantryScreen ideas={detail === 'ideas'} />
+    : page === 'history' ? <HistoryScreen />
     : !recipe ? <HomeScreen category={category} />
     : page === 'improvise' ? <MixScreen key={path} id={recipe.id} />
     : page === 'cook' ? <CookScreen key={path} recipe={recipe} />

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Divider } from '../components/Divider';
 import { DishGroups, recipeCount, Results } from '../components/Dishes';
 import { categoryArtUrl } from '../components/illustrations';
-import { Back, Gear, Plus } from '../components/icons';
+import { Back, Gear, History, Plus } from '../components/icons';
 import { Pic } from '../components/Pic';
 import { VesselDefs } from '../components/Vessel';
 import { FilterSheet } from '../components/FilterSheet';
@@ -48,6 +48,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
       el.scrollTo({ top: openCard.current.offsetTop - 6, behavior: still ? 'auto' : 'smooth' });
     } else if (isWide) el.scrollTop = 0;
     homeMemory.hash = location.hash || '#/';
+    homeMemory.fromHistory = false;
     if (category) rememberCategory(category);
   }, [category, isWide]);
   useEffect(() => { homeMemory.scroll = page.current?.scrollTop ?? 0; }, [filter]);
@@ -59,10 +60,11 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   };
 
   const top = (
-    <header className="home-top">
+    <header className={`home-top ${canEdit ? 'home-top-edit' : ''}`}>
       <h1><img src="/icon.svg" alt="" /><span>המתכון הסודי<small>{recipeCount(recipes.length)}</small></span></h1>
       <nav className="home-tools" aria-label="כלים">
         {canEdit && <a href={shown && !filtering ? `#/new/${shown.id}` : '#/new'} className="home-new" aria-label="מתכון חדש"><Plus /></a>}
+        <a href="#/history" aria-label="היסטוריה"><History /></a>
         <a href="#/settings" aria-label="הגדרות"><Gear /></a>
       </nav>
       <SendingNote />

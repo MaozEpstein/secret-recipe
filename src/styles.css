@@ -361,6 +361,7 @@ h1, h2, h3, .step-verb, .views, .stepper, .jug, .bar, .topbar a { font-family: '
   .home-stack .home-top > h1 { grid-area: 1 / 1; }
   .home-stack .search { grid-area: 1 / 2 / 3 / 3; min-width: 0; margin-block-start: 0; }
   .home-stack .search .search-field { margin-inline-end: 98px; }
+  .home-stack .home-top-edit .search .search-field { margin-inline-end: 146px; }
   .home-stack .sending { grid-column: 1 / -1; }
   .home-stack .dishes-row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
 }
@@ -394,12 +395,19 @@ textarea { display: block; resize: none; overflow: hidden; }
 .home-top { position: relative; }
 .home-tools { position: absolute; top: 14px; inset-inline-end: max(12px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 2px; }
 .home-tools a { display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 46px; height: 46px; border-radius: 23px; color: var(--ink); text-decoration: none; }
+.home-top { container-type: inline-size; }
+/* Three buttons beside the name instead of two. */
+@container (max-width: 419px) { .home-top-edit > h1 { gap: 8px; font-size: 26px; } .home-top-edit > h1 img { width: 36px; } }
+@container (max-width: 345px) { .home-top-edit > h1 img { display: none; } }
 .home-tools .home-new { background: var(--ink); color: var(--sun); }
 .sending a { display: flex; align-items: center; min-height: 44px; margin-block-start: 10px; padding: 6px 16px; border-radius: 16px; background: #ffe89a; color: var(--ink); font-size: 16px; font-weight: 500; text-decoration: none; }
 
 /* ---------- settings ---------- */
 .settings { --ink: var(--night); --line: #565b80; height: 100%; overflow: hidden auto; background: #fcfcfd; color: var(--ink); font-size: 18px; line-height: 1.5; padding: 10px max(18px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left)); }
 .settings > * { max-width: 620px; margin-inline: auto; }
+/* The rows bring the colours of their recipes. */
+.history .dishes-row { margin-block-start: 10px; } .history .dish-row b { font-family: 'Fredoka Variable', 'Rubik Variable', Arial, sans-serif; }
+@media (min-width: 760px) { .history > * { max-width: 940px; } .history .dishes-row { display: grid; grid-template-columns: 1fr 1fr; column-gap: 30px; } }
 .settings-back { width: 100%; display: flex; align-items: center; gap: 4px; min-height: 46px; margin-inline-start: auto; font-weight: 500; text-decoration: none; }
 .settings h1 { margin-block: 6px 12px; font-size: 38px; line-height: 1.1; }
 .settings h2 { margin-block: 26px 4px; font-size: 23px; } .settings h3 { margin-block: 20px 4px; font-size: 19px; }

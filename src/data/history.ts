@@ -1,0 +1,38 @@
+/** The recipes that were opened on this device, the last one first. */
+const KEY = 'secret-recipe:opened';
+export const SHOWN = 20;
+/** More are kept than are shown, so that a recipe that was deleted leaves no gap. */
+const KEPT = 40;
+
+export interface Opened { id: string; at: number }
+
+/** A recipe that is opened again moves to the top, and is not listed twice. */
+export const withOpened = (list: Opened[], id: string, at: number): Opened[] => [{ id, at }, ...list.filter(o => o.id !== id)].slice(0, KEPT);
+
+let kept: Opened[] | null = null;
+export function opened(): Opened[] {
+  if (kept) return kept;
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? '[]') as unknown;
+    kept = Array.isArray(saved) ? saved.filter((o): o is Opened => typeof o?.id === 'string' && typeof o.at === 'number') : [];
+  } catch { kept = []; }
+  return kept;
+}
+
+export function rememberOpened(id: string) {
+  kept = withOpened(opened(), id, Date.now());
+  try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* private mode: it lasts until the page is closed */ }
+}
+
+const dayOf = (at: number) => { const d = new Date(at); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000; };
+
+/** "היום, 18:05", "אתמול, 9:30", "לפני 3 ימים", and from a week on, the date. */
+export function whenText(at: number, now: number): string {
+  const d = new Date(at), days = dayOf(now) - dayOf(at);
+  const clock = `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+  if (days <= 0) return `היום, ${clock}`;
+  if (days === 1) return `אתמול, ${clock}`;
+  if (days === 2) return 'לפני יומיים';
+  if (days < 7) return `לפני ${days} ימים`;
+  return `${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`;
+}
