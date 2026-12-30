@@ -30,6 +30,7 @@ const SHAPES: Record<VesselKind, Shape> = {
   onion: { w: 38, h: 44, top: 3, size: 0.86, body: 'M19 3C20 9 23 11 28 14C37 19 37 34 28 39C24 41 14 41 10 39C1 34 1 19 10 14C15 11 18 9 19 3Z', detail: 'M19 13C13 21 13 32 17 39M19 13C25 21 25 32 21 39' },
   clove: { w: 24, h: 36, top: 2, size: 0.52, body: 'M12 2C13 9 22 14 22 24C22 31 18 34 12 34C6 34 2 31 2 24C2 14 11 9 12 2Z' },
   tomato: { w: 40, h: 40, top: 5, size: 0.92, body: 'M20 6C33 3 39 12 38 22C37 33 29 38 20 38S3 33 2 22C1 12 7 3 20 6Z', detail: 'M20 9L10 6M20 9L30 6M20 9L14 15M20 9L26 15M20 9V2' },
+  pepper: { w: 38, h: 46, top: 11, size: 0.86, body: 'M19 13C25 8 37 11 36 24C35 36 29 44 25 44C22 44 21 42 19 42S16 44 13 44C9 44 3 36 2 24C1 11 13 8 19 13Z', behind: 'M19 13C19 7 20 4 24 2', behindWidth: 4, behindColor: '#3F9B3A', detail: 'M12 19C10 25 11 32 13 36M26 19C28 25 27 32 25 36' },
   cucumber: { w: 22, h: 46, top: 2, size: 0.5, body: 'M11 2a9 9 0 0 1 9 9V35a9 9 0 0 1-18 0V11a9 9 0 0 1 9-9Z', detail: 'M8 11V17M8 23V29M14 17V23M14 29V35' },
   carrot: { w: 26, h: 46, top: 11, size: 0.6, body: 'M13 11C21 11 24 15 22 22L15.5 43a2.6 2.6 0 0 1-5 0L4 22C2 15 5 11 13 11Z', behind: 'M13 12V3M13 12L6 4M13 12L20 4', behindWidth: 4, behindColor: '#3F9B3A', detail: 'M6 20H12M20 26H15M8.5 31H12' },
   drumstick: { w: 30, h: 46, top: 1, size: 0.68, body: 'M15 1C25 1 29 10 27 18C25 26 20 31 15 31S5 26 3 18C1 10 5 1 15 1Z', behind: 'M15 28V40M12 42V42.100M18 42V42.1', behindWidth: 6 },

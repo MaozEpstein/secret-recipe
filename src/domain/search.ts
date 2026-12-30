@@ -1,18 +1,28 @@
-import { CATEGORIES } from '../theme/categories';
+import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../theme/categories';
 import { scaleIngredient } from './amounts';
+import { dietName, understand } from './ask';
 import { dishName, groupDishes, type Dish } from './book';
+import { containsOf, DIETS, type DietId } from './diet';
 import type { Recipe } from './recipe';
+import { isMinor, stockIdOf, stockItem, WATER } from './stock';
 
-/** Everything the reader asked for. The advanced filter of a later stage adds fields here. */
+/** Everything the reader asked for. */
 export interface Filter {
   text: string;
   maxMinutes?: number;
   kosher?: Recipe['kosher'];
   tags: string[];
+  category?: CategoryId;
+  /** Kitchen items it must have. */
+  with: string[];
+  /** What it must not contain. */
+  diets: DietId[];
 }
 
-export const NO_FILTER: Filter = { text: '', tags: [] };
-export const isFiltering = (f: Filter) => Boolean(f.text.trim() || f.maxMinutes || f.kosher || f.tags.length);
+export const NO_FILTER: Filter = { text: '', tags: [], with: [], diets: [] };
+/** How many things were chosen, apart from the text. */
+export const chosenCount = (f: Filter) => Number(Boolean(f.maxMinutes)) + Number(Boolean(f.kosher)) + Number(Boolean(f.category)) + f.tags.length + f.with.length + f.diets.length;
+export const isFiltering = (f: Filter) => Boolean(f.text.trim() || chosenCount(f));
 
 /* ---------- Hebrew words ---------- */
 
@@ -39,9 +49,20 @@ const contains = (text: string, asked: string) => wordsOf(text).some(w => matche
 
 /** Whether a text has every word of a phrase, in any form of it. Unlike the search, a mere beginning is not enough: שום is not שומשום. */
 export const mentions = (text: string, phrase: string) => {
-  const words = wordsOf(text).flatMap(w => [stem(w), stem(withoutPrefix(w))]);
-  return wordsOf(phrase).every(p => words.includes(stem(p)));
+  const words = formsOf(text);
+  return stemsOf(phrase).every(p => words.includes(p));
 };
+/** The same few hundred names are compared over and over, so each is taken apart once. */
+const once = (work: (text: string) => string[]) => {
+  const done = new Map<string, string[]>();
+  return (text: string) => {
+    let found = done.get(text);
+    if (!found) { if (done.size > 3000) done.clear(); done.set(text, found = work(text)); }
+    return found;
+  };
+};
+const formsOf = once(text => wordsOf(text).flatMap(w => [stem(w), stem(withoutPrefix(w))]));
+const stemsOf = once(text => wordsOf(text).map(stem));
 
 export interface Piece { text: string; hit: boolean }
 
@@ -51,7 +72,7 @@ export function markMatches(text: string, query: string): Piece[] {
   return text.split(/([\s,.:·()־-]+)/).filter(Boolean).map(t => ({ text: t, hit: wordsOf(t).some(w => asked.some(a => matchesWord(w, a) || matchesWord(w, withoutPrefix(a)))) }));
 }
 
-const askedWords = (query: string) => wordsOf(query);
+const askedWords = (query: string) => wordsOf(understand(query).text);
 
 /* ---------- matching ---------- */
 
@@ -85,10 +106,17 @@ export interface Hit extends Dish { reason: string }
 
 /** Dishes that fit, best first. A dish holds only the versions that fit. */
 export function search(recipes: Recipe[], filter: Filter): Hit[] {
+  const said = understand(filter.text);
+  const minutes = Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity);
+  const diets = [...filter.diets, ...said.diets];
   const pool = recipes.filter(r =>
-    (!filter.maxMinutes || r.totalMinutes <= filter.maxMinutes)
+    r.totalMinutes <= minutes
     && (!filter.kosher || r.kosher === filter.kosher)
-    && filter.tags.every(t => r.tags.includes(t)));
+    && (!filter.category || r.category === filter.category)
+    && filter.tags.every(t => r.tags.includes(t))
+    && filter.with.every(id => itemsOf(r).has(id))
+    && !diets.some(d => containsOf(r).has(d))
+    && !said.without.some(w => r.parts.some(p => p.ingredients.some(i => contains(i.name, w)))));
 
   const run = (asked: string[]) => new Map(pool.flatMap(r => { const m = matchText(r, asked); return m ? [[r, m] as const] : []; }));
   const asked = askedWords(filter.text);
@@ -101,6 +129,62 @@ export function search(recipes: Recipe[], filter: Filter): Hit[] {
     .map(d => ({ d, m: best(d) }))
     .sort((a, b) => b.m.score - a.m.score)
     .map(({ d, m }) => ({ ...d, reason: m.reason }));
+}
+
+const items = new WeakMap<Recipe, Set<string>>();
+/** The kitchen items a recipe uses. */
+export function itemsOf(r: Recipe): Set<string> {
+  let found = items.get(r);
+  if (!found) items.set(r, found = new Set(r.parts.flatMap(p => p.ingredients.map(i => stockIdOf(i.name))).filter(id => id !== null)));
+  return found;
+}
+
+/* ---------- the filter window ---------- */
+
+/** One thing that can be chosen, with the number of recipes that would be left. */
+export interface Choice { label: string; isOn: boolean; next: Filter; count: number; category?: CategoryId }
+export interface ChoiceGroup { title: string; note?: string; choices: Choice[] }
+
+const TIMES = [[15, 'עד רבע שעה'], [30, 'עד חצי שעה'], [45, 'עד 45 דקות'], [60, 'עד שעה'], [90, 'עד שעה וחצי']] as const;
+const swap = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter(y => y !== x) : [...list, x]);
+export const countOf = (recipes: Recipe[], f: Filter) => search(recipes, f).reduce((n, h) => n + h.versions.length, 0);
+
+/** Every choice that this book makes sense of. One that would leave nothing is shown, and cannot be pressed. */
+export function choicesFor(recipes: Recipe[], f: Filter): ChoiceGroup[] {
+  const choice = (label: string, isOn: boolean, next: Filter, category?: CategoryId): Choice => ({ label, isOn, next, count: countOf(recipes, next), category });
+  const one = <K extends keyof Filter>(key: K, value: Filter[K], label: string, category?: CategoryId) => choice(label, f[key] === value, { ...f, [key]: f[key] === value ? undefined : value }, category);
+
+  const used = new Map<string, number>();
+  for (const r of recipes) for (const id of itemsOf(r)) used.set(id, (used.get(id) ?? 0) + 1);
+  const common = [...used].filter(([id]) => id !== WATER && !stockItem(id)?.basic && (!isMinor(id) || id === 'lemon')).sort((a, b) => b[1] - a[1]).slice(0, 16).map(([id]) => id);
+  const shown = [...new Set([...f.with, ...common])];
+  const tags = [...new Set(recipes.flatMap(r => r.tags))].sort((a, b) => a.localeCompare(b, 'he'));
+
+  return [
+    { title: 'כמה זמן יש', choices: TIMES.map(([m, label]) => one('maxMinutes', m, label)) },
+    { title: 'כשרות', choices: (['בשרי', 'חלבי', 'פרווה'] as const).map(k => one('kosher', k, k)) },
+    { title: 'יש בו', choices: shown.map(id => choice(stockItem(id)!.name, f.with.includes(id), { ...f, with: swap(f.with, id) })) },
+    { title: 'אין בו', note: 'לפי שמות המצרכים במתכון. מי שרגיש צריך לבדוק גם את האריזות.', choices: DIETS.map(d => choice(d.name, f.diets.includes(d.id), { ...f, diets: swap(f.diets, d.id) })) },
+    { title: 'סוג', choices: CATEGORY_IDS.filter(id => recipes.some(r => r.category === id)).map(id => one('category', id, CATEGORIES[id].name, id)) },
+    ...(tags.length ? [{ title: 'תגיות', choices: tags.map(t => choice(t, f.tags.includes(t), { ...f, tags: swap(f.tags, t) })) }] : []),
+  ];
+}
+
+const timeLabel = (m: number) => TIMES.find(([n]) => n === m)?.[1] ?? `עד ${m} דקות`;
+
+/** What was understood and chosen, in words, each with the filter that is left without it; null when it is a part of the text. */
+export function summary(f: Filter): Array<{ label: string; without: Filter | null }> {
+  const said = understand(f.text);
+  return [
+    ...(said.maxMinutes ? [{ label: timeLabel(said.maxMinutes), without: null }] : []),
+    ...[...said.diets.map(dietName), ...said.without].map(w => ({ label: `בלי ${w}`, without: null })),
+    ...(f.maxMinutes ? [{ label: timeLabel(f.maxMinutes), without: { ...f, maxMinutes: undefined } }] : []),
+    ...(f.kosher ? [{ label: f.kosher, without: { ...f, kosher: undefined } }] : []),
+    ...(f.category ? [{ label: CATEGORIES[f.category].name, without: { ...f, category: undefined } }] : []),
+    ...f.with.map(id => ({ label: `עם ${stockItem(id)?.name ?? id}`, without: { ...f, with: f.with.filter(x => x !== id) } })),
+    ...f.diets.map(d => ({ label: `בלי ${dietName(d)}`, without: { ...f, diets: f.diets.filter(x => x !== d) } })),
+    ...f.tags.map(t => ({ label: t, without: { ...f, tags: f.tags.filter(x => x !== t) } })),
+  ];
 }
 
 /* ---------- quick filters ---------- */

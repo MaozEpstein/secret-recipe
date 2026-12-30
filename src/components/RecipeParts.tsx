@@ -19,10 +19,10 @@ export function titleLines(title: string): string[] {
   return best;
 }
 
-export function TopBar({ label }: { label?: string }) {
+export function TopBar({ label, back }: { label?: string; back?: { href: string; name: string } }) {
   return (
     <div className="topbar">
-      <a href={homeMemory.hash} aria-label="המתכון הסודי, חזרה לכל המתכונים"><Back /><span>המתכון הסודי</span></a>
+      {back ? <a href={back.href}><Back /><span>{back.name}</span></a> : <a href={homeMemory.hash} aria-label="המתכון הסודי, חזרה לכל המתכונים"><Back /><span>המתכון הסודי</span></a>}
       {label && <span className="sample">{label}</span>}
       <button type="button" aria-label="חיפוש מתכון אחר" onClick={() => { homeMemory.focusSearch = true; homeMemory.scroll = 0; location.hash = homeMemory.hash; }}><Magnifier /></button>
     </div>

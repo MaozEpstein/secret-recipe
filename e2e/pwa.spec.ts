@@ -16,6 +16,13 @@ test('after one visit the app opens and works without a connection', async ({ pa
   // A recipe that was never opened while there was a connection, with its drawing.
   await page.goto('/#/couscous');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  // Improvising needs no connection either.
+  await page.goto('/#/pantry');
+  await page.getByLabel('להוסיף מצרכים').fill('עוף, גזר ואורז');
+  await page.keyboard.press('Enter');
+  await page.goto('/#/improvise/mix-stirfry--main-chickenbreast--veg-carrot--taste-soy--grain-rice');
+  await page.getByRole('link', { name: 'למתכון' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('מוקפץ');
   const broken = await page.locator('img').evaluateAll(all => (all as HTMLImageElement[]).filter(i => !i.complete || !i.naturalWidth).map(i => i.src));
   expect(broken).toEqual([]);
   await page.evaluate(() => document.fonts.ready);

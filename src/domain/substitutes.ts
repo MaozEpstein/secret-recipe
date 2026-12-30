@@ -1,5 +1,6 @@
 import type { CategoryId } from '../theme/categories';
 import { cupWeight, lookOf } from './pantry';
+import { isDairy, isMeat, kindOf } from './diet';
 import type { Ingredient, Recipe, Unit } from './recipe';
 import { mentions } from './search';
 
@@ -14,7 +15,7 @@ interface Rule {
   per: 'cup' | 'gram' | 'piece';
   /** Only in these categories: an egg lifts a cake but binds a meatball. */
   in?: CategoryId[];
-  with: Array<{ parts: Part[]; note: string; dairy?: boolean }>;
+  with: Array<{ parts: Part[]; note: string }>;
 }
 
 const TBSP = 1 / 16;
@@ -70,24 +71,24 @@ const RULES: Rule[] = [
     { parts: [{ name: 'מרגרינה', cups: 1 }], note: 'אותה כמות ומרקם דומה. טעם פחות עשיר.' }] },
   { for: ['שמן זית'], per: 'cup', with: [{ parts: [{ name: 'שמן קנולה', cups: 1 }], note: 'אותה כמות, טעם ניטרלי.' }] },
   { for: ['שמן'], not: ['טיגון', 'שומשום'], per: 'cup', in: BAKED, with: [
-    { parts: [{ name: 'חמאה מומסת', cups: 1.25 }], note: 'טעם עשיר, ומתקשה יותר כשמתקרר.', dairy: true },
+    { parts: [{ name: 'חמאה מומסת', cups: 1.25 }], note: 'טעם עשיר, ומתקשה יותר כשמתקרר.' },
     { parts: [{ name: 'רסק תפוחים', cups: 1 }], note: 'קל יותר, אבל דחוס. עדיף להחליף רק חצי מהשמן.' }] },
 
   { for: ['חלב'], not: ['קוקוס', 'שקדים', 'סויה'], per: 'cup', with: [
     { parts: [{ name: 'משקה שיבולת שועל', cups: 1 }], note: 'פרווה, מתוק וסמיך במעט.' },
     { parts: [{ name: 'משקה סויה', cups: 1 }], note: 'פרווה. עדיף לא ממותק.' }] },
-  { for: ['שמנת חמוצה'], per: 'cup', with: [{ parts: [{ name: 'יוגורט סמיך', cups: 1 }], note: 'קליל וחמצמץ יותר.', dairy: true }] },
+  { for: ['שמנת חמוצה'], per: 'cup', with: [{ parts: [{ name: 'יוגורט סמיך', cups: 1 }], note: 'קליל וחמצמץ יותר.' }] },
   { for: ['שמנת'], per: 'cup', with: [{ parts: [{ name: 'קרם קוקוס', cups: 1 }], note: 'פרווה, עם טעם קל של קוקוס.' }] },
-  { for: ['יוגורט'], per: 'cup', with: [{ parts: [{ name: 'שמנת חמוצה', cups: 1 }], note: 'שמנה וסמיכה יותר.', dairy: true }] },
-  { for: ['גבינת ריקוטה', 'ריקוטה'], per: 'cup', with: [{ parts: [{ name: 'קוטג׳, מרוסק חלק', cups: 1 }], note: 'מלוח יותר. לסנן נוזלים ולהפחית מלח.', dairy: true }] },
+  { for: ['יוגורט'], per: 'cup', with: [{ parts: [{ name: 'שמנת חמוצה', cups: 1 }], note: 'שמנה וסמיכה יותר.' }] },
+  { for: ['גבינת ריקוטה', 'ריקוטה'], per: 'cup', with: [{ parts: [{ name: 'קוטג׳, מרוסק חלק', cups: 1 }], note: 'מלוח יותר. לסנן נוזלים ולהפחית מלח.' }] },
   { for: ['גבינה לבנה'], per: 'cup', with: [
-    { parts: [{ name: 'ריקוטה', cups: 1 }], note: 'עדינה וגרגירית יותר.', dairy: true },
-    { parts: [{ name: 'יוגורט סמיך', cups: 1 }], note: 'חמצמץ ורטוב יותר. לסנן אם יש נוזלים.', dairy: true }] },
-  { for: ['גבינה צהובה'], per: 'cup', with: [{ parts: [{ name: 'מוצרלה מגוררת', cups: 1 }], note: 'נמתחת יותר ועדינה בטעם. אפשר להוסיף קורט מלח.', dairy: true }] },
-  { for: ['מוצרלה'], per: 'cup', with: [{ parts: [{ name: 'גבינה צהובה מגוררת', cups: 1 }], note: 'טעם חזק ומלוח יותר, ונמתחת פחות.', dairy: true }] },
+    { parts: [{ name: 'ריקוטה', cups: 1 }], note: 'עדינה וגרגירית יותר.' },
+    { parts: [{ name: 'יוגורט סמיך', cups: 1 }], note: 'חמצמץ ורטוב יותר. לסנן אם יש נוזלים.' }] },
+  { for: ['גבינה צהובה'], per: 'cup', with: [{ parts: [{ name: 'מוצרלה מגוררת', cups: 1 }], note: 'נמתחת יותר ועדינה בטעם. אפשר להוסיף קורט מלח.' }] },
+  { for: ['מוצרלה'], per: 'cup', with: [{ parts: [{ name: 'גבינה צהובה מגוררת', cups: 1 }], note: 'טעם חזק ומלוח יותר, ונמתחת פחות.' }] },
   { for: ['מיונז'], per: 'cup', with: [
     { parts: [{ name: 'טחינה מוכנה', cups: 1 }], note: 'טעם אחר לגמרי, ומתאים לירקות. להוסיף מעט לימון.' },
-    { parts: [{ name: 'יוגורט סמיך', cups: 1 }], note: 'קל וחמצמץ.', dairy: true }] },
+    { parts: [{ name: 'יוגורט סמיך', cups: 1 }], note: 'קל וחמצמץ.' }] },
 
   { for: ['מיץ לימון'], per: 'cup', with: [
     { parts: [{ name: 'מיץ ליים', cups: 1 }], note: 'אותה כמות, ריחני יותר.' },
@@ -146,7 +147,7 @@ const RULES: Rule[] = [
     { parts: [{ name: 'גרעיני חמנייה', cups: 1 }], note: 'למי שלא אוכל אגוזים. נשרפים מהר, לערבב כל הזמן.' }] },
   { for: ['גרעיני חמנייה'], per: 'cup', with: [{ parts: [{ name: 'גרעיני דלעת', cups: 1 }], note: 'גדולים ופריכים יותר.' }] },
   { for: ['שוקולד צ׳יפס'], per: 'cup', with: [{ parts: [{ name: 'שוקולד מריר קצוץ', cups: 1 }], note: 'נמס יותר, ומשאיר כיסים של שוקולד.' }] },
-  { for: ['שוקולד מריר'], per: 'cup', with: [{ parts: [{ name: 'שוקולד חלב קצוץ', cups: 1 }], note: 'מתוק יותר. להפחית מעט סוכר.', dairy: true }] },
+  { for: ['שוקולד מריר'], per: 'cup', with: [{ parts: [{ name: 'שוקולד חלב קצוץ', cups: 1 }], note: 'מתוק יותר. להפחית מעט סוכר.' }] },
   { for: ['קקאו'], per: 'cup', with: [{ parts: [{ name: 'שוקולד מריר קצוץ', cups: 1 }], note: 'להמיס בנוזל החם ולהפחית מעט סוכר. עשיר יותר.' }] },
 ];
 
@@ -177,24 +178,31 @@ export interface Substitute {
 
 const asIngredient = (name: string, amount: number, unit: Unit, k: number): Ingredient => ({ id: `sub-${k}`, name, amount, unit, ...lookOf(name, unit, amount) });
 
+type For = Pick<Recipe, 'category' | 'kosher'> & Partial<Pick<Recipe, 'parts'>>;
+
 /** What can be used in place of an ingredient, with amounts for this scale. Empty when nothing is known to work. */
-export function substitutesFor(i: Ingredient, recipe: Pick<Recipe, 'category' | 'kosher'>, scale: number): Substitute[] {
-  if (i.substitutes?.length) return i.substitutes.map((s, k) => ({ parts: [asIngredient(s.name, s.amount * scale, s.unit, k)], note: s.note, makesDairy: false }));
+export function substitutesFor(i: Ingredient, recipe: For, scale: number): Substitute[] {
+  const { meat, dairy } = kindOf(recipe);
+  // Milk never comes into a dish with meat, nor meat into a dish with milk, wherever the suggestion is from.
+  return known(i, recipe, scale)
+    .filter(s => !(meat && s.parts.some(p => isDairy(p.name))) && !(dairy && s.parts.some(p => isMeat(p.name))))
+    .map(s => ({ ...s, makesDairy: !dairy && s.parts.some(p => isDairy(p.name)) }));
+}
+
+function known(i: Ingredient, recipe: For, scale: number): Array<Omit<Substitute, 'makesDairy'>> {
+  if (i.substitutes?.length) return i.substitutes.map((s, k) => ({ parts: [asIngredient(s.name, s.amount * scale, s.unit, k)], note: s.note }));
   for (const rule of RULES) {
     if (rule.in && !rule.in.includes(recipe.category)) continue;
     if (!rule.for.some(n => mentions(i.name, n)) || rule.not?.some(n => mentions(i.name, n))) continue;
     const n = measure(i, scale, rule.per);
     if (n === null) continue;
-    return rule.with
-      .filter(s => !(s.dairy && recipe.kosher === 'בשרי'))
-      .map(s => ({
-        parts: s.parts.map((p, k) => {
-          if ('cups' in p) { const v = volume(p.cups * n); return asIngredient(p.name, v.amount, v.unit, k); }
-          return 'grams' in p ? asIngredient(p.name, p.grams * n, 'gram', k) : asIngredient(p.name, p.count * n, p.unit ?? 'piece', k);
-        }),
-        note: s.note,
-        makesDairy: Boolean(s.dairy) && recipe.kosher === 'פרווה',
-      }));
+    return rule.with.map(s => ({
+      parts: s.parts.map((p, k) => {
+        if ('cups' in p) { const v = volume(p.cups * n); return asIngredient(p.name, v.amount, v.unit, k); }
+        return 'grams' in p ? asIngredient(p.name, p.grams * n, 'gram', k) : asIngredient(p.name, p.count * n, p.unit ?? 'piece', k);
+      }),
+      note: s.note,
+    }));
   }
   return [];
 }

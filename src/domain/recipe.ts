@@ -8,7 +8,7 @@ z.config({ jitless: true });
 export const UNITS = ['cup', 'tbsp', 'tsp', 'pinch', 'gram', 'ml', 'clove', 'piece'] as const;
 export type Unit = (typeof UNITS)[number];
 
-export const VESSELS = ['cup', 'tbsp', 'tsp', 'egg', 'lemon', 'onion', 'clove', 'pack', 'tomato', 'cucumber', 'carrot', 'drumstick', 'fish'] as const;
+export const VESSELS = ['cup', 'tbsp', 'tsp', 'egg', 'lemon', 'onion', 'clove', 'pack', 'tomato', 'pepper', 'cucumber', 'carrot', 'drumstick', 'fish'] as const;
 export type VesselKind = (typeof VESSELS)[number];
 
 /** Where a version of a dish came from. */

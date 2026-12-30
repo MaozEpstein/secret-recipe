@@ -4,9 +4,12 @@ import { EditScreen } from './screens/EditScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { RecipeScreen } from './screens/RecipeScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
+import { MixScreen } from './screens/MixScreen';
+import { PantryScreen } from './screens/PantryScreen';
 import { CookScreen } from './screens/CookScreen';
 import { SubstituteSheet } from './components/SubstituteSheet';
 import { TimerDock } from './components/TimerDock';
+import { recipeOfId } from './domain/mix/mix';
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from './theme/categories';
 
 const subscribe = (onChange: () => void) => {
@@ -20,6 +23,8 @@ const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as Cate
  * #/cook/lemon-cake   the same recipe, one step at a time
  * #/category/meat     the book, open at a category
  * #/edit/lemon-cake   editing; #/new and #/new/meat start a recipe
+ * #/pantry           what is at home; #/pantry/ideas is what can be made of it
+ * #/improvise/mix-…   choosing what goes into an improvised dish; #/mix-… is its recipe
  * #/settings          this device's permission to edit, and what waits to be sent
  * anything else       the book
  */
@@ -27,12 +32,13 @@ export function App() {
   const path = useSyncExternalStore(subscribe, () => window.location.hash).replace(/^#\/?/, '');
   const { recipes, canEdit } = useLibrary();
   const [page, detail] = path.split('/');
-  const recipe = recipes.find(r => r.id === (page === 'edit' || page === 'cook' ? detail : path));
+  const id = (page === 'edit' || page === 'cook' || page === 'improvise' ? detail : path) ?? '';
+  const recipe = recipes.find(r => r.id === id) ?? (page === 'edit' ? undefined : recipeOfId(id));
   const editing = canEdit && ((page === 'edit' && recipe) || page === 'new');
   const settings = page === 'settings' || ((page === 'edit' || page === 'new') && !canEdit);
   const category = page === 'category' ? asCategory(detail) : null;
 
-  const here = settings ? 'הגדרות עריכה' : page === 'new' ? 'מתכון חדש' : recipe ? recipe.title : category && CATEGORIES[category].name;
+  const here = settings ? 'הגדרות עריכה' : page === 'new' ? 'מתכון חדש' : page === 'pantry' ? 'מה יש בבית' : recipe ? recipe.title : category && CATEGORIES[category].name;
   const strip = !settings && recipe ? CATEGORIES[recipe.category].hero : '#fcfcfd';
   useEffect(() => {
     document.title = here ? `${here} · המתכון הסודי` : 'המתכון הסודי';
@@ -42,7 +48,9 @@ export function App() {
 
   const screen = settings ? <SettingsScreen />
     : editing ? <EditScreen key={path} id={page === 'edit' ? recipe!.id : null} category={asCategory(detail)} />
+    : page === 'pantry' ? <PantryScreen ideas={detail === 'ideas'} />
     : !recipe ? <HomeScreen category={category} />
+    : page === 'improvise' ? <MixScreen key={path} id={recipe.id} />
     : page === 'cook' ? <CookScreen key={path} recipe={recipe} />
     : <RecipeScreen key={recipe.id} recipe={recipe} />;
   return <><TimerDock /><div className="screen">{screen}</div><SubstituteSheet /></>;

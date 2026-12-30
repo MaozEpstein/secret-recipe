@@ -1,9 +1,11 @@
 import type { Dish, TopicGroup } from '../domain/book';
 import type { Recipe } from '../domain/recipe';
-import { markMatches, type Hit } from '../domain/search';
+import { understand } from '../domain/ask';
+import { markMatches, summary, type Filter, type Hit } from '../domain/search';
 import { lastVersion } from '../screens/homeMemory';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
+import { Clear } from './icons';
 import { pictureOf } from './illustrations';
 
 /** The version that the dish's name opens: the last one opened here, or else the first. */
@@ -45,6 +47,19 @@ export function DishCard({ dish, look, query = '', note }: Props) {
   );
 }
 
+/** One recipe with a line of its own: whether there is everything for it. */
+export function DishRow({ recipe, note, ready }: { recipe: Recipe; note: string; ready: boolean }) {
+  const picture = pictureOf(recipe);
+  return (
+    <li className="dish dish-row" style={themeStyle(recipe.category)}>
+      <a className="dish-main" href={`#/${recipe.id}`}>
+        <span className={`dish-pic ${picture.whole ? 'dish-pic-whole' : ''}`}><img src={picture.url} alt="" /></span>
+        <span className="dish-text"><b>{recipe.title}</b><small className={ready ? 'ready' : ''}>{note}</small></span>
+      </a>
+    </li>
+  );
+}
+
 export function DishGroups({ groups, look }: { groups: TopicGroup[]; look: 'row' | 'tile' }) {
   // Dishes that stand alone share one list, so that tiles fill the row; a topic starts its own.
   const runs: TopicGroup[] = [];
@@ -61,18 +76,34 @@ export function DishGroups({ groups, look }: { groups: TopicGroup[]; look: 'row'
   ));
 }
 
-export function Results({ hits, query, look, onClear }: { hits: Hit[]; query: string; look: 'row' | 'tile'; onClear: () => void }) {
+/** What was understood and chosen. What came from the text is only shown; the rest can be taken off. */
+function Asked({ filter, onFilter }: { filter: Filter; onFilter: (f: Filter) => void }) {
+  const said = summary(filter);
+  if (!said.length) return null;
+  return (
+    <p className="asked">
+      {said.map(({ label, without }) => (without
+        ? <button key={label} type="button" onClick={() => onFilter(without)} aria-label={`להסיר: ${label}`}>{label}<Clear /></button>
+        : <span key={label}>{label}</span>))}
+    </p>
+  );
+}
+
+export function Results({ hits, filter, look, onFilter, onClear }: { hits: Hit[]; filter: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void }) {
+  const query = understand(filter.text).text, asks = <Asked filter={filter} onFilter={onFilter} />;
   const count = hits.reduce((n, h) => n + h.versions.length, 0);
   const asked = query.trim();
   if (!count)
     return (
       <section className="results results-none">
+        {asks}
         <p role="status">{asked ? <>לא מצאתי מתכון שמתאים ל<b>״{asked}״</b>.</> : 'אין מתכון שמתאים לסינון הזה.'}</p>
         <button type="button" onClick={onClear}>לנקות ולחזור לכל המתכונים</button>
       </section>
     );
   return (
     <section className="results">
+      {asks}
       <p role="status">{recipeCount(count)}</p>
       <ul className={`dishes dishes-${look}`}>
         {hits.map(h => <DishCard key={`${h.category}/${h.name}`} dish={h} look={look} query={query} note={[CATEGORIES[h.category].name, h.reason || (h.versions.length > 1 ? `${h.versions.length} גרסאות` : h.versions[0]!.totalTime)].join(' · ')} />)}

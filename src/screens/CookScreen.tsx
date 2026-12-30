@@ -5,12 +5,15 @@ import { IngredientList } from '../components/IngredientList';
 import { StepText } from '../components/Live';
 import { Notes } from '../components/Notes';
 import { SetupNote } from '../components/RecipeParts';
+import { RescueSheet } from '../components/RescueSheet';
+import { SaveMix } from '../components/SaveMix';
 import { openSubstitutes } from '../components/SubstituteSheet';
 import { TimerButton } from '../components/TimerButton';
 import { usePress } from '../components/usePress';
 import { Vessels, VesselDefs } from '../components/Vessel';
 import { useLibrary } from '../data/library';
 import { isolate, scaleIngredient } from '../domain/amounts';
+import { isMix } from '../domain/mix/mix';
 import type { Recipe, Step } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
 import { referencedIds, renderStepText } from '../domain/stepText';
@@ -40,6 +43,7 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
   const { scale, ticked, toggle } = useRecipeState(recipe.id);
   const last = recipe.steps.length + 1;
   const [page, setPage] = useState(() => loadPlace(recipe.id, last));
+  const [rescue, setRescue] = useState(false);
   const main = useRef<HTMLElement>(null);
   useAwake(true);
 
@@ -92,18 +96,20 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
               <IngredientList recipe={recipe} scale={scale} pulse={0} ticked={ticked} onToggle={toggle} size={layout === 'phone' || layout === 'compact' ? 'large' : 'large-wide'} />
             </>
           )}
-          {step && <StepPage recipe={recipe} step={step} number={page} scale={scale} />}
+          {step && <><StepPage recipe={recipe} step={step} number={page} scale={scale} /><button type="button" className="cook-rescue" onClick={() => setRescue(true)}>משהו השתבש?</button></>}
           {page === last && (
             <>
               <h1>בתיאבון!</h1>
               <p className="cook-text">{recipe.title} מוכן להגשה.</p>
               <img className="cook-art" src={pictureOf(recipe).url} alt="" />
-              {!recipe.isSample && canEdit && <><p className="cook-servings">איך יצא? אפשר לכתוב עכשיו מה לשנות.</p><Notes recipe={recipe} canEdit /></>}
+              {isMix(recipe.id) && canEdit && <><p className="cook-servings">יצא טוב? אפשר לשמור את האלתור, ולשנות אחר כך מה שרוצים.</p><SaveMix recipe={recipe} /></>}
+              {!recipe.isSample && !isMix(recipe.id) && canEdit && <><p className="cook-servings">איך יצא? אפשר לכתוב עכשיו מה לשנות.</p><Notes recipe={recipe} canEdit /></>}
               <p className="cook-end"><a href={`#/${recipe.id}`} onClick={e => { e.preventDefault(); location.replace(`#/${recipe.id}`); }}>חזרה למתכון</a><a href={homeMemory.hash}>לכל המתכונים</a></p>
             </>
           )}
         </div>
       </main>
+      {rescue && <RescueSheet recipe={recipe} onClose={() => setRescue(false)} />}
       <nav className="cook-nav" aria-label="מעבר בין שלבים">
         <button type="button" className="main-btn main-btn-soft" disabled={page === 0} onClick={() => go(-1)}>הקודם</button>
         <span role="status">{step ? `שלב ${page} מתוך ${recipe.steps.length}` : ''}</span>

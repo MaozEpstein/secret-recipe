@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { recipes } from '../data';
+import { CATEGORY_IDS } from '../theme/categories';
 import { scaleIngredient } from './amounts';
+import { isDairy, isMeat } from './diet';
 import { QUARTERS } from './reading';
 import type { Ingredient, Recipe } from './recipe';
 import { substitutesFor } from './substitutes';
@@ -32,6 +34,25 @@ describe('substitutes', () => {
     expect(substitutesFor(item('מיונז', 1, 'cup'), { category: 'salads', kosher: 'פרווה' }, 1).map(s => s.makesDairy)).toEqual([false, true]);
     expect(substitutesFor(item('מיונז', 1, 'cup'), { category: 'salads', kosher: 'חלבי' }, 1).map(s => s.makesDairy)).toEqual([false, false]);
   });
+  it('judge a dish by what is in it, even when it is marked wrongly', () => {
+    const r = { category: 'meat', kosher: 'פרווה', parts: [{ name: 'א', ingredients: [item('חזה עוף', 500, 'gram'), item('מיונז', 1, 'cup')] }] } as const;
+    expect(say(item('מיונז', 1, 'cup'), r as never)).toEqual(['1 כוס טחינה מוכנה']);
+    const own = { ...item('מרגרינה', 1, 'cup'), substitutes: [{ name: 'חמאה', amount: 1, unit: 'cup' as const, note: 'טוב.' }] };
+    expect(say(own, r as never)).toEqual([]);
+    expect(say(own, { category: 'cakes', kosher: 'פרווה' })).toEqual(['1 כוס חמאה']);
+  });
+  it('never bring milk to meat or meat to milk, whatever is replaced', () => {
+    const wrong: string[] = [];
+    const all = [...new Set(recipes.flatMap(r => r.parts.flatMap(p => p.ingredients)))];
+    for (const category of CATEGORY_IDS) for (const i of all) {
+      for (const s of substitutesFor(i, { category, kosher: 'בשרי' }, 1)) if (s.parts.some(p => isDairy(p.name)) || s.makesDairy) wrong.push(`${i.name} ← ${s.parts[0]!.name}`);
+      for (const s of substitutesFor(i, { category, kosher: 'חלבי' }, 1)) if (s.parts.some(p => isMeat(p.name))) wrong.push(`${i.name} ← ${s.parts[0]!.name}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+  it.each(['חלב', 'יוגורט סמיך', 'חמאה מומסת', 'קוטג׳, מרוסק חלק', 'מוצרלה מגוררת', 'שמנת חמוצה', 'שוקולד חלב קצוץ', 'גבינת ריקוטה', 'בולגרית מפוררת'])('%s is dairy', n => expect([isDairy(n), isMeat(n)]).toEqual([true, false]));
+  it.each(['פרגיות', 'הודו טחון', 'בשר בקר טחון', 'שוקי עוף', 'נקניקיות'])('%s is meat', n => expect([isDairy(n), isMeat(n)]).toEqual([false, true]));
+  it.each(['קרם קוקוס', 'משקה סויה', 'חמאת שקדים טבעית', 'טופו קשה', 'אורז לבן', 'שעועית לבנה מבושלת', 'מרגרינה', 'ביצים', 'סלמון', 'שוקולד מריר קצוץ'])('%s is neither', n => expect([isDairy(n), isMeat(n)]).toEqual([false, false]));
   it('do not confuse similar names', () => {
     expect(say(item('חמאת בוטנים', 1, 'cup'), { category: 'cakes', kosher: 'פרווה' })).toEqual([]);
     expect(say(item('שומשום', 1, 'tbsp'), { category: 'breads', kosher: 'פרווה' })).toEqual([]);

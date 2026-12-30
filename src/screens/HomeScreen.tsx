@@ -1,12 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { DishGroups, recipeCount, Results } from '../components/Dishes';
 import { categoryArtUrl } from '../components/illustrations';
-import { Pencil, Plus } from '../components/icons';
+import { Back, Pencil, Plus } from '../components/icons';
+import { Pic } from '../components/Pic';
+import { VesselDefs } from '../components/Vessel';
+import { FilterSheet } from '../components/FilterSheet';
 import { SearchBar } from '../components/SearchBar';
 import { SendingNote } from '../components/SendingNote';
 import { useLibrary } from '../data/library';
 import { buildBook, type CategoryPage } from '../domain/book';
 import { isFiltering, NO_FILTER, quickFilters, search, type Filter } from '../domain/search';
+import { stockItem } from '../domain/stock';
 import { CATEGORIES, type CategoryId } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory, lastCategory, rememberCategory } from './homeMemory';
@@ -20,6 +24,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const quick = useMemo(() => quickFilters(recipes), [recipes]);
   const isWide = layout === 'wide' || layout === 'low';
   const [filter, setFilterState] = useState<Filter>(homeMemory.filter);
+  const [more, setMore] = useState(false);
   const page = useRef<HTMLDivElement>(null);
   const openCard = useRef<HTMLElement>(null);
 
@@ -60,7 +65,9 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
         <a href="#/settings" aria-label="הגדרות עריכה"><Pencil /></a>
       </nav>
       <SendingNote />
-      <SearchBar filter={filter} quick={quick} onFilter={setFilter} />
+      <SearchBar filter={filter} quick={quick} onFilter={setFilter} onMore={() => setMore(true)} />
+      <a className="home-pantry" href="#/pantry"><VesselDefs /><span className="home-pantry-pics" aria-hidden="true">{['carrot', 'eggs', 'flour'].map(id => <Pic key={id} item={stockItem(id)!} size={30} />)}</span><b>מה מכינים ממה שיש?</b><Back /></a>
+      {more && <FilterSheet recipes={recipes} filter={filter} onFilter={setFilter} onClose={() => setMore(false)} />}
     </header>
   );
   const cards = (
@@ -82,7 +89,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
       })}
     </div>
   );
-  const results = <Results hits={hits} query={filter.text} look={isWide ? 'tile' : 'row'} onClear={() => setFilter(NO_FILTER)} />;
+  const results = <Results hits={hits} filter={filter} onFilter={setFilter} look={isWide ? 'tile' : 'row'} onClear={() => setFilter(NO_FILTER)} />;
   const remember = () => { homeMemory.scroll = page.current?.scrollTop ?? 0; };
 
   if (isWide)

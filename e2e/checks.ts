@@ -10,10 +10,10 @@ export const problems = (page: Page) => page.evaluate(() => {
   const name = (e: Element) => `${e.className || e.tagName} "${(e.textContent ?? '').trim().slice(0, 30)}"`;
   const visible = (e: Element) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
 
-  for (const e of [document.documentElement, ...document.querySelectorAll('.page, .desk-body, .col-items, .col-steps, .home, .home-side, .home-main, .box, .versions, .edit, .settings, .cook, .cook-main, .sheet')])
+  for (const e of [document.documentElement, ...document.querySelectorAll('.page, .desk-body, .col-items, .col-steps, .home, .home-side, .home-main, .box, .versions, .edit, .settings, .cook, .cook-main, .sheet, .pantry-main, .pantry-side, .pantry-ideas, .mix-main')])
     if (e.scrollWidth > e.clientWidth + 1 && !/hidden|clip/.test(getComputedStyle(e).overflowX)) found.push(`scrolls sideways: ${name(e)}`);
 
-  for (const e of document.querySelectorAll('button, a')) {
+  for (const e of document.querySelectorAll('button, a, summary')) {
     const r = e.getBoundingClientRect();
     if (visible(e) && (r.height < 43.5 || r.width < 43.5)) found.push(`small target ${Math.round(r.width)}×${Math.round(r.height)}: ${name(e)}`);
   }
@@ -54,7 +54,7 @@ export const problems = (page: Page) => page.evaluate(() => {
       if (r.top < box.top || r.bottom > box.bottom + 1) found.push(`card text cut: ${name(t)}`);
     }
   }
-  for (const e of document.querySelectorAll('.versions a, .dish-versions a, .chips button, .views button, .cook-nav button, .timer-steps button, .timer-actions button'))
+  for (const e of document.querySelectorAll('.versions a, .dish-versions a, .chips button, .views button, .cook-nav button, .timer-steps button, .timer-actions button, .jar-name, .mix-options button, .mix-foot > *, .filter-foot button'))
     if (e.scrollWidth > e.clientWidth + 1) found.push(`label cut: ${name(e)}`);
 
   for (const item of document.querySelectorAll('.item')) {

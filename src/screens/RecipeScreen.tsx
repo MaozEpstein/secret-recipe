@@ -3,12 +3,14 @@ import { Notes } from '../components/Notes';
 import { IngredientList, type ListSize } from '../components/IngredientList';
 import { Chevron } from '../components/icons';
 import { Footer, Illustration, SetupNote, Title, TopBar, ViewSwitch } from '../components/RecipeParts';
+import { SaveMix } from '../components/SaveMix';
 import { ScaleBar, ScaleJug, Stepper } from '../components/Scale';
 import { StepList } from '../components/StepList';
 import { VersionPicker } from '../components/VersionPicker';
 import { VesselDefs } from '../components/Vessel';
 import { useLibrary } from '../data/library';
 import { dishName, versionsOf } from '../domain/book';
+import { isMix } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
 import { themeStyle } from '../theme/themeStyle';
 import { rememberVersion } from './homeMemory';
@@ -26,7 +28,8 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const hasPanel = layout === 'wide' || layout === 'low';
   const isPhone = layout === 'phone' || layout === 'compact';
 
-  useEffect(() => rememberVersion(dishName(recipe), recipe.id), [recipe]);
+  const mix = isMix(recipe.id);
+  useEffect(() => { if (!mix) rememberVersion(dishName(recipe), recipe.id); }, [recipe, mix]);
 
   // Changing the view shows its beginning: never below the hero, never halfway down the old text.
   const lastView = useRef(view);
@@ -44,18 +47,20 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const count = recipe.parts.reduce((n, p) => n + p.ingredients.length, 0);
   const ticked = state.ticked.length;
 
-  const versions = <VersionPicker recipe={recipe} versions={versionsOf(recipe, recipes)} scale={scale} />;
+  const versions = mix
+    ? <div className="mix-bar"><p><b>אלתור.</b> יחסים מקובלים, ועוד לא נוסה.</p><a href={`#/improvise/${recipe.id}`}>לשנות מצרכים</a>{canEdit && <SaveMix recipe={recipe} />}</div>
+    : <VersionPicker recipe={recipe} versions={versionsOf(recipe, recipes)} scale={scale} />;
 
   const hero = (
     <header className="hero">
-      <TopBar label={recipe.isSample ? 'מתכון לדוגמה' : recipe.draft ? 'חסר פירוט' : undefined} />
+      <TopBar back={mix ? { href: `#/improvise/${recipe.id}`, name: 'לאלתור' } : undefined} label={recipe.isSample ? 'מתכון לדוגמה' : recipe.draft ? 'חסר פירוט' : undefined} />
       <Title recipe={recipe} scale={scale} pulse={pulse} />
       <Illustration recipe={recipe} />
       {layout === 'compact' ? <ScaleBar {...scaleProps} /> : <ScaleJug {...scaleProps} size={layout === 'phone' || layout === 'low' ? 'phone' : 'large'} />}
     </header>
   );
-  const notes = <Notes recipe={recipe} canEdit={canEdit && !recipe.isSample} />;
-  const footer = <Footer recipe={recipe} canEdit={canEdit} canReset={state.isChanged} onReset={state.reset} />;
+  const notes = <Notes recipe={recipe} canEdit={canEdit && !recipe.isSample && !mix} />;
+  const footer = <Footer recipe={recipe} canEdit={canEdit && !mix} canReset={state.isChanged} onReset={state.reset} />;
 
   const content = view === 'items'
     ? <>{list(isPhone ? 'large' : 'large-wide')}{footer}</>
