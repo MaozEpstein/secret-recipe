@@ -25,6 +25,9 @@ export function kindOf(recipe: Pick<Recipe, 'kosher'> & Partial<Pick<Recipe, 'pa
   return { meat: recipe.kosher === 'בשרי' || all.some(isMeat), dairy: recipe.kosher === 'חלבי' || all.some(isDairy) };
 }
 
+/** Whether an ingredient by this name breaks one of the diets. */
+export const breaksDiet = (name: string, diets: readonly DietId[]) => DIETS.some(d => diets.includes(d.id) && names(name, d.has, d.not));
+
 const cache = new WeakMap<Recipe, Set<DietId>>();
 
 /** Which of them a recipe contains. */

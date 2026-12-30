@@ -35,6 +35,25 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['wide',
       expect(errors).toEqual([]);
     });
 
+    test('nothing found: it says so, and then shows two other ways', async ({ page }) => {
+      await page.goto('/#/');
+      const field = page.locator('.search-field input'), none = page.locator('.results-none');
+      await field.fill('חזה עוף מלוח');
+      await expect(none.locator('p').first()).toContainText('לא מצאתי');
+      await expect(none.locator('h2')).toHaveText(['הכי קרוב מהמתכונים שלך', 'לאלתר משהו חדש']);
+      await expect(none.locator('.dish-row').first()).toContainText('חזה עוף');
+      const card = none.locator('.mixes a').first(), title = await card.locator('b').innerText();
+      await card.click();
+      await expect(page.locator('h1').filter({ hasText: title })).toBeVisible();
+      await page.goBack();
+      await field.fill('סושי');
+      await expect(none).toContainText('סושי');
+      await expect(none.locator('h2')).toHaveCount(0);
+      await none.locator('.results-clear').click();
+      await expect(none).toHaveCount(0);
+      await expect(field).toHaveValue('');
+    });
+
     test('from what is at home to a recipe', async ({ page }) => {
       const errors = watchErrors(page);
       await page.goto('/#/');

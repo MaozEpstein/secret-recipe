@@ -6,6 +6,7 @@ import { lastVersion } from '../screens/homeMemory';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { Clear } from './icons';
+import { Instead } from './Instead';
 import { pictureOf } from './illustrations';
 
 /** The version that the dish's name opens: the last one opened here, or else the first. */
@@ -89,7 +90,7 @@ function Asked({ filter, onFilter }: { filter: Filter; onFilter: (f: Filter) => 
   );
 }
 
-export function Results({ hits, filter, look, onFilter, onClear }: { hits: Hit[]; filter: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void }) {
+export function Results({ recipes, hits, filter, look, onFilter, onClear }: { recipes: Recipe[]; hits: Hit[]; filter: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void }) {
   const query = understand(filter.text).text, asks = <Asked filter={filter} onFilter={onFilter} />;
   const count = hits.reduce((n, h) => n + h.versions.length, 0);
   const asked = query.trim();
@@ -98,7 +99,8 @@ export function Results({ hits, filter, look, onFilter, onClear }: { hits: Hit[]
       <section className="results results-none">
         {asks}
         <p role="status">{asked ? <>לא מצאתי מתכון שמתאים ל<b>״{asked}״</b>.</> : 'אין מתכון שמתאים לסינון הזה.'}</p>
-        <button type="button" onClick={onClear}>לנקות ולחזור לכל המתכונים</button>
+        <Instead recipes={recipes} filter={filter} />
+        <button type="button" className="results-clear" onClick={onClear}>לנקות ולחזור לכל המתכונים</button>
       </section>
     );
   return (

@@ -323,7 +323,7 @@ h1, h2, h3, .step-verb, .views, .stepper, .jug, .bar, .topbar a { font-family: '
 .results > p { padding-block-end: 4px; font-size: 16px; color: var(--ink-soft); }
 .results-none { padding-block-start: 34px; text-align: center; }
 .results-none > p { font-size: 20px; color: var(--ink); }
-.results-none button { height: 50px; margin-block-start: 18px; padding-inline: 24px; border-radius: 25px; background: var(--ink); color: #ffd94a; font-size: 18px; font-weight: 600; }
+.results-none .results-clear { height: 50px; margin-block-start: 18px; padding-inline: 24px; border-radius: 25px; background: var(--ink); color: #ffd94a; font-size: 18px; font-weight: 600; }
 
 /* ---------- home on wide screens: cards at the side, recipes beside them ---------- */
 .home-wide { overflow: hidden; display: flex; max-width: 1800px; margin-inline: auto; }
@@ -706,3 +706,15 @@ textarea { display: block; resize: none; overflow: hidden; }
    everything is in the filter window anyway, and a wider column shows more. On a phone the row fades where it goes on. */
 .home-wide .chips { flex-wrap: wrap; height: 44px; margin-inline: 0; padding-inline: 0; overflow: hidden; row-gap: 8px; }
 .home-stack .chips { padding-inline-end: 34px; -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 40px); mask-image: linear-gradient(to right, transparent 4px, #000 40px); }
+
+/* ---------- nothing found: two other ways ---------- */
+.results-none { padding-block-start: 20px; }
+.instead { text-align: start; }
+.instead section { margin-block-start: 26px; }
+.instead h2 { font-size: 23px; line-height: 1.2; font-weight: 600; color: var(--ink); }
+.instead section > p { margin-block-start: 2px; font-size: 16px; color: var(--ink-soft); }
+.instead .mixes .ready { color: #1f6b2a; }
+.home-wide .instead { max-width: 940px; margin-inline: auto; }
+.home-wide .instead .dishes-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); column-gap: 26px; margin-block-start: 6px; }
+.home-wide .instead .dish-row { border-color: #cfd4e6; }
+.instead-all { margin-block-start: 18px; text-align: center; } .instead-all a { display: inline-block; padding: 11px 14px; font-size: 17px; font-weight: 500; text-underline-offset: 4px; }

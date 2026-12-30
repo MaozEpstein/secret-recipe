@@ -92,13 +92,14 @@ const askedWords = (query: string) => wordsOf(understand(query).text);
 
 /* ---------- matching ---------- */
 
+const IN_CATEGORY = 60;
 interface Match { score: number; reason: string }
 
 /** Why one asked word fits this recipe; the strongest place wins. */
 function matchWord(r: Recipe, asked: string): Match | null {
   if (contains(dishName(r), asked) || contains(r.title, asked)) return { score: 100, reason: '' };
   if (r.topic && contains(r.topic, asked)) return { score: 80, reason: '' };
-  if (contains(CATEGORIES[r.category].name, asked)) return { score: 60, reason: '' };
+  if (contains(CATEGORIES[r.category].name, asked)) return { score: IN_CATEGORY, reason: '' };
   const ingredient = r.parts.flatMap(p => p.ingredients).find(i => contains(i.name, asked) || (i.singular && contains(i.singular, asked)));
   if (ingredient) {
     const s = scaleIngredient(ingredient, 1);
@@ -120,23 +121,53 @@ function matchText(r: Recipe, asked: string[]): Match | null {
 
 export interface Hit extends Dish { reason: string }
 
+/** Something that was asked for and that a recipe does not give. */
+export interface Miss {
+  kind: 'time' | 'way' | 'item' | 'tag' | 'category' | 'never';
+  /** For a reader: "לוקח שעה ורבע". */
+  text: string;
+}
+
+/**
+ * What keeps a recipe from fitting, apart from the words. What was asked to be without, and what is or is not kosher
+ * together, is 'never': such a recipe is not nearly right, it is wrong.
+ */
+export function missesOf(r: Recipe, filter: Filter, said = understand(filter.text)): Miss[] {
+  const out: Miss[] = [];
+  const miss = (kind: Miss['kind'], text = '') => { out.push({ kind, text }); };
+  if (r.totalMinutes > Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity) || (filter.spans.length && !filter.spans.some(id => inSpan(r.totalMinutes, id)))) miss('time', `לוקח ${r.totalTime}`);
+  if (filter.kosher && r.kosher !== filter.kosher) miss('never');
+  if ([...filter.diets, ...said.diets].some(d => containsOf(r).has(d))) miss('never');
+  if ([...filter.noWays, ...said.noWays].some(w => needsWay(r, w))) miss('never');
+  if (said.without.some(w => r.parts.some(p => p.ingredients.some(i => contains(i.name, w))))) miss('never');
+  for (const w of [...filter.ways, ...said.ways]) if (!waysOf(r).has(w)) miss('way', w === 'cold' ? 'צריך אש או תנור' : `בלי ${wayName(w)}`);
+  if (filter.category && r.category !== filter.category) miss('category');
+  for (const t of filter.tags) if (!r.tags.includes(t)) miss('tag', `לא מסומן ״${t}״`);
+  for (const id of filter.with) if (!itemsOf(r).has(id)) miss('item', `בלי ${stockItem(id)?.name ?? id}`);
+  return out;
+}
+
+/**
+ * The asked words that a recipe has, with how strongly, and those that it does not.
+ * Standing under a category is not enough: rice is not nearly pasta because both are side dishes.
+ */
+export function wordsIn(r: Recipe, filter: Filter): { score: number; found: string[]; lost: string[] } {
+  const found: string[] = [], lost: string[] = [];
+  let score = 0;
+  for (const word of understand(filter.text).text.split(/[^\p{L}\p{N}'׳״"’]+/u).filter(Boolean)) {
+    const m = matchWord(r, plain(word)) ?? matchWord(r, withoutPrefix(plain(word)));
+    if (m && m.score !== IN_CATEGORY) { found.push(word); score += m.score; } else lost.push(word);
+  }
+  return { score, found, lost };
+}
+
+/** Whether a name has a word that was asked for. */
+export const hasWord = (name: string, word: string) => contains(name, plain(word));
+
 /** Dishes that fit, best first. A dish holds only the versions that fit. */
 export function search(recipes: Recipe[], filter: Filter): Hit[] {
   const said = understand(filter.text);
-  const minutes = Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity);
-  const diets = [...filter.diets, ...said.diets];
-  const ways = [...filter.ways, ...said.ways], noWays = [...filter.noWays, ...said.noWays];
-  const pool = recipes.filter(r =>
-    r.totalMinutes <= minutes
-    && (!filter.spans.length || filter.spans.some(id => inSpan(r.totalMinutes, id)))
-    && ways.every(w => waysOf(r).has(w))
-    && !noWays.some(w => needsWay(r, w))
-    && (!filter.kosher || r.kosher === filter.kosher)
-    && (!filter.category || r.category === filter.category)
-    && filter.tags.every(t => r.tags.includes(t))
-    && filter.with.every(id => itemsOf(r).has(id))
-    && !diets.some(d => containsOf(r).has(d))
-    && !said.without.some(w => r.parts.some(p => p.ingredients.some(i => contains(i.name, w)))));
+  const pool = recipes.filter(r => !missesOf(r, filter, said).length);
 
   const run = (asked: string[]) => new Map(pool.flatMap(r => { const m = matchText(r, asked); return m ? [[r, m] as const] : []; }));
   const asked = askedWords(filter.text);

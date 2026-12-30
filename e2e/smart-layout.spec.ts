@@ -22,6 +22,13 @@ for (const [width, height] of SIZES)
     await page.locator('.filter-foot .main-btn').click();
     await page.locator('.search-field input').fill('עוף בלי ביצים');
     await look('results');
+    await page.reload(); // without the time chosen above
+    await page.locator('.search-field input').fill('חזה עוף מלוח');
+    await expect(page.locator('.instead section')).toHaveCount(2);
+    await look('nothing');
+    await page.locator('.search-field input').fill('מרק דלעת עד 20 דקות');
+    await expect(page.locator('.instead section')).toHaveCount(1);
+    await look('nothing-near');
     await page.goto('/#/pantry');
     await look('shelves-empty');
     await page.evaluate(have => localStorage.setItem('secret-recipe:stock', JSON.stringify(have)), HAVE);

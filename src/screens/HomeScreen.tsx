@@ -90,7 +90,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
       })}
     </div>
   );
-  const results = <Results hits={hits} filter={filter} onFilter={setFilter} look={isWide ? 'tile' : 'row'} onClear={() => setFilter(NO_FILTER)} />;
+  const results = <Results recipes={recipes} hits={hits} filter={filter} onFilter={setFilter} look={isWide ? 'tile' : 'row'} onClear={() => setFilter(NO_FILTER)} />;
   const remember = () => { homeMemory.scroll = page.current?.scrollTop ?? 0; };
 
   if (isWide)
