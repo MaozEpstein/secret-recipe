@@ -11,6 +11,7 @@ import { CookScreen } from './screens/CookScreen';
 import { SubstituteSheet } from './components/SubstituteSheet';
 import { TimerDock } from './components/TimerDock';
 import { recipeOfId } from './domain/mix/mix';
+import { onPalette, palette } from './theme/palette';
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from './theme/categories';
 
 const subscribe = (onChange: () => void) => {
@@ -33,6 +34,8 @@ const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as Cate
 export function App() {
   const path = useSyncExternalStore(subscribe, () => window.location.hash).replace(/^#\/?/, '');
   const { recipes, canEdit } = useLibrary();
+  // Another palette: everything is drawn again.
+  useSyncExternalStore(onPalette, palette);
   const [page, detail] = path.split('/');
   const id = (page === 'edit' || page === 'cook' || page === 'improvise' ? detail : path) ?? '';
   const recipe = recipes.find(r => r.id === id) ?? (page === 'edit' ? undefined : recipeOfId(id));

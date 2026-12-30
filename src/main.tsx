@@ -7,6 +7,9 @@ import { App } from './App';
 import { startSending } from './data/library';
 import { startTimers } from './kitchen/timers';
 import { keepOnDevice } from './pwa';
+import { loadPalette } from './theme/palette';
+
+loadPalette();
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);
 

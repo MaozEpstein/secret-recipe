@@ -55,8 +55,13 @@ export function trySound({ sound, volume }: Choice) {
   unlockBell();
   if (!context) return;
   heardWhenSilent(true);
-  silence = playSound(context, sound, context.currentTime + 0.05, levelOf(volume));
-  trying = setTimeout(stopTrying, SOUNDS[sound].every);
+  const speaker = context;
+  silence = playSound(speaker, sound, speaker.currentTime + 0.05, levelOf(volume));
+  // On the first press the speaker may take a second or two to start, and the sound waits for it. So its end is
+  // told by the sound's own clock, which waits as well.
+  const until = speaker.currentTime + SOUNDS[sound].every / 1000;
+  const end = () => { const left = until - speaker.currentTime; if (left < 0.02) stopTrying(); else trying = setTimeout(end, left * 1000); };
+  end();
 }
 export function stopTrying() {
   clearTimeout(trying);

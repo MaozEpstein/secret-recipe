@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Back } from '../components/icons';
+import { ColourPicker } from '../components/ColourPicker';
 import { SoundPicker } from '../components/SoundPicker';
 import { sendingText } from '../components/SendingNote';
 import { connect, disconnect, resolveConflict, send, useLibrary } from '../data/library';
@@ -144,6 +145,7 @@ export function SettingsScreen({ editing }: { editing: boolean }) {
       <h1>הגדרות</h1>
       {urgent && edit}
       <SoundPicker />
+      <ColourPicker />
       {isApple() && <AppleTimer />}
       {!urgent && edit}
     </main>

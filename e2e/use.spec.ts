@@ -109,3 +109,23 @@ test('reduced motion turns movement off', async ({ page }) => {
   await page.goto('/#/lemon-cake');
   expect(await page.locator('.jug-level').evaluate(e => getComputedStyle(e).transitionDuration)).toBe('0s');
 });
+
+test('another palette is one press away, and so is the way back', async ({ page }) => {
+  const hero = () => page.evaluate(() => { const e = document.querySelector('.hero, .page, .app')!; return getComputedStyle(e).getPropertyValue('--hero').trim(); });
+  await page.goto('/#/meatballs');
+  await expect(page.locator('.title h1')).toBeVisible();
+  const before = await hero();
+  await page.goto('/#/settings');
+  const pick = (name: string) => page.getByRole('radiogroup', { name: 'צבעים' }).getByRole('radio', { name: new RegExp(`^${name}`) });
+  await expect(pick('חזקים')).toHaveAttribute('aria-checked', 'true');
+  await pick('מעודנים').click();
+  await page.goto('/#/meatballs');
+  await expect.poll(hero).not.toBe(before);
+  const soft = await hero();
+  await page.reload();
+  await expect.poll(hero).toBe(soft);
+  await page.goto('/#/settings');
+  await pick('חזקים').click();
+  await page.goto('/#/meatballs');
+  await expect.poll(hero).toBe(before);
+});

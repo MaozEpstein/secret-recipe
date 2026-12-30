@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { recipes } from '../data';
-import { CATEGORIES } from '../theme/categories';
+import { PALETTES } from '../theme/categories';
 import { isolate, scaleIngredient, toFraction } from './amounts';
 import { QUARTERS as quarters, readingProblems } from './reading';
 import { recipeSchema } from './recipe';
@@ -97,7 +97,10 @@ describe('category colours', () => {
   const channel = (h: string, i: number) => { const c = parseInt(h.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
   const light = (h: string) => 0.2126 * channel(h, 1) + 0.7152 * channel(h, 3) + 0.0722 * channel(h, 5);
   const contrast = (a: string, b: string) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
-  it.each(Object.entries(CATEGORIES))('%s is readable', (_, c) => {
+  it('the first palette stays as it was approved', () => {
+    expect(Object.values(PALETTES.strong).map(c => c.hero)).toEqual(['#FF9DB0', '#F4604F', '#6DB1FF', '#FF9A3C', '#86CF62', '#F6C445', '#3DBFC2', '#C3A6F5', '#BDBE48', '#9FE8D2']);
+  });
+  it.each(Object.entries(PALETTES).flatMap(([p, all]) => Object.entries(all).map(([id, c]) => [`${p} ${id}`, c] as const)))('%s is readable', (_, c) => {
     for (const [ink, ground] of [[c.deep, c.hero], [c.deep, c.heroSoft], [c.deep2, c.heroSoft], [c.deep, c.pop], [c.pop, c.deep], [c.line, '#FFFFFF'], [c.deep2, '#FCFCFD']] as const)
       expect(contrast(ink, ground), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
   });
