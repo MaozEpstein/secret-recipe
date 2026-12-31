@@ -1,6 +1,6 @@
 import type { DirectionId } from './directions';
 import type { Dish } from './dish';
-import { add, drop, item, LITTLE, LOT, newStep, preheat, reduce, set, slower, swap, times, two, uncovered, work, type Edit } from './edits';
+import { add, drop, item, longerIn, LITTLE, LOT, newStep, preheat, reduce, set, slower, swap, times, two, uncovered, work, type Edit } from './edits';
 import { seasoned } from './food';
 import { overFish } from './mixes';
 import { chili, garlic, garlicLast, hotPaprika, hotPepper, lemon, plan, way, type Rule } from './taste';
@@ -89,7 +89,7 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
     thick: d => { const lid = (n: number) => uncovered('s2', n, 'המים מתאדים, והסירופ מתרכז.'); return way(plan('נוזל סירופי יותר.', lid(20), set(d.byId('water'), 6.5, 'פחות מים, והפרי עדיין מכוסה.')), plan('קומפוט סמיך, עם מעט נוזל.', lid(30), set(d.byId('water'), 5, 'רק עד לכיסוי הפרי.'))); },
   },
   'savta-kichlach': {
-    crisp: () => way(plan('פריכות יותר, גם למחרת.', work('longer', 'עוד 3 דקות בשמן', 's5', 'להשאיר עוד 3 דקות בשמן, ולהעביר לנייר סופג. לקרר לגמרי לפני שסוגרים בקופסה.', 'הפריכות מגיעה מהייבוש. בקופסה סגורה עוגייה חמה מתרככת.'))),
+    crisp: d => way(plan('פריכות יותר, גם למחרת.', { ...work('longer', 'עוד 3 דקות בשמן', 's5', 'לקרר לגמרי לפני שסוגרים בקופסה.', 'הפריכות מגיעה מהייבוש. בקופסה סגורה עוגייה חמה מתרככת.')!, ...longerIn(d.step('s5'), 3) })),
     sweet: d => way(plan('מתוק מעט יותר, ועדיין בלי סוכר.', set(d.byId('sweet'), 18, 'ממתיק ולא סוכר, כמו במתכון.'))),
   },
   'savta-mousse-cake': {
@@ -97,7 +97,7 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
     sweet: d => { const s = d.step('s3')!, foam = (n: number, unit: 'cup' | 'tbsp'): Edit => ({ key: 'addfoamsugar', items: [item('foamsugar', 'סוכר לקצף', n, unit, { short: 'סוכר' })], near: 'whites', why: 'במתכון המתיקות באה רק מהשוקולד. סוכר גם מייצב את הקצף.', redo: [{ ...s, short: '{whites} עם {xfoamsugar}, לקצף חזק, ולהוסיף לשוקולד.', detailed: s.detailed!.replace('{whites} לקצף חזק', '{whites} לקצף, מוסיפים {xfoamsugar} בהדרגה וממשיכים עד לקצף חזק') }] }); return d.byId('whites') ? way(plan('מוס מתוק יותר, ופחות מריר.', foam(3, 'tbsp')), plan('מתוק כמו מוס של קונדיטוריה.', foam(1 / 3, 'cup'))) : null; },
   },
   'savta-date-rolls': {
-    crisp: () => way(plan('עוגיות פריכות יותר, גם למחרת.', work('longer', 'עוד 3 דקות בתנור', 's6', 'לאפות עוד 3 דקות.', 'רוב הפריכות מגיעה מייבוש איטי, ולא מעוד סוכר.'), work('rack', 'לקרר על רשת', 's7', 'לקרר על רשת, ולא על התבנית.', 'על תבנית חמה האדים מרככים את התחתית.'))),
+    crisp: d => way(plan('עוגיות פריכות יותר, גם למחרת.', { ...work('longer', 'עוד 3 דקות בתנור', 's6', 'בסוף הן שחומות יותר בקצוות.', 'רוב הפריכות מגיעה מייבוש איטי, ולא מעוד סוכר.')!, ...longerIn(d.step('s6'), 3) }, work('rack', 'לקרר על רשת', 's7', 'לקרר על רשת, ולא על התבנית.', 'על תבנית חמה האדים מרככים את התחתית.'))),
     strong: () => { const c = (n: number) => add(item('cinnamon', 'קינמון', n, 'tsp'), 's4', 'על התמרים גם {xcinnamon}.', 'קינמון ותמרים הם זוג ותיק.', 'dates'); return way(plan('ריח של קינמון בפנים.', c(1)), plan('תמרים וקינמון, שניהם מורגשים.', c(2.5)), { name: 'יותר טעם וריח', said: 'יותר טעם וריח' }); },
   },
   'savta-yeast-lemon-cake': { sour: d => way(plan('מילוי לימוני וחמצמץ יותר.', set(d.byId('lemon'), 0.5, 'הלימון גם מייצב את הקצף. יותר מזה היה מרטיב אותו.'))) },
@@ -143,7 +143,7 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
   },
   'savta-soup-dumplings': { strong: () => way(plan('בצקניות עם ריח ירוק.', add(herbs('פטרוזיליה קצוצה דק', 1), 's1', 'ובנוסף {xherb}.', 'לקצוץ דק מאוד, כדי שתעבור בחורים של הכף.', 'salt'))) },
   'savta-lecho': {
-    veg: d => { const lid = (n: number) => reduce('s3', n, 'רוב הנוזל התאדה.', 'לפני שהביצים נכנסות', 'ירקות נוספים מוציאים עוד מים.'), w = 'אותו חיתוך, ואותו סיר.'; return way(plan('עוד ירק, אותה מנה.', times(d.byId('zucchini'), 1.5, w), lid(10)), plan('הרבה ירקות סביב הביצים.', times(d.byId('zucchini'), 2, w), times(d.byId('tomatoes'), 1.34, w), lid(15))); },
+    veg: d => { const lid = (n: number) => reduce('s3', n, 'רוב הנוזל התאדה.', 'לפני השלב הבא', 'ירקות נוספים מוציאים עוד מים.'), w = 'אותו חיתוך, ואותו סיר.'; return way(plan('עוד ירק, אותה מנה.', times(d.byId('zucchini'), 1.5, w), lid(10)), plan('הרבה ירקות סביב הביצים.', times(d.byId('zucchini'), 2, w), times(d.byId('tomatoes'), 1.34, w), lid(15))); },
     noeggs: () => { const e = beans(); return way(plan('לצ׳ו בלי ביצים, עם משהו משביע במקומן.', e)); },
     vegan: () => { const e = beans(); return way(plan('לצ׳ו בלי ביצים, עם משהו משביע במקומן.', e)); },
   },

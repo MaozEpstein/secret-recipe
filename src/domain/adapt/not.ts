@@ -1,6 +1,6 @@
 import { breaksDiet, containsOf, type DietId } from '../diet';
-import type { Ingredient } from '../recipe';
-import type { Dish } from './dish';
+import type { Ingredient, Step } from '../recipe';
+import { PASTA, type Dish } from './dish';
 import type { DirectionId } from './directions';
 import { drop, item, swap, tidy, work, type Edit } from './edits';
 import { into, type Rule } from './taste';
@@ -15,6 +15,11 @@ const BAKED = ['batter', 'dough', 'cookies', 'cream', 'cheesecake'];
 
 /** Almonds or nuts that are ground stand in for flour, and are not something that crunches. */
 const isFlour = (d: Dish, i: Ingredient) => BAKED.includes(d.kind) && /טחונים|^קמח/.test(i.name) && i.amount >= (i.unit === 'gram' ? 80 : 0.75) && i.unit !== 'tbsp' && i.unit !== 'tsp';
+
+/** What was dipped in egg is dipped in what came instead of it. */
+const dipped = (s: Step): Step => { const now = (t: string) => t.replace(/(?<![א-ת])ב(?:ה)?ביצ(?:ה|ים)(?![א-ת])/g, 'בתערובת'); return { ...s, short: now(s.short), ...(s.detailed !== undefined && { detailed: now(s.detailed) }), ...(s.doneWhen !== undefined && { doneWhen: now(s.doneWhen) }) }; };
+/** "האגוזים הם רשות", "אפשר גם שומשום במקום הפקאן": that is not said when there are none. */
+const unsaid = (e: Edit | null, i: Ingredient): Edit | null => { const word = i.name.split(/[ ,]/)[0]!.replace(/(ים|ות|י)$/, ''), idle = (t: string) => /רשות|אפשר|במקום/.test(t) && t.includes(word) && !t.includes('{'); return e && { ...e, retell: s => (s.detailed && s.detailed.split(/(?<=\.) /).some(idle) ? { ...s, detailed: s.detailed.split(/(?<=\.) /).filter(t => !idle(t)).join(' ') } : s) }; };
 
 /** What takes the place of one ingredient, by what it does in this dish. Undefined when nothing does the same work: then the dish is not offered that way. */
 function instead(d: Dish, i: Ingredient, diet: DietId): Edit | null | undefined {
@@ -37,8 +42,8 @@ function instead(d: Dish, i: Ingredient, diet: DietId): Edit | null | undefined 
       if (/חלה/.test(n)) return swap(i, same(i, 'bread', n.replace('חלה ישנה', 'לחם ישן').replace('חלה', 'לחם')), 'לחם רגיל עושה את אותה עבודה. לבדוק באריזה שאין בו ביצים.');
       if (/להברשה/.test(n)) return swap(i, item('washoil', 'שמן זית להברשה', Math.max(1, i.amount), 'tbsp'), 'צבע זהוב עדין, בלי ברק.');
       if (!/^ביצ(ה|ים)/.test(n) || /קשות/.test(n)) return undefined;
-      const flour = (each: number) => swap(i, item('chickflour', 'קמח חומוס', i.amount * each, 'tbsp'), 'קמח חומוס ומים מחזיקים את התערובת כמו ביצה. המרקם דחוס מעט יותר.', [item('eggwater', 'מים לקמח החומוס', i.amount * each, 'tbsp', { short: 'מים' })]);
-      if (((d.kind === 'fried' || d.kind === 'breaded') && i.amount <= 3) || d.r.id === 'savta-stuffed-cabbage' || (d.kind === 'pie' && d.get('potato') && i.amount <= 2)) return flour(3);
+      const flour = (each: number) => ({ ...swap(i, item('chickflour', 'קמח חומוס', i.amount * each, 'tbsp'), 'קמח חומוס ומים מחזיקים את התערובת כמו ביצה. המרקם דחוס מעט יותר.', [item('eggwater', 'מים לקמח החומוס', i.amount * each, 'tbsp', { short: 'מים' })])!, retell: dipped });
+      if (((d.kind === 'fried' || d.kind === 'breaded') && i.amount <= 3) || d.root === 'savta-stuffed-cabbage' || (d.kind === 'pie' && d.get('potato') && i.amount <= 2)) return flour(3);
       if (['bread', 'pizza'].includes(d.kind) && i.amount <= 2) return swap(i, item('eggwater', 'מים במקום ביצה', i.amount * 3, 'tbsp', { short: 'מים' }), 'הבצק עובד גם בלי ביצה. הוא ייצא פחות צהוב ופחות עשיר.');
       if (d.kind === 'batter' && i.amount <= 3 && !d.every('white').length) return { ...swap(i, item('applesauce', 'רסק תפוחים בלי סוכר', i.amount / 4, 'cup', { short: 'רסק תפוחים' }), 'רבע כוס במקום כל ביצה. העוגה תצא לחה ודחוסה יותר.')!, retell: s => (s.id !== 'whisk' ? s : { ...s, short: s.short.replace('עד בהיר', 'עד שהסוכר נמס'), detailed: s.detailed?.replace('עד שהצבע מתבהר', 'עד שהסוכר נמס'), doneWhen: 'התערובת חלקה, ולא מרגישים גרגירי סוכר.' }) };
       return undefined;
@@ -54,14 +59,14 @@ function instead(d: Dish, i: Ingredient, diet: DietId): Edit | null | undefined 
         if (dusts || (d.kind === 'fried' && i.unit === 'tbsp' && i.amount <= 6)) return swap(i, { ...item('starch', 'קורנפלור', i.amount, i.unit), amount: i.amount }, dusts ? 'ציפוי יבש, באותה כמות. יוצא אפילו פריך יותר.' : 'מחזיק את התערובת כמו קמח, באותה כמות.');
         if (d.kind === 'pancake' || d.kind === 'quiche') return swap(i, same(i, 'gfflour', 'קמח ללא גלוטן לאפייה', { short: 'קמח ללא גלוטן' }), d.kind === 'quiche' ? 'תערובת שמחליפה קמח ביחס שווה. הבצק נסדק בקלות, אז מהדקים אותו לתבנית ביד.' : 'תערובת שמחליפה קמח ביחס שווה. לתת לבלילה לנוח 10 דקות.');
       }
-      if (d.typed && /^(לחמני|פית|דפי לזניה|אטריות|טורטי|פנקו|פנה|מקרוני)/.test(n)) return swap(i, same(i, 'gf', `${n.split(',')[0]} ללא גלוטן${n.includes(',') ? `,${n.split(',').slice(1).join(',')}` : ''}`), 'אותה כמות. לבדוק שיש סימון על האריזה.');
+      if (d.typed && (PASTA.test(n) || /^(לחמני|פית|דפי לזניה|טורטי(?!לי)|פנקו|אורזו)/.test(n))) return swap(i, same(i, 'gf', `${n.split(',')[0]} ללא גלוטן${n.includes(',') ? `,${n.split(',').slice(1).join(',')}` : ''}`), 'אותה כמות. לבדוק שיש סימון על האריזה.');
       if (/^קמח/.test(n) && !/מצה/.test(n)) {
         if (['stew', 'soup', 'pan'].includes(d.kind)) {
           // Cornflour that boils for an hour is thin again, and wet it must not meet hot oil.
-          if (d.r.id === 'savta-stuffed-cabbage') return { ...swap(i, item('starch', 'קורנפלור', 1, 'tbsp'), 'מסמיך כמו קמח, בחצי מהכמות. נכנס רק בסוף, כי בבישול ארוך הוא נחלש.')!, redo: [
+          if (d.root === 'savta-stuffed-cabbage') return { ...swap(i, item('starch', 'קורנפלור', 1, 'tbsp'), 'מסמיך כמו קמח, בחצי מהכמות. נכנס רק בסוף, כי בבישול ארוך הוא נחלש.')!, redo: [
             { id: 's6', verb: 'מוסיפים', time: '1 דק׳', short: '{oil} מעל הכרוב.', detailed: '{oil} מעל הכרוב. בגרסה בלי גלוטן אין רביכה, והרוטב מסמיך בסוף.', doneWhen: 'השמן מפוזר מעל.' },
             { id: 's7', verb: 'מבשלים', time: '{time}', short: '{time}, מכוסה, על אש נמוכה. ב-5 הדקות האחרונות להמיס {flour} ב-{water} קרים, ולשפוך לרוטב הרותח.', detailed: '{time}, מכוסה, על אש נמוכה. ב-5 הדקות האחרונות ממיסים {flour} ב-{water} קרים, שופכים לרוטב הרותח ומנענעים את הסיר.', doneWhen: 'הכרוב רך, והרוטב מצפה את הכף.' }] };
-          const e = swap(i, item('starch', 'קורנפלור', Math.max(0.5, i.amount / 2), i.unit), 'מסמיך כמו קמח, בחצי מהכמות.'), at = d.at(i);
+          const e = swap(i, item('starch', 'קורנפלור', Math.max(0.5, i.amount / 2), i.unit), i.amount >= 1.9 || i.amount === 1 ? 'מסמיך כמו קמח, בחצי מהכמות.' : 'מסמיך כמו קמח, וצריך ממנו פחות.'), at = d.at(i);
           return e && at ? { ...e, say: { step: at, text: 'להמיס את הקורנפלור בכף או שתיים של מים קרים.', first: true } } : e;
         }
         // A cake that stands on its eggs has only a few spoons of it.
@@ -74,20 +79,20 @@ function instead(d: Dish, i: Ingredient, diet: DietId): Edit | null | undefined 
       return undefined;
     case 'soy': return /^רוטב סויה/.test(n) ? swap(i, same(i, 'aminos', 'רוטב קוקוס אמינוס'), 'נראה וטעים כמעט כמו סויה, רק מתוק יותר ומלוח פחות. נמצא בחנויות טבע. טועמים ומוסיפים מלח.') : undefined;
     // Ground, they are the flour of the cake. Without them there is no cake.
-    case 'nuts': return /שקדים/.test(title) || isFlour(d, i) ? undefined : drop(i, 'האגוזים כאן הם תוספת. המרקם והטעם מחזיקים גם בלעדיהם.');
+    case 'nuts': return /שקדים/.test(title) || isFlour(d, i) ? undefined : unsaid(drop(i, 'האגוזים כאן הם תוספת. המרקם והטעם מחזיקים גם בלעדיהם.'), i);
     case 'cocoa': return /שוקולד|מוקה|שחור|קקאו/.test(title) || d.kind === 'liqueur' || d.r.steps.some(s => /שוקולד/.test(s.short.replace(/\{[^}]*\}/g, ''))) ? undefined : d.mix === 'cake' ? swap(i, item('starch', 'קורנפלור', 4, 'tbsp'), 'ממלא את המקום של הקקאו, כדי שהבלילה לא תצא דלילה.') : drop(i, `${/^שוקולד/.test(n) ? 'השוקולד' : 'הקקאו'} כאן הוא תוספת. הטעם העיקרי נשאר.`);
     case 'fish': case 'meat':
-      if (d.r.id === 'savta-stuffed-cabbage' && /טחון/.test(n)) return swap(i, item('lentils', 'עדשים ירוקות מבושלות', 1.5, 'cup'), 'עדשים מחזיקות את המילוי ונותנות חלבון. עם אורז זה מילוי ותיק.', [item('mushrooms', 'פטריות קצוצות ומטוגנות', 2, 'cup', { short: 'פטריות' })]);
-      if (d.r.id === 'savta-fricassee') return drop(i, 'הביצים, החציל ותפוחי האדמה ממלאים יפה גם בלי טונה.');
+      if (d.root === 'savta-stuffed-cabbage' && /טחון/.test(n)) return swap(i, item('lentils', 'עדשים ירוקות מבושלות', 1.5, 'cup'), 'עדשים מחזיקות את המילוי ונותנות חלבון. עם אורז זה מילוי ותיק.', [item('mushrooms', 'פטריות קצוצות ומטוגנות', 2, 'cup', { short: 'פטריות' })]);
+      if (d.root === 'savta-fricassee') return drop(i, 'הביצים, החציל ותפוחי האדמה ממלאים יפה גם בלי טונה.');
       if (/^אבקת מרק/.test(n)) return swap(i, same(i, 'vegpowder', 'אבקת מרק ירקות', { short: 'אבקת מרק' }), 'אותו תפקיד, בלי בשר.');
       return undefined;
-    case 'honey': return /דבש/.test(title) ? undefined : swap(i, same(i, 'silan', 'סילאן'), 'סילאן נותן אותה מתיקות, מתמרים.');
+    case 'honey': return /דבש/.test(title) ? undefined : { ...swap(i, same(i, 'silan', 'סילאן'), 'סילאן נותן אותה מתיקות, מתמרים.')!, retell: s => (s.detailed ? { ...s, detailed: s.detailed.replace(/ ?דבש לא נותנים לתינוק[^.]*\./, '') } : s) };
     default: return undefined;
   }
 }
 
 /** Nuts that cannot simply be left out are changed for seeds, which crunch the same. */
-const seeds = (i: Ingredient) => swap(i, { ...item('seeds', 'גרעיני חמנייה קלויים', i.amount, i.unit, { short: 'גרעיני חמנייה' }), amount: tidy(i, i.amount) }, 'פריכים כמו אגוזים. לבדוק באריזה שאין בהם שאריות אגוזים.');
+const seeds = (i: Ingredient) => unsaid(swap(i, { ...item('seeds', 'גרעיני חמנייה קלויים', i.amount, i.unit, { short: 'גרעיני חמנייה' }), amount: tidy(i, i.amount) }, 'פריכים כמו אגוזים. לבדוק באריזה שאין בהם שאריות אגוזים.'), i);
 
 const title = (d: Dish) => d.r.title;
 const FOR: Partial<Record<DirectionId, string>> = { vegetarian: 'גם לצמחונים', vegan: 'גם לטבעונים', nomilk: 'גם למי שנמנע מחלב', noeggs: 'גם למי שנמנע מביצים', nogluten: 'גם למי שנמנע מגלוטן', nonuts: 'גם למי שנמנע מאגוזים', nosoy: 'גם למי שנמנע מסויה', nococoa: 'גם למי שנמנע מקקאו' };
@@ -112,7 +117,7 @@ export const notRule = (id: DirectionId): Rule => d => {
     edits.push(listed);
   }
   if (!edits.length) return null;
-  const dough = GENTLE[d.r.id];
+  const dough = GENTLE[d.root];
   // Without eggs something else has to lift it, and without cocoa something else has to be its taste.
   if (d.mix === 'cake' && edits.some(e => e.swap?.item.id === 'eggs')) edits.push(into(d, 'dry', item('soda', 'סודה לשתייה', 0.5, 'tsp'), 'קודם מערבבים את הקמח עם @.', 'בלי ביצים, הסודה עוזרת לעוגה לתפוח.', 'first')!);
   if (d.mix === 'cake' && id === 'nococoa' && !d.byId('vanilla')) edits.push(into(d, 'wet', item('vanilla', 'תמצית וניל', 1, 'tsp'), 'ובנוסף @.', 'נותן לעוגה טעם, במקום הקקאו.')!);

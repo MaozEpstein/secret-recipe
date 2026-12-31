@@ -4,10 +4,10 @@ import { timeText } from '../mix/mix';
 import { isolate, scaleIngredient } from '../amounts';
 import type { Ingredient, Recipe } from '../recipe';
 import { DIRECTIONS, directionOf, pickedText, type DirectionId, type Level, type Picks } from './directions';
-import { dishOf } from './dish';
-import { item, put, set, together, type Edit, type Marks } from './edits';
+import { dishOf, type Dish } from './dish';
+import { item, muchOf, put, set, together, type Edit, type Marks } from './edits';
 import { forOven } from './oven';
-import { FEEL, quick } from './feel';
+import { FEEL, onMuffins, quick } from './feel';
 import { FOOD } from './food';
 import { mixRule } from './mixes';
 import { notRule, WITHOUT } from './not';
@@ -34,6 +34,26 @@ function speaks(r: Recipe, e: Edit): boolean {
   const word = i.name.split(/[ ,]/)[0]!.slice(0, 4), told = r.steps.map(s => `${s.short} ${s.detailed ?? ''}`).join(' ');
   return told.includes(`{${id}`) && !(e.drop && told.replace(/\{[^}]*\}/g, '').includes(word));
 }
+/** Whoever does not eat eggs must not be told to dip in egg: no plain word is left of what was changed for another thing. */
+function gone(made: Recipe, e: Edit, was: Ingredient | undefined): boolean {
+  const word = was?.name.split(/[ ,]/)[0]!.replace(/(ים|ות|ה)$/, '');
+  if (!e.swap || !word || word.length < 3 || e.swap.item.name.includes(word)) return true;
+  return !new RegExp(`(?<![א-ת])[ובהלכ]{0,2}${word}(ים|ות|ה|ת)?(?![א-ת])`).test(made.steps.map(s => `${s.short} ${s.detailed ?? ''}`).join(' ').replace(/\{[^}]*\}/g, ' ').replace(/בלי ה?[א-ת]+/g, ' '));
+}
+const UP: readonly DirectionId[] = ['hot', 'sour', 'sweet', 'strong', 'sauce', 'protein', 'veg'], DOWN: readonly DirectionId[] = ['mild', 'fat', 'sugar'];
+/** A version that was kept may have been written anew since. What is said beside a thing is said only where that thing still is, and "more" is never less than what is there now, and "less" never more. */
+function holds(d: Dish, id: DirectionId, e: Edit): boolean {
+  const i = e.set && d.byId(e.set.id), gone = (x: string | undefined) => Boolean(x) && !d.byId(x!);
+  if (gone(e.set?.id) || gone(e.swap?.id) || gone(e.drop) || gone(e.near) || (i && d.at(i) === undefined)) return false;
+  // A step that is told anew speaks of what was in the recipe then.
+  const told = [...(e.redo ?? []), ...(e.step ? [e.step.step] : [])].map(s => `${s.short} ${s.detailed ?? ''}`).concat(e.say?.text ?? '', (e.more ?? []).map(s => s.text)).join(' ');
+  if ([...told.matchAll(/\{([a-z0-9]+)[}:?]/g)].some(m => m[1] !== 'time' && !m[1]!.startsWith('x') && gone(m[1]))) return false;
+  if (e.say && e.near && !e.near.startsWith('x') && !`${d.step(e.say.step)?.short}`.includes(`{${e.near}`)) return false;
+  const more = i && !e.items ? muchOf(e.set!.to, e.set!.unit ?? i.unit) - muchOf(i.amount, i.unit) : null;
+  return more === null || !(Math.abs(more) < 1e-9 || (more < 0 && UP.includes(id)) || (more > 0 && DOWN.includes(id) && !/^(מים|חלב)/.test(i!.name)));
+}
+/** The rules of one dish know its steps by name. Where one of them was taken out since, they have nothing to say. */
+const tried = <T>(f: () => T): T | null => { try { return f(); } catch { return null; } };
 
 /** What a level has to do to the numbers to be worth asking for: half a gram of protein on a plate is a promise and nothing more. */
 const FELT: Partial<Record<DirectionId, (a: Portion, b: Portion, level: number) => boolean>> = {
@@ -66,13 +86,15 @@ export function offersOf(r: Recipe): Map<DirectionId, Offer> {
   all = new Map();
   const now = kosherOf(r, r, true) === r.kosher;
   for (const { id } of DIRECTIONS) {
-    const d = dishOf(r), own = r.id in OWN ? OWN[r.id]![id] : d.typed ? typedRule(d, id) : mixRule(d, id), rule = own === undefined ? ruleOf(id) : own;
-    const found = rule?.(d);
+    const d = dishOf(r), ruled = () => { const own = d.root in OWN ? OWN[d.root]![id] : d.typed ? typedRule(d, id) : mixRule(d, id); return (own === undefined ? ruleOf(id) : own)?.(d) ?? null; };
+    const found = d.kept ? tried(ruled) : ruled();
     if (!found) continue;
+    // In what is sweet nothing says how much is too much but the recipe itself, and a kept version may have been made stronger already: it goes on in small steps.
+    if (d.kept && ['sweet', 'strong'].includes(id) && ['batter', 'dough', 'cookies', 'cheesecake', 'cream', 'compote', 'liqueur', 'filled'].includes(d.kind)) found.levels = found.levels.slice(0, 1);
     // What cannot be told properly in the steps is not offered at all.
-    const levels = weighed(r, id, found.levels.map(l => ({ ...l, edits: l.edits.map(e => ({ ...e, from: [id] })) })).map(l => (d.typed ? { ...l, edits: l.edits.filter(e => !e.set || d.at(e.set.id)) } : l)).filter(l => l.edits.length && put(r, l.edits) && (!d.typed || l.edits.every(e => speaks(r, e)))));
+    const levels = weighed(r, id, found.levels.map(l => ({ ...l, edits: l.edits.map(e => ({ ...e, from: [id] })) })).map(l => (d.typed ? { ...l, edits: l.edits.filter(e => !e.set || d.at(e.set.id)) } : l)).filter(l => l.edits.length && (!d.kept || l.edits.every(e => holds(d, id, e))) && put(r, l.edits) && (!d.typed || l.edits.every(e => speaks(r, e)))));
     const without = WITHOUT[id];
-    if (without && levels[0]) { const made = put(r, levels[0].edits)!.recipe, inside = containsOf({ ...made, kosher: kosherOf(made, r, now) }); if (without.some(x => inside.has(x))) continue; }
+    if (without && levels[0]) { const made = put(r, levels[0].edits)!.recipe, inside = containsOf({ ...made, kosher: kosherOf(made, r, now) }); if (without.some(x => inside.has(x)) || !levels[0].edits.every(e => gone(made, e, d.byId(e.swap?.id ?? '')))) continue; }
     if (levels.length) all.set(id, { ...found, id, levels });
   }
   // Vegan that is only without milk is one row, with both of its names.
@@ -111,12 +133,21 @@ function broken(before: Recipe, after: Recipe, id: DirectionId): string | null {
   const k = KEY[id as keyof typeof KEY], a = k && portionOf(before), b = k && portionOf(after);
   return a && b && (id === 'protein' ? b[k[0]] < a[k[0]] * 0.995 : b[k[0]] > a[k[0]] * 1.005) ? k[1] : null;
 }
+/** The amounts that this direction asked for were all taken back by another one, so its sentence is not so. The water of the pasta may still make a sauce of a little oil. */
+function undone(before: Recipe, after: Recipe, id: DirectionId, asked: Edit[], live: Edit[]): boolean {
+  const of = (r: Recipe, x: string) => { const i = r.parts.flatMap(p => p.ingredients).find(y => y.id === x); return i ? muchOf(i.amount, i.unit) : 0; };
+  const amounts = asked.filter(e => e.set || e.items || e.swap || e.drop), sets = amounts.flatMap(e => (e.set && !e.items && live.some(l => l.key === e.key) ? [e.set] : []));
+  // What is only done, and not put in, still keeps the promise.
+  if (!sets.length || sets.length < amounts.length || (id !== 'sauce' && asked.some(e => !amounts.includes(e) && live.some(l => l.key === e.key)))) return false;
+  const lost = sets.map(s => { const was = of(before, s.id), i = before.parts.flatMap(p => p.ingredients).find(y => y.id === s.id)!; return (muchOf(s.to, s.unit ?? i.unit) - was) * (of(after, s.id) - was) < 0 ? was - of(after, s.id) : null; });
+  return lost.every(n => n !== null) && !(id === 'sauce' && live.some(e => e.key === 'dopanwater') && lost.reduce<number>((a, b) => a + b!, 0) < 12);
+}
 /** Every sentence once, and nothing that another sentence denies. */
 function outcome(told: string[]): string {
   let same = false;
   // With other changes beside it, nobody can say that nothing changed, and "the same dish" is said once.
-  const texts = told.length < 2 ? told : told.map(t => t.replace(/ העוגה עצמה לא משתנה\.|,? והבצק נשאר כמו שהוא/, '').replace('כמעט לא מרגישים הבדל.', 'את השומן שירד כמעט לא מרגישים.').replace(/^אותה מנה, (גם )?|, אותה מנה(?=\.)/, s => { const again = same; same = true; return !again ? s : s.startsWith(',') ? '' : 'גם '; }));
-  const all = [...new Set(texts.flatMap(t => t.split(/(?<=[.!?])\s+/)).filter(Boolean))], other = all.some(t => /מרקם קצת אחר|דחוס|סמיך|מתפורר/.test(t));
+  const texts = told.length < 2 ? told : told.map(t => t.replace(', ואותה מתיקות', '').replace(/ העוגה עצמה לא משתנה\.|,? והבצק נשאר כמו שהוא/, '').replace('כמעט לא מרגישים הבדל.', 'את השומן שירד כמעט לא מרגישים.').replace(/^אותה מנה, (גם )?|, אותה מנה(?=\.)/, s => { const again = same; same = true; return !again ? s : s.startsWith(',') ? '' : 'גם '; }));
+  const all = [...new Set(texts.flatMap(t => t.split(/(?<=[.!?])\s+/)).map(t => t.trim()).filter(Boolean))], other = all.some(t => /מרקם קצת אחר|דחוס|סמיך|מתפורר/.test(t));
   return [...new Set(other ? all.map(t => t.replace(/,? (עם |ו)אותו מרקם/, '')) : all)].join(' ');
 }
 
@@ -159,10 +190,14 @@ function watered(r: Recipe, picks: Picks, all: Edit[]): Edit[] {
   return e ? [...all, { ...e, from: ['sauce'] }] : all;
 }
 
+/** What is poured on a cake is poured on the muffins, when it is muffins now. */
+const onCups = (e: Edit): Edit => (!e.step ? e : { ...e, step: { ...e.step, step: { ...e.step.step, short: onMuffins(e.step.step.short), ...(e.step.step.detailed && { detailed: onMuffins(e.step.step.detailed) }) } } });
 /** The muffins are counted by what is in them now, and not by what was in the cake. */
 function counted(r: Recipe, all: Edit[], off: readonly string[]): Edit[] {
   const at = all.findIndex(e => e.key === 'cups'), rest = at < 0 ? null : put(r, all.filter((e, k) => k !== at && !off.includes(e.key))), now = rest && quick(dishOf(r), weightOf(rest.recipe))?.levels[0]?.edits.find(e => e.key === 'cups');
-  return now ? all.map((e, k) => (k === at ? { ...now, from: e.from } : e)) : all;
+  // A kept version may be muffins already.
+  if (at < 0) return r.steps.some(s => /שקעים של מאפינס/.test(s.short)) ? all.map(onCups) : all;
+  return off.includes('cups') ? all : all.map((e, k) => (k === at ? { ...(now ?? e), from: e.from } : onCups(e)));
 }
 
 /** What the chosen directions do to a recipe together. Null when nothing is left of them. */
@@ -177,9 +212,11 @@ export function changesOf(r: Recipe, wanted: Wanted): Changes | null {
   const { marks } = done, { recipe, told: tin } = inBigger(r, done.recipe);
   const kosher = kosherOf(recipe, r, kosherOf(r, r, true) === r.kosher);
   const made = { ...recipe, kosher, ...(recipe.totalMinutes !== r.totalMinutes && { totalTime: timeText(recipe.totalMinutes) }) };
-  const out = outcome(picks.flatMap(([id], k) => (plans[k]!.edits.some(e => live.some(l => l.key === e.key)) ? [(plans[k]!.edits.some(e => e.set || e.items || e.swap || e.drop) && broken(r, made, id)) || `${oven && id === 'crisp' ? plans[k]!.out.replace('פריך מאוד.', 'הכי קרוב לטיגון.') : plans[k]!.out} ${numbers(r, made, id)}`] : [])));
+  const out = outcome(picks.flatMap(([id], k) => (plans[k]!.edits.some(e => live.some(l => l.key === e.key)) ? [(plans[k]!.edits.some(e => e.set || e.items || e.swap || e.drop) && broken(r, made, id)) || undone(r, made, id, plans[k]!.edits, live) && (id === 'sauce' ? 'בשילוב הזה אין יותר רוטב.' : ' ') || `${oven && id === 'crisp' ? plans[k]!.out.replace('פריך מאוד.', 'הכי קרוב לטיגון.') : plans[k]!.out} ${numbers(r, made, id)}`] : [])));
   const slow = made.totalMinutes > r.totalMinutes ? ` ${made.totalTime} סך הכול, במקום ${r.totalTime}.` : '';
-  return { all, rows: all.filter(e => !(e.set && live.some(s => s.swap?.id === e.set!.id))), recipe: made, marks, out: `${out}${tin && ` ${tin}`}${slow}` };
+  // "אותה כמות" is not so when another direction changed the amount as well.
+  const apart = (e: Edit): Edit => (e.swap && live.some(s => s.set?.id === e.swap!.id) ? { ...e, why: e.why.replace(/אותה כמות ואותו מרקם/, 'אותו מרקם').replace(' ואותה כמות', '').replace(/^אותה כמות(\. |, ו)/, '').replace(', באותה כמות', '').replace(', בחצי מהכמות', '') } : e);
+  return { all: all.map(apart), rows: all.map(apart).filter(e => !(e.set && live.some(s => s.swap?.id === e.set!.id))), recipe: made, marks, out: `${out}${tin && ` ${tin}`}${slow}`.trim() };
 }
 
 /** The one direction after which nothing is left that this home does not eat. */

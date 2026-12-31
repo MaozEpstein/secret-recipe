@@ -3,7 +3,7 @@ import type { DirectionId } from '../domain/adapt/directions';
 import { bookProblems, dishName } from '../domain/book';
 import { wasCooked } from '../kitchen/cooked';
 import { inOrder, newId } from '../domain/changes';
-import type { Recipe } from '../domain/recipe';
+import { rootOf, type Recipe } from '../domain/recipe';
 import { getLibrary, saveRecipe } from './library';
 import { saveMix } from './saveMix';
 
@@ -20,7 +20,7 @@ export function saveFit(recipe: Recipe): string | null {
   if (kept) return kept.id;
   const id = newId('own'), first = fit.wanted.picks[0]![0], more = fit.wanted.picks.length > 1, name = SHORT[first] ?? directionOf(first).name;
   const { isSample: _, notes: __, ...rest } = recipe;
-  const as = (label: string): Recipe => ({ ...rest, id, dish: dishName(base), source: { kind: 'own', label, story: `המתכון של ${base.source.label}, אחרי התאמה: ${wantedText(base, fit.wanted.picks)}. השינויים לפי יחסים מקובלים, ${wasCooked(recipe.id) ? 'וכבר הוכנו במטבח' : 'ועוד לא נוסו'}.` } });
+  const as = (label: string): Recipe => ({ ...rest, id, dish: dishName(base), root: rootOf(base), source: { kind: 'own', label, story: `המתכון של ${base.source.label}, אחרי התאמה: ${wantedText(base, fit.wanted.picks)}. השינויים לפי יחסים מקובלים, ${wasCooked(recipe.id) ? 'וכבר הוכנו במטבח' : 'ועוד לא נוסו'}.` } });
   const label = more ? `${name} ועוד` : name, before = bookProblems(recipes).length;
   let version = as(label);
   for (let n = 2; bookProblems([...recipes, version]).length > before && n < 100; n++) version = as(`${name} ${n}`);

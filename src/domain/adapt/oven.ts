@@ -18,16 +18,17 @@ export function baking(d: Dish, step: string, degrees: number, time: string): Pi
 }
 
 const CRUMBS = /^(פירורי לחם|פירורי פנקו|קמח מצה)/;
-export const rack = (at: string | undefined) => work('rack', 'על רשת, מעל התבנית', at, 'לאפות על רשת שמונחת על התבנית.', 'האוויר עובר גם מתחת, והצד התחתון לא נרטב.');
+/** Where the step says paper, it says a rack instead: nothing lies on both. */
+export const rack = (at: string | undefined, short = '') => { const e = work('rack', 'על רשת, מעל התבנית', at, 'לאפות על רשת שמונחת על התבנית.', 'האוויר עובר גם מתחת, והצד התחתון לא נרטב.'), now = (t: string) => t.replace('על נייר אפייה', 'על רשת שמונחת על התבנית'); return e && now(short) !== short ? { ...e, say: undefined, retell: (s: Step) => (s.id !== at ? s : { ...s, short: now(s.short), ...(s.detailed !== undefined && { detailed: now(s.detailed) }) }) } : e; };
 export const gold = (at: string | undefined) => work('gold', 'להזהיב את הפירורים קודם', at, 'לקלות את הפירורים במחבת יבשה, 3 דקות, עד שהם זהובים.', 'בתנור הציפוי לא תמיד מספיק להשחים לפני שהפנים מוכן.', 'first');
 const inOven = (t: string) => t.replace('לפני הטיגון', 'לפני האפייה');
 /** What was asked for a pan, when the dish goes into the oven: the same wish, done the way an oven does it. The keys stay, so that what was taken out stays out. */
 export function forOven(d: Dish, all: Edit[]): Edit[] {
-  const at = all.find(e => e.key === 'oven')?.redo?.[0]?.id, coat = d.kind === 'breaded' ? d.all.find(i => CRUMBS.test(i.name)) : undefined;
+  const told = all.find(e => e.key === 'oven')?.redo?.[0], at = told?.id, coat = d.kind === 'breaded' ? d.all.find(i => CRUMBS.test(i.name)) : undefined;
   return all.flatMap((e): Edit[] => {
     if (e.key === 'dodrain') return [];
-    // Raw potato would drip through a rack. It has its starch, and it was squeezed twice.
-    if (e.key === 'dohotoil') { const r = d.get('potato') && !d.meat ? null : rack(at), g = coat && all.some(x => x.key === 'dorest') ? gold(d.at(coat)) : null; return [...(r ? [{ ...r, key: e.key, from: e.from }] : []), ...(g ? [{ ...g, from: e.from }] : [])]; }
+    // Balls and patties are soft until they are baked, and a rack would cut into them. What has a coating stands on it.
+    if (e.key === 'dohotoil') { const r = d.kind === 'breaded' ? rack(at, told?.short) : null, g = coat && all.some(x => x.key === 'dorest') ? gold(d.at(coat)) : null; return [...(r ? [{ ...r, key: e.key, from: e.from }] : []), ...(g ? [{ ...g, from: e.from }] : [])]; }
     return [e.key === 'dorest' ? { ...e, head: inOven(e.head!), say: { ...e.say!, text: inOven(e.say!.text) } } : e];
   });
 }

@@ -1,5 +1,8 @@
 import { describe, expect, test } from 'vitest';
 import { typed } from '../../test/typed';
+import { buildRecipe } from '../form';
+import { readText } from '../import/text';
+import { toImportedForm } from '../import/toForm';
 import { choose, diceOf } from '../mix/choose';
 import { mixRecipe, TEMPLATES } from '../mix/mix';
 import type { Recipe } from '../recipe';
@@ -150,5 +153,63 @@ describe('what it is baked in', () => {
       return dishOf(r).kind === 'stew' && p && w && n && n.amount <= p.amount * 0.6 && !c.all.some(e => e.items) && now.get(w.id)!.amount >= w.amount && (gramsOf(w) ?? 0) >= 200 ? [`${at}: ${w.amount}`] : [];
     });
     expect(wrong).toEqual([]);
+  });
+});
+
+/* Each of these was offered once, and a cook who read it found the mistake. */
+describe('what a cook found', () => {
+  const read = (category: Recipe['category'], title: string, ing: string, steps: string): Recipe => {
+    const form = toImportedForm(readText(`${title}\n\nמצרכים:\n${ing.split(' / ').join('\n')}\n\nאופן ההכנה:\n${steps.split(' / ').map((s, k) => `${k + 1}. ${s}`).join('\n')}`)!, { kind: 'web', label: 'בדיקה' }).form;
+    return buildRecipe({ ...form, category, kosher: form.kosher || 'פרווה', minutes: form.minutes || '30' }, { id: `own-${title.length}-${steps.length}`, original: null, book: [] }).recipe!;
+  };
+  const named = (title: string) => recipes.find(r => r.title === title)!, short = (c: Changes) => c.recipe.steps.map(s => s.short).join(' '), long = (c: Changes) => c.recipe.steps.map(s => s.detailed ?? s.short).join(' ');
+  const amount = (r: Recipe, re: RegExp) => items(r).filter(i => re.test(i.name)).map(i => i.amount);
+
+  test('no word is left of the eggs that were changed for something else', () => {
+    const wrong = of('noeggs', 'vegan').flatMap(({ c, at }) => (c.rows.some(e => /^ביצ/.test(e.swap ? items(ways.find(w => w.c === c)!.r).find(i => i.id === e.swap!.id)!.name : '')) && /(?<![א-ת])[ובהל]{0,2}ביצ(ה|ים)(?![א-ת])/.test(texts(c.recipe).map(x => x.text).join(' ').replace(/\{[^}]*\}/g, '')) ? [at] : []));
+    expect(wrong).toEqual([]);
+    expect(offersOf(named('שניצל עוף')).has('noeggs')).toBe(true);
+  });
+  test('where the meat of the stuffed cabbage is gone, nobody fills with meat', () => { expect(long(change(named('כרוב ממולא'), [['vegan', 1]])!)).not.toMatch(/בשר/); });
+  test('the water of the dough and of the grain is not the sauce', () => {
+    const soup = read('soups', 'מרק קובה סלק', '500 גרם בשר טחון / 2 כוסות סולת / 1 כוס מים לבצק / 4 סלקים / 1 בצל / 3 כפות רסק עגבניות / 8 כוסות מים / 1/4 כוס מיץ לימון / 1 כף מלח / 3 כפות שמן', 'מטגנים את הבצל עם הבשר 10 דקות. / מערבבים סולת, מים לבצק וקצת מלח ולשים. / יוצרים כדורים, ממלאים בבשר וסוגרים. / מבשלים את הסלקים, רסק העגבניות, המים והמלח 30 דקות. / מוסיפים את הקובות ואת מיץ הלימון ומבשלים 25 דקות.');
+    for (const id of ['sauce', 'thick'] as const) for (const level of [1, 2] as const) { const c = change(soup, [[id, level]]); if (c) expect(amount(c.recipe, /לבצק/), `${id}${level}`).toEqual(amount(soup, /לבצק/)); }
+    const salad = read('salads', 'סלט קינואה', '1 כוס קינואה / 2 כוסות מים / 1 מלפפון / 10 עגבניות שרי / 1/4 כוס שמן זית / 1 קורט מלח', 'מבשלים קינואה במים 15 דקות ומצננים. / קוצצים את המלפפון ועגבניות השרי. / מערבבים הכול עם שמן הזית והמלח.');
+    expect(dishOf(salad).kind).toBe('salad'); expect(offersOf(salad).has('sauce')).toBe(false);
+  });
+  test('what is ground is a spread, and what is filled with raw meat is not opened again', () => {
+    const hummus = read('salads', 'חומוס ביתי', '500 גרם גרגרי חומוס יבשים / 1 כוס טחינה גולמית / 1/4 כוס מיץ לימון / 3 שיני שום / 1 כפית מלח', 'מבשלים את החומוס שעה וחצי עד שרך. / טוחנים במעבד מזון עם הטחינה, מיץ הלימון, השום והמלח.');
+    expect(dishOf(hummus).kind).toBe('spread'); expect(offersOf(hummus).has('veg')).toBe(false);
+    const arayes = read('meat', 'עראייס', '500 גרם בשר טלה טחון / 5 פיתות / 1 בצל מגורר / 1 כפית מלח / 3 כפות שמן זית', 'מערבבים בשר טחון עם הבצל והמלח. / חוצים את הפיתות וממלאים כל חצי בשכבה דקה של בשר. / מברישים בשמן זית וצולים במחבת פסים 4 דקות מכל צד.');
+    expect(short(change(arayes, [['sour', 1]])!)).toMatch(/לסחיטה/); expect(offersOf(arayes).has('veg')).toBe(false);
+  });
+  test('more meat in a patty is a longer step', () => { const r = named('המבורגר ביתי'), min = (t: string) => Number(t.match(/(\d+) דקות מכל צד/)?.[1]); expect(min(short(change(r, [['protein', 1]])!))).toBe(min(r.steps.map(s => s.short).join(' ')) + 1); });
+  test('no vanilla beside feta', () => { const r = read('dairy', 'פנקייק ירק מלוח', '1 כוס קמח / 2 ביצים / 3/4 כוס חלב / 2 קישואים מגוררים / 100 גרם גבינת פטה מפוררת / 1 כפית אבקת אפייה / 3 כפות שמן לטיגון', 'מערבבים בקערה קמח ואבקת אפייה. / מוסיפים ביצים וחלב וטורפים. / מוסיפים את הקישואים והגבינה. / מטגנים במחבת עם שמן 3 דקות מכל צד.'); expect(dishOf(r).kind).toBe('pancake'); expect(offersOf(r).has('strong')).toBe(false); });
+  test('lentils that grow get water, in every pot', () => {
+    const wrong = [...of('protein')].flatMap(({ r, c, at }) => { const was = items(r).find(i => /^עדשים(?! .*מבושל)/.test(i.name) && i.unit === 'cup'), now = was && by(c.recipe).get(was.id), wet = (x: Recipe) => items(x).filter(i => /^מים/.test(i.name) && i.unit === 'cup').reduce((n, i) => n + i.amount, 0); return was && now && now.amount > was.amount && wet(c.recipe) <= wet(r) ? [at] : []; });
+    expect(wrong).toEqual([]);
+  });
+  test('the pepper that replaces a hot one does not lie in strips in a mixture', () => {
+    const wrong = of('mild').flatMap(({ r, c, at }) => (['fried', 'breaded', 'burger', 'spread', 'pie'].includes(dishOf(r).kind) && items(c.recipe).some(i => /גמב.*ברצועות/.test(i.name) && !by(r).has(i.id)) ? [at] : []).concat(['fried', 'breaded', 'eggs', 'pie', 'salad'].includes(dishOf(r).kind) && c.rows.some(e => e.swap && /ברצועות/.test(e.swap.item.name)) ? [at] : []));
+    expect(wrong).toEqual([]);
+  });
+  test('potatoes are squeezed before the eggs, and cut once', () => {
+    const c = change(named('קייזלאך'), [['crisp', 2]])!, at = c.recipe.steps.findIndex(s => /לסחוט שוב/.test(s.short)); expect(at).toBeGreaterThanOrEqual(0); expect(at).toBeLessThan(c.recipe.steps.findIndex(s => s.short.includes('{eggs}')));
+    expect(long(change(named('תפוחי אדמה בתנור'), [['crisp', 2]])!).match(/לפלחים/g)).toHaveLength(1);
+  });
+  test('three minutes more are not told after it was cooled', () => { for (const t of ['אייר קיכלאך (עוגיות אבלות)', 'מגולגלות תמרים']) expect(long(change(named(t), [['crisp', 1]])!), t).not.toMatch(/עוד 3 דקות/); });
+  test('an hour of straining is in the time of the whole', () => { const r = named('גבינה מתובלת של יום שישי'); expect(change(r, [['thick', 2]])!.recipe.totalMinutes).toBe(r.totalMinutes + 60); });
+  test('nothing lies on paper and on a rack at once', () => { expect([...ways, ...several].filter(({ c }) => c.recipe.steps.some(s => /על נייר אפייה/.test(s.short) && /על רשת שמונחת/.test(s.short))).map(w => w.at)).toEqual([]); });
+  test('"the same amount" is said only of the same amount', () => {
+    const wrong = [...ways, ...several].flatMap(({ r, c, at }) => c.rows.flatMap(e => { const was = e.swap && by(r).get(e.swap.id), now = was && by(c.recipe).get(was.id); return was && now && /(אותה|באותה) כמות/.test(e.why) && was.unit === now.unit && Math.abs(now.amount / was.amount - 1) > 0.05 ? [`${at}: ${e.why}`] : []; }));
+    expect([...new Set(wrong)]).toEqual([]);
+  });
+  test('syrup meets a hot cake, and muffins are not called a cake', () => {
+    const r = named('עוגת תפוזים בחושה'), c = change(r, [['quick', 1], ['moist', 2]])!; expect(short(c)).toMatch(/על המאפינס החמים/); expect(short(c)).not.toMatch(/על העוגה|לחלק בין התבניות/);
+    const wrong = of('moist').flatMap(({ c, at }) => { const k = c.recipe.steps.findIndex(s => s.id === 'xsyrup'); return k > 0 && /לקרר|מקררים/.test(`${c.recipe.steps[k - 1]!.short} ${c.recipe.steps[k - 1]!.detailed ?? ''}`) ? [at] : []; }); expect(wrong).toEqual([]);
+  });
+  test('two directions that take the sauce back do not promise it', () => {
+    const r = mixes.concat(recipes).find(x => dishOf(x).mix === 'pasta' && items(x).some(i => i.id === 'cream')); if (!r) return;
+    const c = change(r, [['sauce', 1], ['fat', 2]]); if (c && by(c.recipe).get('cream')!.amount < by(r).get('cream')!.amount * 0.6) expect(c.out).not.toMatch(/הרבה רוטב/);
   });
 });

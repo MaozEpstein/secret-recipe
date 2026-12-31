@@ -77,7 +77,7 @@ export function changed(i: Ingredient, times: number): number | null {
 /* ---------- edits ---------- */
 
 const keyOf = (id: string) => id.replace(/[^a-z0-9]/g, '');
-export const set = (i: Ingredient | undefined, to: number | null, why: string, unit?: Ingredient['unit']): Edit | null => (i && to && (unit || Math.abs(to - i.amount) > 1e-9) ? { key: `set${keyOf(i.id)}`, set: { id: i.id, to, ...(unit && { unit }) }, why } : null);
+export const set = (i: Ingredient | undefined, to: number | null, why: string, unit?: Ingredient['unit']): Edit | null => (i && to && ((unit && unit !== i.unit) || Math.abs(to - i.amount) > 1e-9) ? { key: `set${keyOf(i.id)}`, set: { id: i.id, to, ...(unit && { unit }) }, why } : null);
 export const times = (i: Ingredient | undefined, n: number, why: string): Edit | null => (i ? set(i, changed(i, n), why) : null);
 
 /** Two steps up or down that a cook can tell apart; the second is null when there is no such amount. */
@@ -110,6 +110,15 @@ export const work = (key: string, head: string, at: string | undefined, text: st
 export const swap = (i: Ingredient | undefined, to: Ingredient, why: string, and?: Ingredient[]): Edit | null => (i ? { key: `swap${keyOf(i.id)}`, swap: { id: i.id, item: { ...to, id: i.id }, ...(and && { and }) }, why } : null);
 export const drop = (i: Ingredient | undefined, why: string): Edit | null => (i ? { key: `drop${keyOf(i.id)}`, drop: i.id, why } : null);
 export const newStep = (key: string, after: string | undefined, s: Omit<Step, 'id'>, why: string, more: Partial<Edit> = {}): Edit | null => (after ? { key: `step${key}`, step: { after, step: { ...s, id: `x${key}` } }, why, ...more } : null);
+/** So many minutes more, in the first time that a sentence tells. */
+const plus = (t: string, n: number) => t.replace(/(\d+)(?:–(\d+))?(?= דק)/, (_, a, b) => `${Number(a) + n}${b ? `–${Number(b) + n}` : ''}`);
+/** The step itself takes longer. "עוד 3 דקות" at its end would come after the food was taken out and cooled. Null when it does not say how long it takes. */
+export const longerIn = (s: Step | undefined, n: number): Pick<Edit, 'retell' | 'scaling'> | null => {
+  if (!s) return null;
+  if (/\{time\}/.test(`${s.time ?? ''} ${s.short}`)) return { scaling: rules => rules.map(r => ({ ...r, time: plus(r.time, n) })) };
+  const now: Step = { ...s, short: plus(s.short, n), ...(s.time && { time: plus(s.time, n) }), ...(s.detailed !== undefined && { detailed: plus(s.detailed, n) }) };
+  return now.short === s.short ? null : { retell: x => (x.id === s.id ? now : x) };
+};
 /** It takes this much longer because of it. */
 export const slower = (e: Edit | null, minutes: number): Edit | null => e && { ...e, longer: minutes };
 
@@ -129,18 +138,22 @@ export const list = (...all: Array<Edit | null | undefined | false | 0>): Edit[]
 
 const SPOONS: Partial<Record<Ingredient['unit'], number>> = { cup: 48, tbsp: 3, tsp: 1, pinch: 1 / 8 };
 /** Half a cup and eight spoons are the same: they are compared by what is in them. */
-const muchOf = (amount: number, unit: Ingredient['unit']) => amount * (SPOONS[unit] ?? 1);
+export const muchOf = (amount: number, unit: Ingredient['unit']) => amount * (SPOONS[unit] ?? 1);
 
+const isWater = (i: Ingredient) => /^מים/.test(i.name) && i.unit === 'cup';
 /** The same thing from two directions: the stronger wish wins, and it is not done twice. When one asks for more and the other for less, the last one. */
-function merge(a: Edit, b: Edit, r: Recipe): Edit {
+function merge(a: Edit, b: Edit, r: Recipe): Edit | null {
   const from = [...new Set([...(a.from ?? []), ...(b.from ?? [])])];
-  if (a.set && b.set) { const i = r.parts.flatMap(p => p.ingredients).find(x => x.id === a.set!.id), was = i ? muchOf(i.amount, i.unit) : 0, now = (s: NonNullable<Edit['set']>) => muchOf(s.to, s.unit ?? i?.unit ?? 'piece') - was; return { ...(now(b.set) * now(a.set) < 0 || Math.abs(now(b.set)) > Math.abs(now(a.set)) ? b : a), from }; }
+  if (a.set && b.set) { const i = r.parts.flatMap(p => p.ingredients).find(x => x.id === a.set!.id), was = i ? muchOf(i.amount, i.unit) : 0, now = (s: NonNullable<Edit['set']>) => muchOf(s.to, s.unit ?? i?.unit ?? 'piece') - was;
+    // Lentils that need more water, and a soup that was asked to be thick: each gets its part.
+    if (i && isWater(i) && !a.set.unit && !b.set.unit && now(b.set) * now(a.set) < 0) { const to = tidy(i, a.set.to + b.set.to - i.amount); return Math.abs(to - i.amount) < 1e-9 ? null : { ...(to > i.amount === a.set.to > i.amount ? a : b), set: { id: i.id, to }, from }; }
+    return { ...(now(b.set) * now(a.set) < 0 || Math.abs(now(b.set)) > Math.abs(now(a.set)) ? b : a), from }; }
   const much = (e: Edit) => (e.items ?? []).reduce((n, i) => n + muchOf(i.amount, i.unit), e.longer ?? 0);
   return { ...(much(b) > much(a) ? b : a), from };
 }
 export function together(all: Edit[], r: Recipe): Edit[] {
   const out = new Map<string, Edit>();
-  for (const e of all) { const was = out.get(e.key); out.set(e.key, was ? merge(was, e, r) : e); }
+  for (const e of all) { const was = out.get(e.key), now = was ? merge(was, e, r) : e; if (now) out.set(e.key, now); else out.delete(e.key); }
   // More of the coconut cream, and part of it water: one amount of cream, and the water grows.
   const less = out.get('cocowater'), key = less?.set && `set${keyOf(less.set.id)}`, more = key ? out.get(key) : undefined, i = less?.items?.[0], cream = r.parts.flatMap(p => p.ingredients).find(x => x.id === less?.set?.id);
   if (key && more?.set && less?.set && i && cream) {
@@ -279,6 +292,9 @@ export function put(r: Recipe, asked: Edit[]): { recipe: Recipe; marks: Marks } 
   const longer = edits.reduce((n, e) => n + (e.longer ?? Number(e.step?.step.time?.match(/^(\d+) דק/)?.[1] ?? 0)), 0);
   if (longer >= 5) minutes += Math.round(longer / 5) * 5;
   const says = edits.flatMap(e => [...(e.say ? [e.say] : []), ...(e.more ?? [])].map(s => ({ ...s, puts: Boolean(e.items), near: e.near })));
+  // A kept version was told it once already. Twenty minutes and thirty of the same are the same sentence.
+  const bare = (t: string) => t.replace(/\d+/g, '#');
+  if (says.some(x => r.steps.some(s => bare(s.short).includes(bare(x.text))))) return null;
   for (const id of new Set(says.map(s => s.step))) {
     const at = steps.findIndex(x => x.id === id), s = steps[at];
     if (!s) return null;

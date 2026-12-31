@@ -102,7 +102,7 @@ const schnitzel: Answers = {
   crisp: d => {
     const c = d.byId('coat'), dry = /^(פירורי לחם|קמח מצה)/.test(c?.name ?? '');
     if (d.step('cook')?.verb === 'אופים') {
-      return way(plan('פריך משני הצדדים.', rack('cook')), dry ? plan('הכי קרוב לטיגון.', rack('cook'), gold('dip')) : null);
+      return way(plan('פריך משני הצדדים.', rack('cook', d.step('cook')!.short)), dry ? plan('הכי קרוב לטיגון.', rack('cook', d.step('cook')!.short), gold('dip')) : null);
     }
     const rounds = work('hotoil', 'פחות יחידות בכל סבב', 'cook', 'לטגן מעט בכל סבב, ולחכות דקה בין הסבבים, שהשמן יחזור לחום.', 'שמן שהתקרר מרכך במקום להפריך.');
     return way(plan('ציפוי פריך יותר.', rounds), plan('פריך מאוד. לאכול מיד.', c && /^פירורי לחם/.test(c.name) ? swap(c, { ...item('panko', 'פירורי פנקו', c.amount, c.unit), amount: c.amount }, 'פירורים גדולים ויבשים. זה הציפוי הכי פריך.') : null, slower(work('rest', 'לנוח 10 דקות לפני הטיגון', 'coat', 'להניח ל-10 דקות במקרר.', 'הציפוי נדבק, ולא נופל.'), 10), rounds));

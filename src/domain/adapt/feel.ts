@@ -1,8 +1,8 @@
 import type { Ingredient, Recipe, Step } from '../recipe';
 import { timeText } from '../mix/mix';
-import type { Dish } from './dish';
+import { isPotWater, type Dish } from './dish';
 import type { DirectionId } from './directions';
-import { add, item, LITTLE, LOT, newStep, reduce, set, slower, swap, tidy, times, uncovered, work, type Edit } from './edits';
+import { add, item, longerIn, LITTLE, LOT, newStep, reduce, set, slower, swap, tidy, times, uncovered, work, type Edit } from './edits';
 import { grill } from './mixes';
 import { addBeside, beside, plan, way, type Rule } from './taste';
 import { gramsOf, weightOf } from './nutrition';
@@ -10,7 +10,7 @@ import { gramsOf, weightOf } from './nutrition';
 /* ---------- thick ---------- */
 
 const thick: Rule = d => {
-  const water = d.all.find(i => /^מים/.test(i.name) && i.unit === 'cup' && i.amount >= 0.5 && d.at(i) !== undefined), at = d.kind === 'stew' ? d.sauce : d.lastHot;
+  const water = d.all.find(i => isPotWater(i) && i.amount >= 0.5 && d.at(i) !== undefined), at = d.kind === 'stew' ? d.sauce : d.lastHot;
   if (d.kind === 'stew' && d.cook) {
     const short = d.r.totalMinutes < 65 || d.sauce !== d.cook, whole = d.r.steps.some(s => /קציצות|כדורים|ממלאים|מגלגלים/.test(`${s.verb} ${s.short}`)) || Boolean(d.get('fish')), lid = (level: 1 | 2) => (short ? reduce(at, level * 5, level === 1 ? LITTLE : LOT, d.step('fish') && d.sauce !== d.cook ? 'לפני שהדג נכנס' : '') : uncovered(at, level === 1 ? 20 : 30, undefined, whole));
     const mash = d.get('potato') && work('mash', 'למעוך כמה קוביות תפוח אדמה', at, 'בסוף למעוך כמה קוביות תפוח אדמה לתוך הרוטב.', 'מסמיך בלי קמח.');
@@ -23,7 +23,7 @@ const thick: Rule = d => {
   if (d.kind === 'compote') return way(plan('נוזל סירופי יותר.', uncovered(d.cook, 20, 'המים מתאדים, והסירופ מתרכז.')), plan('קומפוט סמיך, כמעט כמו ריבה דלילה.', uncovered(d.cook, 30, 'המים מתאדים, והסירופ מתרכז.'), times(water, 0.75, 'פחות מים מההתחלה.')));
   if (d.kind === 'porridge') return way(plan('דייסה שעומדת על הצלחת.', times(water, 0.85, 'פחות נוזל לאותה כמות קמח.')), plan('סמיכה מאוד. אפשר לחתוך אותה כשהיא מתקררת.', times(water, 0.7, 'פחות נוזל לאותה כמות קמח. מערבבים בלי הפסקה.')));
   if (d.kind === 'mash') return way(plan('סלט יציב, שלא מגיר נוזלים.', slower(work('drain', 'לסנן יותר זמן', d.at(d.get('salt')), 'לסנן את החציל עוד חצי שעה במסננת.', 'רוב הנוזל נמצא בחציל, והוא גם מריר.', 'first'), 30)));
-  if (d.kind === 'spread' && d.get('cheese')) return way(plan('ממרח יציב יותר.', times(d.get('sourcream'), 0.75, 'השמנת היא מה שמדלל.')), plan('סמיך כמו גבינה למריחה.', times(d.get('sourcream'), 0.5, 'השמנת היא מה שמדלל.'), work('strain', 'לסנן את הגבינה', d.at(d.get('cheese')), 'לסנן את הגבינה שעה, במסננת עם נייר סופג.', 'יוצא ממנה נוזל, והיא נהיית סמיכה.', 'first')));
+  if (d.kind === 'spread' && d.get('cheese')) return way(plan('ממרח יציב יותר.', times(d.get('sourcream'), 0.75, 'השמנת היא מה שמדלל.')), plan('סמיך כמו גבינה למריחה.', times(d.get('sourcream'), 0.5, 'השמנת היא מה שמדלל.'), slower(work('strain', 'לסנן את הגבינה', d.at(d.get('cheese')), 'לסנן את הגבינה שעה, במסננת עם נייר סופג.', 'יוצא ממנה נוזל, והיא נהיית סמיכה.', 'first'), 60)));
   if (d.kind === 'pizza' && d.get('paste')) return null;
   return null;
 };
@@ -32,7 +32,7 @@ const thick: Rule = d => {
 
 const sauce: Rule = d => {
   if (d.kind === 'eggs') return null;
-  const water = d.all.find(i => /^מים/.test(i.name) && i.unit === 'cup'), few = Boolean(water && water.amount < 1.6), paste = d.get('paste'), crushed = d.get('crushed'), p = d.portions;
+  const water = d.all.find(isPotWater), few = Boolean(water && water.amount < 1.6), paste = d.get('paste'), crushed = d.get('crushed'), p = d.portions;
   if (d.kind === 'stew') {
     const base = paste ? times(paste, 1.25, 'כדי שהרוטב לא ייצא מימי.') : crushed || d.get('tomato') ? null : null, more = (n: number) => !paste && !crushed && water && addBeside(d, item('paste', 'רסק עגבניות', n, 'tbsp'), ['garlic', 'paprika', 'onion', 'pepper'], 'כדי שהרוטב לא ייצא מימי.');
     const spice = d.get('paprika');
@@ -56,7 +56,7 @@ const sauce: Rule = d => {
 /** Without milk, so they are good with meat too: more of the coconut that is there, or the vegetables of the pot themselves. */
 const pareve: Rule = d => {
   if (!['stew', 'pan'].includes(d.kind) || !d.cook || d.r.totalMinutes >= 360) return null;
-  const coconut = d.all.find(i => /^(קרם|חלב) קוקוס/.test(i.name)), water = d.all.find(i => /^מים/.test(i.name) && i.unit === 'cup' && i.id !== 'grainwater');
+  const coconut = d.all.find(i => /^(קרם|חלב) קוקוס/.test(i.name)), water = d.all.find(i => isPotWater(i) && i.id !== 'grainwater');
   if (coconut && d.at(coconut)) {
     const level = (f: number) => { const more = times(coconut, f, 'קרם הקוקוס נותן קרמיות, והוא גם בלי חלב.'), cups = more ? (more.set!.to - coconut.amount) / (coconut.unit === 'ml' ? 240 : 1) : 0; return [more, water && d.at(water) ? set(water, tidy(water, Math.max(water.amount / 4, water.amount - cups)), 'את מקומם תופס הקוקוס.') : null]; };
     return way(plan('רוטב רך ועשיר יותר.', ...level(1.33)), plan('רוטב קרמי מאוד, עם הרבה קוקוס.', ...level(1.67)));
@@ -101,7 +101,7 @@ const crispTray: Rule = d => {
     const boil: Edit | null = at ? { key: 'addxsoda', head: 'לבשל 8 דקות לפני התנור, עם ½ כפית סודה לשתייה', items: [soda], near: potato.id, longer: 15, why: 'הסודה מפוררת מעט את הקצוות, והם אלה שנעשים פריכים.',
       say: { step: at, first: true, text: `לחתוך את תפוחי האדמה${shape ? ` ${shape}` : ''}, ולבשל 8 דקות במים רותחים עם {xsoda}. לסנן, לייבש ולנער בסיר, עד שהקצוות מתפוררים מעט.` },
       // They are cut before they are boiled, and not once more.
-      ...(shape && { retell: (x: Step) => (x.id === at ? { ...x, verb: 'מערבבים', short: x.short.replace(cut, '$1') } : x) }) } : null;
+      ...(shape && { retell: (x: Step) => (x.id === at ? { ...x, verb: 'מערבבים', short: x.short.replace(cut, '$1'), ...(x.detailed !== undefined && { detailed: x.detailed.replace(cut, '$1') }) } : x) }) } : null;
     return hot ? way(plan('קצוות שחומים ופריכים.', hot), plan('קרום פריך ופנים רך, כמו במסעדה.', hot, boil)) : null;
   }
   if (!meat || !/^(כרע|שוק|ירכ|כנפ|עוף)/.test(meat.name) || /בלי עור|מפורק|טחון/.test(meat.name)) return null;
@@ -110,12 +110,17 @@ const crispTray: Rule = d => {
   return way(plan('עור שחום ופריך.', work('dryskin', 'לייבש את העור', d.at(meat), 'לייבש את העור של העוף במגבת נייר.', 'עור רטוב מתאדה ולא משחים.', 'first'), work('hotend', '10 הדקות האחרונות ב-220 מעלות', d.bake, 'ב-10 הדקות האחרונות להעלות ל-220°.', 'רוב השומן שבעור כבר נמס, והחום מפריך אותו.')));
 };
 
+/** Three minutes more, and a rack: on a hot tin they would soften again. */
+export const crispBake = (s: Step | undefined): Edit | null => { const more = longerIn(s, 3), e = work('longer', 'עוד 3 דקות בתנור', s?.id, 'לקרר על רשת ולא על התבנית.', 'רוב הפריכות מגיעה מייבוש איטי, ולא מעוד סוכר.'); return e && more && { ...e, ...more }; };
 const crisp: Rule = d => {
   if (d.kind === 'fried') {
     const at = d.at(d.all.find(i => /טיגון/.test(i.name))), potato = d.get('potato'), mix = beside(d, ['potato', 'salt', 'pepper']);
     const starch = (n: number) => mix && add(item('starch', 'קורנפלור', n, 'tbsp'), mix.step, 'ובנוסף {xstarch}.', 'סופח נוזלים, ויוצר קרום פריך.', mix.near);
     // The recipe may ask for it once already.
-    const twice = work('squeeze', 'לסחוט פעמיים', mix?.step, /לסחוט/.test(d.step(mix?.step)?.short ?? '') ? 'לחכות 5 דקות, ולסחוט שוב במגבת.' : 'את תפוחי האדמה לסחוט במגבת, לחכות 5 דקות, ולסחוט שוב.', 'מים הם מה שמונע פריכות.');
+    const into = d.step(mix?.step), grated = /מגרר|לגרר/.test(`${into?.verb} ${into?.short}`), once = (t: string) => t.replace(/ ?קודם לסחוט היטב את תפוחי האדמה\./, '').replace(/^סוחטים היטב את תפוחי האדמה ומערבבים /, '');
+    // Where they meet the eggs in that step, it is too late for squeezing after it.
+    const squeeze = work('squeeze', 'לסחוט פעמיים', mix?.step, grated ? 'את תפוחי האדמה לסחוט במגבת, לחכות 5 דקות, ולסחוט שוב.' : 'לסחוט את תפוחי האדמה, לחכות 5 דקות, ולסחוט שוב במגבת.', 'מים הם מה שמונע פריכות.', grated ? undefined : 'first');
+    const twice = squeeze && { ...squeeze, retell: (s: Step) => (s.id !== mix?.step ? s : { ...s, short: once(s.short), ...(s.detailed !== undefined && { detailed: once(s.detailed) }) }) };
     return at ? way(plan('קרום פריך יותר.', potato ? twice : work('hotoil', 'פחות יחידות בכל סבב', at, 'לטגן מעט בכל סבב, ולחכות דקה בין הסבבים, שהשמן יחזור לחום.', 'שמן שהתקרר מרכך במקום להפריך.')),
       plan('פריך מאוד. לאכול מיד.', starch(Math.max(2, d.grams / 500)), potato && twice, work('hotoil', 'פחות יחידות בכל סבב', at, 'לטגן מעט בכל סבב, ולחכות דקה בין הסבבים, שהשמן יחזור לחום.', 'שמן שהתקרר מרכך במקום להפריך.'))) : null;
   }
@@ -129,8 +134,10 @@ const crisp: Rule = d => {
     return way(plan('קרום זהוב ופריך מלמעלה.', under), plan('קרום עבה ופריך.', top && d.bake && !d.all.some(i => /אטריות/.test(i.name)) ? newStep('crumbs', prev(d, d.bake), { verb: 'מערבבים', ...steps }, 'נצלים בשמן ונותנים שכבה פריכה. בלי גריל, כי הם נשרפים מהר.', { items: [item('crumbs', matzo ? 'קמח מצה לציפוי' : 'פירורי לחם לציפוי', k, 'tbsp', { short: matzo ? 'קמח מצה' : 'פירורי לחם' }), item('crumboil', matzo ? 'שמן לקמח המצה' : 'שמן לפירורים', k / 4, 'tbsp', { short: 'שמן' })], ...(!inTin && { retell: s => (s.id === d.bake ? { ...s, short: spread(s.short), ...(s.detailed !== undefined && { detailed: spread(s.detailed) }) } : s) }) }) : null));
   }
   if (d.kind === 'salad' && d.get('cabbage')) { const nuts = d.all.find(i => /פקאן|אגוז|שקדים/.test(i.name)); return way(plan('כל ביס נשאר פריך.', work('late', 'את הרוטב רק לפני ההגשה', d.last, 'לערבב עם הרוטב רק ברגע האחרון.', 'מלח וחומץ מרככים כרוב תוך רבע שעה.')), nuts ? plan('פריך ואגוזי.', work('late', 'את הרוטב רק לפני ההגשה', d.last, 'לערבב עם הרוטב רק ברגע האחרון.', 'מלח וחומץ מרככים כרוב תוך רבע שעה.'), times(nuts, 1.5, 'נותן פריכות גם כשהכרוב מתרכך.')) : null); }
-  if (d.kind === 'cookies' && d.bake) return way(plan('עוגיות פריכות יותר, גם למחרת.', work('longer', 'עוד 3 דקות בתנור', d.bake, d.last === d.bake ? 'לאפות עוד 3 דקות, ולקרר על רשת ולא על התבנית.' : 'לאפות עוד 3 דקות.', 'רוב הפריכות מגיעה מייבוש איטי, ולא מעוד סוכר.')));
-  if (d.kind === 'pizza') { const stone = work('stone', 'תבנית חמה מראש', d.r.steps.find(s => s.verb === 'מחממים')?.id, 'לחמם בתוכו גם את התבנית. את הפיצה להכין על נייר אפייה, ולהחליק אותה עם הנייר אל התבנית הלוהטת.', 'הבצק מתחיל להיאפות מלמטה מיד, במקום להירטב מהרוטב.'), roll = d.r.steps.find(s => s.verb === 'מרדדים')?.id; return way(plan('תחתית פריכה.', stone), plan('פיצה דקה ופריכה.', stone, work('thin', 'לרדד דק מאוד', roll, 'לרדד דק ככל האפשר, ולנעוץ מזלג בכל הבצק.', 'בצק דק מתייבש מהר ונהיה פריך.'), hotter(d, 230, d.bake, 'לבדוק אחרי 8 דקות.', 'בחום גבוה התחתית נאפית לפני שהבצק מתייבש כולו.'))); }
+  if (d.kind === 'cookies' && d.bake) return way(plan('עוגיות פריכות יותר, גם למחרת.', crispBake(d.step(d.bake))));
+  if (d.kind === 'pizza') { const own = work('stone', 'תבנית חמה מראש', d.r.steps.find(s => s.verb === 'מחממים')?.id, 'לחמם בתוכו גם את התבנית. את הפיצה להכין על נייר אפייה, ולהחליק אותה עם הנייר אל התבנית הלוהטת.', 'הבצק מתחיל להיאפות מלמטה מיד, במקום להירטב מהרוטב.');
+    // The recipe may say half of it already.
+    const stone = own && { ...own, retell: (s: Step) => (s.detailed ? { ...s, detailed: s.detailed.replace(/, עם התבנית בפנים אם אפשר: תבנית חמה עושה בסיס פריך/, '') } : s) }, roll = d.r.steps.find(s => s.verb === 'מרדדים')?.id; return way(plan('תחתית פריכה.', stone), plan('פיצה דקה ופריכה.', stone, work('thin', 'לרדד דק מאוד', roll, 'לרדד דק ככל האפשר, ולנעוץ מזלג בכל הבצק.', 'בצק דק מתייבש מהר ונהיה פריך.'), hotter(d, 230, d.bake, 'לבדוק אחרי 8 דקות.', 'בחום גבוה התחתית נאפית לפני שהבצק מתייבש כולו.'))); }
   if (d.kind === 'tray') return d.bake ? crispTray(d) : d.cook ? way(plan('יותר שחום בקצוות.', grill(d, d.lastHot, TOP))) : null;
   return null;
 };
@@ -163,9 +170,12 @@ const moist: Rule = d => {
   const orange = d.all.some(i => /^מיץ תפוזים|^תפוז/.test(i.name)) && !/לימון/.test(d.byId('zest')?.name ?? ''), flour = d.get('flour'), n = (flour?.unit === 'cup' ? flour.amount : 2) / 8;
   // Two tins or four: each gets its part.
   const share = /תבניות/.test(d.r.scaling.find(s => s.upTo >= 1)!.setup) ? ' לחלק בין התבניות.' : '';
+  // It is poured on while the cake is hot, so the cake cools only after it.
+  const cools = /[.,] ?(לקרר|ומקררים|ומצננים|לצנן)\.?$/, late = [d.step(d.bake)?.short, d.step(d.bake)?.detailed].some(t => t && cools.test(t)), hot = (t: string) => t.replace(cools, '.');
+  const batter = d.r.parts.find(p => p.ingredients.some(i => i === flour))?.ingredients.at(-1)?.id;
   const syrup = (cups: number, spoons: number): Edit | null => newStep('syrup', d.bake, {
-    verb: 'מערבבים', time: '3 דק׳', short: `{xsyrup} עם {xsyrupsugar}, ולצקת לאט על העוגה החמה.${share}`, detailed: `{xsyrup} עם {xsyrupsugar}${orange ? ' ומחממים בעדינות, בלי להרתיח,' : ''} עד שהסוכר נמס. נועצים קיסם בכמה מקומות ויוצקים לאט על העוגה, מיד כשהיא יוצאת מהתנור.${share}`, doneWhen: 'הנוזל נספג, ואין שלולית למעלה.',
-  }, 'עוגה חמה שותה נוזל, והוא נשאר בפנים גם אחרי שהיא מתקררת.', { items: [item('syrup', orange ? 'מיץ תפוזים לסירופ' : 'מים חמים לסירופ', cups, 'cup', { short: orange ? 'מיץ תפוזים' : 'מים חמים' }), item('syrupsugar', 'סוכר לסירופ', spoons, 'tbsp', { short: 'סוכר' })] });
+    verb: 'מערבבים', time: '3 דק׳', short: `{xsyrup} עם {xsyrupsugar}, ולצקת לאט על העוגה החמה.${share}${late ? ' לקרר.' : ''}`, detailed: `{xsyrup} עם {xsyrupsugar}${orange ? ' ומחממים בעדינות, בלי להרתיח,' : ''} עד שהסוכר נמס. נועצים קיסם בכמה מקומות ויוצקים לאט על העוגה, מיד כשהיא יוצאת מהתנור.${share}${late ? ' מקררים אחרי שהנוזל נספג.' : ''}`, doneWhen: 'הנוזל נספג, ואין שלולית למעלה.',
+  }, 'עוגה חמה שותה נוזל, והוא נשאר בפנים גם אחרי שהיא מתקררת.', { near: batter, ...(late && { retell: (s: Step) => (s.id !== d.bake ? s : { ...s, short: hot(s.short), ...(s.detailed !== undefined && { detailed: hot(s.detailed) }) }) }), items: [item('syrup', orange ? 'מיץ תפוזים לסירופ' : 'מים חמים לסירופ', cups, 'cup', { short: orange ? 'מיץ תפוזים' : 'מים חמים' }), item('syrupsugar', 'סוכר לסירופ', spoons, 'tbsp', { short: 'סוכר' })] });
   return way(plan('פרוסה לחה יותר.', syrup(n, n * 6)), plan('עוגה לחה מאוד, טובה גם ביום השלישי.', syrup(n * 2, n * 12)));
 };
 
@@ -173,9 +183,11 @@ const moist: Rule = d => {
 
 /** Another time for the long cooking, at every amount. */
 const faster = (time: string, setup?: (s: string) => string) => (rules: Recipe['scaling']): Recipe['scaling'] => rules.map(r => ({ ...r, time, ...(setup && { setup: setup(r.setup) }) }));
+/** What was said of a cake is said of muffins. */
+export const onMuffins = (t: string) => t.replace('על העוגה החמה', 'על המאפינס החמים').replace('על העוגה, מיד כשהיא יוצאת', 'על המאפינס, מיד כשהם יוצאים').replace('על העוגה הקרה', 'על המאפינס הקרים').replace('על העוגה אחרי שהתקררה לגמרי', 'על המאפינס אחרי שהתקררו לגמרי').replace(' לחלק בין התבניות.', '');
 /** No tin any more: every step that spoke of one speaks of the small cups. */
 const inCups = (s: Step): Step => {
-  const now = (t: string) => t.replace(/(לרפד|לשמן) [^.]*?תבני(ת|ות)[^.]*\./, 'לשמן היטב שקעים של מאפינס.').replace(/ו?(מרפדים|משמנים) [^.]*?תבני(ת|ות)[^.]*\./, w => `${w.startsWith('ו') ? 'ו' : ''}משמנים היטב שקעים של מאפינס.`)
+  const now = (t: string) => onMuffins(t).replace(/(לרפד|לשמן) [^.]*?תבני(ת|ות)[^.]*\./, 'לשמן היטב שקעים של מאפינס.').replace(/ו?(מרפדים|משמנים) [^.]*?תבני(ת|ות)[^.]*\./, w => `${w.startsWith('ו') ? 'ו' : ''}משמנים היטב שקעים של מאפינס.`)
     .replace('ומיד לתבנית ולתנור', 'ומיד לשקעים, עד שלושה רבעים, ולתנור').replace('ושופכים מיד לתבנית', 'וממלאים מיד את השקעים עד שלושה רבעים').replace('והכול לתבנית', 'ולמלא את השקעים עד שלושה רבעים').replace('שופכים לתבנית ומיישרים', 'וממלאים את השקעים עד שלושה רבעים').replace('שופכים לתבנית', 'ממלאים את השקעים עד שלושה רבעים')
     .replace(/מחלקים לתבניות ואופים|מעבירים לתבנית, מיישרים ואופים|מעבירים לתבנית ואופים/, 'ממלאים את השקעים עד שלושה רבעים ואופים').replace(' לא פותחים את הדלת בחצי השעה הראשונה.', '').replace('מצננים רבע שעה בתבנית לפני שמוציאים', 'מצננים 5 דקות לפני שמוציאים מהשקעים');
   return { ...s, short: now(s.short), ...(s.detailed !== undefined && { detailed: now(s.detailed) }) };
@@ -193,7 +205,7 @@ export const quick = (d: Dish, grams = weightOf(d.r)): ReturnType<Rule> => {
   const saves = (minutes: number, out: string, ...e: Array<Edit | null>) => (total - minutes >= 15 ? way(plan(`${out} ${timeText(minutes)} במקום ${d.r.totalTime}.`, ...e)) : null);
   if (d.kind === 'soup' && /שעה/.test(d.r.scaling[0]!.time)) { const at = d.at(d.get('potato') ?? d.get('carrot') ?? d.get('water')); return at ? saves(total - 35, 'אותו מרק.', { key: 'small', head: 'קוביות קטנות ומים רותחים', say: { step: at, text: 'לחתוך את הירקות לקוביות של 1 ס״מ, ולהרתיח את המים בקומקום.', first: true }, scaling: faster('25 דק׳'), minutes: total - 35, why: 'קובייה קטנה מתרככת בחצי מהזמן, והמים לא צריכים להתחמם בסיר.' }) : null; }
   if (d.kind === 'compote') { const at = d.r.steps[0]!.id; return saves(total - 25, 'אותו קומפוט, בחתיכות קטנות.', { key: 'small', head: 'קוביות קטנות', say: { step: at, text: 'לחתוך את הפרי לקוביות של 1 ס״מ.', first: true }, scaling: faster('35 דק׳'), minutes: total - 25, why: 'קובייה קטנה מתרככת מהר יותר. בודקים אחרי חצי שעה.' }); }
-  if ((d.kind === 'pie' || d.kind === 'batter') && d.bake && total >= 60 && !d.all.some(i => /אטריות/.test(i.name)) && !['savta-maayan-cake', 'savta-birthday-cake'].includes(d.r.id)) {
+  if ((d.kind === 'pie' || d.kind === 'batter') && d.bake && total >= 60 && !d.all.some(i => /אטריות/.test(i.name)) && !['savta-maayan-cake', 'savta-birthday-cake'].includes(d.root)) {
     const pie = d.kind === 'pie', long = d.r.scaling.find(s => s.upTo >= 1)!.time, hour = long.includes('שעה'), cool = d.mix === 'cake', time = pie ? (hour ? '35–40 דק׳' : '20–25 דק׳') : cool ? '25–30 דק׳' : '20–25 דק׳', n = cupsFor(d, grams), rounds = Math.ceil(n / 24), less = total - (hour ? 25 : pie ? 20 : /^5/.test(long) ? 30 : 20) + (rounds - 1) * 25;
     const full = /שלושה רבעים/, tells = (of: (s: Step) => string) => d.r.steps.some(s => full.test(of(inCups(s))));
     // Where no step says that it goes into a tin, the baking says that it goes into the cups.
