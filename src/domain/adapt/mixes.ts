@@ -2,7 +2,8 @@ import { VEGETABLES } from '../mix/kit';
 import type { DirectionId } from './directions';
 import type { Dish } from './dish';
 import { item, LITTLE, newStep, reduce, set, slower, times, two, uncovered, work, type Edit } from './edits';
-import { glaze, hotPaprika, into, lemon, plan, TASTE, way, type Rule, tart, tarter } from './taste';
+import { glaze, into, lemon, plan, TASTE, way, type Rule, tart, tarter, heatInto } from './taste';
+import { goal, heatDose } from './dose';
 
 /** What the improvised dishes do in their own way. Their steps are known by name, so each thing goes exactly where it belongs. Undefined: the rule for the kind of dish is good enough. */
 type MixRule = (d: Dish) => ReturnType<Rule> | undefined;
@@ -19,15 +20,15 @@ export const PAN_WATER = (cups: string, why = 'העמילן במים מחבר א
 
 const hot: MixRule = d => {
   if (d.every('hot').some(i => !/מתוק/.test(i.name)) || !inSauce(d)) return undefined;
-  const p = (n: number) => into(d, 'mix', hotPaprika(n), 'לתערובת גם @.', 'מתערבבת בכל התערובת, אז כל קציצה חריפה באותה מידה.');
-  return way(plan('חמימות קלה אחרי הביס.', p(0.75)), plan('חריף, ועדיין מרגישים את הטעם של הקציצה.', p(1.5)));
+  const p = (n: number) => heatInto(d, n, i => into(d, 'mix', i, 'לתערובת גם @.', 'בכל התערובת, אז כל קציצה חריפה באותה מידה.')), [a, b] = goal(d, heatDose(d)) as [number, number];
+  return way(plan('חמימות ברורה אחרי הביס.', ...p(a)), plan('חריף, ועדיין מרגישים את הטעם של הקציצה.', ...p(b)));
 };
 
 /* ---------- sour ---------- */
 
 /** Fish in a sauce is not stirred: a part goes into the sauce before it, and the rest is poured over it at the end, where it stays fresh. */
 export function overFish(d: Dish, sauce: string, last: string) {
-  const [, much] = tart(d), n = Math.max(3, Math.round(Math.min(much, d.portions * 1.25))), over = into(d, last, item('lemonend', 'מיץ לימון לסיום', 2, 'tbsp', { short: 'מיץ לימון' }), 'לכבות את האש, לזלף @ מעל ולנענע את הסיר.', 'טרי ובסוף, כי בבישול הריח הרענן של הלימון נעלם. לא מערבבים, כדי שהדג לא יתפרק.');
+  const [, much] = tart(d), n = Math.max(3, Math.round(much)), over = into(d, last, item('lemonend', 'מיץ לימון לסיום', 2, 'tbsp', { short: 'מיץ לימון' }), 'לכבות את האש, לזלף @ מעל ולנענע את הסיר.', 'טרי ובסוף, כי בבישול הריח הרענן של הלימון נעלם. לא מערבבים, כדי שהדג לא יתפרק.');
   return way(plan('חמצמץ בעדינות.', over), plan('חמצמצות ברורה, גם ברוטב וגם מעל הדג.', into(d, sauce, lemon(n - 2), 'לרוטב גם @.', 'ברוטב, לפני הדג, כדי שהחמיצות תהיה בכל המנה.'), over));
 }
 
@@ -40,12 +41,12 @@ const sour: MixRule = d => {
   const [some, much] = tart(d), end = 'בסוף, כי לימון שמתבשל הרבה מאבד את הטעם הרענן.';
   if (acid) { const [a, b] = tarter(d, acid, 'החמיצות כבר חלק מהמנה, אז רק מחזקים אותה.'); return way(plan(little, a), plan(lot, b)); }
   switch (d.mix) {
-    case 'stirfry': return both('sauce', 'לרוטב גם @.', 'ברוטב, שנכנס רק בסוף, כדי שהטעם יישאר רענן.', 1.5, 3);
-    case 'tray': return both('sauce', 'לרוטב גם @.', 'ברוטב, כדי שיגיע לכל התבנית.', 2, 4);
-    case 'pasta': return both('join', 'בסוף גם @.', 'רק בסוף, כדי שהטעם יישאר רענן.', 2, 4);
+    case 'stirfry': return both('sauce', 'לרוטב גם @.', 'ברוטב, שנכנס רק בסוף, כדי שהטעם יישאר רענן.', some, much);
+    case 'tray': return both('sauce', 'לרוטב גם @.', 'ברוטב, כדי שיגיע לכל התבנית.', some, much);
+    case 'pasta': return both('join', 'בסוף גם @.', 'רק בסוף, כדי שהטעם יישאר רענן.', some, much);
     case 'ricepot': return both('rest', 'לזלף מעל @, ולערבב במזלג.', 'רק אחרי שהאורז מוכן. בבישול הלימון היה מאבד את הטעם.', some, much);
     case 'soup': return both('taste', 'לסיום @, ולטעום.', end, some, much);
-    case 'salad': return both('dress', 'לרוטב גם @.', 'נותן חמיצות ומחזיק את הירקות רעננים.', some, Math.min(much, 4));
+    case 'salad': return both('dress', 'לרוטב גם @.', 'נותן חמיצות ומחזיק את הירקות רעננים.', some, much);
     case 'eggpan': return shakshuka(d) ? both('sauce', 'לרוטב גם @.', 'ברוטב, לפני הביצים. אחר כך כבר לא מערבבים.', some, much)
       : way(plan('רענן יותר.', newStep('lemon', d.cook, { verb: 'מכבים', short: 'את האש, ולזלף {xlemon} מעל.', detailed: 'את האש, מזלפים {xlemon} מעל ומגישים מיד.', doneWhen: 'הביצים רכות ומבריקות.' }, 'רק אחרי שמכבים את האש. לימון בתוך הביצים היה עושה אותן גרגיריות.', { items: [lemon(1)] })));
     case 'stew': return d.step('fish') ? overFish(d, 'veg', 'finish') : d.meat ? undefined : both('finish', 'להוסיף @.', end, some, much, 'first');

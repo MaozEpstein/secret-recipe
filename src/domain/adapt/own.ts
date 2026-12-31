@@ -2,7 +2,7 @@ import type { DirectionId } from './directions';
 import type { Dish } from './dish';
 import { add, drop, item, LITTLE, LOT, newStep, reduce, set, slower, swap, times, two, uncovered, work, type Edit } from './edits';
 import { overFish } from './mixes';
-import { chili, garlic, hotPepper, lemon, plan, way, type Rule } from './taste';
+import { chili, garlic, garlicLast, hotPaprika, hotPepper, lemon, plan, way, type Rule } from './taste';
 
 const herbs = (name: string, n: number, unit: 'cup' | 'tbsp' = 'tbsp') => item('herb', name, n, unit);
 /** Several things that grow together. */
@@ -33,7 +33,7 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
   'savta-birthday-cake': { sweet: null, nococoa: null,
     strong: d => { const w = 'קקאו מוסיף עומק בלי מתיקות. הקפה נשאר כמו שהוא, כדי שלא ירגישו אותו.'; return way(plan('השוקולד מורגש יותר.', set(d.byId('cocoa'), 5, w)), plan('שוקולדי ומריר יותר.', set(d.byId('cocoa'), 7, w)), { name: 'טעם שוקולד חזק יותר', said: 'יותר טעם של שוקולד' }); },
   },
-  'savta-striped-cheesecake': { strong: d => { const w = 'במילוי, ולא בבצק: שם הגבינה היא העיקר.', peel = add(item('zest', 'לימונים, רק הגרידה', 1, 'piece', { singular: 'לימון, רק הגרידה', short: 'לימונים', shortSingular: 'לימון' }), 's4', 'ובנוסף, גרידה {xzest?מלימון אחד|מ-# לימונים}.', 'גרידת לימון מבליטה את הטעם של הגבינה.', 'cheese'); return d.byId('cheese') ? way(plan('יותר ריח, והגבינה עדיין במרכז.', peel), plan('ריח של לימון ווניל בכל ביס.', peel, add(item('vanilla', 'תמצית וניל', 1.5, 'tsp'), 's4', 'ובנוסף {xvanilla}.', w, 'cheese')), { name: 'יותר טעם וריח', said: 'יותר טעם וריח' }) : null; } },
+  'savta-striped-cheesecake': { strong: d => { const w = 'במילוי, ולא בבצק: שם הגבינה היא העיקר.', peel = (n: number) => add(item('zest', 'לימונים, רק הגרידה', n, 'piece', { singular: 'לימון, רק הגרידה', short: 'לימונים', shortSingular: 'לימון' }), 's4', 'ובנוסף, גרידה {xzest?מלימון אחד|מ-# לימונים}.', 'גרידת לימון מבליטה את הטעם של הגבינה.', 'cheese'); return d.byId('cheese') ? way(plan('יותר ריח, והגבינה עדיין במרכז.', peel(2)), plan('ריח של לימון ווניל בכל ביס.', peel(3), add(item('vanilla', 'תמצית וניל', 1.5, 'tsp'), 's4', 'ובנוסף {xvanilla}.', w, 'cheese')), { name: 'יותר טעם וריח', said: 'יותר טעם וריח' }) : null; } },
   'savta-maayan-cake': {
     sweet: null,
     strong: d => { const [a, b] = two(d.byId('coffee'), 1.5, 2, 'הקפה בקרם הוא הטעם המוביל. הוא לא משנה את המרקם.'); return way(plan('קרם קפה מורגש יותר.', a), plan('קרם קפה חזק.', b), { name: 'טעם קפה חזק יותר', said: 'יותר טעם של קפה' }); },
@@ -50,7 +50,7 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
   'savta-coffee-liqueur': { strong: d => way(plan('יותר קפה, ואותה מתיקות.', set(d.byId('coffee'), 6, 'אבקת קפה לא משנה את המרקם.')), plan('קפה חזק, לאוהבי אספרסו.', set(d.byId('coffee'), 9, 'אבקת קפה לא משנה את המרקם.')), { name: 'טעם קפה חזק יותר', said: 'יותר טעם של קפה' }) },
   'savta-chocolate-liqueur': { strong: d => way(plan('יותר שוקולד, ואותה מתיקות.', set(d.byId('cocoa'), 3, 'קקאו מוסיף עומק בלי מתיקות. לנפות, כדי שלא יהיו גושים.')), plan('שוקולדי ומריר.', set(d.byId('cocoa'), 4, 'קקאו מוסיף עומק בלי מתיקות. לנפות, כדי שלא יהיו גושים.')), { name: 'טעם שוקולד חזק יותר', said: 'יותר טעם של שוקולד' }) },
   'savta-tall-cheesecake': { fat: null, light: null,
-    strong: d => { const peel = add(item('zest', 'לימונים, רק הגרידה', 1, 'piece', { singular: 'לימון, רק הגרידה', short: 'לימונים', shortSingular: 'לימון' }), 's4', 'ובנוסף, גרידה {xzest?מלימון אחד|מ-# לימונים}.', 'גרידת לימון מבליטה את הטעם של הגבינה.', 'cheese'); return way(plan('יותר ריח, והגבינה עדיין במרכז.', peel), plan('ריח של לימון ווניל בכל ביס.', peel, set(d.byId('extract'), 2, 'במילוי, כדי שהריח יהיה בכל ביס.')), { name: 'יותר טעם וריח', said: 'יותר טעם וריח' }); },
+    strong: d => { const peel = (n: number) => add(item('zest', 'לימונים, רק הגרידה', n, 'piece', { singular: 'לימון, רק הגרידה', short: 'לימונים', shortSingular: 'לימון' }), 's4', 'ובנוסף, גרידה {xzest?מלימון אחד|מ-# לימונים}.', 'גרידת לימון מבליטה את הטעם של הגבינה.', 'cheese'); return way(plan('יותר ריח, והגבינה עדיין במרכז.', peel(2)), plan('ריח של לימון ווניל בכל ביס.', peel(3), set(d.byId('extract'), 2, 'במילוי, כדי שהריח יהיה בכל ביס.')), { name: 'יותר טעם וריח', said: 'יותר טעם וריח' }); },
   },
   'savta-fish-falafel': {
     strong: d => { const t = 'התבלינים נותנים את האופי. המלח נשאר כמו שהוא.'; return way(plan('יותר תבלין בכל ביס.', set(d.byId('cumin'), 0.5, t), set(d.byId('paprika'), 0.75, t), set(d.byId('garlic'), 5, 'יותר שום, ויותר עומק.')), plan('טעם חזק וברור.', set(d.byId('cumin'), 0.75, t), set(d.byId('paprika'), 1, t), set(d.byId('turmeric'), 0.5, 'לא יותר מזה, כי כורכום נעשה מר.'), set(d.byId('garlic'), 6, 'יותר שום, ויותר עומק.'), times(d.byId('parsley'), 1.4, 'עשבי תיבול נותנים ריח וצבע.'))); },
@@ -97,7 +97,7 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
   },
   'savta-date-rolls': {
     crisp: () => way(plan('עוגיות פריכות יותר, גם למחרת.', work('longer', 'עוד 3 דקות בתנור', 's6', 'לאפות עוד 3 דקות.', 'רוב הפריכות מגיעה מייבוש איטי, ולא מעוד סוכר.'), work('rack', 'לקרר על רשת', 's7', 'לקרר על רשת, ולא על התבנית.', 'על תבנית חמה האדים מרככים את התחתית.'))),
-    strong: () => { const c = (n: number) => add(item('cinnamon', 'קינמון', n, 'tsp'), 's4', 'על התמרים גם {xcinnamon}.', 'קינמון ותמרים הם זוג ותיק.', 'dates'); return way(plan('ריח של קינמון בפנים.', c(0.5)), plan('תמרים וקינמון, שניהם מורגשים.', c(1.5)), { name: 'יותר טעם וריח', said: 'יותר טעם וריח' }); },
+    strong: () => { const c = (n: number) => add(item('cinnamon', 'קינמון', n, 'tsp'), 's4', 'על התמרים גם {xcinnamon}.', 'קינמון ותמרים הם זוג ותיק.', 'dates'); return way(plan('ריח של קינמון בפנים.', c(1)), plan('תמרים וקינמון, שניהם מורגשים.', c(2.5)), { name: 'יותר טעם וריח', said: 'יותר טעם וריח' }); },
   },
   'savta-yeast-lemon-cake': { sour: d => way(plan('מילוי לימוני וחמצמץ יותר.', set(d.byId('lemon'), 0.5, 'הלימון גם מייצב את הקצף. יותר מזה היה מרטיב אותו.'))) },
   'savta-chrain': {
@@ -111,7 +111,7 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
       plan('ממרח עם אופי.', times(d.byId('paprika'), 2, 'נותנת צבע ועומק.'), add(garlic(2), 's1', 'ובנוסף {xgarlic}.', 'כתושות דק. הטעם מתחזק אחרי שעה במקרר.', 'salt'), times(d.byId('green'), 1.4, 'רעננות ופריכות.'))),
   },
   'savta-ikra': {
-    hot: () => { const c = (n: number) => add(item('hotpaprika', 'פפריקה חריפה', n, 'tsp'), 's5', 'ובנוסף {xhotpaprika}.', 'בסוף, אחרי שהממרח יציב.', 'salt2'); return way(plan('עקצוץ קל בסוף.', c(0.5)), plan('איקרה חריפה.', c(1.5))); },
+    hot: () => { const c = (n: number) => add(hotPaprika(n), 's5', 'ובנוסף {xhotpaprika}.', 'בסוף, אחרי שהממרח יציב.', 'salt2'); return way(plan('עקצוץ ברור בסוף.', c(2)), plan('איקרה חריפה.', c(4))); },
     mild: null,
     strong: () => { const o = (n: number) => add(item('onion', 'בצלים מגורדים דק', n, 'piece', { singular: 'בצל מגורד דק', short: 'בצלים מגורדים', shortSingular: 'בצל מגורד' }), 's5', 'בסוף לקפל פנימה {xonion}.', 'לסחוט לפני שמוסיפים, כדי שהממרח לא יתפרק.', 'salt2'); return way(plan('איקרה עם ריח של בצל.', o(0.5)), plan('בצל ברור בכל ביס.', o(1))); },
     fat: null, thick: null,
@@ -131,11 +131,11 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
     mild: d => way(plan('הפלפל נמצא ברקע.', set(d.byId('pepper'), 1, 'הפלפל הוא העוקץ של הקיגל הזה.')), plan('מתקתק, עם רמז של פלפל. גם לילדים.', set(d.byId('pepper'), 0.5, 'בלי פלפל בכלל זה כבר קיגל אחר.'))),
   },
   'savta-jerusalem-mix': {
-    sour: () => { const l = (n: number) => newStep('lemon', 's3', { verb: 'מכבים', short: 'את האש, {xlemon} מעל, ולהגיש מיד.', detailed: 'את האש, מוזגים {xlemon} מעל ומערבבים. מגישים מיד.', doneWhen: 'הכול מבריק וריחני.' }, 'רק אחרי שמכבים את האש. על מחבת לוהטת הלימון מתאדה ונשארת מרירות.', { items: [lemon(n)] }); return way(plan('רענן יותר, וחותך את השומן.', l(2)), plan('חמצמצות ברורה.', l(4))); },
+    sour: () => { const l = (n: number) => newStep('lemon', 's3', { verb: 'מכבים', short: 'את האש, {xlemon} מעל, ולהגיש מיד.', detailed: 'את האש, מוזגים {xlemon} מעל ומערבבים. מגישים מיד.', doneWhen: 'הכול מבריק וריחני.' }, 'רק אחרי שמכבים את האש. על מחבת לוהטת הלימון מתאדה ונשארת מרירות.', { items: [lemon(n)] }); return way(plan('רענן יותר, וחותך את השומן.', l(2)), plan('חמצמצות ברורה.', l(5))); },
     protein: null,
   },
   'savta-kaizlach': {
-    strong: () => { const o = (n: number) => add(item('onion', 'בצלים מגורדים וסחוטים', n, 'piece', { singular: 'בצל מגורד וסחוט' }), 's1', 'ובנוסף {xonion}.', 'בצל מגורד נותן טעם לכל הקציצה, ולא רק לחתיכה פה ושם.', 'potatoes'); return way(plan('יותר טעם, בלי שמרגישים למה.', o(1)), plan('טעם ברור של בצל ושום.', o(1), add(garlic(2), 's1', 'ובנוסף {xgarlic}.', 'כתוש דק, כדי שלא יישרף בשמן.', 'salt'))); },
+    strong: () => { const o = (n: number) => add(item('onion', 'בצלים מגורדים וסחוטים', n, 'piece', { singular: 'בצל מגורד וסחוט' }), 's1', 'ובנוסף {xonion}.', 'בצל מגורד נותן טעם לכל הקציצה, ולא רק לחתיכה פה ושם.', 'potatoes'); return way(plan('יותר טעם, בלי שמרגישים למה.', o(1)), plan('טעם ברור של בצל ושום.', o(2), add(garlic(5), 's1', 'ובנוסף {xgarlic}.', 'כתוש דק, כדי שלא יישרף בשמן.', 'salt'))); },
   },
   'savta-kneidlach': {
     strong: d => way(plan('ריח ירוק ורענן.', add(herbs('פטרוזיליה קצוצה דק', 2), 's3', 'ובנוסף {xherb}.', 'נכנסת עם הביצים, אחרי שהתערובת התקררה.', 'pepper')), plan('קניידלך עם טעם משלהם.', add(herbs('פטרוזיליה קצוצה דק', 2), 's3', 'ובנוסף {xherb}.', 'נכנסת עם הביצים, אחרי שהתערובת התקררה.', 'pepper'), add(item('ginger', 'ג׳ינג׳ר טחון', 0.25, 'tsp'), 's1', 'ובנוסף {xginger}.', 'תוספת ותיקה לקניידלך. מעט מאוד מספיק.', 'pepper'), times(d.byId('pepper'), 1.5, 'מחזק את שאר הטעמים.'))),
@@ -147,8 +147,8 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
     vegan: () => { const e = beans(); return way(plan('לצ׳ו בלי ביצים, עם משהו משביע במקומן.', e)); },
   },
   'savta-mamaliga': {
-    hot: () => { const c = (n: number) => add(chili(n), 's4', 'מעל, לפזר {xchili}.', 'רק מלמעלה, כדי שהדייסה עצמה תישאר עדינה.', 'salty'); return way(plan('עקצוץ קל מלמעלה.', c(0.5)), plan('ממליגה חריפה.', c(1), add(hotPepper(1, true), 's4', 'ולהגיש עם {xhotpepper} ליד.', 'ברומניה מגישים אותה עם פלפל חריף ליד.', 'salty'))); },
-    strong: d => way(plan('ריח של שום בכל כף.', add(garlic(2), 's1', 'ובנוסף {xgarlic}.', 'מתבשל בחמאה ובחלב ומתעדן.', 'butter')), plan('שום וגבינה מלוחה, שניהם מורגשים.', add(garlic(3), 's1', 'ובנוסף {xgarlic}.', 'מתבשל בחמאה ובחלב ומתעדן.', 'butter'), times(d.byId('salty'), 1.34, 'הגבינה המלוחה היא התיבול של המנה.'))),
+    hot: () => { const c = (n: number) => add(chili(n), 's4', 'מעל, לפזר {xchili}.', 'רק מלמעלה, כדי שהדייסה עצמה תישאר עדינה.', 'salty'); return way(plan('עקצוץ קל מלמעלה.', c(1)), plan('ממליגה חריפה.', c(2), add(hotPepper(1), 's4', 'ולהגיש עם {xhotpepper} ליד.', 'ברומניה מגישים אותה עם פלפל חריף ליד.', 'salty'))); },
+    strong: d => way(plan('ריח של שום בכל כף.', add(garlic(3), 's1', 'ובנוסף {xgarlic}.', 'מתבשל בחמאה ובחלב ומתעדן.', 'butter')), plan('שום וגבינה מלוחה, שניהם מורגשים.', add(garlic(6), 's1', 'ובנוסף {xgarlic}.', 'מתבשל בחמאה ובחלב ומתעדן.', 'butter'), times(d.byId('salty'), 1.34, 'הגבינה המלוחה היא התיבול של המנה.'))),
   },
   'savta-olive-eggplant': {
     fat: d => way(plan('אותו סלט, עם פחות שמן בפנים.', slower(work('salt', 'להמליח את החציל לפני הטיגון', 's1', 'להמליח את הקוביות, לחכות חצי שעה, לשטוף ולייבש היטב.', 'המלח מוציא מים ומכווץ את החציל, והוא סופג הרבה פחות שמן.', 'first'), 30)), plan('חציל אפוי וזהוב. קליל בהרבה.', roast(d))),
@@ -167,31 +167,31 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
     strong: d => { const o = (n: number) => add(item('onion', 'בצלים קצוצים, מטוגנים', n, 'piece', { singular: 'בצל קצוץ, מטוגן', short: 'בצלים מטוגנים', shortSingular: 'בצל מטוגן' }), 's2', 'ובנוסף {xonion}.', 'בצל זהוב נותן מתיקות וריח לכל הקיגל.', 'potatoes'); return way(plan('קיגל עם טעם של בצל מטוגן.', o(1)), plan('עמוק ומתובל.', o(2), times(d.byId('pepper'), 1.5, 'הפלפל מחזק את כל שאר הטעמים.'))); },
   },
   'savta-broccoli-pie': {
-    strong: () => way(plan('יותר טעם, ואותו מרקם.', add(garlic(2), 's3', 'ובנוסף {xgarlic}.', 'נאפה עם הכול ומתעדן.', 'onions')), plan('טעם ברור של שום ופלפל.', add(garlic(3), 's3', 'ובנוסף {xgarlic}.', 'נאפה עם הכול ומתעדן.', 'onions'), add(item('pepper', 'פלפל שחור', 0.5, 'tsp'), 's3', 'ובנוסף {xpepper}.', 'במתכון אין פלפל, אז מרגישים אותו מיד. המלח כבר נמצא באבקת המרק.', 'onions'))),
+    strong: () => way(plan('יותר טעם, ואותו מרקם.', add(garlic(3), 's3', 'ובנוסף {xgarlic}.', 'נאפה עם הכול ומתעדן.', 'onions')), plan('טעם ברור של שום ופלפל.', add(garlic(5), 's3', 'ובנוסף {xgarlic}.', 'נאפה עם הכול ומתעדן.', 'onions'), add(item('pepper', 'פלפל שחור', 0.5, 'tsp'), 's3', 'ובנוסף {xpepper}.', 'במתכון אין פלפל, אז מרגישים אותו מיד. המלח כבר נמצא באבקת המרק.', 'onions'))),
   },
   'savta-stuffed-cabbage': {
-    hot: () => way(plan('רוטב עם עקצוץ קל.', add(chili(0.5), 's5', 'לרוטב גם {xchili}.', 'ברוטב, כדי שהמילוי יישאר עדין.', 'paste')), plan('רוטב חריף ממש.', add(chili(1), 's5', 'לרוטב גם {xchili}.', 'ברוטב, כדי שהמילוי יישאר עדין.', 'paste'), add(hotPepper(1, true), 's5', 'ובנוסף {xhotpepper}.', 'מתבשל עם הכרוב ומתפזר ברוטב.', 'paste'))),
-    sour: () => { const l = (n: number) => add(lemon(n), 's5', 'לרוטב גם {xlemon}.', 'חמוץ ומתוק הולכים כאן יחד, עם הסוכר שכבר ברוטב.', 'sugar'); return way(plan('חמצמץ עדין.', l(3)), plan('חמוץ־מתוק ממש, כמו בנוסח הרומני.', l(6.5))); },
-    sweet: d => way(plan('מתקתק יותר.', set(d.byId('sugar'), 5, 'הסוכר מאזן את החמיצות של העגבניות.')), plan('מתיקות ברורה, כמו בנוסח הפולני.', { key: 'setsugar', set: { id: 'sugar', to: 3, unit: 'tbsp' }, why: 'הסוכר מאזן את החמיצות של העגבניות. כדאי להוסיף גם מעט לימון.' })),
+    hot: () => way(plan('רוטב עם עקצוץ קל.', add(chili(2), 's5', 'לרוטב גם {xchili}.', 'ברוטב, כדי שהמילוי יישאר עדין.', 'paste')), plan('רוטב חריף ממש.', add(chili(2.5), 's5', 'לרוטב גם {xchili}.', 'ברוטב, כדי שהמילוי יישאר עדין.', 'paste'), add(hotPepper(2), 's5', 'ובנוסף {xhotpepper}.', 'מתבשל עם הכרוב ומתפזר ברוטב.', 'paste'))),
+    sour: () => { const l = (n: number) => add(lemon(n), 's5', 'לרוטב גם {xlemon}.', 'חמוץ ומתוק הולכים כאן יחד, עם הסוכר שכבר ברוטב.', 'sugar'); return way(plan('חמצמץ עדין.', l(3)), plan('חמוץ־מתוק ממש, כמו בנוסח הרומני.', l(7))); },
+    sweet: () => way(plan('מתקתק יותר.', { key: 'setsugar', set: { id: 'sugar', to: 3, unit: 'tbsp' }, why: 'כמה כפיות רק מעגלות את העגבניות. כדי להרגיש מתיקות צריך כפות.' }), plan('מתיקות ברורה, כמו בנוסח הפולני.', { key: 'setsugar', set: { id: 'sugar', to: 6, unit: 'tbsp' }, why: 'כמות של כרוב מתוק־חמוץ. כדאי להוסיף גם מעט לימון.' })),
     sauce: d => way(plan('יותר רוטב מסביב.', times(d.byId('paste'), 1.5, 'יותר רוטב צריך גם יותר טעם.'), cover(2)), plan('כרוב ששוחה ברוטב.', times(d.byId('paste'), 2, 'יותר רוטב צריך גם יותר טעם.'), times(d.byId('sugar'), 1.5, 'לשמור על האיזון עם העגבניות.'), times(d.byId('ssalt'), 1.5, 'לפי כמות המים. טועמים לפני הסוף.'), cover(4))),
     veg: () => { const c = (n: number) => add(item('carrots', 'גזרים פרוסים', n, 'piece', { singular: 'גזר פרוס', short: 'גזרים', shortSingular: 'גזר' }), 's4', 'בתחתית הסיר ובין הכרובים {xcarrots}.', 'מגינים על הכרוב שלא ייתפס, ומתבשלים ברוטב.', 'cabbage'); return way(plan('גזר מתוק מהרוטב.', c(2)), plan('הרבה ירקות סביב הכרוב.', c(4), add(item('gamba', 'גמבות ברצועות', 2, 'piece', { singular: 'גמבה ברצועות', short: 'גמבות', shortSingular: 'גמבה' }), 's4', 'וגם {xgamba}.', 'מתרככות ומתוקות ברוטב.', 'cabbage'))); },
     protein: d => way(plan('יותר בשר במילוי.', set(d.byId('meat'), 600, 'אותו מספר של כרובים, מעט גדולים יותר.')), plan('מילוי שרובו בשר.', set(d.byId('meat'), 700, 'אותו מספר של כרובים, גדולים יותר.'), times(d.byId('rice'), 0.75, 'מפנה מקום לבשר.'))),
     fat: d => way(plan('כמעט לא מרגישים הבדל.', times(d.byId('oil'), 0.67, 'הרביכה עדיין מסמיכה.')), plan('רוטב נקי יותר.', times(d.byId('oil'), 0.5, 'צריך לפחות כמו כמות הקמח.'), work('skim', 'להסיר את השומן שצף', 's7', 'בסוף להסיר בכף את השומן שצף למעלה.', 'הכי קל אחרי לילה במקרר, כשהשומן מתקשה.'))),
-    strong: d => way(plan('יותר טעם במילוי.', add(garlic(3), 's2', 'ובנוסף {xgarlic}.', 'במילוי, כדי שגם הבשר יהיה מתובל.', 'onion')), plan('מילוי ורוטב עם אופי.', add(garlic(4), 's2', 'ובנוסף {xgarlic}.', 'במילוי, כדי שגם הבשר יהיה מתובל.', 'onion'), times(d.byId('paste'), 1.5, 'רוטב מרוכז יותר.'), add(item('bay', 'עלי דפנה', 3, 'piece'), 's5', 'ובנוסף {xbay}.', 'נותנים טעם לאורך כל הבישול. מוציאים לפני ההגשה.', 'paste'))),
+    strong: d => way(plan('יותר טעם במילוי.', add(garlic(4), 's2', 'ובנוסף {xgarlic}.', 'במילוי, כדי שגם הבשר יהיה מתובל.', 'onion')), plan('מילוי ורוטב עם אופי.', add(garlic(7), 's2', 'ובנוסף {xgarlic}.', 'במילוי, כדי שגם הבשר יהיה מתובל.', 'onion'), times(d.byId('paste'), 1.5, 'רוטב מרוכז יותר.'), add(item('bay', 'עלי דפנה', 3, 'piece'), 's5', 'ובנוסף {xbay}.', 'נותנים טעם לאורך כל הבישול. מוציאים לפני ההגשה.', 'paste'))),
     thick: d => { return way(plan('רוטב שנדבק מעט לכף.', uncovered('s7', 20)), plan('רוטב סמיך שעוטף את הכרוב.', uncovered('s7', 30), times(d.byId('flour'), 1.5, 'הרביכה היא מה שמסמיך כאן, אז רק מוסיפים לה קמח.'))); },
     light: null,
   },
   'savta-tongue': {
     protein: null,
     fat: d => way(plan('כמעט לא מרגישים הבדל.', drop(d.byId('boil'), 'השמן במי הבישול נשפך איתם. הלשון רכה גם בלעדיו.'), times(d.byId('oil'), 0.75, 'מספיק כדי לטגן את הירקות.')), plan('רוטב נקי יותר.', drop(d.byId('boil'), 'השמן במי הבישול נשפך איתם. הלשון רכה גם בלעדיו.'), times(d.byId('oil'), 0.5, 'בסיר שלא נדבקים בו.'), work('skim', 'להסיר את השומן שצף', 's6', 'בסוף להסיר בכף את השומן שצף למעלה.', 'הכי קל אחרי לילה במקרר, כשהשומן מתקשה.'))),
-    sour: () => { const v = (n: number) => add(item('vinegar', 'חומץ', n, 'tbsp'), 's6', 'ב-5 הדקות האחרונות {xvinegar}, ולטעום.', 'בסוף, כדי שהחמיצות תישאר מורגשת.', 'wine'); return way(plan('חמצמץ בעדינות.', v(2.5)), plan('חמצמצות ברורה, שחותכת את השומן של הבשר.', v(4.5))); },
+    sour: () => { const v = (n: number) => add(item('vinegar', 'חומץ', n, 'tbsp'), 's6', 'ב-5 הדקות האחרונות {xvinegar}, ולטעום.', 'בסוף, כדי שהחמיצות תישאר מורגשת.', 'wine'); return way(plan('חמצמץ בעדינות.', v(2.5)), plan('חמצמצות ברורה, שחותכת את השומן של הבשר.', v(5.5))); },
     thick: () => { return way(plan('רוטב שנדבק מעט לכף.', uncovered('s5', 10)), plan('רוטב סמיך שעוטף את הלשון.', uncovered('s5', 20), starch('s5', 2))); },
     sauce: d => way(plan('נשאר רוטב לאורז או ללחם.', times(d.byId('water'), 1.5, 'יותר נוזל, ואותו זמן בישול.'), times(d.byId('mustard'), 1.5, 'כדי שהרוטב לא ייצא מימי.')), plan('הלשון שוחה ברוטב. כדאי להגיש בכלי עמוק.', times(d.byId('water'), 2, 'הרבה רוטב. כדאי לבחור כלי רחב.'), times(d.byId('mustard'), 2, 'כדי שהרוטב לא ייצא מימי.'), times(d.byId('wine'), 1.5, 'נותן לרוטב עומק וחמצמצות.'), times(d.byId('powder'), 1.5, 'לפי כמות הנוזלים. טועמים לפני הסוף.'))),
     veg: d => way(plan('עוד צבע ברוטב.', times(d.byId('mushrooms'), 1.5, 'סופגות את טעם הרוטב.'), times(d.byId('gamba'), 1.5, 'מתיקות לרוטב.')), plan('רוטב מלא ירקות.', times(d.byId('mushrooms'), 2, 'סופגות את טעם הרוטב.'), times(d.byId('gamba'), 2, 'מתיקות לרוטב.'), add(item('carrots', 'גזרים פרוסים דק', 2, 'piece', { singular: 'גזר פרוס דק', short: 'גזרים', shortSingular: 'גזר' }), 's4', 'ובנוסף {xcarrots}.', 'מתרככים עם הבצל.', 'onion2'))),
   },
   'savta-vegetable-soup': {
     creamy: d => { const b = (what: string) => work('blend', `לטחון ${what}`, 's3', `בסוף לטחון ${what} בבלנדר מוט.`, 'הירקות הטחונים נותנים קרמיות בעצמם.'), c = 'נכנסת בצלחת, אחרי שהמרק ירד מהאש.'; return way(plan('מרק רך, עם מרקם קטיפתי.', b('חצי מהמרק'), set(d.byId('cream'), 12, c)), plan('מרק קרמי ועשיר.', b('את כל המרק'), set(d.byId('cream'), 1, c, 'cup'))); },
-    strong: () => way(plan('מרק עם יותר עומק.', add(garlic(3), 's1', 'אחרי שהבצל רך, {xgarlic} לדקה.', 'שום אחרי הבצל, כדי שלא יישרף.', 'onion')), plan('ריח של שום ושמיר.', add(garlic(5), 's1', 'אחרי שהבצל רך, {xgarlic} לדקה.', 'שום אחרי הבצל, כדי שלא יישרף.', 'onion'), add(item('celery', 'גבעולי סלרי קצוצים', 2, 'piece', { singular: 'גבעול סלרי קצוץ', short: 'גבעולי סלרי' }), 's2', 'ובנוסף {xcelery}.', 'עומק של מרק ביתי.', 'carrots'), add(herbs('שמיר קצוץ', 0.25, 'cup'), 's4', 'ומעל {xherb}.', 'שמיר ושמנת חמוצה הולכים תמיד יחד.', 'cream'))),
+    strong: d => way(plan('מרק עם יותר עומק.', add(garlic(6), 's1', 'אחרי שהבצל רך, {xgarlic} לדקה.', 'שום אחרי הבצל, כדי שלא יישרף.', 'onion')), plan('ריח של שום ושמיר.', add(garlic(10), 's1', 'אחרי שהבצל רך, {xgarlic} לדקה.', 'שום אחרי הבצל, כדי שלא יישרף.', 'onion'), garlicLast(d, 4), add(item('celery', 'גבעולי סלרי קצוצים', 2, 'piece', { singular: 'גבעול סלרי קצוץ', short: 'גבעולי סלרי' }), 's2', 'ובנוסף {xcelery}.', 'עומק של מרק ביתי.', 'carrots'), add(herbs('שמיר קצוץ', 0.5, 'cup'), 's4', 'ומעל {xherb}.', 'שמיר ושמנת חמוצה הולכים תמיד יחד.', 'cream'))),
   },
 };
 const GROW = 'כל הרוטב גדל יחד, כדי שהטעם יישאר מאוזן.';

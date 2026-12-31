@@ -61,7 +61,7 @@ test('from the recipe to the pot: chosen, seen, cooked, found again, and back to
   await expect(page).toHaveURL(/savta-beef-goulash--fit-hot2-sauce2$/);
   await expect(page.locator('.step-added').filter({ hasText: 'פלפלים חריפים' }).first()).toBeVisible();
   await page.getByRole('button', { name: 'מצרכים', exact: true }).click();
-  const water = page.locator('.item').filter({ hasText: /מים/ });
+  const water = page.locator('.item').filter({ hasText: /[^ו]מים/ });
   await expect(water).toContainText('היה 4');
   await expect(water).toHaveClass(/item-fit/);
   // What changed stands first.

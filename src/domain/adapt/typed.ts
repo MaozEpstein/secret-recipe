@@ -5,7 +5,8 @@ import { item, newStep, swap, times, work, slower, type Edit } from './edits';
 import { FEEL } from './feel';
 import { FOOD } from './food';
 import { isFrying } from './nutrition';
-import { addBeside, atEnd, beside, garlic, hotPaprika, hotPepper, chili, into, lemon, plan, TASTE, way, type Rule, tart } from './taste';
+import { addBeside, atEnd, beside, garlic, heatInto, chili, into, lemon, plan, TASTE, way, type Rule, tart } from './taste';
+import { goal, heatDose, kilos } from './dose';
 
 /**
  * Recipes that somebody typed or brought from a link. Nobody read them for this, so what they are is told from their own words,
@@ -48,9 +49,9 @@ const breaded = (d: Dish): Answers => {
   };
   const spices = d.all.filter(i => /^(פפריקה(?! חריפה)|כורכום|כמון|אבקת שום|אורגנו|זעתר|שומשום)/.test(i.name)), powder = (n: number) => !d.all.some(i => /^אבקת שום/.test(i.name)) && into(d, at, item('garlicpowder', 'אבקת שום', n, 'tsp'), 'לציפוי גם @.', 'שום טרי נשרף בטיגון. אבקה לא.');
   return {
-    hot: () => way(plan('חמימות קלה בציפוי.', into(d, at, hotPaprika(p / 8), 'לציפוי גם @.', inside)), plan('ציפוי חריף. לילדים עדיף ״קצת״.', into(d, at, hotPaprika(p / 4), 'לציפוי גם @.', inside), into(d, at, chili(p / 8), 'לציפוי גם @.', inside))),
+    hot: () => { const [a, b] = goal(d, heatDose(d)) as [number, number], put = (i: Ingredient) => into(d, at, i, 'לציפוי גם @.', inside); return way(plan('חמימות ברורה בציפוי.', ...heatInto(d, a, put)), plan('ציפוי חריף. לילדים עדיף ״קצת״.', ...heatInto(d, b, put))); },
     sour: d.dairy ? null : () => way(plan('כל אחד סוחט לעצמו, והציפוי נשאר פריך.', newStep('wedges', d.last, { verb: 'מגישים', short: 'חם, עם {xwedges} לסחיטה.', detailed: 'חם, עם {xwedges} לסחיטה מעל, ממש לפני שאוכלים.', doneWhen: 'על כל צלחת יש פלח לימון.' }, 'מיץ בתוך הציפוי היה מרכך אותו.', { items: [item('wedges', 'לימונים בפלחים', p / 4, 'piece', { singular: 'לימון בפלחים' })] }))),
-    strong: () => way(plan('יותר טעם בציפוי.', powder(p / 8), ...spices.map(i => times(i, 1.5, inside))), plan('ציפוי עם אופי.', powder(p / 4), ...spices.map(i => times(i, 2, inside)))),
+    strong: () => way(plan('יותר טעם בציפוי.', powder(p / 4), ...spices.map(i => times(i, 1.6, inside))), plan('ציפוי עם אופי.', powder(p / 2), ...spices.map(i => times(i, 2.5, inside)))),
     protein: main && (d.get('meat') || d.get('fish')) ? () => way(plan('עוד מנה לחלוקה.', times(main, 1.25, 'הציפוי מספיק. אם הפירורים נגמרים, מוסיפים מעט.'))) : null,
     fat: () => way(plan('אותו טיגון, עם פחות שמן בפנים.', s && says(s, /מטגנים|לטגן/) && work('drain', 'שמן חם באמת, ומיד לנייר סופג', fryAt, 'השמן צריך להיות חם: פירור שנזרק פנימה מבעבע מיד. להעביר ישר לנייר סופג.', 'בשמן פושר הציפוי סופג. ככה נספג הרבה פחות.')), plan('ציפוי דק ואפוי. אחר מטיגון, וקל בהרבה.', oven())),
     crisp: fry && says(s, /מטגנים|לטגן/) ? () => way(plan('ציפוי פריך יותר.', rounds), plan('פריך מאוד. לאכול מיד.', crumbs && /^פירורי לחם/.test(crumbs.name) ? swap(crumbs, { ...item('panko', 'פירורי פנקו', crumbs.amount, crumbs.unit), amount: crumbs.amount }, 'פירורים גדולים ויבשים. זה הציפוי הכי פריך.') : null, at !== fryAt && slower(work('rest', 'לנוח 10 דקות לפני הטיגון', at, 'להניח ל-10 דקות לפני הטיגון.', 'הציפוי נדבק, ולא נופל בשמן.'), 10), rounds)) : null,
@@ -60,11 +61,11 @@ const breaded = (d: Dish): Answers => {
 
 const burger = (d: Dish): Answers => {
   const meat = ground(d), at = d.at(meat), kg = meat ? (meat.unit === 'gram' ? meat.amount : 800) / 1000 : 0.8, p = d.portions, inside = 'בתוך הבשר, אז כל ביס מקבל אותו דבר.';
-  const paprika = d.get('paprika'), sweet = (n: number) => (paprika ? times(paprika, 1 + n, inside) : into(d, at, item('paprika', 'פפריקה מתוקה', n * p / 2, 'tsp'), 'לתערובת גם @.', 'נותנת צבע ועומק, בלי חריפות.'));
+  const paprika = d.get('paprika'), sweet = (n: number) => (paprika ? times(paprika, 1 + n, inside) : into(d, at, item('paprika', 'פפריקה מתוקה', n * kg * 3, 'tsp'), 'לתערובת גם @.', 'נותנת צבע ועומק, בלי חריפות.'));
   return {
-    hot: () => way(plan('חמימות קלה אחרי הביס.', into(d, at, hotPaprika(kg), 'לתערובת גם @.', inside)), plan('חריף, ועדיין מרגישים את הבשר.', into(d, at, hotPaprika(kg * 1.5), 'לתערובת גם @.', inside), into(d, at, hotPepper(1, true), 'לתערובת גם @.', 'קצוץ דק מאוד, כדי שהקציצה תישאר יציבה.'))),
+    hot: () => { const put = (i: Ingredient) => into(d, at, i, 'לתערובת גם @.', inside), [a, b] = heatDose(d); return way(plan('חמימות ברורה אחרי הביס.', ...heatInto(d, kg * a, put)), plan('חריף, ועדיין מרגישים את הבשר.', ...heatInto(d, kg * b, put))); },
     sour: () => way(plan('חמצמצות בלחמנייה, והבשר נשאר עסיסי.', into(d, d.last, item('pickles', 'מלפפונים חמוצים פרוסים', p / 2, 'piece', { singular: 'מלפפון חמוץ פרוס' }), 'ובנוסף @.', 'חומץ בתוך הבשר היה מייבש אותו.'))),
-    strong: () => way(plan('יותר טעם בבשר.', d.get('garlic') ? times(d.get('garlic'), 1.5, inside) : into(d, at, garlic(p / 4), 'לתערובת גם @.', inside)), plan('בשר מתובל ונוכח.', d.get('garlic') ? times(d.get('garlic'), 2, inside) : into(d, at, garlic(p / 2), 'לתערובת גם @.', inside), sweet(0.5))),
+    strong: () => way(plan('יותר טעם בבשר.', d.get('garlic') ? times(d.get('garlic'), 1.6, inside) : into(d, at, garlic(kg * 2), 'לתערובת גם @.', inside)), plan('בשר מתובל ונוכח.', d.get('garlic') ? times(d.get('garlic'), 2.5, inside) : into(d, at, garlic(kg * 4), 'לתערובת גם @.', inside), sweet(1))),
     protein: () => way(plan('קציצה גדולה יותר.', times(meat, 1.25, 'עוד דקה מכל צד.'))),
     veg: () => way(plan('פריכות ורעננות בכל ביס.', into(d, d.last, item('lettuce', 'עלי חסה', p, 'piece', { singular: 'עלה חסה' }), 'ובנוסף @.', 'נכנסת רק בסוף, כדי שלא תתרכך.')), d.get('tomato') ? plan('לחמנייה עמוסה בירק.', into(d, d.last, item('lettuce', 'עלי חסה', p * 1.5, 'piece', { singular: 'עלה חסה' }), 'ובנוסף @.', 'נכנסת רק בסוף, כדי שלא תתרכך.'), times(d.get('tomato'), 1.5, 'פרוסות עבות יותר.')) : null),
     nogluten: undefined, noeggs: undefined, nosoy: undefined, nomilk: undefined,
@@ -97,10 +98,10 @@ const quiche = (d: Dish): Answers => {
 
 const baked = (d: Dish): Answers => {
   const red = d.get('crushed') ?? d.get('paste') ?? d.get('tomato'), meat = d.get('meat'), greens = d.all.filter(i => /^(תרד|פטריות|קישוא|חציל|ברוקולי|גזר|גמב|בטט)/.test(i.name)), cheese = d.every('cheese').concat(d.all.filter(i => /^(פרמזן|מוצרלה)/.test(i.name))).filter((i, k, a) => a.indexOf(i) === k);
-  const cream = d.all.find(i => /^שמנת/.test(i.name)), fried = says(d.step(d.at(d.get('onion'))), /מטגנים/), oil = d.get('oil'), inSauce = 'בתוך הרוטב, כדי שכל ביס יקבל אותו דבר.', oregano = d.all.find(i => /^אורגנו/.test(i.name)), herb = (n: number) => (oregano ? times(oregano, 1 + n, inSauce) : addBeside(d, item('oregano', 'אורגנו יבש', (d.portions / 4) * n, 'tsp'), ['crushed', 'paste', 'tomato'], inSauce));
+  const cream = d.all.find(i => /^שמנת/.test(i.name)), fried = says(d.step(d.at(d.get('onion'))), /מטגנים/), oil = d.get('oil'), inSauce = 'בתוך הרוטב, כדי שכל ביס יקבל אותו דבר.', oregano = d.all.find(i => /^אורגנו/.test(i.name)), herb = (n: number) => (oregano ? times(oregano, 1 + n, inSauce) : addBeside(d, item('oregano', 'אורגנו יבש', kilos(d) * 1.8 * n, 'tsp'), ['crushed', 'paste', 'tomato'], inSauce));
   return {
-    hot: red ? () => way(plan('רוטב עם עקצוץ קל.', addBeside(d, chili(d.portions / 9), ['crushed', 'paste', 'tomato'], inSauce)), plan('חריפות ברורה בכל שכבה.', addBeside(d, chili(d.portions / 5), ['crushed', 'paste', 'tomato'], inSauce))) : null,
-    strong: red ? () => way(plan('רוטב עם יותר ריח.', herb(0.5)), plan('רוטב חזק, עם שום ואורגנו.', herb(1), d.get('garlic') ? times(d.get('garlic'), 1.6, inSauce) : addBeside(d, garlic(d.portions / 2), ['crushed', 'paste', 'tomato'], 'נאפה עם הרוטב ומתעדן.'))) : null,
+    hot: red ? () => way(plan('רוטב עם עקצוץ קל.', addBeside(d, chili(kilos(d) * 0.55), ['crushed', 'paste', 'tomato'], inSauce)), plan('חריפות ברורה בכל שכבה.', addBeside(d, chili(kilos(d) * 1.2), ['crushed', 'paste', 'tomato'], inSauce))) : null,
+    strong: red ? () => way(plan('רוטב עם יותר ריח.', herb(0.5)), plan('רוטב חזק, עם שום ואורגנו.', herb(1), d.get('garlic') ? times(d.get('garlic'), 2, inSauce) : addBeside(d, garlic(kilos(d) * 2.2), ['crushed', 'paste', 'tomato'], 'נאפה עם הרוטב ומתעדן.'))) : null,
     veg: greens.length ? () => way(plan('עוד ירק בכל שכבה.', ...greens.slice(0, 2).map(i => times(i, 1.25, 'אותה הכנה, ויותר ממנו.'))), plan('הרבה ירק בכל ביס.', ...greens.slice(0, 2).map(i => times(i, 1.6, 'אותה הכנה. לסחוט היטב, כדי שלא יצא מימי.')))) : fried ? () => FOOD.veg!({ ...d, kind: 'pasta' }) : null,
     protein: () => { const i = meat ?? [...cheese].sort((a, b) => b.amount - a.amount)[0]; return more(d, i, 1.25, 1.5, meat ? 'אותו רוטב, ויותר בשר.' : 'שכבה עבה יותר.', 'משביע יותר.', 'משביע מאוד.'); },
     fat: () => way(plan('כמעט לא מרגישים הבדל.', ...cheese.map(i => times(i, 0.8, 'שכבה דקה עדיין נמסה יפה.')), times(cream, 0.8, 'הרוטב עדיין קרמי.'), oil?.unit === 'tbsp' && oil.amount >= 2 && times(oil, 0.67, 'מספיק כדי לטגן, ולא מרגישים הבדל.')), plan('מנה קלה יותר, ומעט פחות עשירה.', ...cheese.map(i => times(i, 0.65, 'שכבה דקה עדיין נמסה יפה.')), times(cream, 0.6, 'הרוטב עדיין קרמי.'), oil?.unit === 'tbsp' && oil.amount >= 3 && times(oil, 0.4, 'בסיר או במחבת שלא נדבקים.'))),
@@ -111,9 +112,9 @@ const baked = (d: Dish): Answers => {
 };
 
 const puree = (d: Dish): Answers => {
-  const potato = d.get('potato') ?? d.all.find(i => /^(בטט|כרובית|דלעת)/.test(i.name)), at = d.at(potato), butter = d.get('butter') ?? d.get('oil'), milk = d.all.find(i => /^(חלב|שמנת|משקה)/.test(i.name)), why = 'מתרכך במים ונמעך עם הכול, אז הטעם עדין.', g = (n: number) => (d.get('garlic') ? times(d.get('garlic'), 1 + n / 4, 'יותר שום, ויותר אופי.') : into(d, at, item('garlic', 'שום קלוף, שלם', n, 'clove', { short: 'שום' }), 'לאותו סיר גם @.', why));
+  const potato = d.get('potato') ?? d.all.find(i => /^(בטט|כרובית|דלעת)/.test(i.name)), at = d.at(potato), butter = d.get('butter') ?? d.get('oil'), milk = d.all.find(i => /^(חלב|שמנת|משקה)/.test(i.name)), why = 'מתרכך במים ונמעך עם הכול, אז הטעם עדין.', g = (n: number) => (d.get('garlic') ? times(d.get('garlic'), n, 'יותר שום, ויותר אופי.') : into(d, at, item('garlic', 'שום קלוף, שלם', n, 'clove', { short: 'שום' }), 'לאותו סיר גם @.', why));
   return {
-    strong: says(d.step(at), /מבשלים/) ? () => way(plan('פירה עם ריח עדין של שום.', g(d.portions / 2)), plan('פירה שום.', g(d.portions))) : null,
+    strong: says(d.step(at), /מבשלים/) ? () => way(plan('פירה עם ריח עדין של שום.', g(d.get('garlic') ? 1.6 : kilos(d) * 4)), plan('פירה שום.', g(d.get('garlic') ? 2.5 : kilos(d) * 8))) : null,
     creamy: milk ? () => way(plan('רך ואוורירי יותר.', times(milk, 1.25, 'מוסיפים חם ובהדרגה, עד המרקם שאוהבים.')), plan('פירה חלק ועשיר.', times(milk, 1.5, 'מוסיפים חם ובהדרגה, עד המרקם שאוהבים.'), times(d.get('butter'), 1.25, 'נותנת עושר וברק.'))) : null,
     fat: butter ? () => way(plan('כמעט לא מרגישים הבדל.', times(butter, 0.67, 'מספיק לטעם.')), plan('פירה קל. כדאי לתבל בנדיבות.', times(butter, 0.4, 'מספיק לטעם.'), times(milk, 1.25, 'שומר על הרכות.'))) : null,
     thick: milk ? () => way(plan('פירה שעומד בצלחת.', times(milk, 0.67, 'פחות נוזל, ומרקם יציב יותר.'))) : null,
@@ -141,7 +142,7 @@ function around(d: Dish): Answer {
 }
 
 const SHARED: Partial<Record<DirectionId, (d: Dish) => Answer>> = {
-  hot: d => (overnight(d) ? () => way(plan('חריפות עדינה, שמתפזרת לאורך הלילה.', addBeside(d, chili(Math.max(d.portions / 12, d.grams / 10000)), ['paprika', 'pepper', 'salt'], 'בבישול ארוך החריפות מתחזקת, אז מספיק מעט.')), plan('חריף ברור.', addBeside(d, chili(Math.max(d.portions / 6, d.grams / 4000)), ['paprika', 'pepper', 'salt'], 'בבישול ארוך החריפות מתחזקת, אז לא יותר מזה.'))) : undefined),
+  hot: d => { if (!overnight(d) || d.every('hot').length) return undefined; const [a, b] = goal(d, heatDose(d)) as [number, number], put = (n: number) => addBeside(d, chili(n), ['paprika', 'pepper', 'salt'], 'בבישול ארוך החריפות לא נעלמת. היא מתפזרת בכל הסיר, ולכן צריך מספיק ממנה.'); return () => way(plan('חריפות עדינה, שמתפזרת לאורך הלילה.', put(a)), plan('חריף ברור.', put(b))); },
   sour: d => {
     if (overnight(d)) return null;
     const acid = d.get('lemon') ?? d.get('vinegar');
@@ -207,7 +208,7 @@ const SHARED: Partial<Record<DirectionId, (d: Dish) => Answer>> = {
     if (d.kind === 'pie' && sugar && (sugar.unit === 'cup' || sugar.amount >= 3)) return pepper ? () => more(d, pepper, 1.5, 2, 'הפלפל מאזן את המתיקות.', 'יותר אופי.', 'מתוק ופלפלי.') : null;
     if (d.kind === 'stew' && d.meat) return () => except(TASTE.strong!(d), e => (/^addxpaste/.test(e.key) && Boolean(d.get('crushed') || coconut(d) || shaping(d))) || (/^addxbay/.test(e.key) && Boolean(coconut(d))));
     // Crushed garlic is burnt long before a potato is done.
-    if (d.kind === 'tray' && !d.get('water') && !d.get('fish')) return () => except(TASTE.strong!(d), e => e.key === 'addxgarlic', e => { const at = e.say!.step, n = e.items![0]!.amount; return into(d, at, item('garlic', 'שיני שום שלמות, בקליפה', n * 1.5, 'piece', { singular: 'שן שום שלמה, בקליפה', short: 'שיני שום בקליפה', shortSingular: 'שן שום בקליפה' }), 'ובנוסף @.', 'בקליפה הן לא נשרפות. יוצאות רכות ומתוקות, ואפשר למרוח אותן.'); });
+    if (d.kind === 'tray' && !d.get('water') && !d.get('fish')) return () => except(TASTE.strong!(d), e => e.key === 'addxgarlic', e => { const at = e.say!.step, n = e.items![0]!.amount; return into(d, at, item('garlic', 'שיני שום שלמות, בקליפה', n * 1.2, 'piece', { singular: 'שן שום שלמה, בקליפה', short: 'שיני שום בקליפה', shortSingular: 'שן שום בקליפה' }), 'ובנוסף @.', 'בקליפה הן לא נשרפות. יוצאות רכות ומתוקות, ואפשר למרוח אותן.'); });
     return undefined;
   },
   fat: d => (d.kind === 'pie' && d.all.filter(i => /^(גבינ|קוטג|ריקוטה|מוצרלה|פרמזן)/.test(i.name)).length > 1 ? () => lessCheese(d) : undefined),

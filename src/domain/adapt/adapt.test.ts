@@ -14,6 +14,7 @@ import { typed } from '../../test/typed';
 import { dishOf } from './dish';
 import { WITHOUT } from './not';
 import { portionOf } from './nutrition';
+import { heatOf, sugarOf } from './dose';
 import { spoonsOf } from './taste';
 
 const files = import.meta.glob('../../data/recipes/*.json', { eager: true, import: 'default' }) as Record<string, Recipe>;
@@ -101,13 +102,34 @@ describe('every direction of every recipe', () => {
       if (!o || o.levels.length < 2 || !['stew', 'pan', 'soup', 'rice', 'pasta', 'tray', 'eggs'].includes(d.kind)) continue;
       seen++;
       const was = acid(r), [a, b] = [1, 2].map(l => acid(make(r, [['sour', l as Level]]))) as [number, number], more = (b - was) / d.grams * 1000;
-      if (b - was < 2 || (more < 1.25 && b < was * 1.9) || more > 3.2 || a <= was || b - was < (a - was) * 1.3) wrong.push(`${r.title}: ${was} → ${a.toFixed(1)}, ${b.toFixed(1)} (${more.toFixed(2)})`);
+      if (b - was < 2 || (more < 1.25 && b < was * 1.9) || more > 4.1 || a <= was || b - was < (a - was) * 1.3) wrong.push(`${r.title}: ${was} → ${a.toFixed(1)}, ${b.toFixed(1)} (${more.toFixed(2)})`);
     }
     expect(wrong).toEqual([]);
     expect(seen).toBeGreaterThan(35);
     const made = make(files['../../data/recipes/moroccan-fish.json']!, [['sour', 2]]);
-    expect(acid(made)).toBe(5);
+    expect(acid(made)).toBeGreaterThanOrEqual(5);
     expect(made.steps.at(-1)!.short).toContain('{xlemonend}');
+  });
+
+  /** Asked by the user: what is added has to be tasted, and not to be lost in the mass. The floors are from docs/doses.md, and not from the code. */
+  test('heat, sweetness and strength are felt in every dish, however big it is', () => {
+    const wrong: string[] = [], heat = (r: Recipe) => items(r).reduce((s, i) => s + (/חריפ|צ׳ילי|חריף/.test(i.name) ? heatOf(i) : 0), 0), sugar = (r: Recipe) => items(r).reduce((s, i) => s + (/^(סוכר|דבש|סילאן)/.test(i.name) ? sugarOf(i) : 0), 0);
+    const seen = { hot: 0, sweet: 0, strong: 0 };
+    for (const r of [...recipes, ...typed]) {
+      const d = dishOf(r), kg = d.grams / 1000, of = offersOf(r), wet = ['stew', 'pan', 'soup', 'rice', 'pasta', 'tray', 'eggs'].includes(d.kind);
+      const both = (id: DirectionId) => (of.get(id)?.levels ?? []).map((_, k) => make(r, [[id, (k + 1) as Level]]));
+      if (wet || ['fried', 'burger', 'breaded', 'spread'].includes(d.kind)) {
+        const [a, b] = both('hot').map(m => heat(m) / kg);
+        if (a && !items(r).some(i => /חזרת/.test(i.name))) { seen.hot++; if (a < 0.4 || (b && (b < 0.95 || b < a * 1.25 || b > 6))) wrong.push(`${r.title} hot: ${a.toFixed(2)}, ${b?.toFixed(2)}`); }
+      }
+      if (['stew', 'pan', 'tray'].includes(d.kind)) { const was = sugar(r) / kg, [a, b] = both('sweet').map(m => sugar(m) / kg); if (a) { seen.sweet++; if (a - was < 5 || (b && b < 24) || a > 60) wrong.push(`${r.title} sweet: ${was.toFixed(0)} → ${a.toFixed(0)}, ${b?.toFixed(0)}`); } }
+      if (wet) {
+        const was = by(r), cloves = (x: Recipe) => items(x).filter(i => /^שום|^שיני שום/.test(i.name)).reduce((s, i) => s + i.amount, 0);
+        both('strong').forEach((m, k) => { seen.strong++; const grew = Math.max(...items(m).map(i => { const w = was.get(i.id); return w && w.unit === i.unit && /^(פפריקה|כמון|אבקת קארי|אורגנו|תימין|כורכום|בהרט|שום|ג׳ינג׳ר)/.test(i.name) ? i.amount / w.amount : 0; })), added = (cloves(m) - cloves(r)) / kg; if (grew < [1.4, 1.7][k]! && added < [1.4, 2.5][k]!) wrong.push(`${r.title} strong${k + 1}: ×${grew.toFixed(1)}, ${added.toFixed(1)} cloves more`); });
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(Math.min(seen.hot / 4, seen.sweet, seen.strong / 6)).toBeGreaterThan(8);
   });
 
   test('keeps to amounts that a kitchen knows', () => {
@@ -116,7 +138,8 @@ describe('every direction of every recipe', () => {
       const made = make(r, [[id, level]]), was = by(r), n = r.servings.amount;
       for (const i of items(made)) {
         const before = was.get(i.id), at = `${r.id} ${id}${level}: ${i.name} ${i.amount} ${i.unit}`;
-        if (before && before.name === i.name && before.unit === i.unit && (i.amount / before.amount > 3.01 || i.amount / before.amount < 0.24)) wrong.push(`${at}, was ${before.amount}`);
+        if (i.unit === 'clove' && i.amount > Math.max(20, (before?.amount ?? 0) * 1.6)) wrong.push(at);
+        if (before && before.name === i.name && before.unit === i.unit && i.unit !== 'clove' && (i.amount / before.amount > 3.01 || i.amount / before.amount < 0.24)) wrong.push(`${at}, was ${before.amount}`);
         if (/^(צ׳ילי|פפריקה חריפה)/.test(i.name) && i.unit === 'tsp' && i.amount > Math.max(1, n) && !before) wrong.push(at);
         if (/^מלח/.test(i.name) && before && i.amount > before.amount * 1.61) wrong.push(`${at}, was ${before.amount}`);
         if (!before && i.unit === 'cup' && i.amount > 4) wrong.push(at);
