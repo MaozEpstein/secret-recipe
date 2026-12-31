@@ -141,7 +141,7 @@ npm run build
 | `api` | קריאת דף של מתכון מאתר אחר |
 | `e2e` | בדיקות בדפדפן |
 
-עוד הסברים: [איך כותבים מתכון](docs/recipe-style.md), [אלתור](docs/mix.md), [התאמה](docs/adapt.md), [ייבוא](docs/import.md), [ייצוא וצלילים](docs/export.md), [סנכרון](docs/sync.md).
+עוד הסברים: [איך כותבים מתכון](docs/recipe-style.md), [אלתור](docs/mix.md), [מה נבדק מול מתכונים אמיתיים](docs/research.md), [התאמה](docs/adapt.md), [ייבוא](docs/import.md), [ייצוא וצלילים](docs/export.md), [סנכרון](docs/sync.md).
 
 תמונות המסך נוצרות מחדש עם `node docs/images/make.mjs`, אחרי `npm run build` וכש-`npx vite preview` רץ.
 
