@@ -288,9 +288,9 @@ export function put(r: Recipe, asked: Edit[]): { recipe: Recipe; marks: Marks } 
       const say = (list: typeof added) => list.map(x => x.text).join(' '), puts = added.filter(x => x.at === 0 && !/^(ו?מעל|על הגבינה|ו?להגיש)/.test(x.text)), later = added.filter(x => !puts.includes(x)), at0 = mine.filter(x => x.puts && !x.first && when(x.text, true) === 0), nears = (at0.some(x => !x.text.startsWith('ובנוסף')) ? at0.filter(x => !x.text.startsWith('ובנוסף')) : at0).map(x => x.near);
       const now = (t: string) => { const k = Math.max(...nears.map(n => spot(t, n)), -1), mid = puts.length && k >= 0 ? insertAt(t, k, say(puts)) : t, rest = say(mid === t ? added : later); return rest ? append(mid, rest) : mid; };
       steps[at] = { ...s, short: now(s.short), ...(s.detailed !== undefined && { detailed: now(s.detailed) }) };
-      const told = say(added), whole = steps[at]!.short.includes(told) && (steps[at]!.detailed ?? told).includes(told);
-      // The screen sets the new sentences apart as one piece.
-      if (!marks.steps.has(id)) marks.steps.set(id, whole ? { added: added.map(x => x.text) } : { whole: true });
+      // The screen sets the new sentences apart, in one piece or in two.
+      const is = (all: string[]) => all.every(t => steps[at]!.short.includes(t) && (steps[at]!.detailed ?? t).includes(t)), told = [[say(added)], [say(puts), say(later)].filter(Boolean)].find(is);
+      if (!marks.steps.has(id)) marks.steps.set(id, told ? { added: told } : { whole: true });
     }
     // What the step begins with is its command, so what is done before it cannot be written into it.
     if (first.length) { let before = `xbefore${keyOf(id)}`; while (steps.some(x => x.id === before)) before += 'b'; const text = first.join(' '); steps.splice(at, 0, { id: before, verb: 'קודם', short: text, detailed: text, doneWhen: 'אפשר להמשיך לשלב הבא.' }); marks.steps.set(before, { whole: true }); }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { fitOf, sameUnit, wantedText } from '../domain/adapt/adapt';
 import { isolate, scaleIngredient } from '../domain/amounts';
 import type { Ingredient, Recipe } from '../domain/recipe';
@@ -61,8 +61,8 @@ export function StepBody(props: { recipe: Recipe; step: string; text: string; sc
 
 function StepWords({ recipe, step, text, scale, pulse }: { recipe: Recipe; step: string; text: string; scale: number; pulse: number }) {
   const mark = fitOf(recipe)?.marks.steps.get(step), say = (t: string) => <StepText segments={renderStepText(t, recipe, scale)} pulse={pulse} />;
-  const added = mark && 'added' in mark ? mark.added.join(' ') : '', at = added ? text.lastIndexOf(added) : -1;
-  if (mark && 'whole' in mark) { return <span className="step-added">{say(text)}</span>; }
-  if (at < 0) return say(text);
-  return <>{say(text.slice(0, at).trim())} <span className="step-added">{say(added)}</span> {say(text.slice(at + added.length).trim())}</>;
+  if (mark && 'whole' in mark) return <span className="step-added">{say(text)}</span>;
+  const added = (mark?.added ?? []).map(t => [text.lastIndexOf(t), t] as const).filter(([at]) => at >= 0).sort((a, b) => a[0] - b[0]);
+  let from = 0;
+  return <>{added.map(([at, t]) => { const before = text.slice(from, at).trim(); from = at + t.length; return <Fragment key={at}>{before && say(before)} <span className="step-added">{say(t)}</span> </Fragment>; })}{say(from ? text.slice(from).trim() : text)}</>;
 }
