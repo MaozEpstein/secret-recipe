@@ -1,5 +1,6 @@
 import { breaksDiet, containsOf, type DietId } from '../diet';
 import type { Ingredient, Recipe } from '../recipe';
+import { isThing } from '../search';
 import { isMinor, SPOILS, stockIdOf, stockItem } from '../stock';
 import { isOneVessel, needsWay, waysOf, type WayId } from '../ways';
 import type { Option, Picks, Slot, Template } from './kit';
@@ -28,6 +29,8 @@ export const eveningOf = (at: number) => { const d = new Date(at - 4 * 3_600_000
 export interface Limits {
   /** What somebody at the table does not eat. */
   diets: readonly DietId[];
+  /** Other things that were refused by name: "אלרגי לעגבניות". */
+  foods?: readonly string[];
   minutes?: number;
   noWays?: readonly WayId[];
   /** A pot or a pan, and not both. */
@@ -36,13 +39,17 @@ export interface Limits {
   cold?: boolean;
 }
 export const NO_LIMITS: Limits = { diets: [] };
-export const isLimited = (l: Limits) => Boolean(l.diets.length || l.minutes || l.noWays?.length || l.oneVessel || l.cold);
-export const fitsLimits = (r: Recipe, l: Limits) => !l.diets.some(d => containsOf(r).has(d)) && r.totalMinutes <= (l.minutes ?? Infinity)
+export const isLimited = (l: Limits) => Boolean(l.diets.length || l.foods?.length || l.minutes || l.noWays?.length || l.oneVessel || l.cold);
+/** What was refused by name and is in the recipe. */
+export const foodsIn = (r: Recipe, foods: readonly string[] = []) => foods.filter(w => r.parts.some(p => p.ingredients.some(i => isThing(i.name, w))));
+export const fitsLimits = (r: Recipe, l: Limits) => !l.diets.some(d => containsOf(r).has(d)) && !foodsIn(r, l.foods).length && r.totalMinutes <= (l.minutes ?? Infinity)
   && !l.noWays?.some(w => needsWay(r, w)) && !(l.oneVessel && !isOneVessel(r)) && !(l.cold && !waysOf(r).has('cold'));
 /** How much of it is only salt and pepper. */
 export const plainOf = (t: Template, p: Picks) => t.slots.reduce((n, s) => n + s.options.filter(o => o.plain && p[s.id]?.includes(o.id)).length, 0);
 /** Which of the diets an option breaks by itself. */
 export const breaks = (o: Option, diets: readonly DietId[]) => diets.filter(d => needsOf(o).some(n => breaksDiet(stockItem(n)?.name ?? n, [d])));
+/** Whether nobody refused what is in an option. */
+export const allowed = ({ diets = [], foods = [] }: Partial<Limits> = {}) => (o: Option) => (!diets.length || !breaks(o, diets).length) && !(foods.length && foods.some(w => needsOf(o).some(n => isThing(stockItem(n)?.name ?? n, w))));
 
 /* ---------- one filling ---------- */
 
@@ -149,7 +156,7 @@ const seenOf = (t: Template, past: readonly string[]) => past.filter(id => id ==
 interface Search { throws: number; dice: (k: number) => Dice; past?: readonly string[]; fits?: (p: Picks, id: string) => boolean }
 /** Several throws, the best first: at home, that go well, and unlike what was made lately. */
 function throwsOf(t: Template, have: ReadonlySet<string>, wish: Wish, { throws, dice, past = [], fits = () => true }: Search): Picks[] {
-  const diets = wish.limits?.diets ?? [], allow = (o: Option) => (!diets.length || !breaks(o, diets).length) && (wish.allow?.(o) ?? true);
+  const mayHave = allowed(wish.limits), allow = (o: Option) => mayHave(o) && (wish.allow?.(o) ?? true);
   const kept = wish.keep ?? (wish.first?.length ? placed(t, have, wish.first, allow) : {}), beside = Boolean(wish.keep);
   const seen = seenOf(t, past), tried = new Map<string, readonly [Picks, number]>();
   for (let k = 0; k < throws; k++) {
@@ -180,12 +187,12 @@ const COLD = new Set(['salad']);
 export function within(t: Template, picks: Picks, have: ReadonlySet<string>, fits: (r: Recipe) => boolean, wish: Wish = {}, keep: ReadonlyArray<readonly [string, string]> = []): Picks | null {
   if (fits(mixRecipe(t, picks))) return picks;
   const soon = inTime(t, wish.limits);
-  const diets = wish.limits?.diets ?? [], free = t.slots.filter(s => s.id !== 'hot' && !keep.some(([slot]) => slot === s.id));
+  const mayHave = allowed(wish.limits), free = t.slots.filter(s => s.id !== 'hot' && !keep.some(([slot]) => slot === s.id));
   let edge = [picks];
   for (let depth = 0; depth < 2; depth++) {
     const next = new Map(edge.flatMap(p => free.flatMap(s => [
       ...(!s.min && p[s.id]!.length ? [{ ...p, [s.id]: [] }] : []),
-      ...s.options.filter(o => s.max === 1 && !p[s.id]!.includes(o.id) && isHome(o, have) && !breaks(o, diets).length && (wish.allow?.(o) ?? true)).map(o => toggle(t, p, s.id, o.id)),
+      ...s.options.filter(o => s.max === 1 && !p[s.id]!.includes(o.id) && isHome(o, have) && mayHave(o) && (wish.allow?.(o) ?? true)).map(o => toggle(t, p, s.id, o.id)),
     ])).map(p => [mixId(t, p), p] as const));
     const good = [...next.values()].filter(p => soon(p) && fits(mixRecipe(t, p)));
     if (good.length) return good.map(p => [p, worth(t, p, have)] as const).sort((a, b) => b[1] - a[1])[0]![0];
@@ -195,25 +202,25 @@ export function within(t: Template, picks: Picks, have: ReadonlySet<string>, fit
 }
 
 /** The same dish for somebody who does not eat one of its things, changed as little as possible. Null when the dish is made of it. */
-export function mended(t: Template, picks: Picks, have: ReadonlySet<string>, diets: readonly DietId[]): Picks | null {
-  const fits = (r: Recipe) => fitsLimits(r, { diets }), allow = (o: Option) => !breaks(o, diets).length;
+export function mended(t: Template, picks: Picks, have: ReadonlySet<string>, diets: readonly DietId[], foods: readonly string[] = []): Picks | null {
+  const limits = { diets, foods }, fits = (r: Recipe) => fitsLimits(r, limits), allow = allowed(limits);
   if (fits(mixRecipe(t, picks))) return picks;
   const rest: Picks = Object.fromEntries(t.slots.map(s => [s.id, (picks[s.id] ?? []).filter(id => allow(s.options.find(o => o.id === id)!))]));
   const whole = filled(t, rest, have, allow);
-  return whole && within(t, whole, have, fits, { limits: { diets } });
+  return whole && within(t, whole, have, fits, { limits });
 }
 
 export interface RealSwap { name: string; home: boolean; recipe: Recipe }
 /** What can stand in an improvised dish in place of one of its ingredients: another option of the same group, and with it a whole recipe with its own amounts and steps. */
-export function swapsFor(id: string, ingredient: string, have: ReadonlySet<string> | null, diets: readonly DietId[] = [], most = 4): RealSwap[] {
+export function swapsFor(id: string, ingredient: string, have: ReadonlySet<string> | null, diets: readonly DietId[] = [], most = 4, foods: readonly string[] = []): RealSwap[] {
   const mix = readMix(id), want = stockIdOf(ingredient);
   if (!mix || !want) return [];
-  const { template: t, picks } = mix;
+  const { template: t, picks } = mix, mayHave = allowed({ diets, foods });
   for (const slot of t.slots) {
     const now = slot.options.find(o => picks[slot.id]!.includes(o.id) && needsOf(o).includes(want));
     if (!now) continue;
     const rest = { ...picks, [slot.id]: picks[slot.id]!.filter(x => x !== now.id) };
-    const all = slot.options.filter(o => o !== now && !needsOf(o).includes(want) && !picks[slot.id]!.includes(o.id) && !breaks(o, diets).length && !clash(t, rest, slot.id, o) && (!o.left || have?.has(needsOf(o)[0]!)))
+    const all = slot.options.filter(o => o !== now && !needsOf(o).includes(want) && !picks[slot.id]!.includes(o.id) && mayHave(o) && !clash(t, rest, slot.id, o) && (!o.left || have?.has(needsOf(o)[0]!)))
       .map(o => { const { good, odd: bad, shy } = fitOf(t, rest, slot.id, o.id); return { o, home: Boolean(have && isHome(o, have)), recipe: mixRecipe(t, { ...picks, [slot.id]: picks[slot.id]!.map(x => (x === now.id ? o.id : x)) }), fit: good.length - 3 * (bad.length + shy.length) - (o.plain ? 2 : 0) }; })
       // The one that is missing may be needed elsewhere in the dish as well.
       .filter(x => !x.recipe.parts.some(p => p.ingredients.some(i => stockIdOf(i.name) === want)))
@@ -324,13 +331,13 @@ export function goesWith(t: Template, picks: Picks, slot: Slot, o: Option): stri
 }
 /** Up to three options that are not chosen and would go well with what is, at most one in each group. */
 export function hints(t: Template, picks: Picks, have: ReadonlySet<string> | null, wish: Wish = {}, most = 3): Array<{ slot: string; id: string; name: string; text: string }> {
-  const diets = wish.limits?.diets ?? [];
+  const mayHave = allowed(wish.limits);
   return t.slots.filter(s => TELLING.includes(s.id) || s.id === 'herb').flatMap(slot => {
     const now = picks[slot.id] ?? [], single = slot.max === 1;
     if (!single && now.length >= slot.max) return [];
     // In a group for one thing, only what sits better than what is there.
     const sits = single && now[0] ? fitOf(t, picks, slot.id, now[0]).good.length : 0;
-    return slot.options.filter(o => o.id !== 'onion' && !o.plain && !now.includes(o.id) && (have ? isHome(o, have) : !o.left) && !breaks(o, diets).length && !clash(t, picks, slot.id, o)).flatMap(o => {
+    return slot.options.filter(o => o.id !== 'onion' && !o.plain && !now.includes(o.id) && (have ? isHome(o, have) : !o.left) && mayHave(o) && !clash(t, picks, slot.id, o)).flatMap(o => {
       const name = goesWith(t, picks, slot, o), n = fitOf(t, single ? { ...picks, [slot.id]: [] } : picks, slot.id, o.id).good.length - sits;
       return name && n > 0 ? [{ slot: slot.id, id: o.id, name: o.name, text: `הולך טוב עם ${name}`, n }] : [];
     }).sort((a, b) => b.n - a.n).slice(0, 1);

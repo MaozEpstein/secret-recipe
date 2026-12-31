@@ -3,12 +3,13 @@ import { inStep, isolate, scaleIngredient } from '../domain/amounts';
 import type { Ingredient, Recipe } from '../domain/recipe';
 import { swapsFor } from '../domain/mix/choose';
 import { breaksDiet } from '../domain/diet';
+import { isThing } from '../domain/search';
 import { stockIdOf, WATER } from '../domain/stock';
 import { substitutesFor, type Substitute } from '../domain/substitutes';
 import { renameRecipe } from '../kitchen/shopping';
 import { hasChosen, useStock } from '../kitchen/stock';
 import { rememberSwap } from '../kitchen/swapped';
-import { useWithout } from '../kitchen/tonight';
+import { useSaidFoods, useWithout } from '../kitchen/tonight';
 import { carryState } from '../screens/useRecipeState';
 import { themeStyle } from '../theme/themeStyle';
 import { Vessels } from './Vessel';
@@ -43,7 +44,7 @@ export function SubstituteSheet() {
 }
 
 function Sheet({ recipe, ingredient, scale, cooking }: Asked) {
-  const stock = useStock(), known = hasChosen(stock), diets = useWithout();
+  const stock = useStock(), known = hasChosen(stock), diets = useWithout(), foods = useSaidFoods();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dialog.current!;
@@ -57,8 +58,8 @@ function Sheet({ recipe, ingredient, scale, cooking }: Asked) {
   /** Turkey breast and chicken breast are one shelf. That the one is there says nothing of the other. */
   const own = stockIdOf(ingredient.name);
   const atHome = (s: Substitute) => known && s.parts.every(p => { const id = stockIdOf(p.name); return id !== null && (id === WATER || (id !== own && stock.has(id))); });
-  const all = substitutesFor(ingredient, recipe, scale).filter(s => !s.parts.some(p => breaksDiet(p.name, diets))), found = [...all.filter(atHome), ...all.filter(s => !atHome(s))];
-  const real = cooking ? [] : swapsFor(recipe.id, ingredient.name, known ? stock : null, diets);
+  const all = substitutesFor(ingredient, recipe, scale).filter(s => !s.parts.some(p => breaksDiet(p.name, diets) || foods.some(w => isThing(p.name, w)))), found = [...all.filter(atHome), ...all.filter(s => !atHome(s))];
+  const real = cooking ? [] : swapsFor(recipe.id, ingredient.name, known ? stock : null, diets, 4, foods);
   /** The finger that opened this window is still down, and lifting it is not a press on what is now under it. */
   const pressed = useRef(false);
   /** Another recipe in place of this one, at the same amount and with the same things already on the counter. */

@@ -3,11 +3,13 @@ import { flushSync } from 'react-dom';
 import { Back, Dice, Minus, Plus } from '../components/icons';
 import { Pic } from '../components/Pic';
 import { Without } from '../components/Tonight';
+import { whoSaid } from '../components/Against';
 import { Vessels, VesselDefs } from '../components/Vessel';
 import { scaleIngredient } from '../domain/amounts';
 import { CHOSEN_DIETS, containsOf, DIETS, type DietId } from '../domain/diet';
+import { isFood } from '../domain/ask';
 import { ideaNote } from '../domain/ideas';
-import { breaks, hints, isLimited, mended, surprise as another, surpriseEvening, unusual, urgentIn } from '../domain/mix/choose';
+import { allowed, breaks, foodsIn, hints, isLimited, mended, surprise as another, surpriseEvening, unusual, urgentIn } from '../domain/mix/choose';
 import { HEAT } from '../domain/mix/kit';
 import { changeText, isHome, lacking, mixId, mixRecipe, needsOf, pushedOut, readMix, swapIn, toggle, type Option, type Picks, type Slot } from '../domain/mix/mix';
 import { MAX_SCALE, MIN_SCALE, nudge, servingsLabel, timeFor } from '../domain/scaling';
@@ -15,12 +17,13 @@ import { tasteName, tastesOf } from '../domain/taste';
 import { ANYTHING, stockItem } from '../domain/stock';
 import { improvised, rememberImprovised } from '../kitchen/improvised';
 import { hasChosen, useStock } from '../kitchen/stock';
-import { askedFor, mixScale, rememberSaid, setMixScale, useSaid, useWish } from '../kitchen/tonight';
+import { askedFor, mixScale, rememberSaid, setMixScale, useSaid, useSaidFoods, useWish } from '../kitchen/tonight';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { useHead } from './useHead';
 import { carryScale } from './useRecipeState';
 
+const NO_FOODS: readonly string[] = [];
 const PLAIN = /^(oil|salt|water|saucesalt|sauceoil|panoil|slurrywater|grainwater|grainsalt)$/;
 const dietName = (id: DietId) => DIETS.find(d => d.id === id)!.name;
 const and = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ו${names.at(-1)}`);
@@ -39,7 +42,7 @@ export function MixScreen({ id }: { id: string }) {
   const [before, setBefore] = useState<Picks[]>([]);
   const [diet, setDiet] = useState(false);
   const stock = useStock(), known = hasChosen(stock), have = known ? stock : ANYTHING;
-  const { limits, first } = useWish(), diets = limits.diets;
+  const { limits, first } = useWish(), { diets, foods = NO_FOODS } = limits;
   const recipe = mixRecipe(t, picks);
   const missing = useMemo(() => lacking(recipe, stock), [recipe, stock]);
   useHead(recipe.title, CATEGORIES[recipe.category].hero);
@@ -82,7 +85,7 @@ export function MixScreen({ id }: { id: string }) {
   const land = (id: string, act: () => void) => { flushSync(act); document.getElementById(id)?.focus({ preventScroll: true }); };
   const press = (slot: Slot, o: Option) => {
     const out = pushedOut(t, picks, slot.id, o);
-    if (out.length) { const next = swapIn(t, picks, slot.id, o.id, have, x => !breaks(x, diets).length); return go(next, next === picks ? `אי אפשר להכניס כאן ${o.name}.` : changeText(t, picks, next), next !== picks); }
+    if (out.length) { const next = swapIn(t, picks, slot.id, o.id, have, allowed(limits)); return go(next, next === picks ? `אי אפשר להכניס כאן ${o.name}.` : changeText(t, picks, next), next !== picks); }
     const now = picks[slot.id]!, next = toggle(t, picks, slot.id, o.id);
     if (next === picks) { setSaid(null); return setAtLeast(slot.id); }
     // A full group lets go of what was chosen first, and says so.
@@ -103,14 +106,15 @@ export function MixScreen({ id }: { id: string }) {
   const back = () => { const last = before.at(-1); if (!last) return; setBefore(before.slice(0, -1)); setAtLeast(''); setSaid(null); show(last); };
   /** Somebody does not eat something: the dish gives it up at once, if it can. */
   const without = (now: readonly DietId[]) => {
-    const p = mended(t, picks, have, now);
+    const p = mended(t, picks, have, now, foods);
     if (!p) setSaid({ text: 'המנה בנויה על מה שלא אוכלים. עדיף מנה אחרת.', elsewhere: true });
     else if (p !== picks) go(p, changeText(t, picks, p) || 'המנה הותאמה.');
   };
   const people = (by: 1 | -1) => { const next = nudge(scale, by); setScale(next); setMixScale(next); };
 
   const spoken = useSaid(), always = spoken.filter(d => CHOSEN_DIETS.some(c => c.id === d));
-  const against = diets.filter(d => containsOf(recipe).has(d)).map(dietName);
+  const refused = useSaidFoods().filter(isFood), told = [...spoken.map(dietName), ...refused];
+  const against = [...diets.filter(d => containsOf(recipe).has(d)).map(dietName), ...foodsIn(recipe, foods)];
   const more = hints(t, picks, known ? stock : null, { limits }), odd = unusual(t, picks);
   const shown = recipe.parts.flatMap(p => p.ingredients).filter(i => !PLAIN.test(i.id) && i.name !== 'פלפל שחור');
   return (
@@ -130,8 +134,8 @@ export function MixScreen({ id }: { id: string }) {
         </header>
         <div className="mix-body">
           {known && <p className={`mix-missing ${missing.length ? '' : 'ready'}`} role="status">{ideaNote(missing)}</p>}
-          {spoken.length > 0 && <p className="mix-spoken">לפי החיפוש: {and(spoken.map(d => `בלי ${dietName(d)}`))}.{always.length > 0 && <> <button type="button" className="more" onClick={() => rememberSaid(always)}>לזכור תמיד</button></>}</p>}
-          {against.length > 0 && <p className="mix-against" role="alert">יש כאן {and(against)}, וסומן שמישהו לא אוכל. {mended(t, picks, have, diets) ? <button type="button" className="more" onClick={() => without(diets)}>להתאים את המנה</button> : <a href="#/pantry/ideas">לבחור מנה אחרת</a>}</p>}
+          {told.length > 0 && <p className="mix-spoken">לפי החיפוש: {and(told.map(w => `בלי ${w}`))}.{always.length > 0 && <> <button type="button" className="more" onClick={() => rememberSaid(always)}>לזכור תמיד{always.length < told.length && `: ${and(always.map(d => `בלי ${dietName(d)}`))}`}</button></>}</p>}
+          {against.length > 0 && <p className="mix-against" role="alert">יש כאן {and(against)}, {whoSaid(recipe, diets.filter(d => !spoken.includes(d)))}. {mended(t, picks, have, diets, foods) ? <button type="button" className="more" onClick={() => without(diets)}>להתאים את המנה</button> : <a href="#/pantry/ideas">לבחור מנה אחרת</a>}</p>}
           {more.length > 0 && (
             <section className="mix-hints" aria-label="רעיונות להוספה">
               {more.map(h => { const slot = t.slots.find(s => s.id === h.slot)!, o = slot.options.find(x => x.id === h.id)!; const was = slot.max === 1 ? slot.options.find(x => picks[slot.id]!.includes(x.id)) : undefined; return <button key={`${h.slot}.${h.id}`} type="button" onClick={() => land(`${slot.id}.${o.id}`, () => take(slot, o))}>{!was && <Plus />}<span><b>{h.name}</b><small>{was ? `במקום ${was.name}. ` : ''}{h.text}</small></span></button>; })}
@@ -146,8 +150,8 @@ export function MixScreen({ id }: { id: string }) {
                 <div className="mix-options">
                   {slot.options.filter(o => !o.left || isHome(o, stock) || picks[slot.id]!.includes(o.id) || start.picks[slot.id]?.includes(o.id)).map(o => {
                     const on = picks[slot.id]!.includes(o.id), item = stockItem(needsOf(o)[0] ?? ''), home = isHome(o, stock), needs = needsOf(o);
-                    const bad = breaks(o, diets), out = on ? [] : pushedOut(t, picks, slot.id, o), lacks = needs.filter(n => !stock.has(n)).map(n => stockItem(n)?.name ?? n);
-                    const small = bad.length ? [`יש בו ${and(bad.map(dietName))}`] : out.length ? [`במקום ${and(out)}`, known && !home && 'אין בבית'] : [slot !== HEAT && o.tastes?.map(tasteName).join(' ו'), known && !home && (needs.length > 1 && lacks.length < needs.length ? `חסר ${and(lacks)}` : 'אין בבית')];
+                    const bad = [...breaks(o, diets).map(dietName), ...foods.filter(w => !allowed({ foods: [w] })(o))], out = on ? [] : pushedOut(t, picks, slot.id, o), lacks = needs.filter(n => !stock.has(n)).map(n => stockItem(n)?.name ?? n);
+                    const small = bad.length ? [`יש בו ${and(bad)}`] : out.length ? [`במקום ${and(out)}`, known && !home && 'אין בבית'] : [slot !== HEAT && o.tastes?.map(tasteName).join(' ו'), known && !home && (needs.length > 1 && lacks.length < needs.length ? `חסר ${and(lacks)}` : 'אין בבית')];
                     return (
                       <button key={o.id} id={`${slot.id}.${o.id}`} type="button" className={`${known && !home ? 'mix-away' : ''} ${out.length ? 'mix-other' : ''}`} aria-pressed={on} disabled={bad.length > 0 && !on} onClick={() => press(slot, o)}>
                         {item && <Pic item={item} size={32} />}

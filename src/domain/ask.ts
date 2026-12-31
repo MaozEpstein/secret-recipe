@@ -42,7 +42,7 @@ const KIND_WORDS: Record<string, KindId> = words({ בשר: 'meat', בשרי: 'me
 const FILLER = /^(עם|מתכון|מתכונים|למתכון|משהו|אני|רוצה|רוצים|צריך|צריכה|צריכים|בא|לי|לנו|של|יש|שיש|בו|גם|זה|קצת|לא|ולא|יותר|להכין|שלוקח|לוקח|בערך|טעם|בטעם|מדי|ממש|מאוד|מוכן|מוכנה|או|כמו|הבן|הבת|הילד|הילדה|בעלי|אשתי|שלי|שלו|שלה|שלנו|אנחנו|הוא|היא|זוגי|בבית|יכול|יכולה|יכולים|אוכלת|אוכלים|אסור|לו|לה|להם|מסוגל|מסוגלת|לגעת|נוגע|נוגעת|אלרגי|אלרגית|אלרגיה)$/;
 
 /** Written without final letters, as the search compares. */
-const SOFT = /^(ו?מה|איכ|אפשר|לעשות|עושימ|עושה|מכינימ|לבשל|מבשלימ|לאכול|אוכל|נשאר[הו]?|ו?נשארו|שאריות|מלא|רק|אבל|כי|אז|היומ|עכשיו|מחר|טעימ|טעימה|טוב|נחמד|פשוט|פשוטה|ארוחה|ארוחת|לארוחת|מנה|מנת|ערב|צהרימ|בוקר|לילדימ|הילדימ|ילדימ|לאורחימ|אורחימ|חמ|חמה|וחמ|קל|קלה|קילו|קג|גרמ|ליטר|חצי|רבע|חבילת|חבילה|קופסת|קופסה|קופסאת|כמה|וקצת|שני|ושני|שתי|ושתי|אחד|אחת|שלושה|שלוש|ארבעה|ובא|ויש|במקרר|בבקשה|תודה|רבה|מקסימומ|רעב|רעבה|רעבימ|בשביל|אנשימ|סועדימ|לשנימ|ביתי|ביתית|על|את|ליד|אחרי|מתחשק|לאפות|מתאימ|מתאימה|עיפ|עיפה|תנ|תני|חולה|לחולימ|שפעת|לילדה|לילד|בנ|בת|בני|שלא|אוכלימ|כלומ|שהילדימ|יאהבו|הכל|הכול|קר|קרה|בררנימ|בררנ|בררנית|לגנ|לבית|ספר|לעבודה|לקחת|עשר|באימ|אלי|ראשונה|עיקרית|קטנ|קטנה|מנחמ|אש|מפנק|מפנקת|משעממ|תפתיע|תפתיעו|אותי|אותנו|קליל|קלילה|בחוצ|עד|דחופ|פשוטימ|אחר|אחרת|חדש|חדשה|מיוחד|מיוחדת|חוזרימ|בעוד|הערב|בערב|בצהרימ|בבוקר|במטבח|ילד|ילדה|שילד|דברימ|בריא|בריאה|\d+)$/;
+const SOFT = /^(מחפש|מחפשת|שיהיה|אולי|העיקר|הרופא|אמר|ו?מה|איכ|אפשר|לעשות|עושימ|עושה|מכינימ|לבשל|מבשלימ|לאכול|אוכל|נשאר[הו]?|ו?נשארו|שאריות|מלא|רק|אבל|כי|אז|היומ|עכשיו|מחר|טעימ|טעימה|טוב|נחמד|פשוט|פשוטה|ארוחה|ארוחת|לארוחת|מנה|מנת|ערב|צהרימ|בוקר|לילדימ|הילדימ|ילדימ|לאורחימ|אורחימ|חמ|חמה|וחמ|קל|קלה|קילו|קג|גרמ|ליטר|חצי|רבע|חבילת|חבילה|קופסת|קופסה|קופסאת|כמה|וקצת|שני|ושני|שתי|ושתי|אחד|אחת|שלושה|שלוש|ארבעה|ובא|ויש|במקרר|בבקשה|תודה|רבה|מקסימומ|רעב|רעבה|רעבימ|בשביל|אנשימ|סועדימ|לשנימ|ביתי|ביתית|על|את|ליד|אחרי|מתחשק|לאפות|מתאימ|מתאימה|עיפ|עיפה|תנ|תני|חולה|לחולימ|שפעת|לילדה|לילד|בנ|בת|בני|שלא|אוכלימ|כלומ|שהילדימ|יאהבו|הכל|הכול|קר|קרה|בררנימ|בררנ|בררנית|לגנ|לבית|ספר|לעבודה|לקחת|עשר|באימ|אלי|ראשונה|עיקרית|קטנ|קטנה|מנחמ|אש|מפנק|מפנקת|משעממ|תפתיע|תפתיעו|אותי|אותנו|קליל|קלילה|בחוצ|עד|דחופ|פשוטימ|אחר|אחרת|חדש|חדשה|מיוחד|מיוחדת|חוזרימ|בעוד|הערב|בערב|בצהרימ|בבוקר|במטבח|ילד|ילדה|שילד|דברימ|בריא|בריאה|\d+)$/;
 /** Words of a request that no recipe has to have: they help when they are there, and do not spoil it when they are not. */
 export const isSoft = (word: string) => SOFT.test(word.replace(/יי+/g, 'י').replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]!));
 const LACKS = /(^|\s)(?:ו?אין (?:לי|לנו|בבית)(?: (?:בבית|יותר|כרגע))?|ו?(?:נגמר|לא נשאר)[הו]?(?: לי| לנו)?|ו?(?:אני )?(?:שונא|לא אוהב|לא אוכל)(?:ת|ים|ות)?(?: את)?|ו?לא יכול(?:ה|ים|ות)? לאכול|ו?אסור(?: (?:לי|לו|לה|לנו|להם|לילד|לילדה|לילדים|לבן|לבת|לבעלי|לאשתי|לאכול|לגעת))*)(?=\s+(?!כוח|כח|זמן|מושג|חשק|רעיון|סבלנות|מה|הרבה)[א-ת])/g;
@@ -52,12 +52,16 @@ const ALLERGIC = new RegExp(`(^|\\s)(?:(?:יש (?:לו|לה|לי|לנו|להם) 
 /** "gluten free", "without eggs", "vegan". */
 const ENGLISH: Record<string, string> = words({ gluten: 'גלוטן', dairy: 'חלב', milk: 'חלב', lactose: 'חלב', egg: 'ביצים', eggs: 'ביצים', nut: 'אגוזים', nuts: 'אגוזים', peanuts: 'בוטנים', peanut: 'בוטנים', wheat: 'חיטה', sugar: 'סוכר', soy: 'סויה', sesame: 'שומשום', fish: 'דגים', meat: 'בשר' });
 const eng = (w: string) => ENGLISH[w.toLowerCase()];
+/** "doesn't eat eggs", "avoid milk", "gf": the other ways of saying without. */
+const refusals = (text: string) => text.replace(/[’`]/g, "'").replace(/\bgf\b/gi, 'gluten-free').replace(/\bdf\b/gi, 'dairy-free').replace(/\bsugarless\b/gi, 'sugar-free').replace(/\bveget[ae]rian\b/gi, 'vegetarian')
+  .replace(/\b(?:(?:doesn'?t|don'?t|can'?t|cannot|can not|does not|do not)\s+(?:eat|have|drink)|avoid(?:ing)?|hold|minus|not|without)\s+(?:(?:the|any|eat|have)\s+)*/gi, 'without ')
+  .replace(/((?:אלרג|רגיש)[א-ת]*) ל-? ?([a-z]+)/gi, (all, a: string, w: string) => (eng(w) ? `${a} ל${eng(w)}` : all));
 const listed = (list: string) => ` ${(list.match(/[a-z]+/gi) ?? []).map(w => (eng(w) ? `, בלי ${eng(w)} ,` : /^(and|or)$/i.test(w) ? ',' : w)).join(' ')} `;
 const LIST = String.raw`((?:[a-z]+(?:\s*,\s*|\s+(?:and|or)\s+|\s*$|\s))+)`;
-const english = (text: string) => (!/[a-z]/i.test(text) ? text : text
+const english = (text: string) => (!/[a-z]/i.test(text) ? text : refusals(text)
   .replace(/\bc(?:o)?eliac\b/gi, 'gluten-free').replace(/\beggless\b/gi, 'egg-free').replace(/\bnon[- ]dairy\b/gi, 'dairy-free').replace(/\bplant[- ]based\b/gi, 'vegan').replace(/\btree nuts\b/gi, 'nuts')
-  .replace(new RegExp(String.raw`\b(?:allergic to|free (?:of|from)|without|no)\s+${LIST}`, 'gi'), (all, list: string) => { const first = list.match(/[a-z]+/i)?.[0]; return first && eng(first) ? listed(list) : all; })
-  .replace(/\b([a-z]+)(?:[ -]free|\s+(?:allerg(?:y|ies)|intoleran(?:t|ce)))\b/gi, (all, w: string) => (eng(w) ? ` בלי ${eng(w)} ` : all))
+  .replace(new RegExp(String.raw`\b(?:allergic to|allerg(?:y|ies)(?: to|\s*:)|free (?:of|from)|without(?: any)?|no)\s+${LIST}`, 'gi'), (all, list: string) => { const first = list.match(/[a-z]+/i)?.[0]; return first && eng(first) ? listed(list) : all; })
+  .replace(/\b([a-z]+)(?:[ -]?free|\s+(?:allerg(?:y|ies)|intoleran(?:t|ce)))\b/gi, (all, w: string) => (eng(w) ? ` בלי ${eng(w)} ` : all))
   .replace(/((?:בלי|ללא)\s+)([a-z]+)/gi, (all, a: string, w: string) => (eng(w) ? a + eng(w) : all)).replace(/\bno\s+(?=[א-ת])/gi, 'בלי ')
   .replace(/\bvegan\b/gi, 'טבעוני').replace(/\bvegetarian\b/gi, 'צמחוני'));
 const GLUED = new RegExp(`(^|\\s)(ו?בלי|ו?ללא)(?:[-־](?=[א-ת])|(?=${FOODS}))`, 'g');
@@ -66,7 +70,7 @@ const FREE = /(^|\s)(?:נטול(?:ת|י|ות)?\s+|חופשי(?:ת|ים)?\s+מ-?|
 const QUICK = /(^|\s)(ו?מהיר(ה|ים|ות)?|מהר|זריז(ה|ים|ות)?|בזריזות|אין (לי |לנו )?((הרבה )?זמן|(כוח|כח|חשק|סבלנות)( לבשל| לכלום)?))(?=\s|$)/g;
 /** Another request joined to the one before: "בלי גלוטן וצמחוני". It is not one more thing to leave out. */
 const JOINED = /(^|\s)ו-?(?=(?:ל-?)?(?:צליאק|צמחוני|טבעוני|פרווה|פרוה|כשר לפסח|לפסח)(?:ת|ית|ים|ות)?(?=\s|$|,))/g;
-const PASSOVER = /(^|\s)(?:ו?כשר(?:ה|ים|ות)?\s+)?(?:(?:ל|ב|ל?ליל\s+ה?|ל?חג\s+ה?)?פסח|ל?ליל ה?סדר)(?=\s|$)/g;
+const PASSOVER = /(^|\s)(?:ו?כשר(?:ה|ים|ות)?\s+)?(?:(?:ל|ב|ל?ליל\s+ה?|ל?חג\s+ה?)?פסח|ל?ליל ה?סדר)(?=[\s,.!?]|$)/g;
 /** "לשישה עשר", with the words in every spelling that people use. */
 const TEENS = [[/אחד|אחת/, 1], [/שניי?ם|שתיי?ם|שנים|שנים|שתים/, 2], [/שלושה|שלוש/, 3], [/ארבעה|ארבע/, 4], [/חמישה|חמש/, 5], [/שישה|שש/, 6], [/שבעה|שבע/, 7], [/שמונה/, 8], [/תשעה|תשע/, 9]] as const;
 const teens = (text: string) => text.replace(/(^|\s)ל([א-ת]+)[\s-](?:עשר|עשרה)(?=\s|$)/g, (all, a: string, w: string) => { const n = TEENS.find(([say]) => new RegExp(`^(?:${say.source})$`).test(w)); return n ? `${a}ל-${10 + n[1]}` : all; }).replace(/(^|\s)לעשרים(?=\s+(?:אנשים|סועדים|איש|נפשות|אורחים|מנות)|\s*$)/g, '$1ל-20');
@@ -108,24 +112,42 @@ function nameAt(words: string[], k: number): { name: string; length: number } {
   return { name: one, length: 1 };
 }
 
+/** "גלטן", "לאקטוז", "אוגזים": one letter is wrong. Only for what is refused, where a guess can do no harm. */
+const nearly = (word: string) => ['גלוטן', 'לקטוז', 'ביצים', 'אגוזים', 'בוטנים', 'שומשום'].find(w => {
+  if (word.length < 4 || Math.abs(w.length - word.length) > 1) return false;
+  let a = 0, z = 0;
+  while (a < word.length && word[a] === w[a]) a++;
+  while (z < Math.min(word.length, w.length) - a && word.at(-1 - z) === w.at(-1 - z)) z++;
+  const mine = word.slice(a, word.length - z), theirs = w.slice(a, w.length - z);
+  return (mine.length <= 1 && theirs.length <= 1) || (mine.length === 2 && mine[0] === theirs[1] && mine[1] === theirs[0]);
+});
+/** The food is named, and what it does to somebody: "ביצים גורמות לו לפריחה", "שכחתי לקנות חלב". */
+const HARM = /לא עוש\S*(?: \S+)? טוב|עוש\S*(?: \S+)? (?:בעי|רע)|גורמ|מתנפח|פריחה|התקף|כאב(?:י)? בטן|(?:^|\s)רעל|סכנ|קשה (?:לי|לו|לה|לנו|להם) עם|לא (?:מת|מתה|מתים) על|בשום פנים|שכח\S+ לקנות|(?:^|\s)אין(?= (?:לשים|להוסיף|יותר)|(?: (?:לי|לנו|בבית))?\s*(?:$|,))|תוציא|להוציא|לוותר על|התרחק|איסור|(?:^|\s)0(?=\s)/;
+/** The words of such a complaint are not looked for in the recipes. */
+const COMPLAINT = /^(הפסק(תי|נו|ה)|לאכול|הורד(תי|נו)|ויתר(תי|נו)?|מוותר(ת|ים)?|על|אפס|0|מינוס|חוסר|אי|סבילות|חולי|חולה|קשה|עושה|עושים|עושות|טוב|רע|בעיות|גורמ(ת|ות|ים)?|גורם|לפריחה|פריחה|מתנפח(ת|ים)?|התקף|מקבל(ת)?|כאבי|כאב|בטן|סכנת|חיים|רעל|בשבילו|בשבילה|מת|בשום|פנים|שכחתי|לקנות|אין|לשים|להוסיף|תוציא(ו|י)?|להוציא|אפשר|לוותר|התרחקו|איסור|האיסור|את|מקיא(ה)?|נחנק(ת)?|מתרחק(ת|ים)?|נגמל(ת|ים)?)$/;
+
 /** "בלי שום דבר עם חלב", "ללא מוצרים חלביים": the words between do not matter. */
 const EVERY = /(^|\s)(ו?בלי|ו?ללא)(?: (?:שום|כל|אף))*(?: (?:דבר|דברים|משהו|מאכלים|מוצרים))(?: (?:עם|שיש ב(?:ו|הם)|שמכיל(?:ים)?))? (?=[א-ת])/g;
 /** "ביצים לא", "חלב היא לא אוכלת": what is refused may be said first. */
-const AFTER = new RegExp(`(^|\\s)(?:את )?[הו]?(${FOODS})(?: ,)? (?:(?:הוא|היא|הם|הן|אני|אנחנו|זה|לו|לה|לי) )*(?:-\\s*)?(?:לא(?: (?:אוכל|אוהב|שות|יכול|נוגע)\\S*)?|עוש(?:ה|ים|ות) (?:לי|לו|לה|לנו) (?:רע|פריחה|אלרגיה|כאב בטן)|מסוכ[א-ת]+(?: (?:לי|לו|לה|לנו))?|להוריד|אסור(?:ה|ים|ות)?(?: (?:לו|לה|לי|לנו|להם))?|מחוץ לתחום)\\s*(?=$|,|!)`, 'g');
+const AFTER = new RegExp(`(^|\\s)(?:את )?[הו]?(${FOODS})(?: ,)? (?:(?:הוא|היא|הם|הן|אני|אנחנו|זה|לו|לה|לי) )*(?:[-=]\\s*)?(?:(?:ממש|בחיים|בשום אופן|בכלל) )?(?:לא(?: (?:אוכל|אוהב|שות|יכול|נוגע)\\S*)?|עוש(?:ה|ים|ות) (?:לי|לו|לה|לנו) (?:רע|פריחה|אלרגיה|כאב בטן)|מסוכ[א-ת]+(?: (?:לי|לו|לה|לנו))?|להוריד|אסור(?:ה|ים|ות)?(?: (?:לו|לה|לי|לנו|להם|בגן|בכיתה|בכלל))*|מחוץ לתחום)\\s*(?=$|,|!)`, 'g');
 /** Said anywhere, it means that what is named after it must not be in the dish. */
-const ALARM = /(?<!(?:לא|אין|בלי) )(?:אלרג|אלארג|רגיש)|allerg|intoleran|(?:^|\s)[שוכ]*(?:לא|אינ[והםן]|בלי)\s+(?:\S+\s+)?(?:אוכל|שות|יכול|מסוגל|נוג|מכיל|כולל|לשים|להשתמש|שיהי|יהי|זכר|שום|כל)|(?:^|\s)[שוכב]*(?:אי אפשר(?! בלי)|אל תשי|תוריד|אין (?:אצלנו|בזה|שם)|מגיב|מתנפח|הימנע|אסור|נקי|להימנע|נמנע|מלבד|להוריד|הורדנו|הפסקנו)/i;
+const ALARM = /(?<!(?:לא|אין|בלי) )(?:אלרג|אלארג|רגיש)|allerg|intoleran|(?:^|\s)[שוכ]*(?:לא|אינ[והםן]|בלי)\s+(?:\S+\s+)?(?:אוכל|שות|יכול|מסוגל|נוג|מכיל|כולל|לשים|להשתמש|להוסיף|סובל|מעכל|מעוני|קני|שיהי|יהי|זכר|שום|כל)|(?:^|\s)[שוכב]*(?:אי אפשר(?! בלי)|אל תשי|תוריד|אין (?:אצלנו|בזה|שם)|מגיב|מתנפח|פריחה|מקיא|נחנק|אנפיל|אפיפן|איסור|אסר|מתרחק|נגמל|גמיל|הפסקתי|הורדתי|הורידה|(?<!לא )(?:ויתר|מוותר)|(?:אי|חוסר) סבילות|שאין|מינוס|אפס|הימנע|אסור|נקי|להימנע|נמנע|מלבד|להוריד|הורדנו|הפסקנו)/i;
 
 export function understand(sentence: string): Asked {
   const found: Asked = { text: '', without: [], diets: [], ways: [], noWays: [], noKinds: [], tastes: [], noTastes: [], tasteWords: [] };
-  let rest = english(sentence).replace(/<[^>]*>/g, ' ').replace(/[#_]/g, ' ').replace(/[()[\]{};]|[–—…]|\.{2,}/g, ' , ').replace(/([א-ת]):/g, '$1 ').replace(/ו\/או/g, 'או').replace(/(^|\s)([שלהו]{0,2})[אעה]ל[אי]?רג(?=[א-ת])/g, '$1$2אלרג').replace(/(^|\s)אי אפשר (?:בלי|ללא) /g, '$1עם ').replace(/(גלוטן|לקטוז|דיירי|שוגר) פרי(?=\s|$|,)/g, (_, w: string) => `בלי ${{ דיירי: 'חלב', שוגר: 'סוכר' }[w] ?? w}`).replace(/(^|\s)בל(?:יי)? (?=[א-ת]{3})/g, '$1בלי ').replace(/(אלרג[א-ת]*|רגיש[א-ת]*) לכל (?:(?:סוגי|מיני|מוצרי) )?ה?/g, '$1 ל').replace(PAIR, '$1 ').replace(EVERY, '$1$2 ').replace(AFTER, '$1בלי $2 ').replace(/ן(?=[א-ת])/g, 'ו').replace(/([א-ת])\1{2,}/g, '$1').replace(/\\/g, ' , ').replace(/מוצרי[-־]חלב/g, 'מוצרי חלב').replace(/(^|\s)(ו?בלי|ו?ללא)\s*:/g, '$1$2 ').replace(GLUED, '$1$2 ').replace(/(^|\s)(["״“”'׳])(\S[^"״“”]*?)\2(?=\s|$)/g, '$1$3').replace(/[/+&|•·]|\s-\s/g, ' , ').replace(/(\d)(?=[א-ת]{2})/g, '$1 ').replace(/חצישעה/g, 'חצי שעה')
+  let rest = english(sentence).replace(/<[^>]*>/g, ' ').replace(/[#_]/g, ' ').replace(/[()[\]{};]|[–—…]|\.{2,}/g, ' , ').replace(/([א-ת]):/g, '$1 ').replace(/ו\/או/g, 'או').replace(/, (?:ביצים|אגוזים|בוטנים|שומשום|סויה|דגים|חלב|גלוטן) (?:בסדר|מותר|מותרים)(?=\s*(?:$|,|\.))/g, '').replace(/(^|\s)([שלהו]{0,2})(?:[אעה]ל[אי]?רג|אלגר)(?=[א-ת])/g, '$1$2אלרג').replace(/(^|\s)(?:אי אפשר|לא יכול(?:ה|ים|ות)?(?: לחיות)?) (?:בלי|ללא) /g, '$1עם ').replace(/(גלוטן|לקטוז|דיירי|שוגר)[ -]פרי(?=\s|$|,)/g, (_, w: string) => `בלי ${{ דיירי: 'חלב', שוגר: 'סוכר' }[w] ?? w}`).replace(/(^|\s)בל(?:יי)? (?=[א-ת]{3})/g, '$1בלי ').replace(/(אלרג[א-ת]*|רגיש[א-ת]*) לכל (?:(?:סוגי|מיני|מוצרי) )?ה?/g, '$1 ל').replace(/(^|\s)(ו?בלי|ו?ללא)\s*,\s*/g, '$1$2 ').replace(/((?:^|\s)[שלהו]{0,2}אלרג(?:יה|ית|י))[=:-]\s*/g, '$1 ל').replace(new RegExp(`((?:^|\\s)אלרג(?:יה|ית|י))ל(?=${FOODS})`, 'g'), '$1 ל')
+    .replace(/(^|\s)לא טבעוני(?:ת|ים|ות)?(?=\s|$|,)/g, '$1').replace(/(^|\s)(?:אין|נגמרו?) (?:לי|לנו) (?:שום |ה)?(?:רעיון|רעיונות|מושג|דבר)(?=\s|$|,)/g, '$1').replace(/(אין (?:לי|לנו)) שום (?=[א-הז-ת]{2})/g, '$1 ')
+    .replace(/(^|\s)(ו?בלי|ו?ללא) (?:לחמם|להדליק|להפעיל) (?:את )?ה?(?=תנור|מיקסר|כיריים|גז)/g, '$1$2 ').replace(/(^|\s)(ו?בלי|ו?ללא) לטגן(?=\s|$|,)/g, '$1$2 טיגון').replace(/(^|\s)(ו?בלי|ו?ללא) לאפות(?=\s|$|,)/g, '$1$2 תנור')
+    .replace(/(^|\s)(?:ו?בלי|ו?ללא) (?:הרבה )?(?:עבודה|בלאגן|בלגן|מאמץ|טרחה|לחץ|פשרות)(?=\s|$|,)/g, '$1').replace(PAIR, '$1 ').replace(EVERY, '$1$2 ').replace(AFTER, '$1בלי $2 ').replace(/ן(?=[א-ת])/g, 'ו').replace(/([א-ת])\1{2,}/g, '$1').replace(/\\/g, ' , ').replace(/מוצרי[-־]חלב/g, 'מוצרי חלב').replace(/(^|\s)(ו?בלי|ו?ללא)\s*:/g, '$1$2 ').replace(GLUED, '$1$2 ').replace(/(^|\s)(["״“”'׳])(\S[^"״“”]*?)\2(?=\s|$)/g, '$1$3').replace(/[/+&|•·]|\s-\s/g, ' , ').replace(/(\d)(?=[א-ת]{2})/g, '$1 ').replace(/חצישעה/g, 'חצי שעה')
     .replace(/(^|\s)ל?ה?(?:בן|בת|ילד|ילדה|בעל|חבר|חברה|אח|אחות|אמא|אבא|סבא|סבתא)י? של(?:י|נו|ו|ה)(?=\s|$)/g, '$1')
     // The space between two words is easily missed on a phone: "מרקעוף".
     .replace(/(^|\s)(מרק|עוגת|עוגה|פסטה|סלט|אורז|מגש|קדירת|קציצות|מוקפץ|פשטידת)([א-ת]{3,})(?=\s|$)/g, (all, a: string, dish: string, of: string) => (isKnown(of) || of === 'ירקות' || of === 'בחושה' ? `${a}${dish} ${of}` : all))
     .replace(/(^|\s)חם (?:לי|לנו|בחוץ|היום)(?=\s|$)/g, '$1קליל')
     .replace(/(^|\s)(?:קר|גשום) (?:לי|לנו|בחוץ|היום)(?=\s|$)/g, '$1חם')
     .replace(/(^|\s)ה?(תנור|מיקסר|בלנדר|מיקרוגל)( שלי| שלנו)? (התקלקל|מקולקל|שבור|לא עובד|נשרף)(?=\s|$)/g, '$1בלי $2')
-    .replace(/(^|\s)ל?ה?(?:חולי |חולה )?סו?כרת(?:י(?:ת|ים|ות)?)?(?=\s|$)/g, ' בלי סוכר ').replace(LACKS, '$1בלי').replace(ALLERGIC, '$1בלי ').replace(FREE, '$1בלי ').replace(JOINED, '$1, ').replace(PASSOVER, '$1 , בלי חמץ , ').replace(/(^|\s)(ל?ה?צליאק(י|ית|ים|יות|יים|יקיות)?)(?=\s|$)/g, ' בלי גלוטן ').replace(/(^|\s)(ו?בלי|ו?ללא) (?:שום )?(?:דבר|דברים|טיפת|סוג של|להשתמש ב|שימוש ב|שיש בזה)(?: (?:עם|שיש ב(?:ו|הם)))? ?(?=[א-ת])/g, '$1$2 ').replace(/[!?]+|\.(?!\d)/g, ' ').replace(/,(?!\d)/g, ' , ').replace(/\s+/g, ' ');
+    .replace(/(^|\s)ל?ה?(?:חולי |חולה )?סו?כרת(?:י(?:ת|ים|ות)?)?(?=[\s,.!?]|$)/g, ' בלי סוכר ').replace(LACKS, '$1בלי').replace(ALLERGIC, '$1בלי ').replace(FREE, '$1בלי ').replace(JOINED, '$1, ').replace(PASSOVER, '$1 , בלי חמץ , ').replace(/(^|\s)([שכלה]{0,3}צליאק(י|ית|ים|יות|יים|יקיות)?)(?=[\s,.!?]|$)/g, ' בלי גלוטן ').replace(/(^|\s)(?:ו?בלי|ו?ללא) (?:(?:מוצרים|מרכיבים|מוצר|שום דבר|דברים) )?(?:מן החי|מהחי|מהחיי)(?=[\s,.!?]|$)/g, '$1 טבעוני ').replace(/(^|\s)(ו?בלי|ו?ללא) (?:שום )?(?:דבר|דברים|טיפת|סוג של|להשתמש ב|שימוש ב|שיש בזה)(?: (?:עם|שיש ב(?:ו|הם)))? ?(?=[א-ת])/g, '$1$2 ').replace(/[!?]+|\.(?!\d)/g, ' ').replace(/,(?!\d)/g, ' , ').replace(/\s+/g, ' ');
 
+  const isAllergy = /אלרג|אלגר|[אעה]ל[אי]?רג[א-ת]|צליאק|allerg|אנפיל/i.test(sentence);
   const time = rest.match(TIMES[0]!) ?? rest.match(TIMES[1]!);
   if (time) {
     const minutes = parseDuration(time[1]!.trim().replace(/^[א-ת]+(?=$|\s+(?:דק|שעות))/, w => NUMBERS[w] ?? w));
@@ -141,9 +163,10 @@ export function understand(sentence: string): Asked {
   if (people) { const n = Number(people[1] ?? people[3] ?? PEOPLE[people[2]!]); if (n >= 1) { found.servings = n; rest = rest.replace(people[0], ' '); } }
   // "בסיר אחד": one vessel is still that vessel.
   rest = rest.replace(/(^|\s)ב?(סיר|מחבת|תבנית|קערה) אח[דת](?=\s|$)/g, (_, a: string, b: string) => { found.oneVessel = true; if (b === 'מחבת') found.noWays.push('pot'); return b === 'קערה' ? a : `${a}ב${b === 'תבנית' ? 'תנור' : b}`; });
+  rest = rest.replace(/(^|\s)(?:ו?בלי|ו?ללא) (?:לשטוף |ללכלך )?(?:הרבה )?כלים(?=\s|$)/g, (_, a: string) => { found.oneVessel = true; return a; });
   // Without a stove an oven is still possible.
   rest = rest.replace(/(^|\s)בלי (כיריים|גז)(?=\s|$)/g, () => { found.noWays.push('pot', 'pan'); return ' '; });
-  const kind = /(^|[^א-ת])(גבינ[הת]|שמנת|חלב|חמאה|מיונז|יוגורט) (טבעוני|צמחי)/.test(rest) ? null : rest.match(/(?:^|\s)ל?ה?(טבעוני|צמחוני)(?:ת|ים|ות|ם)?(?=\s|$)/);
+  const kind = /(^|[^א-ת])(גבינ[הת]|שמנת|חלב|חמאה|מיונז|יוגורט) (טבעוני|צמחי)/.test(rest) ? null : rest.match(/(?:^|\s)(?<!(?:^|\s)לא )ל?ה?(טבעוני|צמחוני)(?:ת|ים|ות|ם)?(?=\s|$)/);
   if (kind) {
     found.noKinds.push('meat'); found.diets.push('fish');
     if (kind[1] === 'טבעוני') { found.noKinds.push('dairy'); found.diets.push('eggs', 'honey'); }
@@ -177,7 +200,7 @@ export function understand(sentence: string): Asked {
     if (length === 2 && tasteFrom(at[k + 1]!) === 'spicy') found.noTastes.push('spicy');
     else if (taste) found.noTastes.push(taste); else if (diet) found.diets.push(diet); else if (kind) found.noKinds.push(kind); else if (way) found.noWays.push(way); else { const same = FAMILY_OF[stockIdOf(name) ?? '']; // Whoever is allergic to cashews or to cheese is asked about all of the kind.
       const kinds = /אלרג|רגיש/.test(sentence) ? (['nuts', 'sesame', 'milk', 'eggs', 'soy', 'fish', 'gluten'] as const).filter(d => breaksDiet(name, [d])) : [];
-      if (same) found.diets.push(same); else if (kinds.length) found.diets.push(...kinds); else if (!isSoft(name)) found.without.push(name); }
+      if (same) found.diets.push(same); else if (kinds.length) found.diets.push(...kinds); else if (nearly(name)) found.diets.push(DIET_WORDS[nearly(name)!]!); else if (!isSoft(name) && !FILLER.test(name)) found.without.push(name); }
     return length;
   };
   for (let k = 0; k < words.length; k++) {
@@ -200,6 +223,10 @@ export function understand(sentence: string): Asked {
       if (joined) { at++; if (words[at] === 'או') at++; }
       let next = words[at];
       if (!next || next === ',' || STOP.test(next)) break;
+      // "בלי להפריד ביצים" is about the work, and not about the eggs.
+      if (first && /^ל(הפריד|הקציף|טרוף|קלף|הרתיח|שבור|הקפיא)$/.test(next)) { k = at; break; }
+      // "אלרגי לביצים, עוף": the dish itself, said last.
+      if (joined && isAllergy && at === words.length - 1 && !found.noKinds.includes('meat') && /^(עוף|פסטה|ספגטי|אורז|קוסקוס|פתיתים)$/.test(next)) break;
       const list = [...words];
       if (!first && /^ו[א-ת]{2}/.test(next) && (isKnown(core(next.slice(1), words[at + 1])) || !isKnown(next))) list[at] = next = next.slice(1);
       else if (!first && !(joined ? isKnown(core(nameAt(words, at).name)) || wayFrom(next) || tasteFrom(next) : DIET_WORDS[core(next)])) break;
@@ -217,7 +244,13 @@ export function understand(sentence: string): Asked {
       left.splice(at, 1);
     }
   }
-  const useful = left.filter(w => !FILLER.test(w));
+  // "ביצים היא אלרגית", said first and with anything between: an allergy, and nothing was found that it is to.
+  const isHarm = HARM.test(rest);
+  if ((isAllergy || isHarm) && !/(?:לא|אין|בלי) \S*אלרג/.test(rest) && !found.diets.length && !found.noKinds.length && !found.without.length) for (const w of [...left]) {
+    const diet = DIET_WORDS[core(w)];
+    if (diet) { found.diets.push(diet); left.splice(left.indexOf(w), 1); }
+  }
+  const useful = left.filter(w => !FILLER.test(w) && !((alarm || isHarm) && (found.diets.length || found.noKinds.length) && COMPLAINT.test(w)));
   // "עם" by itself may be the beginning of a word.
   found.text = (useful.length || found.kosher || found.maxMinutes || found.servings || found.without.length || found.diets.length || found.ways.length || found.noWays.length || found.noKinds.length || found.tastes.length || found.noTastes.length ? useful : left).join(' ');
   found.diets = [...new Set(found.diets)];

@@ -285,6 +285,27 @@ test('an allergy that was typed goes on to the dish, through every surprise, and
   await expect(page.locator('.tonight summary')).toContainText('בלי סויה');
 });
 
+test('an allergy to something that has no button goes on to the dish as well', async ({ page }) => {
+  await stocked(page);
+  await search(page, 'פסטה אלרגי לעגבניות');
+  await page.locator('.mixes a').first().click();
+  await expect(page.locator('.mix-spoken')).toHaveText('לפי החיפוש: בלי עגבניות.');
+  for (let i = 0; i < 6; i++) {
+    await page.getByRole('button', { name: 'הפתעה' }).click();
+    await expect(page.locator('.mix-against')).toHaveCount(0);
+    await expect(chosen(page, /עגבני/)).toHaveCount(0);
+  }
+  await expect(page.locator('.mix-options button').filter({ hasText: 'יש בו עגבניות' }).first()).toBeDisabled();
+  // Another dish that has it says who asked.
+  await page.goto('/#/mix-pasta--sauce-tomato--veg-zucchini');
+  await expect(page.getByText('ובחיפוש ביקשת בלי')).toBeVisible();
+  // From the home screen to the shelves and the ideas it is not lost either.
+  await search(page, 'אלרגי לביצים');
+  await page.locator('.home-pantry').click();
+  await page.goto('/#/pantry/ideas');
+  await expect(page.locator('.tonight summary')).toContainText('בלי ביצים');
+});
+
 test('another search forgets what the last one refused', async ({ page }) => {
   await search(page, 'קציצות אלרגי לדגים');
   await page.locator('.mixes a').first().click();

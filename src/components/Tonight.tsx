@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { isFood } from '../domain/ask';
 import { CHOSEN_DIETS, DIETS, type DietId } from '../domain/diet';
 import { SPOILS, stockItem } from '../domain/stock';
-import { forgetTonight, MOST_FIRST, setLimits, toggleFirst, toggleWithout, answerForgotten, useFirst, useForgotten, useLimits, useSaid, useWithout } from '../kitchen/tonight';
+import { forgetTonight, MOST_FIRST, setLimits, toggleFirst, toggleWithout, answerForgotten, useFirst, useForgotten, useLimits, useSaid, useSaidFoods, useWithout } from '../kitchen/tonight';
 import { useStock } from '../kitchen/stock';
 import { Chevron } from './icons';
 
@@ -26,7 +27,7 @@ let isOpen = false;
 /** Before the ideas: what has to be used up, how much time there is, and who does not eat what. Closed it takes one line. */
 export function Tonight() {
   const have = useStock(), limits = useLimits(), diets = useWithout(), first = useFirst();
-  const [full, setFull] = useState(false), spoken = useSaid();
+  const [full, setFull] = useState(false), spoken = useSaid(), foods = useSaidFoods().filter(isFood);
   const old = useForgotten();
   const { minutes, oneVessel, noWays, cold } = limits;
   const oven = Boolean(noWays?.includes('oven'));
@@ -36,7 +37,7 @@ export function Tonight() {
     { name: 'בלי תנור', on: oven, press: () => { const { noWays: _, ...rest } = limits; setLimits(oven ? rest : { ...rest, noWays: ['oven'] }); } },
     { name: 'בלי לבשל', on: Boolean(cold), press: () => { const { cold: _, ...rest } = limits; setLimits(cold ? rest : { ...rest, cold: true }); } },
   ];
-  const said = [first.length > 0 && `קודם ${first.map(id => stockItem(id)!.name).join(', ')}`, ...chips.filter(c => c.on).map(c => c.name), ...diets.map(d => `בלי ${nameOf(d)}`)].filter(Boolean);
+  const said = [first.length > 0 && `קודם ${first.map(id => stockItem(id)!.name).join(', ')}`, ...chips.filter(c => c.on).map(c => c.name), ...diets.map(d => `בלי ${nameOf(d)}`), ...foods.map(w => `בלי ${w}`)].filter(Boolean);
   const spoils = [...have].filter(id => SPOILS.has(id)).map(id => stockItem(id)!);
   return (
     <>

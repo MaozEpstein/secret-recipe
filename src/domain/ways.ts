@@ -69,5 +69,6 @@ export const wayName = (id: WayId) => WAYS.find(w => w.id === id)!.name;
 export const avoidedName = (id: WayId) => AVOIDED.find(w => w.id === id)?.name ?? wayName(id);
 
 /** How people say it when they search. */
-const SAID: Record<string, WayId> = { תנור: 'oven', אפייה: 'oven', אפיה: 'oven', אפוי: 'oven', אפויה: 'oven', מחבת: 'pan', טיגון: 'pan', מטוגן: 'pan', מיקסר: 'mixer', בלנדר: 'blender', גריל: 'grill', מיקרוגל: 'microwave', לישה: 'knead', התפחה: 'rise', קירור: 'chill', השריה: 'soak' };
+// Without a prototype: somebody may write "constructor".
+const SAID = { __proto__: null, תנור: 'oven', אפייה: 'oven', אפיה: 'oven', אפוי: 'oven', אפויה: 'oven', מחבת: 'pan', טיגון: 'pan', מטוגן: 'pan', מיקסר: 'mixer', בלנדר: 'blender', גריל: 'grill', מיקרוגל: 'microwave', לישה: 'knead', התפחה: 'rise', קירור: 'chill', השריה: 'soak' } as unknown as Record<string, WayId>;
 export const wayFrom = (said: string): WayId | undefined => (said === 'בסיר' ? 'pot' : SAID[said] ?? SAID[said.replace(/^[בה]/, '')]);

@@ -10,7 +10,7 @@ import { SearchBar } from '../components/SearchBar';
 import { SendingNote } from '../components/SendingNote';
 import { useLibrary } from '../data/library';
 import { buildBook, type CategoryPage } from '../domain/book';
-import { isFiltering, NO_FILTER, quickFilters, search, type Filter } from '../domain/search';
+import { isFiltering, NO_FILTER, quickFilters, refusedIn, search, type Filter } from '../domain/search';
 import { stockItem } from '../domain/stock';
 import { sayWithout } from '../kitchen/tonight';
 import { useShopping } from '../kitchen/shopping';
@@ -34,7 +34,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const page = useRef<HTMLDivElement>(null);
   const openCard = useRef<HTMLElement>(null);
 
-  const setFilter = (f: Filter) => { if (f.text !== filter.text || f.diets.join() !== filter.diets.join()) sayWithout([]); homeMemory.filter = f; setFilterState(f); if (page.current) page.current.scrollTop = 0; };
+  const setFilter = (f: Filter) => { if (f.text !== filter.text || f.diets.join() !== filter.diets.join() || f.kosher !== filter.kosher) sayWithout(); homeMemory.filter = f; setFilterState(f); if (page.current) page.current.scrollTop = 0; };
   const filtering = isFiltering(filter);
   const left = useShopping().buy.length;
   const hits = useMemo(() => (filtering ? search(recipes, filter) : []), [recipes, filter, filtering]);
@@ -76,7 +76,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
       <SendingNote />
       <SearchBar filter={filter} quick={quick} onFilter={setFilter} onMore={() => setMore(true)} />
       <div className="home-ways">
-      <a className="home-pantry" href="#/pantry"><VesselDefs /><span className="home-pantry-pics" aria-hidden="true">{['carrot', 'eggs', 'flour'].map(id => <Pic key={id} item={stockItem(id)!} size={30} />)}</span><b>מה מכינים ממה שיש?</b><Back /></a>
+      <a className="home-pantry" href="#/pantry" onClick={() => { if (filtering) sayWithout(refusedIn(filter)); }}><VesselDefs /><span className="home-pantry-pics" aria-hidden="true">{['carrot', 'eggs', 'flour'].map(id => <Pic key={id} item={stockItem(id)!} size={30} />)}</span><b>מה מכינים ממה שיש?</b><Back /></a>
       <a className="home-shopping" href="#/shopping" aria-label={left ? `רשימת קניות, נשארו ${left}` : 'רשימת קניות'}><Cart />{left > 0 && <span aria-hidden="true">{left}</span>}</a>
       </div>
       {more && <FilterSheet recipes={recipes} filter={filter} onFilter={setFilter} onClose={() => setMore(false)} />}

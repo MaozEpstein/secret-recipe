@@ -14,25 +14,34 @@ const strings = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string =>
 /** What somebody at the table does not eat. It stays until it is changed: an allergy is not only for tonight. */
 const without = kept<DietId[]>('secret-recipe:without', s => strings(s).filter((id): id is DietId => DIETS.some(d => d.id === id)));
 const HOURS_12 = 12 * 3_600_000;
-interface Said { diets: DietId[]; at: number }
+interface Said { diets: DietId[]; /** What has no button of its own: "אלרגי לעגבניות". */ foods: string[]; at: number }
+const NOTHING: Said = { diets: [], foods: [], at: 0 };
+const isFresh = (s: Said) => Date.now() - s.at < HOURS_12;
 /**
  * What a search said: "קציצות, אלרגי לביצים". It goes on from there to the dish that was opened, or the next press would bring the
  * eggs back. A phone that closes the app in the middle does not forget it.
  */
-const said = kept<Said>('secret-recipe:said-without', s => { const { diets, at } = (s ?? {}) as Partial<Said>; return typeof at === 'number' && Date.now() - at < HOURS_12 ? { diets: strings(diets).filter((id): id is DietId => DIETS.some(d => d.id === id)), at } : { diets: [], at: 0 }; });
-export const sayWithout = (diets: readonly DietId[]) => { if (diets.join() !== said.get().diets.join()) said.set({ diets: [...diets], at: Date.now() }); };
+const said = kept<Said>('secret-recipe:said-without', s => { const { diets, foods, at } = (s ?? {}) as Partial<Said>; return typeof at === 'number' ? { diets: strings(diets).filter((id): id is DietId => DIETS.some(d => d.id === id)), foods: strings(foods), at } : NOTHING; });
+export const sayWithout = ({ diets, foods }: { diets: readonly DietId[]; foods: readonly string[] } = NOTHING) => {
+  const was = said.get();
+  if (diets.length || foods.length || was.diets.length || was.foods.length) said.set({ diets: [...diets], foods: [...foods], at: Date.now() });
+};
+/** An app that stays open until the next evening forgets as well. */
+const useNow = () => { useEvening(); const s = said.use(); return isFresh(s) ? s : NOTHING; };
 /** Only what was said and is not remembered for good. */
-export const useSaid = () => { const always = without.use(); return said.use().diets.filter(d => !always.includes(d)); };
-export const rememberSaid = (diets: readonly DietId[]) => { without.set([...new Set([...without.get(), ...diets])]); sayWithout(said.get().diets.filter(d => !diets.includes(d))); };
+export const useSaid = () => { const always = without.use(); return useNow().diets.filter(d => !always.includes(d)); };
+export const rememberSaid = (diets: readonly DietId[]) => { without.set([...new Set([...without.get(), ...diets])]); sayWithout({ diets: said.get().diets.filter(d => !diets.includes(d)), foods: said.get().foods }); };
+/** What a search refused and has no button. */
+export const useSaidFoods = () => useNow().foods;
 /** Everything that nobody should get now. */
 export function useWithout(): DietId[] {
-  const always = without.use(), now = said.use();
+  const always = without.use(), now = useNow();
   return useMemo(() => (now.diets.some(d => !always.includes(d)) ? [...new Set([...always, ...now.diets])] : always), [always, now]);
 }
 export const toggleWithout = (id: DietId) => {
-  const on = without.get().includes(id) || said.get().diets.includes(id);
+  const on = without.get().includes(id) || (isFresh(said.get()) && said.get().diets.includes(id));
   without.set(on ? without.get().filter(d => d !== id) : [...without.get(), id]);
-  if (on) sayWithout(said.get().diets.filter(d => d !== id));
+  if (on) sayWithout({ diets: said.get().diets.filter(d => d !== id), foods: said.get().foods });
 };
 
 type Tonight = Omit<Limits, 'diets'>;
@@ -67,16 +76,16 @@ export function answerForgotten(ids: string[], isLeft: boolean) {
 }
 
 /** What is about tonight only: an allergy that was marked stays. */
-export const forgetTonight = () => { limits.set({}); sayWithout([]); first.set({ ids: [], at: 0 }); };
+export const forgetTonight = () => { limits.set({}); sayWithout(); first.set({ ids: [], at: 0 }); };
 
 /** All of it together, for the chooser. */
 export function useWish(): { wish: Wish; limits: Limits; first: string[] } {
-  const diets = useWithout(), now = useLimits(), must = useFirst();
+  const diets = useWithout(), now = useLimits(), foods = useSaidFoods(), must = useFirst();
   const ids = must.join();
   return useMemo(() => {
-    const all: Limits = diets.length || Object.keys(now).length ? { ...now, diets } : NO_LIMITS, list = ids ? ids.split(',') : [];
+    const all: Limits = diets.length || foods.length || Object.keys(now).length ? { ...now, diets, foods } : NO_LIMITS, list = ids ? ids.split(',') : [];
     return { wish: { limits: all, first: list }, limits: all, first: list };
-  }, [diets, now, ids]);
+  }, [diets, foods, now, ids]);
 }
 
 /* ---------- for how many ---------- */

@@ -9,7 +9,7 @@ export const rememberSwap = (from: string, to: string) => {
 /** Somebody goes to that very dish, as from its timer. */
 export const forgetSwap = (id: string) => { now.delete(id); };
 
-const idOf = (url: string) => decodeURIComponent(url.split('#/')[1] ?? '').replace(/^(cook|improvise)\//, '');
+const idOf = (url: string) => decodeURIComponent(url.split('#/')[1] ?? '').replace(/^(cook|improvise|dish)\//, '');
 /** Straight from the new dish to the old one is only possible by going back. The address that should open in its place; null when it is as it should be. */
 export function afterSwap(oldURL: string, newURL: string): string | null {
   try {

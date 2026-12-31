@@ -7,7 +7,7 @@ import { homeMemory, lastVersion } from '../screens/homeMemory';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { Clear } from './icons';
-import { sayWithout, useWithout } from '../kitchen/tonight';
+import { sayWithout, useSaidFoods, useWithout } from '../kitchen/tonight';
 import { MAX_SCALE, MIN_SCALE } from '../domain/scaling';
 import { carryScale } from '../screens/useRecipeState';
 import { inside } from './Against';
@@ -109,12 +109,14 @@ function useOnceStill(wanted: boolean, still: boolean) {
 export function Results({ recipes, hits, filter, later, look, onFilter, onClear }: { recipes: Recipe[]; hits: Hit[]; filter: Filter; later: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void }) {
   const said = understand(filter.text), query = [said.text, ...said.tasteWords].join(' '), asks = <Asked recipes={recipes} filter={filter} onFilter={onFilter} />;
   // Typing comes first, and the ideas follow it.
-  const diets = useWithout();
+  const diets = useWithout(), foods = useSaidFoods();
   // The first letter finds nearly everything. What is on the screen comes first, and the next letter does not wait for the rest.
   const whole = useDeferredValue(hits, homeMemory.scroll ? hits : NONE), shown = whole === hits ? hits : hits.slice(0, 10);
   const count = hits.reduce((n, h) => n + h.versions.length, 0);
   const asked = query.trim(), still = later === filter && isFiltering(later), instead = useOnceStill(!count, still), also = useOnceStill(count > 0 && count <= 3 && Boolean(asked), still);
-  const against = (h: Hit) => { const all = h.versions.map(v => inside(v, diets)); return all.every(Boolean) ? [`יש בו ${all[0]}`] : []; };
+  // Ideas for the words before these may stay for a moment, unless something else is refused now.
+  const sameNo = later === filter || JSON.stringify(refusedIn(later)) === JSON.stringify(refusedIn(filter));
+  const against = (h: Hit) => { const all = h.versions.map(v => inside(v, diets, foods)); return all.every(Boolean) ? [`יש בו ${all[0]}`] : []; };
   // What was refused here is refused on the next screen as well.
   const carry = (e: MouseEvent) => { if ((e.target as Element).closest('a')) sayWithout(refusedIn(filter)); };
   if (!count)
@@ -122,7 +124,7 @@ export function Results({ recipes, hits, filter, later, look, onFilter, onClear 
       <section className="results results-none" onClickCapture={carry}>
         <p role="status">{asked ? <>לא מצאתי מתכון שמתאים ל<b>״{asked}״</b>.</> : 'אין מתכון שמתאים לסינון הזה.'}</p>
         {asks}
-        {instead && <Instead recipes={recipes} filter={later} />}
+        {instead && sameNo && <Instead recipes={recipes} filter={later} />}
         <button type="button" className="results-clear" onClick={onClear}>לנקות ולחזור לכל המתכונים</button>
       </section>
     );
@@ -135,7 +137,7 @@ export function Results({ recipes, hits, filter, later, look, onFilter, onClear 
         {shown.map(h => <DishCard key={`${h.category}/${h.name}`} dish={h} look={look} query={query} servings={said.servings} note={[CATEGORIES[h.category].name, h.reason || (h.versions.length > 1 ? `${h.versions.length} גרסאות` : h.versions[0]!.totalTime), ...against(h)].join(' · ')} />)}
       </ul>
       {/* With only a few to choose from, there is also what can be improvised. */}
-      {also && <div className="instead"><Offers filter={later} title="אפשר גם לאלתר" /></div>}
+      {also && sameNo && <div className="instead"><Offers filter={later} title="אפשר גם לאלתר" /></div>}
     </section>
   );
 }

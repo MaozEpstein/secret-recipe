@@ -186,7 +186,8 @@ export function stockIdOf(name: string): string | null {
 }
 
 /** People say less than recipes do: "עוף" is enough for chicken breast. */
-const SAID: Record<string, string> = { עוף: 'chickenbreast', הודו: 'chickenbreast', גבינה: 'whitecheese', ירק: 'parsley' };
+// Without a prototype: somebody may write "constructor".
+const SAID = { __proto__: null, עוף: 'chickenbreast', הודו: 'chickenbreast', גבינה: 'whitecheese', ירק: 'parsley' } as unknown as Record<string, string>;
 
 /** What is something else than its words say: on no shelf, or on another one. */
 const OTHER: Array<[RegExp, string | null]> = [

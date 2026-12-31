@@ -1,10 +1,10 @@
 import { isSoft, understand } from './ask';
 import { groupDishes } from './book';
 import { isMeat, type DietId } from './diet';
-import { breaks, fillings, fitsLimits, plainOf, within, type Limits, type Suggestion, type Wish } from './mix/choose';
+import { allowed, fillings, fitsLimits, plainOf, within, type Limits, type Suggestion, type Wish } from './mix/choose';
 import { isHome, lacking, mixRecipe, needsOf, TEMPLATES, toggle, uses as used, weight, type Picks, type Template } from './mix/mix';
 import type { Recipe } from './recipe';
-import { hasWord, isThing, itemsOf, missesOf, wordsIn, type Filter } from './search';
+import { hasWord, itemsOf, missesOf, wordsIn, type Filter } from './search';
 import { brings, isAgainst, type TasteId } from './taste';
 import { ANYTHING, BASICS, readList, stockItem } from './stock';
 
@@ -85,7 +85,7 @@ export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 
   const noMeat = said.noKinds.includes('meat') || kosher === 'חלבי' || kosher === 'פרווה', noMilk = said.noKinds.includes('dairy') || kosher === 'בשרי' || kosher === 'פרווה';
   const limits: Limits = {
     diets: [...new Set<DietId>([...diets, ...filter.diets, ...said.diets, ...(noMeat ? ['meat' as const] : []), ...(noMilk ? ['milk' as const] : [])])],
-    ...((filter.maxMinutes ?? said.maxMinutes) && { minutes: Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity) }), noWays: [...filter.noWays, ...said.noWays], oneVessel: said.oneVessel,
+    ...((filter.maxMinutes ?? said.maxMinutes) && { minutes: Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity) }), noWays: [...filter.noWays, ...said.noWays], oneVessel: said.oneVessel, foods: said.without,
   };
   // Somebody who does not eat meat and asks for a schnitzel gets the same idea without it.
   const typed = readList(said.text), dish = said.text.split(/\s+/);
@@ -99,7 +99,8 @@ export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 
   // "משהו חריף", "עד 20 דקות": any dish will do, as long as it is so.
   const anything = nothing && !meal.length;
   const words = spoken.filter(w => w !== 'תוספת' && !wanted.some(id => (stockItem(id)!.words ?? [stockItem(id)!.name]).some(n => hasWord(n, w))));
-  const wish: Wish = { limits, allow: o => !said.without.some(w => needsOf(o).some(n => isThing(stockItem(n)?.name ?? n, w))) };
+  const wish: Wish = { limits };
+  const mayHave = allowed(limits);
   const home = new Set([...(have ?? ANYTHING), ...wanted]);
   // Tags are given by hand, so no improvised dish has one.
   const rest: Filter = { ...filter, with: [], tags: [] };
@@ -107,7 +108,7 @@ export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 
 
   return TEMPLATES.flatMap((template): Array<Offer & { score: number }> => {
     const isNamed = (nothing && meal.includes(template.id)) || spoken.filter(w => !wanted.some(id => id.startsWith('left') && hasWord(stockItem(id)!.name, w))).some(w => [w, w.replace(/ת$/, 'ה')].some(x => [template.name, ...(CALLED[template.id] ?? [])].some(n => hasWord(n, x))));
-    const asked = template.slots.flatMap(s => s.options.filter(o => !breaks(o, limits.diets).length && (needsOf(o).some(n => wanted.includes(n) || wanted.some(w => LIKE[w]?.includes(n) && !s.options.some(x => needsOf(x).includes(w)))) || words.some(w => hasWord(o.name, w)))).map(o => [s.id, o.id] as const));
+    const asked = template.slots.flatMap(s => s.options.filter(o => mayHave(o) && (needsOf(o).some(n => wanted.includes(n) || wanted.some(w => LIKE[w]?.includes(n) && !s.options.some(x => needsOf(x).includes(w)))) || words.some(w => hasWord(o.name, w)))).map(o => [s.id, o.id] as const));
     if (!isNamed && !asked.length && !anything) return [];
     let best: (Offer & { score: number }) | undefined;
     const consider = (from: Picks, k: number): boolean => {

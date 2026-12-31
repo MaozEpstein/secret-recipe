@@ -3,7 +3,11 @@ import { recipes } from '../data';
 import { understand } from './ask';
 import { containsOf, kindOf } from './diet';
 import { offers } from './instead';
-import { NO_FILTER, search, summary } from './search';
+import { choose, diceOf, hints, mended, suggestions, surpriseEvening } from './mix/choose';
+import { mixRecipe, TEMPLATES } from './mix/mix';
+import type { Recipe } from './recipe';
+import { NO_FILTER, refusedIn, search, summary } from './search';
+import { ANYTHING } from './stock';
 
 const by = (text: string) => ({ ...NO_FILTER, text });
 const labels = (text: string) => summary(by(text), recipes).map(s => s.label);
@@ -20,6 +24,37 @@ describe('what is said to be left out', () => {
   ])('%s', (text, diets) => {
     expect(understand(text).diets.sort()).toEqual(diets.sort());
     for (const r of [...found(text).flatMap(h => h.versions), ...ideas(text).map(o => o.recipe)]) for (const d of diets) expect(containsOf(r).has(d as 'eggs'), r.title).toBe(false);
+  });
+  // What people write when they do not write "בלי".
+  it.each([
+    ['עוגה לצליאק!', 'gluten'], ['משהו לחולי צליאק.', 'gluten'], ['לילד שצליאקי, פסטה', 'gluten'], ['עוגה לסוכרתית, בבקשה', 'sugar'], ['כשר לפסח!', 'chametz'],
+    ['ביצים היא אלרגית', 'eggs'], ['ביצים בחיים לא', 'eggs'], ['ביצים גורמות לו לפריחה', 'eggs'], ['חלב = לא', 'milk'], ['בוטנים אסור בגן', 'nuts'], ['חלב לא עושה לי טוב', 'milk'], ['קשה לו עם חלב', 'milk'],
+    ['הפסקתי לאכול גלוטן', 'gluten'], ['ויתרתי על סוכר', 'sugar'], ['יש לה חוסר סבילות לחלב', 'milk'], ['ביצים אין לי', 'eggs'], ['שכחתי לקנות חלב', 'milk'], ['עוגה עם 0 ביצים', 'eggs'], ['אין להוסיף אגוזים', 'nuts'],
+    ['אלגרית לחלב', 'milk'], ['אלרגילביצים', 'eggs'], ['אלרגיה-ביצים', 'eggs'], ['בלי, ביצים', 'eggs'], ['בלי גלטן', 'gluten'], ['בלי לאקטוז', 'milk'], ['בלי אוגזים', 'nuts'], ['לחם גלוטן-פרי', 'gluten'],
+    ['allergy to nuts', 'nuts'], ['cake without the eggs', 'eggs'], ["she can’t eat gluten", 'gluten'], ["doesn't eat eggs", 'eggs'], ['gf pasta', 'gluten'], ['אלרגי לgluten', 'gluten'],
+  ])('%s', (text, diet) => {
+    expect(understand(text).diets).toContain(diet);
+    for (const r of [...found(text).flatMap(h => h.versions), ...ideas(text).map(o => o.recipe)]) expect(containsOf(r).has(diet as 'eggs'), r.title).toBe(false);
+  });
+  it('does not take a dish or a way of working for one more refusal', () => {
+    expect(understand('אלרגי לביצים, עוף')).toMatchObject({ diets: ['eggs'], text: 'עוף' });
+    expect(understand('לא אוכל בשר, עוף').text).toBe('');
+    for (const text of ['עוגה בלי להפריד ביצים', 'אלרגי לחלב, ביצים בסדר', 'לא ויתרתי על ביצים', 'משהו לא טבעוני עם ביצים', 'אין לי כיריים, משהו עם ביצים']) expect(understand(text).diets, text).not.toContain('eggs');
+    expect(understand('לא יכולה בלי גבינה').without).toEqual([]);
+    expect(understand('אין לי שום רעיון')).toMatchObject({ text: '', without: [] });
+    expect(understand('בלי לחמם תנור')).toMatchObject({ ways: [], noWays: ['oven'] });
+    expect(understand('בלי הרבה כלים').oneVessel).toBe(true);
+  });
+  it('is not stopped by any word', () => { for (const text of ['constructor', 'toString', '__proto__', 'בלי constructor', 'valueOf עם ביצים']) { expect(() => [found(text), ideas(text), labels(text)], text).not.toThrow(); } });
+  it('leaves out what is not at home, and goes on to what is', () => { expect(labels('אין לי ביצים ויש לי חלב')).toEqual(['בלי ביצים']); expect(labels('אין לי בצל ויש לי גזר ואורז')).toEqual(['בלי בצל']); });
+  it('carries on what has no button of its own', () => {
+    expect(refusedIn(by('פסטה אלרגי לעגבניות'))).toEqual({ diets: [], foods: ['עגבניות'] });
+    expect(refusedIn(by('קינוח פרווה')).diets.sort()).toEqual(['meat', 'milk']);
+    const limits = { diets: [], foods: ['עגבניות'] }, isIn = (r: Recipe) => r.parts.some(p => p.ingredients.some(i => i.name.includes('עגבני')));
+    const dice = diceOf('no tomato');
+    for (let k = 0; k < 40; k++) { const s = surpriseEvening(ANYTHING, [], { limits }, () => dice(String(k), String(Math.trunc(k / 3)))); expect(s && isIn(s.recipe), s?.recipe.title).toBe(false); }
+    for (const s of suggestions(ANYTHING, {}, { limits })) expect(isIn(s.recipe), s.recipe.title).toBe(false);
+    for (const t of TEMPLATES) { const p = mended(t, choose(t, ANYTHING), ANYTHING, [], ['עגבניות']); if (p) { expect(isIn(mixRecipe(t, p)), t.id).toBe(false); expect(hints(t, p, null, { limits }).some(h => h.name.includes('עגבני'))).toBe(false); } }
   });
   it('says so when it does not know the thing', () => {
     expect(labels('בלי פחמימות')).toEqual(['לא הכרתי: ״פחמימות״']);

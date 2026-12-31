@@ -1,7 +1,7 @@
 import type { CategoryId } from '../theme/categories';
 import type { Recipe } from './recipe';
 import { breaksDiet, containsOf, isMeat, kindOf, type DietId } from './diet';
-import { itemsOf } from './search';
+import { itemsOf, mentions } from './search';
 import { readMix } from './mix/mix';
 
 interface Fix { text: string; /** Brings milk, so it is not for a dish with meat. */ dairy?: true }
@@ -73,13 +73,13 @@ function happens(t: Trouble, recipe: Recipe, mix: string | undefined): boolean {
 }
 
 /** `diets`: what somebody here does not eat. Advice to add it is not given, unless it is in the dish already. */
-export function troublesFor(recipe: Recipe, diets: readonly DietId[] = []): Trouble[] {
+export function troublesFor(recipe: Recipe, diets: readonly DietId[] = [], foods: readonly string[] = []): Trouble[] {
   const { meat, dairy } = kindOf(recipe), mix = readMix(recipe.id)?.template.id, inside = containsOf(recipe), out = diets.filter(d => !inside.has(d));
   // Whoever put raw meat or fish into a salad or a stir-fry has to know that it is done. Tuna from a tin is ready.
   const isRaw = recipe.parts.some(p => p.ingredients.some(i => (isMeat(i.name) || breaksDiet(i.name, ['fish'])) && !/טונה|מבושל|מאתמול/.test(i.name)));
   const raw = (t: Trouble) => t.id.startsWith('raw') && Boolean(mix) && isRaw;
   return TROUBLES.filter(t => (t.mix ? Boolean(mix && t.mix.includes(mix)) : ((t.in.includes(recipe.category) && !(mix && t.id.startsWith('raw') && !isRaw)) || raw(t)) && !(mix && NOT_IN[t.id]?.includes(mix))) && happens(t, recipe, mix))
     .sort((a, b) => Number(Boolean(b.mix)) - Number(Boolean(a.mix)))
-    .map(t => ({ ...t, fixes: t.fixes.filter(f => !(meat && f.dairy) && !breaksDiet(f.text, out)).map(f => (f.dairy && !dairy ? { ...f, text: `${f.text} זה הופך את המנה לחלבית.` } : f)) }))
+    .map(t => ({ ...t, fixes: t.fixes.filter(f => !(meat && f.dairy) && !breaksDiet(f.text, out) && !foods.some(w => mentions(f.text, w))).map(f => (f.dairy && !dairy ? { ...f, text: `${f.text} זה הופך את המנה לחלבית.` } : f)) }))
     .filter(t => t.fixes.length);
 }

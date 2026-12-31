@@ -305,9 +305,11 @@ export function choicesFor(recipes: Recipe[], f: Filter): ChoiceGroup[] {
 const timeLabel = (m: number) => TIMES.find(([n]) => n === m)?.[1] ?? `עד ${m} דקות`;
 
 /** What nobody should get, by the words and by the filter window. */
-export function refusedIn(f: Filter): DietId[] {
-  const said = understand(f.text);
-  return [...new Set<DietId>([...f.diets, ...said.diets, ...said.noKinds.map(k => (k === 'meat' ? 'meat' as const : 'milk' as const))])];
+export function refusedIn(f: Filter): { diets: DietId[]; foods: string[] } {
+  const said = understand(f.text), kosher = said.kosher ?? f.kosher;
+  const diets = [...f.diets, ...said.diets, ...said.noKinds.map(k => (k === 'meat' ? 'meat' as const : 'milk' as const)),
+    ...(kosher === 'פרווה' || kosher === 'חלבי' ? ['meat' as const] : []), ...(kosher === 'פרווה' || kosher === 'בשרי' ? ['milk' as const] : [])];
+  return { diets: [...new Set<DietId>(diets)], foods: said.without.map(unquoted) };
 }
 
 /** What was understood and chosen, in words, each with the filter that is left without it; null when it is a part of the text. */
