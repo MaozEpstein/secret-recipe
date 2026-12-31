@@ -15,7 +15,7 @@ it('is not fooled by a likeness', () => {
 });
 
 it.each<[string, DietId]>([
-  ['קוואקר', 'gluten'], ['מחמצת', 'gluten'], ['סמולינה', 'gluten'], ['ריגטוני', 'gluten'], ['פירורי לחם, אפשר פירורי לחם ללא גלוטן', 'gluten'], ['רוויון', 'milk'], ['פקורינו', 'milk'], ['חלב (אפשר סויה)', 'milk'], ['שמנת מתוקה (או תחליף צמחי)', 'milk'],
+  ['קוואקר', 'gluten'], ['מחמצת', 'gluten'], ['סמולינה', 'gluten'], ['ריגטוני', 'gluten'], ['קונכיות', 'gluten'], ['באגט', 'gluten'], ['פירורי לחם, אפשר פירורי לחם ללא גלוטן', 'gluten'], ['רוויון', 'milk'], ['פקורינו', 'milk'], ['חלב (אפשר סויה)', 'milk'], ['שמנת מתוקה (או תחליף צמחי)', 'milk'],
   ['קוד', 'fish'], ['פילה הייק', 'fish'], ['קאשיו', 'nuts'], ['רוטב הולנדייז', 'eggs'], ['חלווה', 'sesame'], ['יין אדום', 'alcohol'], ['רום', 'alcohol'],
 ])('%s has %s in it', (name, diet) => expect(breaksDiet(name, [diet])).toBe(true));
 it.each<[string, DietId]>([
