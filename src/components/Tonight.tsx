@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CHOSEN_DIETS, DIETS, type DietId } from '../domain/diet';
 import { SPOILS, stockItem } from '../domain/stock';
-import { forgetTonight, MOST_FIRST, setLimits, toggleFirst, toggleWithout, answerForgotten, useFirst, useForgotten, useLimits, useWithout } from '../kitchen/tonight';
+import { forgetTonight, MOST_FIRST, setLimits, toggleFirst, toggleWithout, answerForgotten, useFirst, useForgotten, useLimits, useSaid, useWithout } from '../kitchen/tonight';
 import { useStock } from '../kitchen/stock';
 import { Chevron } from './icons';
 
@@ -26,7 +26,7 @@ let isOpen = false;
 /** Before the ideas: what has to be used up, how much time there is, and who does not eat what. Closed it takes one line. */
 export function Tonight() {
   const have = useStock(), limits = useLimits(), diets = useWithout(), first = useFirst();
-  const [full, setFull] = useState(false);
+  const [full, setFull] = useState(false), spoken = useSaid();
   const old = useForgotten();
   const { minutes, oneVessel, noWays, cold } = limits;
   const oven = Boolean(noWays?.includes('oven'));
@@ -58,7 +58,7 @@ export function Tonight() {
         )}
         <section aria-label="מה מגביל"><h3>מה מגביל היום?</h3><div className="tonight-chips">{chips.map(c => <button key={c.name} type="button" aria-pressed={c.on} onClick={c.press}>{c.name}</button>)}</div></section>
         <section aria-label="מה לא אוכלים"><h3>מישהו לא אוכל משהו?</h3><Without /></section>
-        {said.length > 0 && <button type="button" className="more" onClick={e => { e.currentTarget.closest('details')?.querySelector('summary')?.focus(); forgetTonight(); setFull(false); }}>לנקות הכול</button>}
+        {said.length > diets.length - spoken.length && <button type="button" className="more" onClick={e => { e.currentTarget.closest('details')?.querySelector('summary')?.focus(); forgetTonight(); setFull(false); }}>לנקות את של היום</button>}
       </div>
     </details>
     </>

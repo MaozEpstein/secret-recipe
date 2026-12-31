@@ -27,7 +27,8 @@ export function ExportSheet({ recipe, scale, view: shown, onClose }: Props) {
   const { changes } = useLibrary();
   // A recipe that is still only on this device has no address that others could open.
   const isPublished = !changes.some(c => c.id === recipe.id && c.state !== 'sent');
-  const link = isPublished ? `${location.origin}/#/${recipe.id}` : undefined;
+  // An app that has not been updated yet knows nothing of a dish without eggs, and would open it with eggs: this address it does not open at all.
+  const link = isPublished ? `${location.origin}/#/${recipe.id.includes('--egg-noegg') ? 'dish/' : ''}${recipe.id}` : undefined;
   const content = useMemo(() => contentOf(recipe, scale, view, withNotes), [recipe, scale, view, withNotes]);
   const message = messageOf(content, link);
 

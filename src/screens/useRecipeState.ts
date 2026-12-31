@@ -11,9 +11,12 @@ export type View = (typeof VIEWS)[number]['id'];
 interface Saved { scale: number; view: View; ticked: string[] }
 const FRESH: Saved = { scale: 1, view: 'short', ticked: [] };
 
+/** An improvised cake says in its address that it has an egg, and older ones did not: what was kept for them is still found. */
+export const keptAt = (key: string) => localStorage.getItem(key) ?? localStorage.getItem(key.replace('--egg-egg', ''));
+
 function load(key: string): Saved {
   try {
-    const s = JSON.parse(localStorage.getItem(key) ?? 'null') as Partial<Saved> | null;
+    const s = JSON.parse(keptAt(key) ?? 'null') as Partial<Saved> | null;
     if (!s) return FRESH;
     return {
       scale: typeof s.scale === 'number' && s.scale > 0 ? clampScale(s.scale) : FRESH.scale,

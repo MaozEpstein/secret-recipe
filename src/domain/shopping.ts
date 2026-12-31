@@ -88,7 +88,7 @@ const BY_STOCK: Record<string, { name?: string; one?: string; sold: Sold }> = {
   garlic: { name: 'שום', sold: { as: 'count', each: 60, word: ['ראש', 'ראשים'], parts: { of: 12, word: ['שן', 'שיניים'] } } },
   tomato: { name: 'עגבניות', one: 'עגבנייה', sold: count(120) },
   cucumber: { name: 'מלפפונים', one: 'מלפפון', sold: count(110) },
-  pepper: { name: 'גמבות', one: 'גמבה', sold: count(150) },
+  pepper: { name: 'פלפלים', one: 'פלפל', sold: count(150) },
   hotpepper: { name: 'פלפלים חריפים', one: 'פלפל חריף', sold: count(20) },
   carrot: { name: 'גזרים', one: 'גזר', sold: count(90) },
   potato: { name: 'תפוחי אדמה', one: 'תפוח אדמה', sold: count(170) },

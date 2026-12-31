@@ -128,7 +128,7 @@ for (const [name, viewport] of [['phone', { width: 390, height: 844 }], ['wide',
       await page.locator('.mix-foot a').click();
       await page.locator('.shop-btn').first().click();
       await page.goto('/#/shopping');
-      await expect(row(page, 'גמבות|גמבה')).toBeVisible();
+      await expect(row(page, 'פלפלים|פלפל')).toBeVisible();
       await expect(page.locator('.aisle-row').filter({ hasText: 'חזה עוף' })).toBeVisible();
     });
   });

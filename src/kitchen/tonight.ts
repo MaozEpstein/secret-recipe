@@ -13,8 +13,27 @@ const strings = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string =>
 
 /** What somebody at the table does not eat. It stays until it is changed: an allergy is not only for tonight. */
 const without = kept<DietId[]>('secret-recipe:without', s => strings(s).filter((id): id is DietId => DIETS.some(d => d.id === id)));
-export const useWithout = without.use;
-export const toggleWithout = (id: DietId) => without.set(without.get().includes(id) ? without.get().filter(d => d !== id) : [...without.get(), id]);
+const HOURS_12 = 12 * 3_600_000;
+interface Said { diets: DietId[]; at: number }
+/**
+ * What a search said: "קציצות, אלרגי לביצים". It goes on from there to the dish that was opened, or the next press would bring the
+ * eggs back. A phone that closes the app in the middle does not forget it.
+ */
+const said = kept<Said>('secret-recipe:said-without', s => { const { diets, at } = (s ?? {}) as Partial<Said>; return typeof at === 'number' && Date.now() - at < HOURS_12 ? { diets: strings(diets).filter((id): id is DietId => DIETS.some(d => d.id === id)), at } : { diets: [], at: 0 }; });
+export const sayWithout = (diets: readonly DietId[]) => { if (diets.join() !== said.get().diets.join()) said.set({ diets: [...diets], at: Date.now() }); };
+/** Only what was said and is not remembered for good. */
+export const useSaid = () => { const always = without.use(); return said.use().diets.filter(d => !always.includes(d)); };
+export const rememberSaid = (diets: readonly DietId[]) => { without.set([...new Set([...without.get(), ...diets])]); sayWithout(said.get().diets.filter(d => !diets.includes(d))); };
+/** Everything that nobody should get now. */
+export function useWithout(): DietId[] {
+  const always = without.use(), now = said.use();
+  return useMemo(() => (now.diets.some(d => !always.includes(d)) ? [...new Set([...always, ...now.diets])] : always), [always, now]);
+}
+export const toggleWithout = (id: DietId) => {
+  const on = without.get().includes(id) || said.get().diets.includes(id);
+  without.set(on ? without.get().filter(d => d !== id) : [...without.get(), id]);
+  if (on) sayWithout(said.get().diets.filter(d => d !== id));
+};
 
 type Tonight = Omit<Limits, 'diets'>;
 /** Only until the app is closed: tomorrow there may be more time. */
@@ -47,7 +66,8 @@ export function answerForgotten(ids: string[], isLeft: boolean) {
   if (!isLeft) for (const id of ids) toggleStock(id);
 }
 
-export const forgetTonight = () => { limits.set({}); without.set([]); first.set({ ids: [], at: 0 }); };
+/** What is about tonight only: an allergy that was marked stays. */
+export const forgetTonight = () => { limits.set({}); sayWithout([]); first.set({ ids: [], at: 0 }); };
 
 /** All of it together, for the chooser. */
 export function useWish(): { wish: Wish; limits: Limits; first: string[] } {
@@ -63,8 +83,13 @@ export function useWish(): { wish: Wish; limits: Limits; first: string[] } {
 
 const usual = kept<number>('secret-recipe:mix-scale', s => (typeof s === 'number' && s > 0 ? clampScale(s) : 1));
 /** "מרק ל-16" is for this dish only, and does not change for how many this home cooks. */
-let guests: number | null = null, asked = false;
+let guests: number | null = null, asked = false, wanted: readonly string[] = [];
+/** What was asked for by name, "חזה עוף ל-6": a surprise keeps it. Another beginning forgets it. */
+export const askFor = (ids: readonly string[]) => { wanted = ids; };
+export const askedFor = () => wanted;
+/** For how many this home cooks, whatever the last dish was. */
+export const useUsualScale = usual.use;
 export const mixScale = () => guests ?? usual.get();
 /** `said`: the number was in the request. Changing it then is still about tonight. */
-export const forGuests = (scale: number | null, said = asked) => { guests = scale === null ? null : clampScale(scale); asked = scale !== null && said; };
+export const forGuests = (scale: number | null, said = asked) => { guests = scale === null ? null : clampScale(scale); asked = scale !== null && said; if (scale === null) wanted = []; };
 export const setMixScale = (scale: number) => { if (asked) guests = clampScale(scale); else { guests = null; usual.set(clampScale(scale)); } };

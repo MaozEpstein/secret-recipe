@@ -675,7 +675,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 .mix-options button:disabled .pic { opacity: .4; } .mix-options button:disabled { opacity: 1; background: none; box-shadow: inset 0 0 0 1.5px var(--hero-soft); color: var(--line); }
 .mix-options .mix-away { background: none; }
 .mix-options .mix-other { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
-.mix-against { margin-block-start: 10px; padding: 10px 14px; border-radius: 16px; background: var(--hero-soft); font-weight: 500; }
+.mix-spoken { margin-block-start: 10px; } .mix-against { margin-block-start: 10px; padding: 10px 14px; border-radius: 16px; background: var(--hero-soft); font-weight: 500; }
 .mix .more, .mix-said button { min-height: 44px; padding-inline: 8px; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 .mix-hints { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
 .mix-hints button { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 5px 16px 5px 12px; border: 2px dashed var(--line); border-radius: 18px; color: var(--deep2); font-size: 17px; line-height: 1.15; text-align: start; }
@@ -725,7 +725,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 .cook-rescue { min-height: 48px; margin-block-start: 26px; padding-inline: 18px; border-radius: 24px; box-shadow: inset 0 0 0 2px var(--line); color: var(--deep); font-size: 17px; font-weight: 500; }
 .rescue-sheet h2 { margin-block-end: 8px; }
 .rescue-sheet details { border-block-end: 1.5px solid var(--hero-soft); }
-.rescue-sheet summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; color: var(--deep); font-size: 20px; font-weight: 500; cursor: pointer; list-style: none; }
+.rescue-sheet summary { margin-inline: -8px; padding-inline: 8px; display: flex; align-items: center; justify-content: space-between; min-height: 52px; color: var(--deep); font-size: 20px; font-weight: 500; cursor: pointer; list-style: none; }
 .rescue-sheet summary::-webkit-details-marker { display: none; } .rescue-sheet summary::after { content: '+'; font-size: 26px; } .rescue-sheet [open] summary::after { content: '−'; }
 .rescue-sheet ol { padding: 0 20px 14px 0; list-style: decimal; font-size: 18px; line-height: 1.45; } .rescue-sheet li { padding-block: 4px; }
 

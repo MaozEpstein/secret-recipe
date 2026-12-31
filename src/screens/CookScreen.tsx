@@ -22,16 +22,17 @@ import { itemsOf } from '../domain/search';
 import { BASICS, isMinor, stockItem } from '../domain/stock';
 import { hasChosen, toggleStock, useStock } from '../kitchen/stock';
 import { useAwake } from '../kitchen/awake';
+import { returnTo } from '../kitchen/entered';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory } from './homeMemory';
 import { useLayout } from './useLayout';
-import { placeKey, useRecipeState } from './useRecipeState';
+import { keptAt, placeKey, useRecipeState } from './useRecipeState';
 
 const HOURS_12 = 43_200_000;
 /** Where the cooking stopped, if it was today. Yesterday's cake starts from the beginning. */
 function loadPlace(id: string, last: number): number {
   try {
-    const saved = JSON.parse(localStorage.getItem(placeKey(id)) ?? 'null') as { page: number; at: number } | null;
+    const saved = JSON.parse(keptAt(placeKey(id)) ?? 'null') as { page: number; at: number } | null;
     return saved && Number.isInteger(saved.page) && Date.now() - saved.at < HOURS_12 && saved.page > 0 && saved.page < last ? saved.page : 0;
   } catch { return 0; }
 }
@@ -51,7 +52,7 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
   useAwake(true);
 
   useEffect(() => {
-    try { if (page > 0 && page < last) localStorage.setItem(placeKey(recipe.id), JSON.stringify({ page, at: Date.now() })); else localStorage.removeItem(placeKey(recipe.id)); } catch { /* private mode */ }
+    try { if (page > 0 && page < last) localStorage.setItem(placeKey(recipe.id), JSON.stringify({ page, at: Date.now() })); else for (const k of [placeKey(recipe.id), placeKey(recipe.id).replace('--egg-egg', '')]) localStorage.removeItem(k); } catch { /* private mode */ }
     if (main.current) main.current.scrollTop = 0;
   }, [page, last, recipe.id]);
 
@@ -85,7 +86,7 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
     <div className={`cook cook-${layout}`} style={themeStyle(recipe.category)}>
       <VesselDefs />
       <header className="cook-top">
-        <a href={`#/${recipe.id}`} onClick={e => { e.preventDefault(); location.replace(`#/${recipe.id}`); }}><Back /><span>{recipe.title}</span></a>
+        <a href={`#/${recipe.id}`} onClick={e => { e.preventDefault(); returnTo(recipe.id); }}><Back /><span>{recipe.title}</span></a>
         <ol className="cook-dots" aria-hidden="true">{recipe.steps.map((s, k) => <li key={s.id} className={k + 1 < page ? 'past' : k + 1 === page ? 'now' : ''} />)}</ol>
       </header>
       <main ref={main} className="cook-main" {...swipe}>
@@ -109,7 +110,7 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
               {isMix(recipe.id) && canEdit && <><p className="cook-servings">יצא טוב? אפשר לשמור את האלתור, ולשנות אחר כך מה שרוצים.</p><SaveMix recipe={recipe} scale={scale} /></>}
               <UsedUp recipe={recipe} />
               {!recipe.isSample && !isMix(recipe.id) && canEdit && <><p className="cook-servings">איך יצא? אפשר לכתוב עכשיו מה לשנות.</p><Notes recipe={recipe} canEdit /></>}
-              <p className="cook-end"><a href={`#/${recipe.id}`} onClick={e => { e.preventDefault(); location.replace(`#/${recipe.id}`); }}>חזרה למתכון</a><a href={homeMemory.hash}>לכל המתכונים</a></p>
+              <p className="cook-end"><a href={`#/${recipe.id}`} onClick={e => { e.preventDefault(); returnTo(recipe.id); }}>חזרה למתכון</a><a href={homeMemory.hash}>לכל המתכונים</a></p>
             </>
           )}
         </div>

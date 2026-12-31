@@ -3,6 +3,7 @@ import { clock } from '../domain/duration';
 import { appleTimerLink, isApple, usesAppleTimer } from '../kitchen/appleTimer';
 import { useAwake } from '../kitchen/awake';
 import { addMinutes, askToNotify, canNotify, pauseTimer, remaining, resumeTimer, stopTimer, useTimers, type Timer } from '../kitchen/timers';
+import { forgetSwap } from '../kitchen/swapped';
 import { Clock } from './icons';
 import { useNow } from './useNow';
 
@@ -55,7 +56,7 @@ function TimerSheet({ timer: t, now }: { timer: Timer; now: number }) {
     >
       <div>
         <h2 id="timer-name">{rings ? `${t.name}: הזמן נגמר` : t.name}</h2>
-        <p><a href={`#/${t.recipeId}`} onClick={close}>{t.recipeTitle}</a>{rings && late(t, now) && ` · ${late(t, now)}`}</p>
+        <p><a href={`#/${t.recipeId}`} onClick={() => { forgetSwap(t.recipeId); close(); }}>{t.recipeTitle}</a>{rings && late(t, now) && ` · ${late(t, now)}`}</p>
         {rings ? (
           <div className="timer-actions" role="alert">
             <button type="button" className="main-btn" onClick={() => { stopTimer(t.id); close(); }}>לעצור</button>

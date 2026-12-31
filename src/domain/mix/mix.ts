@@ -41,12 +41,12 @@ export function toggle(t: Template, picks: Picks, slotId: string, id: string): P
  * A press on an option that does not go with the rest: it comes in, and what it cannot stay with leaves.
  * Where something must be chosen, another thing takes its place. The same picks when there is no way.
  */
-export function swapIn(t: Template, picks: Picks, slotId: string, id: string, have: ReadonlySet<string>): Picks {
+export function swapIn(t: Template, picks: Picks, slotId: string, id: string, have: ReadonlySet<string>, allow?: (o: Option) => boolean): Picks {
   const slot = t.slots.find(s => s.id === slotId)!, now = picks[slotId] ?? [], alone: Picks = { [slotId]: [id] };
   // Two of one group may exclude each other as well.
   const next: Picks = { ...picks, [slotId]: [...now.filter(x => !slot.options.find(o => o.id === x)?.except?.includes(id)), id].slice(-slot.max) };
   for (const s of t.slots) if (s !== slot) next[s.id] = (next[s.id] ?? []).filter(x => !clash(t, alone, s.id, s.options.find(o => o.id === x)!));
-  return filled(t, next, have) ?? picks;
+  return filled(t, next, have, allow) ?? picks;
 }
 
 /** The same picks, with something wherever something must be chosen: from home if there is, and not only salt and pepper. Null when nothing goes. */

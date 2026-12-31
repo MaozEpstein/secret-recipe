@@ -33,7 +33,7 @@ const subscribe = (onChange: () => void) => {
 const cleaned = (hash: string) => {
   let path = hash.replace(/^#\/?/, '').replace(/[?&].*$/, '');
   try { path = decodeURIComponent(path); } catch { /* as it is */ }
-  return path.trim().replace(/\/+$/, '');
+  return path.trim().replace(/^dish\//, '').replace(/\/+$/, '');
 };
 const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as CategoryId) ? (id as CategoryId) : null);
 
@@ -52,6 +52,8 @@ const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as Cate
  */
 export function App() {
   const path = useSyncExternalStore(subscribe, () => cleaned(window.location.hash));
+  // The same address again is a visit as well.
+  useSyncExternalStore(subscribe, () => visit);
   const { recipes, canEdit } = useLibrary();
   // Another palette: everything is drawn again.
   useSyncExternalStore(onPalette, palette);
@@ -72,7 +74,7 @@ export function App() {
     : page === 'pantry' ? <PantryScreen ideas={detail === 'ideas'} />
     : page === 'history' ? <HistoryScreen lists={detail === 'shopping'} />
     : page === 'shopping' ? <ShoppingScreen />
-    : !recipe ? (path && page !== 'category' ? <GoneScreen /> : <HomeScreen category={category} />)
+    : !recipe ? (path && page !== 'category' ? <GoneScreen draft={canEdit && page !== 'cook' && loadKept(id) ? id : null} /> : <HomeScreen category={category} />)
     : page === 'improvise' && isMix(recipe.id) ? <MixScreen key={visit} id={recipe.id} />
     : page === 'cook' ? <CookScreen key={path} recipe={recipe} />
     : <RecipeScreen key={recipe.id} recipe={recipe} />;

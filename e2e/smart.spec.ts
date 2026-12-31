@@ -254,3 +254,74 @@ test('an address that picked something up on the way still opens, and one that l
   await expect(page.locator('.search-field')).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+const search = async (page: Page, text: string) => { await page.goto('/#/'); await page.locator('.search-field input').first().fill(text); };
+const chosen = (page: Page, name: RegExp) => page.locator('.mix-options button[aria-pressed=true]').filter({ hasText: name });
+
+test('an allergy that was typed goes on to the dish, through every surprise, and can be kept for good', async ({ page }) => {
+  await stocked(page);
+  await search(page, 'מוקפץ, אלרגי לסויה');
+  await page.locator('.mixes a').first().click();
+  await expect(page.locator('.mix-spoken')).toContainText('בלי סויה');
+  for (let i = 0; i < 6; i++) {
+    await page.getByRole('button', { name: 'הפתעה' }).click();
+    await expect(page.locator('.mix-against')).toHaveCount(0);
+    await expect(chosen(page, /סויה|טופו/)).toHaveCount(0);
+  }
+  // A phone that closed the app in the middle still knows.
+  await page.reload();
+  await expect(page.locator('.mix-spoken')).toContainText('בלי סויה');
+  await page.getByRole('button', { name: 'לזכור תמיד' }).click();
+  await expect(page.locator('.mix-spoken')).toHaveCount(0);
+  await page.goto('/#/pantry/ideas');
+  await expect(page.locator('.tonight summary')).toContainText('בלי סויה');
+  // Clearing the evening does not clear an allergy.
+  await page.locator('.tonight summary').click();
+  await page.getByRole('button', { name: 'עד חצי שעה' }).click();
+  await page.getByRole('button', { name: 'לנקות את של היום' }).click();
+  await expect(page.locator('.tonight summary')).not.toContainText('חצי שעה');
+  await expect(page.locator('.tonight summary')).toContainText('בלי סויה');
+});
+
+test('another search forgets what the last one refused', async ({ page }) => {
+  await search(page, 'קציצות אלרגי לדגים');
+  await page.locator('.mixes a').first().click();
+  await expect(page.locator('.mix-spoken')).toContainText('בלי דגים');
+  await search(page, 'קציצות');
+  await page.locator('.mixes a').first().click();
+  await expect(page.locator('.mix-name, #mix-name')).toBeVisible();
+  await expect(page.locator('.mix-spoken')).toHaveCount(0);
+});
+
+test('a surprise keeps what has to be used up, and what was asked for', async ({ page }) => {
+  await stocked(page);
+  await page.goto('/#/pantry/ideas');
+  await page.locator('.tonight summary').click();
+  await page.getByRole('region', { name: 'לגמור קודם' }).getByRole('button', { name: 'קישוא', exact: true }).click();
+  await page.locator('.mixes li').filter({ hasText: 'דחוף' }).first().locator('a').click();
+  for (let i = 0; i < 5; i++) {
+    await page.getByRole('button', { name: 'הפתעה' }).click();
+    const said = await page.locator('.mix-said [role=status]').innerText();
+    if (!/הפעם בלי|אין כאן|לא נמצא/.test(said)) await expect(chosen(page, /קישוא/)).toHaveCount(1);
+  }
+});
+
+test('cooking leads back to the recipe, and the browser’s back button then leaves it', async ({ page }) => {
+  await page.goto('/#/');
+  await page.goto('/#/lemon-cake');
+  await page.locator('.cook-link').click();
+  await expect(page.locator('.cook')).toBeVisible();
+  await page.locator('.cook a').first().click();
+  await expect(page.locator('.title h1')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/$/);
+});
+
+test('"for 8" opens for eight, whatever was before', async ({ page }) => {
+  await search(page, 'לשון ל-16');
+  await page.locator('.dish-main').first().click();
+  await expect(page.getByText('16 מנות').first()).toBeVisible();
+  await search(page, 'לשון ל-8');
+  await page.locator('.dish-main').first().click();
+  await expect(page.getByText('8 מנות').first()).toBeVisible();
+});

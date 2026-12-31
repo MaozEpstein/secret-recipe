@@ -55,7 +55,7 @@ const plain = (text: string) =>
 const unquoted = (text: string) => plain(text).trim();
 const SPELLED: Record<string, string> = { תפוא: 'תפוחי אדמה', תפוחיאדמה: 'תפוחי אדמה', תפוחאדמה: 'תפוחי אדמה', תפודימ: 'תפוחי אדמה', תפוד: 'תפוחי אדמה', ברוקלי: 'ברוקולי', שקשוקא: 'שקשוקה', פשתידה: 'פשטידה', פשתידת: 'פשטידת', חביטה: 'חביתה', קשואימ: 'קישואימ', עגבינות: 'עגבניות', תוספת: 'תוספות', פסתה: 'פסטה', פססטה: 'פסטה', פיטריות: 'פטריות', צימחוני: 'צמחוני', בראוניס: 'בראוניז', קישוימ: 'קישואימ', קשוא: 'קישוא', ביצמ: 'ביצימ', בצימ: 'ביצימ', פטרוזליה: 'פטרוזיליה', פטרוסיליה: 'פטרוזיליה', כוסברא: 'כוסברה', טימינ: 'תימינ', קרי: 'קארי', יוגרט: 'יוגורט', מוצארלה: 'מוצרלה', בורגל: 'בורגול', חמוס: 'חומוס', גרגירי: 'גרגרי', פרורי: 'פירורי', בשרטחונ: 'בשר טחונ', חזהעופ: 'חזה עופ', דלורית: 'דלעת', גינגר: 'גינגר', זנגוויל: 'גינגר',
   chicken: 'עופ', pasta: 'פסטה', rice: 'אורז', egg: 'ביצה', eggs: 'ביצימ', tuna: 'טונה', salad: 'סלט', soup: 'מרק', pizza: 'פיצה', cake: 'עוגה', fish: 'דג', salmon: 'סלמונ', tofu: 'טופו', cheese: 'גבינה', chocolate: 'שוקולד', milk: 'חלב', potato: 'תפוחי אדמה', potatoes: 'תפוחי אדמה', onion: 'בצל', garlic: 'שומ', tomato: 'עגבניה', carrot: 'גזר', mushrooms: 'פטריות', bread: 'לחמ', burger: 'המבורגר', shakshuka: 'שקשוקה', hummus: 'חומוס' };
-const spelled = (w: string) => { const own = SPELLED[w]; if (own) return own.split(' '); const rest = /^[והבלמשכ]/.test(w) ? SPELLED[w.slice(1)] : undefined; return rest ? `${w[0]}${rest}`.split(' ') : [w]; };
+const spelled = (w: string) => { if (Object.hasOwn(Object.prototype, w)) return [w]; const own = SPELLED[w]; if (own) return own.split(' '); const rest = /^[והבלמשכ]/.test(w) ? SPELLED[w.slice(1)] : undefined; return rest ? `${w[0]}${rest}`.split(' ') : [w]; };
 const wordsOf = once(text => plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean).flatMap(spelled));
 
 /** The word without its plural or feminine ending: עגבניה and עגבניות are both עגבני. */
@@ -304,6 +304,12 @@ export function choicesFor(recipes: Recipe[], f: Filter): ChoiceGroup[] {
 
 const timeLabel = (m: number) => TIMES.find(([n]) => n === m)?.[1] ?? `עד ${m} דקות`;
 
+/** What nobody should get, by the words and by the filter window. */
+export function refusedIn(f: Filter): DietId[] {
+  const said = understand(f.text);
+  return [...new Set<DietId>([...f.diets, ...said.diets, ...said.noKinds.map(k => (k === 'meat' ? 'meat' as const : 'milk' as const))])];
+}
+
 /** What was understood and chosen, in words, each with the filter that is left without it; null when it is a part of the text. */
 export function summary(f: Filter, recipes: Recipe[] = []): Array<{ label: string; without: Filter | null }> {
   const said = understand(f.text);
@@ -313,6 +319,7 @@ export function summary(f: Filter, recipes: Recipe[] = []): Array<{ label: strin
     ...(said.maxMinutes ? [{ label: timeLabel(said.maxMinutes), without: null }] : []),
     ...[...said.diets.map(dietName), ...said.without.filter(isThere)].map(w => ({ label: `בלי ${w}`, without: null })),
     ...said.without.filter(w => !isThere(w)).map(w => ({ label: `לא הכרתי: ״${w}״`, without: null })),
+    ...(/אלרג|רגיש(?:ה|ים|ות)? ל|allerg/i.test(f.text) && !said.diets.length && !said.without.length && !said.noKinds.length ? [{ label: 'לא הבנתי למה האלרגיה. אפשר לסמן ב״סינון״', without: null }] : []),
     ...(said.servings ? [{ label: `ל-${said.servings}`, without: null }] : []),
     ...(said.kosher ? [{ label: said.kosher, without: null }] : []),
     ...(said.oneVessel ? [{ label: 'כלי אחד', without: null }] : []),

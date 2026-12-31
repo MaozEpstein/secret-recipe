@@ -1,3 +1,4 @@
+import { atRecipe } from '../kitchen/entered';
 import { useEffect, useRef, useState } from 'react';
 import { Against } from '../components/Against';
 import { Divider } from '../components/Divider';
@@ -37,6 +38,7 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const isPhone = layout === 'phone' || layout === 'compact';
 
   const mix = isMix(recipe.id);
+  useEffect(atRecipe, []);
   useEffect(() => { rememberOpened(recipe.id); if (isMix(recipe.id)) rememberImprovised(recipe.id); }, [recipe.id]);
   useEffect(() => { if (!mix) rememberVersion(dishName(recipe), recipe.id); }, [recipe, mix]);
 

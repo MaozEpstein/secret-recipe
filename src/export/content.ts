@@ -1,4 +1,4 @@
-import { isolate, scaleIngredient } from '../domain/amounts';
+import { isolate, scaleIngredient, toFraction } from '../domain/amounts';
 import { isMix } from '../domain/mix/mix';
 import type { Ingredient, Recipe } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
@@ -31,7 +31,7 @@ export function contentOf(recipe: Recipe, scale: number, view: ExportView, withN
   return {
     title: recipe.title,
     facts: [recipe.kosher, servingsLabel(recipe, scale), recipe.totalTime],
-    scaled: scale === 1 ? '' : scale === 0.5 ? 'חצי מהכמות הרגילה' : `הכמויות פי ${isolate(String(Math.round(scale * 100) / 100))}`,
+    scaled: scale === 1 ? '' : scale === 0.5 ? 'חצי מהכמות הרגילה' : `הכמויות פי ${isolate(toFraction(scale))}`,
     parts: recipe.parts.map(p => ({
       name: p.name,
       items: p.ingredients.map(ingredient => {

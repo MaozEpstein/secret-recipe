@@ -1,3 +1,4 @@
+import { enterFrom } from '../kitchen/entered';
 import { useState, type CSSProperties } from 'react';
 import type { Recipe } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
@@ -67,7 +68,7 @@ export function Footer({ recipe, canEdit, canReset, onReset }: { recipe: Recipe;
   const [open, setOpen] = useState(false);
   return (
     <footer className="foot">
-      {canEdit && <a href={`#/edit/${recipe.id}`}>{recipe.isSample ? 'לערוך ולשמור כמתכון שלי' : 'עריכת המתכון'}</a>}
+      {canEdit && <a href={`#/edit/${recipe.id}`} onClick={() => enterFrom(recipe.id)}>{recipe.isSample ? 'לערוך ולשמור כמתכון שלי' : 'עריכת המתכון'}</a>}
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}>מקור המתכון</button>
       {canReset && <button type="button" onClick={onReset}>להתחיל מחדש</button>}
       {open && <p><b>{recipe.source.label}.</b> {recipe.source.story}{recipe.source.url && <a href={recipe.source.url} target="_blank" rel="noreferrer">למתכון המקורי</a>}</p>}

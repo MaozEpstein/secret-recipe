@@ -15,7 +15,7 @@ import { ANYTHING, BASICS, goneIn, readList, SHELVES, unread, stockItem, type St
 import { addStock, clearStock, hasChosen, toggleStock, useStock } from '../kitchen/stock';
 import { improvised, improvisedBefore, rememberImprovised } from '../kitchen/improvised';
 import { useEvening } from '../kitchen/today';
-import { forGuests, mixScale, useWish } from '../kitchen/tonight';
+import { forGuests, useUsualScale, useWish } from '../kitchen/tonight';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory } from './homeMemory';
 import { useLayout } from './useLayout';
@@ -133,7 +133,7 @@ function IdeaLists({ have }: { have: ReadonlySet<string> }) {
 const and = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ו${names.at(-1)}`);
 
 function IdeasToImprovise({ have }: { have: ReadonlySet<string> }) {
-  const chosen = hasChosen(have), now = useWish(), { wish, first } = useDeferredValue(now);
+  const usual = useUsualScale(), chosen = hasChosen(have), now = useWish(), { wish, first } = useDeferredValue(now);
   const [none, setNone] = useState(false);
   // Turned over every evening, and still while one is looking.
   const evening = useEvening();
@@ -163,7 +163,7 @@ function IdeasToImprovise({ have }: { have: ReadonlySet<string> }) {
               <b>{chosen && weight(missing) <= 3 ? recipe.title : template.name}</b>
               <span>{chosen && weight(missing) <= 3 ? `${recipe.kosher} · ${recipe.totalTime}` : template.blurb}</span>
               {chosen && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}
-              {urgent.length > 0 && <small>{urgentNote(urgent, mixScale())}</small>}
+              {urgent.length > 0 && <small>{urgentNote(urgent, usual)}</small>}
             </a>
           </li>
         ))}

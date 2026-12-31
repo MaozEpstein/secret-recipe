@@ -12,6 +12,7 @@ import { useLibrary } from '../data/library';
 import { buildBook, type CategoryPage } from '../domain/book';
 import { isFiltering, NO_FILTER, quickFilters, search, type Filter } from '../domain/search';
 import { stockItem } from '../domain/stock';
+import { sayWithout } from '../kitchen/tonight';
 import { useShopping } from '../kitchen/shopping';
 import { CATEGORIES, type CategoryId } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
@@ -33,7 +34,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const page = useRef<HTMLDivElement>(null);
   const openCard = useRef<HTMLElement>(null);
 
-  const setFilter = (f: Filter) => { homeMemory.filter = f; setFilterState(f); if (page.current) page.current.scrollTop = 0; };
+  const setFilter = (f: Filter) => { if (f.text !== filter.text || f.diets.join() !== filter.diets.join()) sayWithout([]); homeMemory.filter = f; setFilterState(f); if (page.current) page.current.scrollTop = 0; };
   const filtering = isFiltering(filter);
   const left = useShopping().buy.length;
   const hits = useMemo(() => (filtering ? search(recipes, filter) : []), [recipes, filter, filtering]);

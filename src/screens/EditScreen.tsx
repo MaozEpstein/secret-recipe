@@ -5,6 +5,7 @@ import { VesselDefs, Vessels } from '../components/Vessel';
 import { findRecipe, freshen, saveRecipe, useLibrary } from '../data/library';
 import { scaleIngredient } from '../domain/amounts';
 import { versionsOf } from '../domain/book';
+import { returnTo } from '../kitchen/entered';
 import { newId, sameRecipe } from '../domain/changes';
 import { buildRecipe, dropIngredient, emptyForm, eraseWholeLabel, fromLabels, insertLabel, labelsOf, newIngredient, newPart, newStep, SERVINGS, toForm, toLabels, UNIT_LABELS, unlinked, type Form, type FormIngredient, type FormStep, type Problem } from '../domain/form';
 import { lookOf } from '../domain/pantry';
@@ -63,7 +64,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
   };
 
   const save = (versionLabel?: string) => {
-    const target = versionLabel === undefined && id ? id : newId('own');
+    const target = versionLabel === undefined && id && !(kept?.from?.isSample && !original) ? id : newId('own');
     const built = buildRecipe(form, { id: target, original, versionLabel, book: recipes });
     setErrors(built.errors);
     if (!built.recipe) {
@@ -74,7 +75,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
     if (!saveRecipe(target, built.recipe, target === id ? opened : undefined)) { setFailed(true); return; }
     keep(id, null);
     // Replaced, so that "back" from the recipe leads to the book and not into the form.
-    location.replace(`#/${target}`);
+    returnTo(target);
   };
   const remove = () => {
     if (!id || !confirm(`למחוק את ״${original!.title}״?\n\nאפשר לשחזר אותו אחר כך מההיסטוריה בגיטהאב.`)) return;
@@ -82,7 +83,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
     saveRecipe(id, null, original);
     location.replace(homeMemory.hash);
   };
-  const leave = () => { if (id) location.replace(`#/${id}`); else location.replace(homeMemory.hash); };
+  const leave = () => { if (id) returnTo(id); else location.replace(homeMemory.hash); };
   const restart = () => { setForm(fresh); setResumed(false); setChecks(undefined); setErrors([]); keep(id, null); };
 
   const setIngredient = (iid: string, patch: Partial<FormIngredient>) => set({ parts: form.parts.map(p => ({ ...p, ingredients: p.ingredients.map(i => (i.id === iid ? { ...i, ...patch } : i)) })) });

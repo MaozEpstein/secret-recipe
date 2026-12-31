@@ -45,6 +45,6 @@ describe('what a recipe contains', () => {
     expect(of('cheese-lasagna')).toContain('milk');
     expect(of('green-tahini')).toEqual(['sesame']);
     expect(of('almond-rice')).toEqual(['nuts']);
-    expect(of('sweet-chicken-mom')).toEqual(['chametz', 'gluten', 'legumes', 'meat', 'soy', 'sugar']);
+    expect(of('sweet-chicken-mom')).toEqual(['chametz', 'gluten', 'honey', 'legumes', 'meat', 'soy', 'sugar']);
   });
 });

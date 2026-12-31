@@ -5,9 +5,9 @@ import { Pic } from '../components/Pic';
 import { Without } from '../components/Tonight';
 import { Vessels, VesselDefs } from '../components/Vessel';
 import { scaleIngredient } from '../domain/amounts';
-import { containsOf, DIETS, type DietId } from '../domain/diet';
+import { CHOSEN_DIETS, containsOf, DIETS, type DietId } from '../domain/diet';
 import { ideaNote } from '../domain/ideas';
-import { breaks, hints, isLimited, mended, surprise as another, surpriseEvening, unusual } from '../domain/mix/choose';
+import { breaks, hints, isLimited, mended, surprise as another, surpriseEvening, unusual, urgentIn } from '../domain/mix/choose';
 import { HEAT } from '../domain/mix/kit';
 import { changeText, isHome, lacking, mixId, mixRecipe, needsOf, pushedOut, readMix, swapIn, toggle, type Option, type Picks, type Slot } from '../domain/mix/mix';
 import { MAX_SCALE, MIN_SCALE, nudge, servingsLabel, timeFor } from '../domain/scaling';
@@ -15,7 +15,7 @@ import { tasteName, tastesOf } from '../domain/taste';
 import { ANYTHING, stockItem } from '../domain/stock';
 import { improvised, rememberImprovised } from '../kitchen/improvised';
 import { hasChosen, useStock } from '../kitchen/stock';
-import { mixScale, setMixScale, useWish } from '../kitchen/tonight';
+import { askedFor, mixScale, rememberSaid, setMixScale, useSaid, useWish } from '../kitchen/tonight';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { useHead } from './useHead';
@@ -39,7 +39,7 @@ export function MixScreen({ id }: { id: string }) {
   const [before, setBefore] = useState<Picks[]>([]);
   const [diet, setDiet] = useState(false);
   const stock = useStock(), known = hasChosen(stock), have = known ? stock : ANYTHING;
-  const { limits } = useWish(), diets = limits.diets;
+  const { limits, first } = useWish(), diets = limits.diets;
   const recipe = mixRecipe(t, picks);
   const missing = useMemo(() => lacking(recipe, stock), [recipe, stock]);
   useHead(recipe.title, CATEGORIES[recipe.category].hero);
@@ -82,7 +82,7 @@ export function MixScreen({ id }: { id: string }) {
   const land = (id: string, act: () => void) => { flushSync(act); document.getElementById(id)?.focus({ preventScroll: true }); };
   const press = (slot: Slot, o: Option) => {
     const out = pushedOut(t, picks, slot.id, o);
-    if (out.length) { const next = swapIn(t, picks, slot.id, o.id, have); return go(next, next === picks ? `אי אפשר להכניס כאן ${o.name}.` : changeText(t, picks, next), next !== picks); }
+    if (out.length) { const next = swapIn(t, picks, slot.id, o.id, have, x => !breaks(x, diets).length); return go(next, next === picks ? `אי אפשר להכניס כאן ${o.name}.` : changeText(t, picks, next), next !== picks); }
     const now = picks[slot.id]!, next = toggle(t, picks, slot.id, o.id);
     if (next === picks) { setSaid(null); return setAtLeast(slot.id); }
     // A full group lets go of what was chosen first, and says so.
@@ -90,14 +90,16 @@ export function MixScreen({ id }: { id: string }) {
     go(next, full ? `אפשר עד ${slot.max}, אז ${full.name} יצא.` : '');
   };
   const surprise = () => {
-    const p = another(t, picks, have, [mixId(t, picks), ...improvised()], { limits });
+    const past = [mixId(t, picks), ...improvised()], must = [...new Set([...first, ...askedFor()])].filter(id => urgentIn(recipe, [id]).length);
+    const kept = must.length ? another(t, picks, have, past, { limits, first: must }) : null, p = kept ?? another(t, picks, have, past, { limits });
     if (!p) return setSaid({ text: isLimited(limits) ? 'אין כאן שילוב אחר שמתאים למה שנבחר היום.' : known ? 'לא נמצא כאן שילוב אחר ממה שיש בבית.' : 'לא נמצא כאן שילוב אחר.', elsewhere: true });
     rememberImprovised(mixId(t, p));
     const title = mixRecipe(t, p).title;
+    const lost = kept ? [] : must.filter(id => !urgentIn(mixRecipe(t, p), [id]).length).map(id => stockItem(id)!.name), but = lost.length ? ` הפעם בלי ${and(lost)}.` : '';
     // The title has only two of the vegetables, so the change may be elsewhere.
-    go(p, title === recipe.title ? changeText(t, picks, p) || `נבחר: ${title}.` : `נבחר: ${title}.`);
+    go(p, title === recipe.title ? changeText(t, picks, p) || `נבחר: ${title}.` : `נבחר: ${title}.${but}`);
   };
-  const elsewhere = () => { const s = surpriseEvening(have, [mixId(t, picks), ...improvised()], { limits }); if (s) { rememberImprovised(s.recipe.id); location.hash = `#/improvise/${s.recipe.id}`; } else setSaid({ text: 'אין מנה אחרת שמתאימה למה שנבחר היום.' }); };
+  const elsewhere = () => { const s = surpriseEvening(have, [mixId(t, picks), ...improvised()], { limits, first: [...new Set([...first, ...askedFor()])] }); if (s) { rememberImprovised(s.recipe.id); location.hash = `#/improvise/${s.recipe.id}`; } else setSaid({ text: 'אין מנה אחרת שמתאימה למה שנבחר היום.' }); };
   const back = () => { const last = before.at(-1); if (!last) return; setBefore(before.slice(0, -1)); setAtLeast(''); setSaid(null); show(last); };
   /** Somebody does not eat something: the dish gives it up at once, if it can. */
   const without = (now: readonly DietId[]) => {
@@ -107,6 +109,7 @@ export function MixScreen({ id }: { id: string }) {
   };
   const people = (by: 1 | -1) => { const next = nudge(scale, by); setScale(next); setMixScale(next); };
 
+  const spoken = useSaid(), always = spoken.filter(d => CHOSEN_DIETS.some(c => c.id === d));
   const against = diets.filter(d => containsOf(recipe).has(d)).map(dietName);
   const more = hints(t, picks, known ? stock : null, { limits }), odd = unusual(t, picks);
   const shown = recipe.parts.flatMap(p => p.ingredients).filter(i => !PLAIN.test(i.id) && i.name !== 'פלפל שחור');
@@ -115,7 +118,7 @@ export function MixScreen({ id }: { id: string }) {
       <VesselDefs />
       <main className="mix-main" ref={main} onClickCapture={guard}>
         <header className="mix-hero">
-          <a href="#/pantry/ideas"><Back /><span>כל הרעיונות</span></a>
+          <a href="#/pantry/ideas" onClick={settle}><Back /><span>כל הרעיונות</span></a>
           <h1 id="mix-name" tabIndex={-1} aria-live="polite">{recipe.title}</h1>
           <p>{[recipe.kosher, scale > 1.5 ? timeFor(recipe, scale) : recipe.totalTime, ...[...tastesOf(recipe)].map(tasteName)].join(' · ')}</p>
           <div className="mix-people" role="group" aria-label="לכמה אנשים">
@@ -127,6 +130,7 @@ export function MixScreen({ id }: { id: string }) {
         </header>
         <div className="mix-body">
           {known && <p className={`mix-missing ${missing.length ? '' : 'ready'}`} role="status">{ideaNote(missing)}</p>}
+          {spoken.length > 0 && <p className="mix-spoken">לפי החיפוש: {and(spoken.map(d => `בלי ${dietName(d)}`))}.{always.length > 0 && <> <button type="button" className="more" onClick={() => rememberSaid(always)}>לזכור תמיד</button></>}</p>}
           {against.length > 0 && <p className="mix-against" role="alert">יש כאן {and(against)}, וסומן שמישהו לא אוכל. {mended(t, picks, have, diets) ? <button type="button" className="more" onClick={() => without(diets)}>להתאים את המנה</button> : <a href="#/pantry/ideas">לבחור מנה אחרת</a>}</p>}
           {more.length > 0 && (
             <section className="mix-hints" aria-label="רעיונות להוספה">
@@ -168,7 +172,7 @@ export function MixScreen({ id }: { id: string }) {
           <span role="status">{said?.text ?? ''}</span>
           {!said && <span className="mix-now" aria-hidden="true">{recipe.title}</span>}
           {said?.elsewhere && <button type="button" onClick={elsewhere}>להפתיע במנה אחרת</button>}
-          {!said?.elsewhere && before.length > 0 && <button type="button" onClick={() => (before.length === 1 ? land('mix-name', back) : back())}>לחזור אחורה</button>}
+          {before.length > 0 && <button type="button" onClick={() => (before.length === 1 ? land('mix-name', back) : back())}>לחזור אחורה</button>}
         </p>
         <button type="button" className="main-btn main-btn-soft" onClick={surprise}><Dice />הפתעה</button>
         <a className="main-btn" href={`#/${recipe.id}`} onClick={() => { settle(); carryScale(recipe.id, scale); }}>למתכון</a>

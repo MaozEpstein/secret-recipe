@@ -1,3 +1,4 @@
+import { enterFrom } from '../kitchen/entered';
 import { useState, type CSSProperties } from 'react';
 import { isolate } from '../domain/amounts';
 import type { Recipe, Step } from '../domain/recipe';
@@ -19,7 +20,7 @@ export function StepList({ recipe, scale, pulse, detailed }: Props) {
 
   return (
     <section className={`steps ${detailed ? 'steps-detailed' : 'steps-short'}`} style={{ '--verb': Math.max(...recipe.steps.map(s => s.verb.length)) } as CSSProperties}>
-      <h2 className="rule">הכנה<a className="cook-link" href={`#/cook/${recipe.id}`}>מתחילים לבשל</a></h2>
+      <h2 className="rule">הכנה<a className="cook-link" href={`#/cook/${recipe.id}`} onClick={() => enterFrom(recipe.id)}>מתחילים לבשל</a></h2>
       <ol>
         {recipe.steps.map(s => {
           if (detailed)

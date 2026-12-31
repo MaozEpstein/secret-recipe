@@ -212,7 +212,7 @@ const RULES: Rule[] = [
   { for: ['אריסה'], per: 'cup', with: [{ parts: [{ name: 'סחוג', cups: 2 / 3 }], note: 'חריף יותר, עם כוסברה.' }] },
   { for: ['סחוג'], per: 'cup', with: [{ parts: [{ name: 'אריסה', cups: 1 }], note: 'עדינה ומעושנת יותר.' }] },
   { for: ['קרפיון טחון'], per: 'gram', with: [{ parts: [{ name: 'בורי טחון', grams: 1 }], note: 'פחות עצמות, וטעם עדין יותר.' }] },
-  { for: ['בקלה'], per: 'gram', with: [{ parts: [{ name: 'אמנון טחון', grams: 1 }], note: 'רטוב יותר. להוסיף כף פירורי לחם.' }] },
+  { for: ['בקלה'], per: 'gram', with: [{ parts: [{ name: 'אמנון טחון', grams: 1 }], note: 'רטוב יותר. לסחוט מעט לפני שמערבבים.' }] },
   { for: ['קופסאות טונה'], per: 'piece', in: ['fish'], with: [{ parts: [{ name: 'פילטים של אמנון', count: 1 }], note: 'כמו חריימי עם דג טרי: לבשל 12–15 דקות, עד שהדג לבן ואטום.' }] },
   { for: ['קופסאות טונה'], per: 'piece', with: [{ parts: [{ name: 'קופסאות סרדינים', count: 1 }], note: 'טעם חזק יותר. לסנן היטב.' }] },
   { for: ['פרגיות'], per: 'gram', with: [{ parts: [{ name: 'חזה עוף', grams: 1 }], note: 'מתייבש מהר. לבשל עד שאין ורוד במרכז, ולא יותר.' }] },

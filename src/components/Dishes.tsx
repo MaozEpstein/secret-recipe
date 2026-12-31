@@ -1,13 +1,13 @@
-import { useDeferredValue, useState } from 'react';
+import { useDeferredValue, useState, type MouseEvent } from 'react';
 import type { Dish, TopicGroup } from '../domain/book';
 import type { Recipe } from '../domain/recipe';
 import { understand } from '../domain/ask';
-import { isFiltering, markMatches, summary, type Filter, type Hit } from '../domain/search';
+import { isFiltering, markMatches, refusedIn, summary, type Filter, type Hit } from '../domain/search';
 import { homeMemory, lastVersion } from '../screens/homeMemory';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { Clear } from './icons';
-import { useWithout } from '../kitchen/tonight';
+import { sayWithout, useWithout } from '../kitchen/tonight';
 import { MAX_SCALE, MIN_SCALE } from '../domain/scaling';
 import { carryScale } from '../screens/useRecipeState';
 import { inside } from './Against';
@@ -22,11 +22,11 @@ function Marked({ text, query }: { text: string; query: string }) {
   return markMatches(text, query).map((p, i) => (p.hit ? <mark key={i}>{p.text}</mark> : p.text));
 }
 
-function Versions({ dish }: { dish: Dish }) {
+function Versions({ dish, servings }: { dish: Dish; servings: number | undefined }) {
   if (dish.versions.length < 2) return null;
   return (
     <span className="dish-versions">
-      {dish.versions.map(v => <a key={v.id} href={`#/${v.id}`} aria-label={`${dish.name}, גרסת ${v.source.label}`}>{v.source.label}</a>)}
+      {dish.versions.map(v => <a key={v.id} href={`#/${v.id}`} onClick={() => { const n = scaleTo(v, servings); if (n) carryScale(v.id, n); }} aria-label={`${dish.name}, גרסת ${v.source.label}`}>{v.source.label}</a>)}
     </span>
   );
 }
@@ -34,7 +34,7 @@ function Versions({ dish }: { dish: Dish }) {
 interface Props { dish: Dish; look: 'row' | 'tile'; query?: string; note?: string; /** "עוף ל-16": it opens for sixteen. */ servings?: number }
 
 /** For how many times the recipe that is; null when it does not count in portions, or it is too far from what was written. */
-const scaleTo = (r: Recipe, servings: number | undefined) => { const n = servings && r.servings.many === 'מנות' ? servings / r.servings.amount : 0; return n >= MIN_SCALE && n <= MAX_SCALE && n !== 1 ? n : null; };
+const scaleTo = (r: Recipe, servings: number | undefined) => { const n = servings && r.servings.many === 'מנות' ? servings / r.servings.amount : 0; return n >= MIN_SCALE && n <= MAX_SCALE ? n : null; };
 
 /** One dish. Its name opens a version, and each version also has its own button. */
 export function DishCard({ dish, look, query = '', note, servings }: Props) {
@@ -52,7 +52,7 @@ export function DishCard({ dish, look, query = '', note, servings }: Props) {
           <small>{note === undefined ? facts : <Marked text={note || facts} query={query} />}</small>
         </span>
       </a>
-      <Versions dish={dish} />
+      <Versions dish={dish} servings={servings} />
     </li>
   );
 }
@@ -115,9 +115,11 @@ export function Results({ recipes, hits, filter, later, look, onFilter, onClear 
   const count = hits.reduce((n, h) => n + h.versions.length, 0);
   const asked = query.trim(), still = later === filter && isFiltering(later), instead = useOnceStill(!count, still), also = useOnceStill(count > 0 && count <= 3 && Boolean(asked), still);
   const against = (h: Hit) => { const all = h.versions.map(v => inside(v, diets)); return all.every(Boolean) ? [`יש בו ${all[0]}`] : []; };
+  // What was refused here is refused on the next screen as well.
+  const carry = (e: MouseEvent) => { if ((e.target as Element).closest('a')) sayWithout(refusedIn(filter)); };
   if (!count)
     return (
-      <section className="results results-none">
+      <section className="results results-none" onClickCapture={carry}>
         <p role="status">{asked ? <>לא מצאתי מתכון שמתאים ל<b>״{asked}״</b>.</> : 'אין מתכון שמתאים לסינון הזה.'}</p>
         {asks}
         {instead && <Instead recipes={recipes} filter={later} />}
@@ -125,7 +127,7 @@ export function Results({ recipes, hits, filter, later, look, onFilter, onClear 
       </section>
     );
   return (
-    <section className="results">
+    <section className="results" onClickCapture={carry}>
       {asks}
       <p role="status">{recipeCount(count)}</p>
       {said.diets.includes('chametz') && <PassoverNote />}
