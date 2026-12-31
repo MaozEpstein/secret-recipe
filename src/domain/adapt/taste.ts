@@ -33,10 +33,12 @@ const WITH: ReadonlyArray<readonly [role: keyof typeof NAMES, text: string]> = [
 /** In an improvised dish the steps are known: where a taste goes in, so that it is not boiled away with the pasta and does not burn in the oven. */
 const PLACES: Record<string, string[]> = { stirfry: ['early'], tray: ['sauce'], pasta: ['veg', 'sauce'], ricepot: ['veg', 'rice'], stew: ['open', 'veg'], soup: ['veg', 'boil'], eggpan: ['sauce', 'veg', 'beat'], patties: ['mix'], pashtida: ['mix'], salad: ['dress'], toast: ['mix', 'fill'], ptitim: ['roast'], schnitzel: ['dip'], pancake: ['dry'] };
 const WHERE: Record<string, string> = { early: 'עם הירקות גם', veg: 'עם הירקות גם', onion: 'עם הבצל גם', open: 'עם הבצל גם', sauce: 'לרוטב גם', dress: 'לרוטב גם', mix: 'לתערובת גם', beat: 'עם הביצים גם', boil: 'עם המים גם', rice: 'עם האורז גם', roast: 'עם הפתיתים גם', dip: 'לקערה גם', dry: 'לקערה גם', fill: 'על המילוי גם', cut: 'לקערה גם', join: 'ובנוסף' };
-/** The last thing that a step puts in. */
-const lastIn = (d: Dish, step: string) => [...(d.step(step)?.short ?? '').matchAll(/\{([a-z0-9]+)[}:?]/g)].map(m => m[1]!).filter(id => d.byId(id)).at(-1);
+/** The last thing that a step puts in. The water that covers a pot, the oil on the outside of a sandwich and the crumbs on the next plate are not what a taste is mixed with. */
+const lastIn = (d: Dish, step: string) => { const all = [...(d.step(step)?.short ?? '').matchAll(/\{([a-z0-9]+)[}:?]/g)].map(m => m[1]!).filter(id => d.byId(id)); return all.filter(id => !(/^מים/.test(d.byId(id)!.name) || (step === 'fill' && id === 'breadoil') || (step === 'dip' && ['coat', 'sesame'].includes(id)))).at(-1) ?? all.at(-1); };
+/** A sauce that is one thing, as on a pizza. What goes into it goes in before the cheese. */
+const sauceIn = (d: Dish, step: string) => d.all.find(i => (d.kind === 'pizza' ? /^(רוטב|רסק)/ : /^רוטב/).test(i.name) && d.step(step)!.short.includes(`{${i.id}}`))?.id;
 /** "@" stands for the thing itself. */
-export const into = (d: Dish, at: string | undefined, i: Ingredient, text: string, why: string, first?: 'first'): Edit | null => { const e = at && d.step(at) ? add(i, at, text.replace('@', `{${i.id}}`), why, lastIn(d, at)) : null; return e && first ? { ...e, say: { ...e.say!, first: true } } : e; };
+export const into = (d: Dish, at: string | undefined, i: Ingredient, text: string, why: string, first?: 'first'): Edit | null => { const e = at && d.step(at) ? add(i, at, text.replace('@', `{${i.id}}`), why, (text.startsWith('לרוטב') ? sauceIn(d, at) : undefined) ?? lastIn(d, at)) : null; return e && first ? { ...e, say: { ...e.say!, first: true } } : e; };
 
 /** Where something comes in, beside one of those. */
 export function beside(d: Dish, roles: Array<keyof typeof NAMES>, part?: string): { step: string; text: string; near: string } | null {
@@ -69,9 +71,9 @@ export const atEnd = (d: Dish, i: Ingredient, why: string, minutes = 5) => {
 /** Garlic goes in when there is something soft around it, and only for a minute: burnt garlic is bitter. */
 const GARLIC = 'נכנס אחרי הבצל ורק לדקה, כדי שלא יישרף.';
 export function garlicInto(d: Dish, n: number, why = GARLIC): Edit | null {
-  const i = garlic(n), fries = (x: Ingredient) => d.step(d.at(x))?.verb === 'מטגנים', onion = d.mix ? d.get('onion') : d.every('onion').find(fries), at = d.at(onion);
+  const i = garlic(n), fries = (x: Ingredient) => d.step(d.at(x))?.verb === 'מטגנים', onion = d.mix === 'stew' ? d.get('onion') : d.every('onion').find(fries), at = d.at(onion);
   // Where the onion is fried until it is golden, garlic that comes when it is only soft would burn.
-  const soft = /מזהיב|זהוב/.test(d.step(at)?.short ?? '') ? 'כשהבצל מזהיב' : 'כשהבצל רך';
+  const soft = /זהיב|זהוב|הזהב|השחמ/.test(d.step(at)?.short ?? '') ? 'כשהבצל מזהיב' : 'כשהבצל רך';
   switch (d.mix) {
     case 'ptitim': return into(d, 'roast', i, 'עם הפתיתים גם @.', 'נקלה רק שלוש דקות, ולכן לא נשרף.');
     case 'stirfry': return into(d, 'sauce', i, 'לרוטב גם @.', 'ברוטב, כי במחבת לוהטת שום נשרף מהר.');

@@ -9,7 +9,7 @@ type Row = readonly [names: RegExp, values: Values, /** Grams of one piece. */ p
 const TABLE: readonly Row[] = [
   // What the meat is boiled in is poured away, and its oil with it.
   [/^שמן לבישול$/, [0, 0, 0, 0], 1, 220],
-  [/^מים|^(ה)?מים |דפנה|מקלות|סוכרזית|סודה לשתייה|אבקת אפייה|^מלח/, [0, 0, 0, 0], 1, 240],
+  [/^מים|^(ה)?מים |דפנה|^מקל(ות)? |סוכרזית|סודה לשתייה|אבקת אפייה|^מלח/, [0, 0, 0, 0], 1, 240],
   // A sweet sauce, and not the spice it is called after.
   [/רוטב צ׳ילי|צ׳ילי מתוק/, [220, 0, 0, 48], 1, 280],
   [/פלפל (אנגלי|שחור|לבן)|גרגירי פלפל|צ׳ילי|שמיר|פטרוזיליה|כוסברה|בזיליקום|נענע|עשבי/, [30, 2, 0, 0], 1],

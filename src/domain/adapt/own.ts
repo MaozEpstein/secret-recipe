@@ -1,6 +1,7 @@
 import type { DirectionId } from './directions';
 import type { Dish } from './dish';
-import { add, drop, item, LITTLE, LOT, newStep, reduce, set, slower, swap, times, two, uncovered, work, type Edit } from './edits';
+import { add, drop, item, LITTLE, LOT, newStep, preheat, reduce, set, slower, swap, times, two, uncovered, work, type Edit } from './edits';
+import { seasoned } from './food';
 import { overFish } from './mixes';
 import { chili, garlic, garlicLast, hotPaprika, hotPepper, lemon, plan, way, type Rule } from './taste';
 
@@ -8,7 +9,7 @@ const herbs = (name: string, n: number, unit: 'cup' | 'tbsp' = 'tbsp') => item('
 /** Several things that grow together. */
 const all = (d: Dish, ids: string[], f: number, why: string) => ids.map(id => times(d.byId(id), f, why));
 const roast = (d: Dish): Edit => ({
-  key: 'oven', head: 'בתנור, במקום בשמן', why: 'חציל סופג שמן כמו ספוג. בתנור הוא מזהיב כמעט בלעדיו.',
+  key: 'oven', heat: preheat('s1', 220), head: 'בתנור, במקום בשמן', why: 'חציל סופג שמן כמו ספוג. בתנור הוא מזהיב כמעט בלעדיו.',
   swap: { id: 'fry', item: { ...item('brush', 'שמן לתנור', 4, 'tbsp'), id: 'fry' } },
   redo: [{ id: 's1', verb: 'צולים', time: '{time}', short: '{eggplants} עם {fry}, בשכבה אחת. 220°, {time}. להפוך באמצע.', detailed: 'בתנור שהתחמם מראש ל-220 מעלות. מערבבים {eggplants} עם {fry} ומפזרים בשכבה אחת על נייר אפייה. צולים {time} והופכים באמצע.', doneWhen: 'הקוביות זהובות מבחוץ ורכות לגמרי.' }],
   scaling: () => [{ upTo: 1.1, setup: 'צולים בתבנית הגדולה של התנור', time: '30–35 דק׳' }, { upTo: 4, setup: 'צולים ב-{n} תבניות תנור', time: '30–35 דק׳', note: 'שכבה אחת בכל תבנית. בערימה החציל מתבשל ולא מזהיב.' }],
@@ -175,10 +176,10 @@ export const OWN: Record<string, Partial<Record<DirectionId, Rule | null>>> = {
     sweet: () => way(plan('מתקתק יותר.', { key: 'setsugar', set: { id: 'sugar', to: 3, unit: 'tbsp' }, why: 'כמה כפיות רק מעגלות את העגבניות. כדי להרגיש מתיקות צריך כפות.' }), plan('מתיקות ברורה, כמו בנוסח הפולני.', { key: 'setsugar', set: { id: 'sugar', to: 6, unit: 'tbsp' }, why: 'כמות של כרוב מתוק־חמוץ. כדאי להוסיף גם מעט לימון.' })),
     sauce: d => way(plan('יותר רוטב מסביב.', times(d.byId('paste'), 1.5, 'יותר רוטב צריך גם יותר טעם.'), cover(2)), plan('כרוב ששוחה ברוטב.', times(d.byId('paste'), 2, 'יותר רוטב צריך גם יותר טעם.'), times(d.byId('sugar'), 1.5, 'לשמור על האיזון עם העגבניות.'), times(d.byId('ssalt'), 1.5, 'לפי כמות המים. טועמים לפני הסוף.'), cover(4))),
     veg: () => { const c = (n: number) => add(item('carrots', 'גזרים פרוסים', n, 'piece', { singular: 'גזר פרוס', short: 'גזרים', shortSingular: 'גזר' }), 's4', 'בתחתית הסיר ובין הכרובים {xcarrots}.', 'מגינים על הכרוב שלא ייתפס, ומתבשלים ברוטב.', 'cabbage'); return way(plan('גזר מתוק מהרוטב.', c(2)), plan('הרבה ירקות סביב הכרוב.', c(4), add(item('gamba', 'גמבות ברצועות', 2, 'piece', { singular: 'גמבה ברצועות', short: 'גמבות', shortSingular: 'גמבה' }), 's4', 'וגם {xgamba}.', 'מתרככות ומתוקות ברוטב.', 'cabbage'))); },
-    protein: d => way(plan('יותר בשר במילוי.', set(d.byId('meat'), 600, 'אותו מספר של כרובים, מעט גדולים יותר.')), plan('מילוי שרובו בשר.', set(d.byId('meat'), 700, 'אותו מספר של כרובים, גדולים יותר.'), times(d.byId('rice'), 0.75, 'מפנה מקום לבשר.'))),
+    protein: d => way(plan('יותר בשר במילוי.', set(d.byId('meat'), 600, 'אותו מספר של כרובים, מעט גדולים יותר.'), ...seasoned(d, d.byId('meat')!, 1.2)), plan('מילוי שרובו בשר.', set(d.byId('meat'), 700, 'אותו מספר של כרובים, גדולים יותר.'), ...seasoned(d, d.byId('meat')!, 1.4), times(d.byId('rice'), 0.75, 'מפנה מקום לבשר.'))),
     fat: d => way(plan('כמעט לא מרגישים הבדל.', times(d.byId('oil'), 0.67, 'הרביכה עדיין מסמיכה.')), plan('רוטב נקי יותר.', times(d.byId('oil'), 0.5, 'צריך לפחות כמו כמות הקמח.'), work('skim', 'להסיר את השומן שצף', 's7', 'בסוף להסיר בכף את השומן שצף למעלה.', 'הכי קל אחרי לילה במקרר, כשהשומן מתקשה.'))),
     strong: d => way(plan('יותר טעם במילוי.', add(garlic(4), 's2', 'ובנוסף {xgarlic}.', 'במילוי, כדי שגם הבשר יהיה מתובל.', 'onion')), plan('מילוי ורוטב עם אופי.', add(garlic(7), 's2', 'ובנוסף {xgarlic}.', 'במילוי, כדי שגם הבשר יהיה מתובל.', 'onion'), times(d.byId('paste'), 1.5, 'רוטב מרוכז יותר.'), add(item('bay', 'עלי דפנה', 3, 'piece'), 's5', 'ובנוסף {xbay}.', 'נותנים טעם לאורך כל הבישול. מוציאים לפני ההגשה.', 'paste'))),
-    thick: d => { return way(plan('רוטב שנדבק מעט לכף.', uncovered('s7', 20)), plan('רוטב סמיך שעוטף את הכרוב.', uncovered('s7', 30), times(d.byId('flour'), 1.5, 'הרביכה היא מה שמסמיך כאן, אז רק מוסיפים לה קמח.'))); },
+    thick: d => { return way(plan('רוטב שנדבק מעט לכף.', uncovered('s7', 20, undefined, true)), plan('רוטב סמיך שעוטף את הכרוב.', uncovered('s7', 30, undefined, true), times(d.byId('flour'), 1.5, 'הרביכה היא מה שמסמיך כאן, אז רק מוסיפים לה קמח.'))); },
     light: null,
   },
   'savta-tongue': {

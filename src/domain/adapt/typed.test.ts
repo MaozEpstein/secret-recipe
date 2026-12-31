@@ -90,6 +90,6 @@ describe('as a cook would do it', () => {
   test('no crushed garlic for an hour in the oven', () => { expect(items(change(named('תפוחי אדמה בתנור'), ['strong', 2]).recipe).find(i => /שום/.test(i.name))!.name).toMatch(/בקליפה/); });
   test('the starch goes in after the potatoes are squeezed', () => { const c = change(named('לביבות תפוחי אדמה'), ['crisp', 2]).recipe.steps; expect(c.findIndex(s => s.short.includes('{xstarch}'))).toBeGreaterThan(c.findIndex(s => /סוחטים/.test(s.short))); });
   test('two of something are called by their name', () => {
-    expect(['ביצה', 'עוף שלם', 'בצל קטן', 'תפוח אדמה', 'ביצה קשה', 'קופסת טונה', 'חזה עוף', 'עגבנייה גדולה', 'לימון, רק המיץ'].map(manyOf)).toEqual(['ביצים', 'עופות שלמים', 'בצלים קטנים', 'תפוחי אדמה', 'ביצים קשות', 'קופסאות טונה', 'חזה עוף', 'עגבניות גדולות', 'לימון, רק המיץ']);
+    expect(['ביצה', 'עוף שלם', 'בצל קטן', 'תפוח אדמה', 'ביצה קשה', 'קופסת טונה', 'חזה עוף', 'עגבנייה גדולה', 'לימון, רק המיץ'].map(manyOf)).toEqual(['ביצים', 'עופות שלמים', 'בצלים קטנים', 'תפוחי אדמה', 'ביצים קשות', 'קופסאות טונה', 'חזה עוף', 'עגבניות גדולות', 'לימונים, רק המיץ']);
   });
 });

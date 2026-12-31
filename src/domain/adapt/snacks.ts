@@ -4,6 +4,7 @@ import type { Dish } from './dish';
 import { goal, heatDose } from './dose';
 import { item, newStep, set, slower, swap, times, work, type Edit } from './edits';
 import { grill } from './mixes';
+import { baking, gold, rack } from './oven';
 import { chili, garlic, glaze, heatInto, into, lemon, plan, tart, tarter, way, type Rule } from './taste';
 
 /**
@@ -22,7 +23,7 @@ const toast: Answers = {
   hot: d => {
     if (d.every('hot').length) return null;
     const [a, b] = goal(d, heatDose(d)) as [number, number], open = d.step('toast')?.verb === 'אופים';
-    const put = (n: number) => (d.step('mix') ? into(d, 'mix', chili(n), 'לתערובת גם @.', ALL) : into(d, 'fill', chili(n), open ? 'מעל המילוי לפזר גם @.' : 'לפני שסוגרים, לפזר על המילוי גם @.', ALL));
+    const put = (n: number) => (d.step('mix') ? into(d, 'mix', chili(n), 'לתערובת גם @.', ALL) : into(d, 'fill', chili(n), open ? 'מעל המילוי לפזר גם @.' : 'על המילוי לפזר גם @.', ALL));
     return way(plan('חמימות עדינה בכל ביס.', put(a)), plan('טוסט חריף. לילדים עדיף ״קצת״.', put(b)));
   },
   sour: d => {
@@ -36,7 +37,7 @@ const toast: Answers = {
     if (o) return way(plan('רוטב עם יותר ריח.', times(o, 1.5, why)), plan('רוטב כמו בפיצרייה.', times(o, 2, why), into(d, 'fill', garlic(2), 'לרוטב גם @.', 'שום מחזק את העגבניות.')));
     if (m) return way(plan('חרדל מורגש יותר.', times(m, 1.5, why)), plan('חרדל בכל ביס.', times(m, 2, why)));
     if (d.byId('tahini')) return at === 'mix' ? way(plan('מילוי עם ריח של שום.', into(d, at, garlic(1), 'לתערובת גם @.', why)), plan('שום ברור, כמו בחומוס.', into(d, at, garlic(3), 'לתערובת גם @.', why))) : null;
-    const put = (n: number) => into(d, at, item('mustard', 'חרדל', n, 'tbsp'), at === 'mix' ? 'לתערובת גם @.' : d.step('toast')?.verb === 'אופים' ? 'על הלחם, מתחת למילוי, גם @.' : 'על הפרוסות העליונות למרוח @.', 'חרדל מחדד כל מילוי.');
+    const put = (n: number) => into(d, at, item('mustard', 'חרדל', n, 'tbsp'), at === 'mix' ? 'לתערובת גם @.' : d.step('toast')?.verb === 'אופים' ? 'מתחת למילוי למרוח על הלחם גם @.' : 'לפני שסוגרים, למרוח על הפרוסות העליונות @.', 'חרדל מחדד כל מילוי.');
     return way(plan('טעם חד ועדין.', put(1.5)), plan('חרדל בכל ביס.', put(3)));
   },
   protein: d => { const m = d.byId('main'), why = 'אותו מספר של פרוסות, ויותר מילוי.'; return way(plan('מילוי משביע יותר.', times(m, 1.25, why)), plan('טוסט שהוא ארוחה.', times(m, 1.5, why))); },
@@ -77,7 +78,7 @@ function toOven(d: Dish): Edit | null {
   if (!fry || !time || s?.verb !== 'מטגנים') return null;
   const told: Step = { id: 'cook', verb: 'אופים', time: '{time}', short: 'על נייר אפייה, אחרי שמברישים משני הצדדים ב-{oil}. 210°, {time}. להפוך באמצע.', detailed: 'בתנור שהתחמם מראש ל-210 מעלות. מסדרים בשכבה אחת על נייר אפייה, מברישים משני הצדדים ב-{oil}, אופים {time} והופכים באמצע.', doneWhen: s.doneWhen!, showsScalingNote: true };
   return { key: 'oven', head: 'בתנור, במקום בשמן', why: 'בטיגון הציפוי סופג שמן. בתנור מספיק להבריש, והקרום יוצא מעט פחות פריך.', swap: { id: 'oil', item: { ...item('brush', 'שמן להברשה', 4, 'tbsp'), id: 'oil' } }, redo: [told],
-    scaling: () => [{ upTo: 1.1, setup: 'אופים בתבנית תנור אחת', time }, { upTo: 4, setup: 'אופים ב-{n} תבניות', time, note: 'אופים בסבבים, עד שתי תבניות בכל פעם.' }] satisfies Recipe['scaling'] };
+    ...baking(d, 'cook', 210, time), scaling: () => [{ upTo: 1.1, setup: 'אופים בתבנית תנור אחת', time }, { upTo: 4, setup: 'אופים ב-{n} תבניות', time, note: 'אופים בסבבים, עד שתי תבניות בכל פעם.' }] satisfies Recipe['scaling'] };
 }
 
 const schnitzel: Answers = {
@@ -101,11 +102,10 @@ const schnitzel: Answers = {
   crisp: d => {
     const c = d.byId('coat'), dry = /^(פירורי לחם|קמח מצה)/.test(c?.name ?? '');
     if (d.step('cook')?.verb === 'אופים') {
-      const rack = work('rack', 'על רשת, מעל התבנית', 'cook', 'לאפות על רשת שמונחת על התבנית.', 'האוויר עובר גם מתחת, והצד התחתון לא נרטב.'), gold = work('gold', 'להזהיב את הפירורים קודם', 'dip', 'את הציפוי לקלות קודם במחבת יבשה, 3 דקות, עד שהוא זהוב.', 'בתנור הציפוי לא תמיד מספיק להשחים לפני שהפנים מוכן.', 'first');
-      return way(plan('פריך משני הצדדים.', rack), dry ? plan('הכי קרוב לטיגון.', rack, gold) : null);
+      return way(plan('פריך משני הצדדים.', rack('cook')), dry ? plan('הכי קרוב לטיגון.', rack('cook'), gold('dip')) : null);
     }
     const rounds = work('hotoil', 'פחות יחידות בכל סבב', 'cook', 'לטגן מעט בכל סבב, ולחכות דקה בין הסבבים, שהשמן יחזור לחום.', 'שמן שהתקרר מרכך במקום להפריך.');
-    return way(plan('ציפוי פריך יותר.', rounds), plan('פריך מאוד. לאכול מיד.', c && /^פירורי לחם/.test(c.name) ? swap(c, { ...item('panko', 'פירורי פנקו', c.amount, c.unit), amount: c.amount }, 'פירורים גדולים ויבשים. זה הציפוי הכי פריך.') : null, slower(work('rest', 'לנוח 10 דקות לפני הטיגון', 'coat', 'להניח ל-10 דקות במקרר.', 'הציפוי נדבק, ולא נופל בשמן.'), 10), rounds));
+    return way(plan('ציפוי פריך יותר.', rounds), plan('פריך מאוד. לאכול מיד.', c && /^פירורי לחם/.test(c.name) ? swap(c, { ...item('panko', 'פירורי פנקו', c.amount, c.unit), amount: c.amount }, 'פירורים גדולים ויבשים. זה הציפוי הכי פריך.') : null, slower(work('rest', 'לנוח 10 דקות לפני הטיגון', 'coat', 'להניח ל-10 דקות במקרר.', 'הציפוי נדבק, ולא נופל.'), 10), rounds));
   },
   veg: null, moist: null,
 };

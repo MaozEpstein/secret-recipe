@@ -1,6 +1,6 @@
 import { ing } from '../mix/kit';
 import { lookOf } from '../pantry';
-import { scaleIngredient } from '../amounts';
+import { canHalve, scaleIngredient } from '../amounts';
 import type { Ingredient, Recipe, Step } from '../recipe';
 import type { DirectionId } from './directions';
 
@@ -27,6 +27,8 @@ export interface Edit {
   more?: Say[];
   /** A step of its own. */
   step?: { after: string; step: Step };
+  /** The oven has to be hot before the food is ready for it. */
+  heat?: { before: string; step: Step };
   /** The same step, told anew. */
   redo?: Step[];
   /** Other words in the steps that are there: a cake in small cups has no tin. */
@@ -48,7 +50,6 @@ export interface Edit {
 const PARTS = [0, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1];
 const near = (n: number, marks: number[]) => marks.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) ? b : a));
 const step = (n: number, by: number) => Math.round(n / by) * by;
-const HALVED = /^(בצל|כריש|שומר|גזר|קישוא|חציל|פלפל|גמב|בטט|תפוח|עגבני(ות|ה|יה)(?! שרי)|מלפפו|לימו|תפוז|חבוש|סלק|קולורבי|כרוב|אבוקדו|אגס)/;
 
 /** 0.8 cups are ¾ of a cup: nobody has a mark for 0.8. */
 export function tidy(i: Pick<Ingredient, 'unit' | 'name'>, n: number): number {
@@ -59,7 +60,7 @@ export function tidy(i: Pick<Ingredient, 'unit' | 'name'>, n: number): number {
     case 'tsp': return n < 0.19 ? 1 / 8 : n < 1 ? near(n, [1 / 4, 1 / 2, 3 / 4, 1]) : n < 4 ? step(n, 0.5) : n < 5.5 ? Math.round(n) : step(n, 3);
     case 'pinch': return Math.max(1, Math.round(n));
     case 'clove': return Math.max(1, Math.round(n));
-    default: return HALVED.test(i.name) && n < 2.75 ? Math.max(0.5, step(n, 0.5)) : Math.max(1, Math.round(n));
+    default: return canHalve(i) && n < 2.75 ? Math.max(0.5, step(n, 0.5)) : Math.max(1, Math.round(n));
   }
 }
 const shown = (i: Ingredient, n: number) => { const s = scaleIngredient({ ...i, amount: n }, 1); return `${s.amount} ${s.unit}`; };
@@ -121,7 +122,9 @@ export const reduce = (after: string | undefined, minutes: number, done: string,
   detailed: `מורידים את המכסה ומבשלים עוד ${minutes} דקות על אש בינונית${before && `, ${before}`}. מערבבים מדי פעם, כדי שלא ייתפס בתחתית.`, doneWhen: done,
 }, why, { head: `לצמצם עוד ${minutes} דקות${before && `, ${before}`}` }), minutes);
 /** The same time, and the end of it without a lid: for what cooks long anyway. */
-export const uncovered = (at: string | undefined, minutes: number, why = BOILS): Edit | null => work('lid', `${minutes} הדקות האחרונות בלי מכסה`, at, `ב-${minutes} הדקות האחרונות בלי מכסה.`, why);
+export const uncovered = (at: string | undefined, minutes: number, why = BOILS, /** Rolls and meatballs break under a spoon. */ whole = false): Edit | null => work('lid', `${minutes} הדקות האחרונות בלי מכסה`, at, `ב-${minutes} הדקות האחרונות בלי מכסה, על אש בינונית. ${whole ? 'לא לערבב, רק לנענע את הסיר' : 'לערבב'} מדי פעם.`, why);
+/** The step that is told first in every baked recipe, for a dish that was fried until now. */
+export const preheat = (before: string, degrees: number): NonNullable<Edit['heat']> => ({ before, step: { id: 'xheat', verb: 'מחממים', time: 'מראש', short: `תנור ל-${degrees}°. לרפד תבנית בנייר אפייה.`, detailed: `תנור ל-${degrees}°. מרפדים תבנית גדולה בנייר אפייה.`, doneWhen: 'התנור הגיע לחום.' } });
 export const list = (...all: Array<Edit | null | undefined | false>): Edit[] => all.filter(Boolean) as Edit[];
 
 const SPOONS: Partial<Record<Ingredient['unit'], number>> = { cup: 48, tbsp: 3, tsp: 1, pinch: 1 / 8 };
@@ -139,11 +142,11 @@ export function together(all: Edit[], r: Recipe): Edit[] {
   const out = new Map<string, Edit>();
   for (const e of all) { const was = out.get(e.key); out.set(e.key, was ? merge(was, e, r) : e); }
   // More of the coconut cream, and part of it water: one amount of cream, and the water grows.
-  const more = out.get('setcoconutmilk'), less = out.get('cocowater'), i = less?.items?.[0];
-  if (more?.set && less?.set && i) {
-    out.delete('setcoconutmilk');
-    const was = less.set.to + i.amount, part = less.set.to / was, to = tidy({ unit: 'cup', name: '' }, more.set.to * part);
-    out.set('cocowater', { ...less, set: { id: less.set.id, to }, items: [{ ...i, amount: tidy(i, more.set.to - to) }], from: [...new Set([...(less.from ?? []), ...(more.from ?? [])])] });
+  const less = out.get('cocowater'), key = less?.set && `set${keyOf(less.set.id)}`, more = key ? out.get(key) : undefined, i = less?.items?.[0], cream = r.parts.flatMap(p => p.ingredients).find(x => x.id === less?.set?.id);
+  if (key && more?.set && less?.set && i && cream) {
+    out.delete(key);
+    const cup = cream.unit === 'ml' ? 240 : 1, to = tidy(cream, more.set.to * less.set.to / cream.amount);
+    out.set('cocowater', { ...less, set: { id: less.set.id, to }, items: [{ ...i, amount: tidy(i, (more.set.to - to) / cup) }], from: [...new Set([...(less.from ?? []), ...(more.from ?? [])])] });
   }
   return [...out.values()];
 }
@@ -181,17 +184,31 @@ function when(text: string, puts: boolean): number {
   return last ? 3 + (60 - Number(last[1])) / 100 : /^(ו?בסוף|בדקה האחרונה|לסיום|ו?רגע לפני)/.test(text) ? 4 : /^(כש|אחרי )/.test(text) ? 1 : puts ? 0 : 2;
 }
 /** What was added to one step, in the order of the cooking, and "עם הירקות גם" only once. */
-function inOrder(says: Array<{ text: string; puts: boolean }>): string[] {
+function inOrder(says: Array<{ text: string; puts: boolean }>): Array<{ text: string; at: number }> {
   const out: Array<{ start: string; things: string[]; text: string; at: number }> = [];
   for (const { text, puts } of says) {
     const m = text.match(/^(.+) (\{[a-z0-9]+\})\.$/), at = when(text, puts), same = m && out.find(x => x.start === m[1] && x.at === at);
     if (same) { same.things.push(m[2]!); same.text = `${same.start} ${same.things.slice(0, -1).join(', ')} ו-${same.things.at(-1)}.`; } else out.push({ start: m?.[1] ?? '', things: m ? [m[2]!] : [], text, at });
   }
-  return out.sort((a, b) => a.at - b.at).map(x => x.text);
+  return out.sort((a, b) => a.at - b.at);
+}
+/** What a step does with all that went into it. "מערבבים את הרוטב ושופכים מעל. לרוטב גם צ׳ילי" would send the cook back. */
+const CLOSES = /(?:,? ו|, )(שופכים|יוצקים|מכסים|מסננים|מגישים|מניחים|מפזרים|מורחים|מרדדים|יוצרים|ממלאים|מעבירים|מביאים|מבשלים|מטגנים|מקפיצים|אופים|לשפוך|להגיש|לסנן|לגלגל)(?![א-ת])/;
+/** Where something more goes in: right after the thing it goes in with. -1 when the step does not speak of that thing. */
+function spot(text: string, near: string | undefined): number {
+  const at = near ? text.indexOf(`{${near}`) : -1;
+  if (at < 0) { const end = text.match(/(?<=\. )(?:לסגור|מכסים בשאר)[^.]*\.|[^.]*(?:להגיש|מגישים)[^.]*\.?$/); return end?.index ? end.index : -1; }
+  const from = text.indexOf('}', at) + 1, stop = text.slice(from).match(/\.(?= |$)/), end = stop ? from + stop.index! : text.length, closes = text.slice(from, end).match(CLOSES);
+  return closes ? from + closes.index! : stop ? end + 1 : text.length;
+}
+/** Puts a sentence at that place, and makes two sentences of the one that it divides. */
+function insertAt(text: string, at: number, more: string): string {
+  const before = text.slice(0, at).trimEnd().replace(/([^.!?:])$/, '$1.'), rest = text.slice(at), after = CLOSES.exec(rest)?.index === 0 ? rest.replace(/^,? ?ו?/, '') : rest.trimStart();
+  return [before, more, after].filter(Boolean).join(' ');
 }
 /** At the end of a step, but before it is left to rest. */
 function append(t: string, more: string): string {
-  const text = t.trimEnd().replace(/([^.!?:])$/, '$1.'), rest = text.match(/^([\s\S]*\.) ([^.]*(?:לנוח|מצננים)[^.]*\.)$/);
+  const text = t.trimEnd().replace(/([^.!?:])$/, '$1.'), rest = text.match(/^([\s\S]*\.) ([^.]*(?:לנוח|מצננים|נשאר אורז)[^.]*\.)$/);
   return rest ? `${rest[1]} ${more} ${rest[2]}` : `${text} ${more}`;
 }
 
@@ -251,19 +268,29 @@ export function put(r: Recipe, asked: Edit[]): { recipe: Recipe; marks: Marks } 
       marks.steps.set(e.step.step.id, { whole: true });
     }
   }
+  for (const e of edits) if (e.heat) {
+    const at = steps.findIndex(s => s.id === e.heat!.before);
+    if (at < 0) return null;
+    steps.splice(at, 0, { ...e.heat.step });
+    marks.steps.set(e.heat.step.id, { whole: true });
+  }
   if (twice) return null;
   // Two minutes more are not worth another number at the top of the recipe.
   const longer = edits.reduce((n, e) => n + (e.longer ?? Number(e.step?.step.time?.match(/^(\d+) דק/)?.[1] ?? 0)), 0);
   if (longer >= 5) minutes += Math.round(longer / 5) * 5;
-  const says = edits.flatMap(e => [...(e.say ? [e.say] : []), ...(e.more ?? [])].map(s => ({ ...s, puts: Boolean(e.items) })));
+  const says = edits.flatMap(e => [...(e.say ? [e.say] : []), ...(e.more ?? [])].map(s => ({ ...s, puts: Boolean(e.items), near: e.near })));
   for (const id of new Set(says.map(s => s.step))) {
     const at = steps.findIndex(x => x.id === id), s = steps[at];
     if (!s) return null;
     const mine = says.filter(x => x.step === id), first = mine.filter(x => x.first).map(x => x.text), added = inOrder(mine.filter(x => !x.first));
     if (added.length) {
-      const all = added.join(' ');
-      steps[at] = { ...s, short: append(s.short, all), ...(s.detailed !== undefined && { detailed: append(s.detailed, all) }) };
-      if (!marks.steps.has(id)) marks.steps.set(id, { added });
+      // What goes in with the rest is said beside the rest, and what is done with it all after that.
+      const say = (list: typeof added) => list.map(x => x.text).join(' '), puts = added.filter(x => x.at === 0 && !/^(ו?מעל|על הגבינה|ו?להגיש)/.test(x.text)), later = added.filter(x => !puts.includes(x)), at0 = mine.filter(x => x.puts && !x.first && when(x.text, true) === 0), nears = (at0.some(x => !x.text.startsWith('ובנוסף')) ? at0.filter(x => !x.text.startsWith('ובנוסף')) : at0).map(x => x.near);
+      const now = (t: string) => { const k = Math.max(...nears.map(n => spot(t, n)), -1), mid = puts.length && k >= 0 ? insertAt(t, k, say(puts)) : t, rest = say(mid === t ? added : later); return rest ? append(mid, rest) : mid; };
+      steps[at] = { ...s, short: now(s.short), ...(s.detailed !== undefined && { detailed: now(s.detailed) }) };
+      const told = say(added), whole = steps[at]!.short.includes(told) && (steps[at]!.detailed ?? told).includes(told);
+      // The screen sets the new sentences apart as one piece.
+      if (!marks.steps.has(id)) marks.steps.set(id, whole ? { added: added.map(x => x.text) } : { whole: true });
     }
     // What the step begins with is its command, so what is done before it cannot be written into it.
     if (first.length) { let before = `xbefore${keyOf(id)}`; while (steps.some(x => x.id === before)) before += 'b'; const text = first.join(' '); steps.splice(at, 0, { id: before, verb: 'קודם', short: text, detailed: text, doneWhen: 'אפשר להמשיך לשלב הבא.' }); marks.steps.set(before, { whole: true }); }

@@ -31,7 +31,7 @@ const MIXES: Record<string, Kind> = { stirfry: 'pan', tray: 'tray', pasta: 'past
 
 export const NAMES = {
   onion: /^בצל(ים)?(?! ירוק)( |$|,)/, garlic: /^שום/, oil: /^שמן/, salt: /^מלח/, pepper: /^פלפל שחור/, water: /^מים/, sugar: /^סוכר(?! וניל| חום)|^סוכר חום|^אבקת סוכר|^דבש|^סילאן/,
-  paste: /^רסק עגבניות/, crushed: /^(עגבניות מרוסקות|רוטב עגבניות)/, tomato: /^עגבני(ות|ה|יה)/, potato: /^תפוח(י)? אדמה/, carrot: /^גזר/, gamba: /^(גמב|פלפלים (ירוק|אדומ|ב|קצוצ)|פלפלים$|פלפל$)/, zucchini: /^קישוא/, celery: /סלרי|כרפס/, mushroom: /^פטריות/, cabbage: /^כרוב(?!ית)/, eggplant: /^חציל/, cucumber: /^מלפפו/,
+  paste: /^רסק עגבניות/, crushed: /^(עגבניות מרוסקות|רוטב עגבניות)/, tomato: /^עגבני(ות|ה|יה)/, potato: /^תפוח(י)? אדמה/, carrot: /^גזר/, gamba: /^(גמב|פלפל(ים)? (ירוק|אדו?[מם]|צהוב|כתו?[מם]|מתוק|ב|קצו[צץ])(?!.*חרי[פף])|פלפל(ים)?$)/, zucchini: /^קישוא/, celery: /סלרי|כרפס/, mushroom: /^פטריות/, cabbage: /^כרוב(?!ית)/, eggplant: /^חציל/, cucumber: /^מלפפו/,
   hot: /חריף|חריפ|צ׳ילי|סחוג|אריסה|חריסה|שאטה/, paprika: /^פפריקה(?! חריפה)/, cumin: /^כמון/, lemon: /^מיץ לימון/, vinegar: /^חומץ/, soy: /סויה/, mayo: /^מיונז/, egg: /^ביצ(ה|ים)(?!.*(להברשה|קשות|קשה| דגים))/, yolk: /^חלמונ/, white: /^חלבונ/, flour: /^קמח(?! מצה| תירס| חומוס| שקדים)/, butter: /^(חמאה|מרגרינה)(?! ל)/,
   herb: /^(פטרוזיליה|כוסברה|שמיר|נענע|בזיליקום|עירית)/, sourcream: /^שמנת חמוצה/, cheese: /^(גבינ|קוטג|ריקוטה|מוצרלה)/, cocoa: /^אבקת קקאו/, chocolate: /^שוקולד/, coffee: /נס קפה/, vanilla: /וניל(?!.*פודינג)/, meat: /^(בשר|פרגיות|חזה|לשון|כבד|טחול|שוק|כרע|כנפ|עוף|הודו|צלי|שריר|כבש|אסאדו|נתח|לבבות|קציצות|רצועות (בקר|עוף|הודו|בשר)|נתחי (בקר|עוף|בשר)|אנטריקוט|סינטה|קבב|טלה|פילה (בקר|עוף|הודו))/, fish: /^(פרוסות (דג|סלמון)|נתחי (דג|סלמון)|לברק|בורי|מוסר|דג(?!י )|פילה(?! (בקר|עוף|הודו))|פילט|קרפיון|סלמון|דניס|אמנון|נסיכת|בקלה)/, tuna: /^קופס(ת|אות) (טונה|סרדינים)/,
 } as const;
@@ -68,6 +68,8 @@ export interface Dish {
 
 const SAUCE: Record<string, string> = { 'savta-tongue': 's5', 'savta-chraime': 's4', 'moroccan-fish': 'sauce', 'savta-lecho': 's3' };
 const HOT = /^(מבשלים|מטגנים|מוסיפים|מערבבים|מוזגים|מכסים|מאחדים|מקפיצים|צולים|אופים|שופכים|מכינים|מחזירים|מרתיחים|מחממים|מנמיכים|מצמצמים)$/;
+/** "מוסיפים מיץ לימון ומגישים": nothing is cooked or blended after that. */
+const SERVES = /(?<![א-ת])ו?(מגישים|להגיש)(?![א-ת])/;
 const COLD = /מקררים|מגישים|מסדרים|מפזרים|מניחים|מקשטים|מצפים/;
 
 function kindFrom(r: Recipe): Kind {
@@ -121,10 +123,11 @@ export function dishOf(r: Recipe): Dish {
   if (d) return d;
   const all = r.parts.flatMap(p => p.ingredients), { meat, dairy } = kindOf(r), mix = isMix(r.id) ? r.id.slice(4).split('--')[0]! : null;
   // What the meat is boiled with is poured away, and says nothing of how the dish tastes.
-  const every = (role: Role) => all.filter(i => NAMES[role].test(i.name) && !(role === 'oil' && isFrying(i)) && !/לבישול|לציר|להמלחה|לתבלינים/.test(i.name));
+  // Meat that is sold for cooking says so in its name too, and is not poured away.
+  const every = (role: Role) => all.filter(i => NAMES[role].test(i.name) && !(role === 'oil' && isFrying(i)) && (role === 'meat' || !/לבישול|לציר|להמלחה|לתבלינים/.test(i.name)));
   const at = (i: Ingredient | string | undefined) => { const id = typeof i === 'string' ? i : i?.id; return id && r.steps.find(s => new RegExp(`\\{${id}[}:?]`).test(s.short))?.id; };
   const grams = weightOf(mix === 'patties' ? { ...r, parts: r.parts.slice(0, 1) } : r), cook = r.steps.filter(s => s.time === '{time}' || s.short.includes('{time}')).at(-1)?.id ?? longest(r), typed = !mix && !(r.id in KNOWN);
-  const lastHot = r.steps.filter((s, k) => HOT.test(s.verb) && !COLD.test(s.verb) && k >= r.steps.findIndex(x => x.id === cook)).at(-1)?.id ?? cook;
+  const lastHot = r.steps.filter((s, k) => HOT.test(s.verb) && !COLD.test(s.verb) && !SERVES.test(s.short) && k >= r.steps.findIndex(x => x.id === cook)).at(-1)?.id ?? cook;
   const water = all.find(i => NAMES.water.test(i.name) && i.unit === 'cup'), fish = all.find(i => NAMES.fish.test(i.name) || NAMES.tuna.test(i.name));
   made.set(r, d = {
     r, kind: KNOWN[r.id] ?? kindFrom(r), all, meat, dairy, mix, grams, typed,

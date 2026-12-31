@@ -6,13 +6,15 @@ import type { Ingredient, Recipe } from '../recipe';
 import { DIRECTIONS, directionOf, pickedText, type DirectionId, type Level, type Picks } from './directions';
 import { dishOf } from './dish';
 import { item, put, set, together, type Edit, type Marks } from './edits';
-import { FEEL } from './feel';
+import { forOven } from './oven';
+import { FEEL, quick } from './feel';
 import { FOOD } from './food';
 import { mixRule } from './mixes';
 import { notRule, WITHOUT } from './not';
-import { portionOf } from './nutrition';
+import { portionOf, weightOf, type Portion } from './nutrition';
 import { OWN } from './own';
-import { into, TASTE, type Rule, type Way } from './taste';
+import { into, TASTE, type Plan, type Rule, type Way } from './taste';
+import { inBigger } from './tins';
 import { typedRule } from './typed';
 
 export interface Offer extends Way { id: DirectionId }
@@ -33,6 +35,29 @@ function speaks(r: Recipe, e: Edit): boolean {
   return told.includes(`{${id}`) && !(e.drop && told.replace(/\{[^}]*\}/g, '').includes(word));
 }
 
+/** What a level has to do to the numbers to be worth asking for: half a gram of protein on a plate is a promise and nothing more. */
+const FELT: Partial<Record<DirectionId, (a: Portion, b: Portion, level: number) => boolean>> = {
+  protein: (a, b) => b.protein - a.protein >= 3 || b.protein >= a.protein * 1.2,
+  light: (a, b, level) => b.kcal <= a.kcal * (level ? 0.9 : 0.95),
+  sugar: (a, b) => b.sugar <= a.sugar * 0.9,
+  fat: (a, b) => b.fat <= a.fat * 0.95,
+};
+const ONLY_WORK = (l: Plan) => l.edits.every(e => e.key.startsWith('do'));
+/** The levels whose numbers keep their word, told no louder than they are. */
+function weighed(r: Recipe, id: DirectionId, levels: Plan[]): Plan[] {
+  const felt = FELT[id], a = felt && portionOf(r);
+  if (!felt || !a) return levels;
+  return levels.flatMap((l, k) => {
+    const b = ONLY_WORK(l) ? null : portionOf(put(r, l.edits)!.recipe);
+    if (!b) return [l];
+    if (!felt(a, b, k)) return [];
+    // A quarter less is what may be called much lighter.
+    if (id === 'light' && b.kcal > a.kcal * 0.75) return [{ ...l, out: l.out.replace('קלה בהרבה', 'קלה יותר') }];
+    const quiet = id === 'fat' && k && b.fat > a.fat * 0.85;
+    return [quiet ? { ...l, out: levels[0]!.out } : l];
+  }).map((l, _, left) => (left.length < levels.length && id === 'protein' ? { ...l, out: levels[0]!.out } : l)); // What is left of the two is the little one.
+}
+
 const offered = new WeakMap<Recipe, Map<DirectionId, Offer>>();
 /** Where this dish can be taken and still be the dish its name says. */
 export function offersOf(r: Recipe): Map<DirectionId, Offer> {
@@ -45,7 +70,7 @@ export function offersOf(r: Recipe): Map<DirectionId, Offer> {
     const found = rule?.(d);
     if (!found) continue;
     // What cannot be told properly in the steps is not offered at all.
-    const levels = found.levels.map(l => ({ ...l, edits: l.edits.map(e => ({ ...e, from: [id] })) })).map(l => (d.typed ? { ...l, edits: l.edits.filter(e => !e.set || d.at(e.set.id)) } : l)).filter(l => l.edits.length && put(r, l.edits) && (!d.typed || l.edits.every(e => speaks(r, e))));
+    const levels = weighed(r, id, found.levels.map(l => ({ ...l, edits: l.edits.map(e => ({ ...e, from: [id] })) })).map(l => (d.typed ? { ...l, edits: l.edits.filter(e => !e.set || d.at(e.set.id)) } : l)).filter(l => l.edits.length && put(r, l.edits) && (!d.typed || l.edits.every(e => speaks(r, e)))));
     const without = WITHOUT[id];
     if (without && levels[0]) { const made = put(r, levels[0].edits)!.recipe, inside = containsOf({ ...made, kosher: kosherOf(made, r, now) }); if (without.some(x => inside.has(x))) continue; }
     if (levels.length) all.set(id, { ...found, id, levels });
@@ -134,20 +159,27 @@ function watered(r: Recipe, picks: Picks, all: Edit[]): Edit[] {
   return e ? [...all, { ...e, from: ['sauce'] }] : all;
 }
 
+/** The muffins are counted by what is in them now, and not by what was in the cake. */
+function counted(r: Recipe, all: Edit[], off: readonly string[]): Edit[] {
+  const at = all.findIndex(e => e.key === 'cups'), rest = at < 0 ? null : put(r, all.filter((e, k) => k !== at && !off.includes(e.key))), now = rest && quick(dishOf(r), weightOf(rest.recipe))?.levels[0]?.edits.find(e => e.key === 'cups');
+  return now ? all.map((e, k) => (k === at ? { ...now, from: e.from } : e)) : all;
+}
+
 /** What the chosen directions do to a recipe together. Null when nothing is left of them. */
 export function changesOf(r: Recipe, wanted: Wanted): Changes | null {
   const picks = known(r, wanted.picks), plans = picks.map(([id, level]) => offersOf(r).get(id)!.levels[level - 1]!);
   // Crumbs are not put on a pie that was asked to be without gluten.
   const without = picks.flatMap(([id]) => WITHOUT[id] ?? []), clean = (e: Edit) => !brings(e).some(i => breaksDiet(i.name, without)), other = (e: Edit): Edit => (e.swap?.or && !clean(e) ? { ...e, swap: { ...e.swap, item: e.swap.or } } : e);
-  const all = watered(r, picks, together(plans.flatMap(p => p.edits).map(other).filter(clean), r)), live = all.filter(e => !wanted.off.includes(e.key));
+  const asked = counted(r, watered(r, picks, together(plans.flatMap(p => p.edits).map(other).filter(clean), r)), wanted.off), oven = asked.some(e => e.key === 'oven') && !wanted.off.includes('oven');
+  const all = oven ? forOven(dishOf(r), asked) : asked, live = all.filter(e => !wanted.off.includes(e.key));
   const done = put(r, live);
   if (!all.length || !done) return null;
-  const { recipe, marks } = done;
+  const { marks } = done, { recipe, told: tin } = inBigger(r, done.recipe);
   const kosher = kosherOf(recipe, r, kosherOf(r, r, true) === r.kosher);
   const made = { ...recipe, kosher, ...(recipe.totalMinutes !== r.totalMinutes && { totalTime: timeText(recipe.totalMinutes) }) };
-  const out = outcome(picks.flatMap(([id], k) => (plans[k]!.edits.some(e => live.some(l => l.key === e.key)) ? [(plans[k]!.edits.some(e => e.set || e.items || e.swap || e.drop) && broken(r, made, id)) || `${plans[k]!.out} ${numbers(r, made, id)}`] : [])));
+  const out = outcome(picks.flatMap(([id], k) => (plans[k]!.edits.some(e => live.some(l => l.key === e.key)) ? [(plans[k]!.edits.some(e => e.set || e.items || e.swap || e.drop) && broken(r, made, id)) || `${oven && id === 'crisp' ? plans[k]!.out.replace('פריך מאוד.', 'הכי קרוב לטיגון.') : plans[k]!.out} ${numbers(r, made, id)}`] : [])));
   const slow = made.totalMinutes > r.totalMinutes ? ` ${made.totalTime} סך הכול, במקום ${r.totalTime}.` : '';
-  return { all, rows: all.filter(e => !(e.set && live.some(s => s.swap?.id === e.set!.id))), recipe: made, marks, out: `${out}${slow}` };
+  return { all, rows: all.filter(e => !(e.set && live.some(s => s.swap?.id === e.set!.id))), recipe: made, marks, out: `${out}${tin && ` ${tin}`}${slow}` };
 }
 
 /** The one direction after which nothing is left that this home does not eat. */

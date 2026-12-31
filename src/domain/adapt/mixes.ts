@@ -29,7 +29,7 @@ const hot: MixRule = d => {
 
 /** Fish in a sauce is not stirred: a part goes into the sauce before it, and the rest is poured over it at the end, where it stays fresh. */
 export function overFish(d: Dish, sauce: string, last: string) {
-  const [, much] = tart(d), n = Math.max(3, Math.round(much)), over = into(d, last, item('lemonend', 'מיץ לימון לסיום', 2, 'tbsp', { short: 'מיץ לימון' }), 'לכבות את האש, לזלף @ מעל ולנענע את הסיר.', 'טרי ובסוף, כי בבישול הריח הרענן של הלימון נעלם. לא מערבבים, כדי שהדג לא יתפרק.');
+  const [, much] = tart(d), n = Math.max(3, Math.round(much)), over = into(d, last, item('lemonend', 'מיץ לימון לסיום', 2, 'tbsp', { short: 'מיץ לימון' }), 'כשהאש כבויה, לזלף @ מעל ולנענע את הסיר.', 'טרי ובסוף, כי בבישול הריח הרענן של הלימון נעלם. לא מערבבים, כדי שהדג לא יתפרק.');
   return way(plan('חמצמץ בעדינות.', over), plan('חמצמצות ברורה, גם ברוטב וגם מעל הדג.', into(d, sauce, lemon(n - 2), 'לרוטב גם @.', 'ברוטב, לפני הדג, כדי שהחמיצות תהיה בכל המנה.'), over));
 }
 
@@ -169,7 +169,7 @@ const crisp: MixRule = d => {
   }
   if (d.mix === 'patties') {
     if (d.step('cook')?.verb !== 'מטגנים') return null;
-    const roll = (n: number) => into(d, 'shape', item('starch', 'קורנפלור לציפוי', n, 'tbsp', { short: 'קורנפלור' }), 'לגלגל כל קציצה ב-@, ולנער.', 'שכבה דקה שסופחת נוזלים, ויוצרת קרום פריך בטיגון.');
+    const roll = (n: number) => into(d, 'shape', item('starch', 'קורנפלור לציפוי', n, 'tbsp', { short: 'קורנפלור' }), 'לגלגל כל קציצה ב-@, ולנער.', 'שכבה דקה שסופחת נוזלים, ויוצרת קרום פריך.');
     return way(plan('קרום דק ופריך.', roll(2)), plan('פריך מאוד. לאכול מיד.', roll(4), work('hotoil', 'פחות יחידות בכל סבב', 'cook', 'לטגן מעט בכל סבב, ולחכות דקה בין הסבבים, שהשמן יחזור לחום.', 'שמן שהתקרר מרכך במקום להפריך.')));
   }
   return undefined;

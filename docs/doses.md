@@ -30,6 +30,27 @@
 
 קצת / הרבה. זה הסך הכול במנה, כולל מה שכבר היה במתכון. יש גם תקרה לכל אחד, לפי הקילו ולפי מספר המנות.
 
+## תזונה ומרקם: כמה זה מורגש
+גם אלה לא נוסו במטבח. ליד כל אחד המקור שממנו נלקח הסדר גודל.
+
+| כיוון | קצת / הרבה | על מה זה נשען |
+|---|---|---|
+| חלבון, מנה | לפחות 3 גרם או חמישית יותר | תווית "יותר חלבון" היא [5 גרם](https://www.law.cornell.edu/cfr/text/21/101.54) |
+| עדשים במרק | 1/8 כוס למנה, 1/4 כוס למנה, עם מים בהתאם | [מרק עדשים](https://www.recipetineats.com/lentil-soup/) שהוא ארוחה: 65 עד 70 גרם יבשות למנה |
+| קטניות שכבר במנה | פי 1.45 / 1.85 | פחות מזה הוא גרם או שניים של חלבון |
+| "קלה בהרבה" | מרבע פחות קלוריות | [הכלל לתוויות](https://www.law.cornell.edu/cfr/text/21/101.60) |
+| ירקות | בערך חצי מנת ירק / מנה שלמה לאדם. פי 1.25 או 1.5 כשיש הרבה, פי 1.5 או 2 כשיש מעט | [מנת ירק היא 80 גרם](https://www.nhs.uk/live-well/eat-well/5-a-day/portion-sizes/) |
+| בשר טחון שגדל | המלח והפלפל גדלים איתו, ברבעי כפית | המלח בפנים, ואי אפשר לתקן אחר כך |
+| רוטב סמיך | 5 / 10 דקות בלי מכסה על אש בינונית, ובתבשיל ארוך 20 / 30. כשאין במנה מה שמסמיך, גם 1.5 עד 2 כפיות קורנפלור / עד 1.5 כפות | [תבשילים](https://www.recipetineats.com/beef-stew/) שמסמיכים בלי מכסה עושים את זה חצי שעה ועם קמח |
+| ציפוי פירורים | 6 עד 12 כפות, עם כף שמן לכל 4 | [חצי כוס עד כוס](https://www.thekitchenmagpie.com/panko-breadcrumb-topping/) לתבנית של 23 על 33 |
+| תפוחי אדמה בתנור | 220°. "הרבה": 8 דקות במים רותחים עם סודה לשתייה קודם | [Serious Eats](https://www.seriouseats.com/the-best-roast-potatoes-ever-recipe), [RecipeTin Eats](https://www.recipetineats.com/truly-crunchy-roast-potatoes/) |
+| עוף עם עור | לייבש, ו-10 הדקות האחרונות ב-220° | [RecipeTin Eats](https://www.recipetineats.com/crispy-baked-chicken-drumsticks/) |
+| לביבות בתנור | 220°, 20 עד 25 דקות | [Food52](https://food52.com/recipes/86641-best-baked-latkes-recipe/amp), [Once Upon a Chef](https://www.onceuponachef.com/recipes/latkes.html) |
+| פיצה | "הרבה": 230° לפחות, או הכי חם שיש | [King Arthur](https://www.kingarthurbaking.com/recipes/crispy-cheesy-pan-pizza-recipe) |
+| קציצות עסיסיות | פירורים שספגו מים, או קורנפלור על רצועות עוף ובקר לפני הקפצה | [פנדה](https://www.americastestkitchen.com/how-tos/6487-making-panade-with-dry-panko-bread-crumbs). בשר כשר כבר מומלח, אז לא משרים במי מלח |
+| קרמי בלי חלב | קרם קוקוס פי 1.33 / 1.67 במקום חלק מהמים, או כוס מהירקות טחונה | [קארי קוקוס](https://www.recipetineats.com/coconut-chicken-curry/), [מרק תפוחי אדמה טבעוני](https://www.wellplated.com/vegan-potato-soup/) |
+| מאפינס במקום עוגה | לפי משקל הבלילה, 12 בתבנית, והסבבים נספרים | [King Arthur](https://www.kingarthurbaking.com/blog/2019/04/25/how-to-convert-cake-to-cupcakes) |
+
 ## מקורות
 <details><summary>חמוץ: 71</summary>
 

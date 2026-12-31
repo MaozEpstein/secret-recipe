@@ -55,7 +55,7 @@ const MARKS = [0, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1];
 function cups(n: number): [string, string] {
   const whole = Math.floor(n + 1e-6), at = MARKS.map(m => whole + m), near = at.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) - 1e-9 ? b : a));
   const said = (m: number): [string, string] => [fraction(m, false), UNIT_NAMES.cup[m > 1.06 ? 1 : 0]];
-  if (Math.abs(near - n) / n <= 0.055) return said(near);
+  if (Math.abs(near - n) / n <= 0.068) return said(near);
   let best = near, spoons = 0, off = Math.abs(near - n);
   for (const m of at) for (let k = 1; k <= 3; k++) {
     const d = Math.abs(m + k / 16 - n) + k * 0.004;
