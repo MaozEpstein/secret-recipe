@@ -17,7 +17,8 @@ import { Rescue } from './components/Rescue';
 import { SubstituteSheet } from './components/SubstituteSheet';
 import { TimerDock } from './components/TimerDock';
 import { afterSwap } from './kitchen/swapped';
-import { isMix, recipeOfId } from './domain/mix/mix';
+import { findRecipe } from './domain/adapt/find';
+import { isMix } from './domain/mix/mix';
 import { onPalette, palette } from './theme/palette';
 import { fieldOf } from './theme/themeStyle';
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from './theme/categories';
@@ -39,6 +40,7 @@ const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as Cate
 
 /**
  * #/lemon-cake        a recipe
+ * #/lemon-cake--fit-sour1   the same, as somebody asked to have it
  * #/cook/lemon-cake   the same recipe, one step at a time
  * #/category/meat     the book, open at a category
  * #/edit/lemon-cake   editing; #/new and #/new/meat start a recipe
@@ -59,7 +61,7 @@ export function App() {
   useSyncExternalStore(onPalette, palette);
   const [page, detail] = path.split('/');
   const id = (page === 'edit' || page === 'cook' || page === 'improvise' ? detail : path) ?? '';
-  const recipe = recipes.find(r => r.id === id) ?? (page === 'edit' ? undefined : recipeOfId(id));
+  const recipe = page === 'edit' ? recipes.find(r => r.id === id) : findRecipe(recipes, id);
   const editing = canEdit && ((page === 'edit' && (recipe || (id && loadKept(id)))) || page === 'new');
   const settings = page === 'settings' || ((page === 'edit' || page === 'new' || page === 'import') && !canEdit);
   const category = page === 'category' ? asCategory(detail) : null;

@@ -2,6 +2,8 @@ import { atRecipe } from '../kitchen/entered';
 import { useEffect, useRef, useState } from 'react';
 import { Against } from '../components/Against';
 import { Divider } from '../components/Divider';
+import { FitBar, FitLink } from '../components/FitBar';
+import { FitSheet } from '../components/FitSheet';
 import { ExportSheet } from '../components/ExportSheet';
 import { Notes } from '../components/Notes';
 import { IngredientList, type ListSize } from '../components/IngredientList';
@@ -11,11 +13,14 @@ import { SaveMix } from '../components/SaveMix';
 import { ShopButton, ShopState } from '../components/ShopButton';
 import { ScaleBar, ScaleJug, Stepper } from '../components/Scale';
 import { StepList } from '../components/StepList';
+import { useUnfitName } from '../components/Unfit';
 import { VersionPicker } from '../components/VersionPicker';
 import { VesselDefs } from '../components/Vessel';
 import { rememberOpened } from '../data/history';
 import { useLibrary } from '../data/library';
 import { dishName, versionsOf } from '../domain/book';
+import { fitOf, offersFor } from '../domain/adapt/adapt';
+import type { DirectionId } from '../domain/adapt/directions';
 import { isMix } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
 import { rememberImprovised } from '../kitchen/improvised';
@@ -32,6 +37,9 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const { scale, pulse, view } = state;
   const [unfolded, setUnfolded] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [fitting, setFitting] = useState<{ start?: DirectionId } | null>(null);
+  const fit = fitOf(recipe), base = fit?.base ?? recipe, unfit = useUnfitName();
+  const canFit = !fit && offersFor(recipe, unfit).size > 0;
   const body = useRef<HTMLDivElement>(null);
   const page = useRef<HTMLDivElement>(null);
   const hasPanel = layout === 'wide' || layout === 'low';
@@ -39,8 +47,8 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
 
   const mix = isMix(recipe.id);
   useEffect(atRecipe, []);
-  useEffect(() => { rememberOpened(recipe.id); if (isMix(recipe.id)) rememberImprovised(recipe.id); }, [recipe.id]);
-  useEffect(() => { if (!mix) rememberVersion(dishName(recipe), recipe.id); }, [recipe, mix]);
+  useEffect(() => { rememberOpened(recipe.id); if (isMix(recipe.id)) rememberImprovised(base.id); }, [recipe.id, base.id]);
+  useEffect(() => { if (!mix) rememberVersion(dishName(base), base.id); }, [base, mix]);
 
   // Going back to change the ingredients keeps for how many it is.
   useEffect(() => { if (mix) forGuests(scale); }, [mix, scale]);
@@ -61,20 +69,23 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const count = recipe.parts.reduce((n, p) => n + p.ingredients.length, 0);
   const ticked = state.ticked.length;
 
-  const versions = mix
+  const link = canFit && <FitLink onOpen={() => setFitting({})} />;
+  const versions = fit
+    ? <FitBar recipe={recipe} scale={scale} canEdit={canEdit} onOpen={() => setFitting({})} />
+    : mix
     ? <div className="mix-bar"><p><b>אלתור.</b> יחסים מקובלים, ועוד לא נוסה.</p><a href={`#/improvise/${recipe.id}`}>לשנות מצרכים</a>{canEdit && <SaveMix recipe={recipe} scale={scale} />}</div>
     : <VersionPicker recipe={recipe} versions={versionsOf(recipe, recipes)} scale={scale} />;
 
   const hero = (
     <header className="hero">
-      <TopBar back={mix ? { href: `#/improvise/${recipe.id}`, name: 'לאלתור' } : undefined} onExport={() => setExporting(true)} label={recipe.isSample ? 'מתכון לדוגמה' : recipe.draft ? 'חסר פירוט' : undefined} />
+      <TopBar back={mix ? { href: `#/improvise/${base.id}`, name: 'לאלתור' } : undefined} onExport={() => setExporting(true)} label={recipe.isSample ? 'מתכון לדוגמה' : recipe.draft ? 'חסר פירוט' : undefined} />
       <Title recipe={recipe} scale={scale} pulse={pulse} />
       <Illustration recipe={recipe} />
       {layout === 'compact' ? <ScaleBar {...scaleProps} /> : <ScaleJug {...scaleProps} size={layout === 'phone' || layout === 'low' ? 'phone' : 'large'} />}
     </header>
   );
-  const notes = <><Against recipe={recipe} /><Notes recipe={recipe} canEdit={canEdit && !recipe.isSample && !mix} /></>;
-  const footer = <Footer recipe={recipe} canEdit={canEdit && !mix} canReset={state.isChanged} onReset={state.reset} />;
+  const notes = <><Against recipe={recipe} onFit={start => setFitting({ start })} /><Notes recipe={recipe} canEdit={canEdit && !recipe.isSample && !mix && !fit} /></>;
+  const footer = <Footer recipe={recipe} canEdit={canEdit && !mix && !fit} canReset={state.isChanged} onReset={state.reset} />;
 
   const content = view === 'items'
     ? <>{list(isPhone ? 'large' : 'large-wide')}{footer}</>
@@ -96,15 +107,16 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
     <div className={`app ${hasPanel ? 'app-wide' : ''} app-${layout}`} style={themeStyle(recipe.category)}>
       <VesselDefs />
       {exporting && <ExportSheet recipe={recipe} scale={scale} view={view} onClose={() => setExporting(false)} />}
+      {fitting && <FitSheet recipe={recipe} scale={scale} start={fitting.start} onClose={() => setFitting(null)} />}
       {hasPanel ? (
         <>
-          <aside className="panel">{hero}<div className="panel-foot"><Stepper {...scaleProps} /><SetupNote recipe={recipe} scale={scale} /></div></aside>
+          <aside className="panel">{hero}<div className="panel-foot"><Stepper {...scaleProps} /><SetupNote recipe={recipe} scale={scale}>{link}</SetupNote></div></aside>
           <Divider part="panel" />
           <main className="desk">{versions}<div className="desk-body" key={view}>{notes}{content}</div><div className="desk-bar"><ViewSwitch view={view} onView={setView} /></div></main>
         </>
       ) : (
         <>
-          <main className="page" ref={page}>{hero}<div className="body" ref={body}>{versions}<SetupNote recipe={recipe} scale={scale} />{notes}{content}</div></main>
+          <main className="page" ref={page}>{hero}<div className="body" ref={body}>{versions}<SetupNote recipe={recipe} scale={scale}>{link}</SetupNote>{notes}{content}</div></main>
           <div className="dock"><ViewSwitch view={view} onView={setView} /><Stepper {...scaleProps} /></div>
         </>
       )}

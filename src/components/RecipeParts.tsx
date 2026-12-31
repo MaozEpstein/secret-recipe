@@ -1,5 +1,5 @@
 import { enterFrom } from '../kitchen/entered';
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { Recipe } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
 import { VIEWS, type View } from '../screens/useRecipeState';
@@ -52,9 +52,9 @@ export function Illustration({ recipe }: { recipe: Recipe }) {
 }
 
 /** What it is cooked in at this scale, and what to watch for. */
-export function SetupNote({ recipe, scale }: { recipe: Recipe; scale: number }) {
+export function SetupNote({ recipe, scale, children }: { recipe: Recipe; scale: number; /** Something small at the end of the row. */ children?: ReactNode }) {
   const { setup, note } = setupFor(recipe, scale);
-  return <div role="status" className={`setup ${note ? 'setup-warn' : ''}`}><p>{setup}</p>{note && <p>{note}</p>}</div>;
+  return <div className={`setup ${note ? 'setup-warn' : ''} ${children ? 'setup-row' : ''}`}><div role="status"><p>{setup}</p>{note && <p>{note}</p>}</div>{children}</div>;
 }
 
 export function ViewSwitch({ view, onView }: { view: View; onView: (v: View) => void }) {

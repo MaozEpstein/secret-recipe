@@ -1,0 +1,211 @@
+import { breaksDiet, containsOf, isDairy, isMeat, type DietId } from '../diet';
+import { inside, isUnfit } from '../fit';
+import { timeText } from '../mix/mix';
+import { isolate, scaleIngredient } from '../amounts';
+import type { Ingredient, Recipe } from '../recipe';
+import { DIRECTIONS, directionOf, pickedText, type DirectionId, type Level, type Picks } from './directions';
+import { dishOf } from './dish';
+import { item, put, set, together, type Edit, type Marks } from './edits';
+import { FEEL } from './feel';
+import { FOOD } from './food';
+import { mixRule } from './mixes';
+import { notRule, WITHOUT } from './not';
+import { portionOf } from './nutrition';
+import { OWN } from './own';
+import { into, TASTE, type Rule, type Way } from './taste';
+
+export interface Offer extends Way { id: DirectionId }
+const ruleOf = (id: DirectionId): Rule | undefined => (WITHOUT[id] ? notRule(id) : TASTE[id] ?? FOOD[id] ?? FEEL[id]);
+
+/** What was dairy only because of its butter is pareve now. When the recipe says more than its names do, it is believed. */
+function kosherOf(after: Recipe, before: Recipe, told: boolean): Recipe['kosher'] {
+  if (!told) return before.kosher;
+  const names = after.parts.flatMap(p => p.ingredients.map(i => i.name));
+  return names.some(isMeat) ? 'בשרי' : names.some(isDairy) ? 'חלבי' : 'פרווה';
+}
+
+const offered = new WeakMap<Recipe, Map<DirectionId, Offer>>();
+/** Where this dish can be taken and still be the dish its name says. */
+export function offersOf(r: Recipe): Map<DirectionId, Offer> {
+  let all = offered.get(r);
+  if (all) return all;
+  all = new Map();
+  const now = kosherOf(r, r, true) === r.kosher;
+  if (!r.draft) for (const { id } of DIRECTIONS) {
+    const d = dishOf(r), own = r.id in OWN ? OWN[r.id]![id] : mixRule(d, id), rule = own === undefined ? ruleOf(id) : own;
+    const found = rule?.(d);
+    if (!found) continue;
+    // What cannot be told properly in the steps is not offered at all.
+    const levels = found.levels.map(l => ({ ...l, edits: l.edits.map(e => ({ ...e, from: [id] })) })).filter(l => put(r, l.edits));
+    const without = WITHOUT[id];
+    if (without && levels[0]) { const made = put(r, levels[0].edits)!.recipe, inside = containsOf({ ...made, kosher: kosherOf(made, r, now) }); if (without.some(x => inside.has(x))) continue; }
+    if (levels.length) all.set(id, { ...found, id, levels });
+  }
+  // Vegan that is only without milk is one row, with both of its names.
+  const same = (a: DirectionId, b: DirectionId) => { const x = all!.get(a), y = all!.get(b); return Boolean(x && y && JSON.stringify(x.levels[0]!.edits.map(e => e.key)) === JSON.stringify(y.levels[0]!.edits.map(e => e.key))); };
+  for (const part of ['nomilk', 'noeggs', 'vegetarian'] as const) if (same('vegan', part)) { const o = all.get(part)!; all.delete('vegan'); all.set(part, { ...o, name: `${directionOf(part).name}, ויוצא טבעוני` }); }
+  offered.set(r, all);
+  return all;
+}
+
+/* ---------- the changes ---------- */
+
+export interface Wanted { picks: Picks; /** Changes that were taken out, by their keys. */ off: readonly string[] }
+export interface Changes {
+  /** All that was suggested, also what was taken out. */
+  all: Edit[];
+  recipe: Recipe;
+  marks: Marks;
+  /** The rows to show: not the amount of something that something else came instead of. */
+  rows: Edit[];
+  /** What it will be like. */
+  out: string;
+}
+
+const round = (n: number) => Math.round(n);
+/** "בערך 36 גרם חלבון למנה, במקום 31." Only when it is told apart in whole numbers. */
+export function numbers(before: Recipe, after: Recipe, id: DirectionId): string {
+  const a = portionOf(before), b = portionOf(after), one = before.servings.one.split(' ')[0];
+  if (!a || !b) return '';
+  const told = (x: number, y: number, what: string) => (Math.max(x, y) >= 3 && Math.abs(round(x) - round(y)) >= Math.max(1, 0.04 * x) ? `בערך ${round(y)} ${what} ל${one}, במקום ${round(x)}.` : '');
+  return id === 'protein' ? told(a.protein, b.protein, 'גרם חלבון') : id === 'fat' ? told(a.fat, b.fat, 'גרם שומן') : id === 'sugar' ? told(a.sugar, b.sugar, 'גרם סוכר מוסף') : id === 'light' ? told(a.kcal, b.kcal, 'קלוריות') : '';
+}
+
+const KEY = { protein: ['protein', 'בשילוב הזה אין יותר חלבון.'], fat: ['fat', 'בשילוב הזה אין פחות שומן.'], sugar: ['sugar', 'בשילוב הזה אין פחות סוכר.'], light: ['kcal', 'בשילוב הזה המנה לא יוצאת קלה יותר.'] } as const;
+/** Two directions may undo each other. Then what the one of them promises is not said. */
+function broken(before: Recipe, after: Recipe, id: DirectionId): string | null {
+  const k = KEY[id as keyof typeof KEY], a = k && portionOf(before), b = k && portionOf(after);
+  return a && b && (id === 'protein' ? b[k[0]] < a[k[0]] * 0.995 : b[k[0]] > a[k[0]] * 1.005) ? k[1] : null;
+}
+/** Every sentence once, and nothing that another sentence denies. */
+function outcome(told: string[]): string {
+  let same = false;
+  // With other changes beside it, nobody can say that nothing changed, and "the same dish" is said once.
+  const texts = told.length < 2 ? told : told.map(t => t.replace(/ העוגה עצמה לא משתנה\.|,? והבצק נשאר כמו שהוא/, '').replace('כמעט לא מרגישים הבדל.', 'את השומן שירד כמעט לא מרגישים.').replace(/^אותה מנה, (גם )?|, אותה מנה(?=\.)/, s => { const again = same; same = true; return !again ? s : s.startsWith(',') ? '' : 'גם '; }));
+  const all = [...new Set(texts.flatMap(t => t.split(/(?<=[.!?])\s+/)).filter(Boolean))], other = all.some(t => /מרקם קצת אחר|דחוס|סמיך|מתפורר/.test(t));
+  return [...new Set(other ? all.map(t => t.replace(/,? (עם |ו)אותו מרקם/, '')) : all)].join(' ');
+}
+
+/* ---------- for whoever does not eat everything ---------- */
+
+/** What an edit brings in. */
+const brings = (e: Edit) => [...(e.items ?? []), ...(e.swap ? [e.swap.item, ...(e.swap.and ?? [])] : [])];
+/** The changes that would put in something this home does not eat. They are left out without a word. */
+export const refusedIn = (edits: Edit[], unfit: (name: string) => boolean) => edits.filter(e => brings(e).some(i => unfit(i.name))).map(e => e.key);
+/** The directions that still say something without them. */
+export function offersFor(r: Recipe, unfit: (name: string) => boolean): Map<DirectionId, Offer> {
+  const out = new Map<DirectionId, Offer>();
+  for (const [id, o] of offersOf(r)) {
+    const levels = o.levels.filter(l => { const bad = refusedIn(l.edits, unfit); return WITHOUT[id] ? !bad.length : bad.length < l.edits.length; });
+    if (levels.length === o.levels.length) out.set(id, o); else if (levels[0] === o.levels[0]) out.set(id, { ...o, levels });
+  }
+  return out;
+}
+
+/** What is asked for and is there already, and what is asked for and cannot be. */
+export function restOf(r: Recipe, offers: ReadonlyMap<DirectionId, Offer>): { already: string[]; not: string[] } {
+  const inside = containsOf(r), free = (id: DirectionId) => !WITHOUT[id]!.some(x => inside.has(x));
+  const names = (ok: (id: DirectionId) => boolean) => DIRECTIONS.filter(d => !offers.has(d.id) && ok(d.id)).map(d => d.name as string);
+  const vegan = free('vegan');
+  // Whoever hears that it is vegan does not need to hear that there is no milk in it.
+  const already = names(id => Boolean(WITHOUT[id]) && free(id) && !(id === 'vegetarian' ? vegan : vegan && ['nomilk', 'noeggs'].includes(id)));
+  return { already, not: names(id => !(WITHOUT[id] && (free(id) || (id === 'vegan' && [...offers.values()].some(o => o.name?.includes('טבעוני')))))) };
+}
+
+const known = (r: Recipe, picks: Picks) => picks.flatMap(([id, level]) => { const o = offersOf(r).get(id); return o ? [[id, Math.min(level, o.levels.length) as Level] as const] : []; });
+
+/** How much of the sauce is wet, in spoons. */
+const wetOf = (r: Recipe) => r.parts.filter(p => p.name === 'לרוטב').flatMap(p => p.ingredients).filter(i => !/^(מלח|שום|פפריקה|כמון|כורכום|אבקת|קורנפלור|אורגנו|רוזמרין|צ׳ילי גרוס|פלפל)/.test(i.name)).reduce((n, i) => n + i.amount * ({ cup: 16, tbsp: 1, tsp: 1 / 3 }[i.unit as 'cup'] ?? 0), 0);
+/** More sauce, and also less honey or less oil in it: then the sauce did not grow at all. Water makes it what was promised. */
+function watered(r: Recipe, picks: Picks, all: Edit[]): Edit[] {
+  const d = dishOf(r), made = picks.length > 1 && picks.some(([id]) => id === 'sauce') && ['stirfry', 'tray', 'salad'].includes(d.mix ?? '') ? put(r, all) : null, was = wetOf(r);
+  if (!made || wetOf(made.recipe) >= was * 1.2 || all.some(e => /^(addxwater|setwater)$/.test(e.key))) return all;
+  const why = 'חלק מהרוטב ירד בגלל הכיוון השני. המים מחזירים אותו.', water = d.byId('water'), n = Math.max(3, was * 0.3);
+  const e = water ? set(water, water.amount + n, why) : into(d, d.mix === 'salad' ? 'dress' : 'sauce', item('water', 'מים לרוטב', n, 'tbsp', { short: 'מים' }), 'לרוטב גם @.', why);
+  return e ? [...all, { ...e, from: ['sauce'] }] : all;
+}
+
+/** What the chosen directions do to a recipe together. Null when nothing is left of them. */
+export function changesOf(r: Recipe, wanted: Wanted): Changes | null {
+  const picks = known(r, wanted.picks), plans = picks.map(([id, level]) => offersOf(r).get(id)!.levels[level - 1]!);
+  // Crumbs are not put on a pie that was asked to be without gluten.
+  const without = picks.flatMap(([id]) => WITHOUT[id] ?? []), clean = (e: Edit) => !brings(e).some(i => breaksDiet(i.name, without)), other = (e: Edit): Edit => (e.swap?.or && !clean(e) ? { ...e, swap: { ...e.swap, item: e.swap.or } } : e);
+  const all = watered(r, picks, together(plans.flatMap(p => p.edits).map(other).filter(clean), r)), live = all.filter(e => !wanted.off.includes(e.key));
+  const done = put(r, live);
+  if (!all.length || !done) return null;
+  const { recipe, marks } = done;
+  const kosher = kosherOf(recipe, r, kosherOf(r, r, true) === r.kosher);
+  const made = { ...recipe, kosher, ...(recipe.totalMinutes !== r.totalMinutes && { totalTime: timeText(recipe.totalMinutes) }) };
+  const out = outcome(picks.flatMap(([id], k) => (plans[k]!.edits.some(e => live.some(l => l.key === e.key)) ? [(plans[k]!.edits.some(e => e.set || e.items || e.swap || e.drop) && broken(r, made, id)) || `${plans[k]!.out} ${numbers(r, made, id)}`] : [])));
+  return { all, rows: all.filter(e => !(e.set && live.some(s => s.swap?.id === e.set!.id))), recipe: made, marks, out };
+}
+
+/** The one direction after which nothing is left that this home does not eat. */
+export function fixFor(recipe: Recipe, diets: readonly DietId[], foods: readonly string[]): DirectionId | null {
+  const fit = fitOf(recipe), base = fit?.base ?? recipe, unfit = (name: string) => isUnfit(name, diets, foods);
+  const found = [...offersFor(base, unfit).keys()].filter(id => WITHOUT[id]).find(id => { const c = changesOf(base, { picks: [[id, 1]], off: [] }); return c && !inside(c.recipe, diets, foods); });
+  return found ?? null;
+}
+
+/* ---------- the address ---------- */
+
+const FIT = '--fit-', OFF = '--off-';
+/** The whole of it is written in the recipe's id, so that an adapted recipe can be cooked, listed and returned to like any other. */
+export function fitId(r: Recipe, { picks, off }: Wanted): string {
+  const live = known(r, picks), keys = new Set(changesOf(r, { picks: live, off: [] })?.all.map(e => e.key)), out = off.filter(k => keys.has(k));
+  return live.length ? `${r.id}${FIT}${live.map(([id, level]) => `${id}${level}`).join('-')}${out.length ? `${OFF}${[...new Set(out)].sort().join('-')}` : ''}` : r.id;
+}
+export const isFit = (id: string) => id.includes(FIT);
+export function readFit(id: string): { base: string; wanted: Wanted } | null {
+  const at = id.indexOf(FIT);
+  if (at < 0) return null;
+  const [said = '', out = ''] = id.slice(at + FIT.length).split(OFF);
+  const picks = said.split('-').flatMap(w => { const m = w.match(/^([a-z]+)([12])$/), d = m && DIRECTIONS.find(x => x.id === m[1]); return d ? [[d.id, Number(m![2]) as Level] as const] : []; });
+  return { base: id.slice(0, at), wanted: { picks: picks.filter(([p], k) => picks.findIndex(([q]) => q === p) === k), off: out.split('-').filter(Boolean) } };
+}
+
+const adapted = new WeakMap<Recipe, Map<string, Changes & { recipe: Recipe }>>();
+/** The recipe as it was asked for, by its address. The recipe itself when nothing of the address is known any more. */
+export function fitted(r: Recipe, wanted: Wanted): Recipe {
+  const id = fitId(r, wanted);
+  if (id === r.id) return r;
+  let mine = adapted.get(r);
+  if (!mine) adapted.set(r, mine = new Map());
+  let c = mine.get(id);
+  if (!c) {
+    const made = changesOf(r, wanted);
+    if (!made) return r;
+    c = { ...made, recipe: { ...made.recipe, id } };
+    mine.set(id, c);
+    marksOf.set(c.recipe, { ...c, base: r, wanted });
+  }
+  return c.recipe;
+}
+const marksOf = new WeakMap<Recipe, Changes & { base: Recipe; wanted: Wanted }>();
+/** What was changed in a recipe that was adapted, and which one it was made of. */
+export const fitOf = (r: Recipe) => marksOf.get(r);
+
+/** "הרבה יותר חריף, קצת יותר רוטב" */
+export const wantedText = (r: Recipe, picks: Picks) => pickedText(picks, id => { const o = offersOf(r).get(id); return o && { said: o.said, levels: o.levels.length }; });
+
+const ONE: Record<string, string> = { כוסות: 'כוס', כפות: 'כף', כפיות: 'כפית', שיני: 'שן', קורטים: 'קורט' };
+/** One spoon and two spoons are the same measure: it is not said twice. */
+export const sameUnit = (a: string, b: string) => (ONE[a] ?? a) === (ONE[b] ?? b);
+
+/** How a change is told in its row: what there will be, and what there was. */
+export function told(e: Edit, r: Recipe, after: Recipe, scale: number): { head: string; tag: string } {
+  const full = (i: Ingredient) => { const s = scaleIngredient(i, scale); return isolate([s.amount, s.unit, s.name].filter(Boolean).join(' ')); };
+  const of = (x: Recipe, id: string) => x.parts.flatMap(p => p.ingredients).find(i => i.id === id)!;
+  const plus = (items: string[]) => items.join(' ו-').replace(/ ו-(?=\u2068?[א-ת])/g, ' ו');
+  if (e.head) return { head: e.head, tag: e.swap ? full(of(after, e.swap.id) ?? e.swap.item) : 'בהכנה' };
+  if (e.set) {
+    const was = of(r, e.set.id), now = { ...was, amount: e.set.to, ...(e.set.unit && { unit: e.set.unit, metric: undefined }) }, a = scaleIngredient(was, scale), b = scaleIngredient(now, scale);
+    const had = [a.amount, sameUnit(a.unit, b.unit) ? '' : a.unit].filter(Boolean).join(' ');
+    return { head: plus([now, ...(e.items ?? [])].map(full)), tag: a.amount === b.amount && a.unit === b.unit ? (e.set.to > was.amount ? 'מעט יותר' : 'מעט פחות') : `במקום ${isolate(had)}` };
+  }
+  if (e.swap) return { head: plus([e.swap.item, ...(e.swap.and ?? [])].map(i => full(of(after, i.id) ?? i))), tag: `במקום ${full(of(r, e.swap.id))}` };
+  if (e.drop) return { head: `בלי ${of(r, e.drop).name}`, tag: 'יורד' };
+  return { head: plus((e.items ?? []).map(full)), tag: 'חדש' };
+}
+
+export { directionOf };

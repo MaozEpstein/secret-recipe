@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useLibrary } from '../data/library';
-import { recipeOfId } from '../domain/mix/mix';
+import { currentId, findRecipe } from '../domain/adapt/find';
 import { listOf, withPast, withRestored, type Kept, type Past, type Row } from '../domain/shopping';
 import { addStock, useStock } from './stock';
 
@@ -11,7 +11,7 @@ const EMPTY: Kept = { recipes: [], own: [], done: {}, need: [] };
 
 const clean = (s: Partial<Kept> | null): Kept => ({
   // An improvised dish that was listed by an older version has another address now.
-  recipes: (Array.isArray(s?.recipes) ? s.recipes : []).filter(r => typeof r?.id === 'string' && r.scale > 0).map(r => ({ ...r, id: recipeOfId(r.id)?.id ?? r.id })).filter((r, k, all) => all.findIndex(x => x.id === r.id) === k),
+  recipes: (Array.isArray(s?.recipes) ? s.recipes : []).filter(r => typeof r?.id === 'string' && r.scale > 0).map(r => ({ ...r, id: currentId(r.id) })).filter((r, k, all) => all.findIndex(x => x.id === r.id) === k),
   own: (Array.isArray(s?.own) ? s.own : []).filter(o => typeof o?.id === 'string' && typeof o.text === 'string' && (o.amount === undefined || typeof o.amount === 'string')),
   done: s?.done && typeof s.done === 'object' ? s.done : {},
   need: (Array.isArray(s?.need) ? s.need : []).filter(k => typeof k === 'string'),
@@ -49,7 +49,7 @@ export function useShopping() {
 }
 function useWants() {
   const { recipes } = useLibrary();
-  return useCallback((list: Pick<Kept, 'recipes'>) => list.recipes.flatMap(({ id, scale }) => { const recipe = recipes.find(r => r.id === id) ?? recipeOfId(id); return recipe ? [{ recipe, scale }] : []; })
+  return useCallback((list: Pick<Kept, 'recipes'>) => list.recipes.flatMap(({ id, scale }) => { const recipe = findRecipe(recipes, id); return recipe ? [{ recipe, scale }] : []; })
     // An old address of an improvised dish may be the same dish as a new one.
     .filter((w, k, all) => all.findIndex(x => x.recipe.id === w.recipe.id) === k), [recipes]);
 }
@@ -66,16 +66,16 @@ export function usePastLists() {
 /** How many recipes were on the list and are no longer in the book. */
 export function useLost() {
   const { recipes } = useLibrary(), now = useKept();
-  return now.recipes.filter(({ id }) => !recipes.some(r => r.id === id) && !recipeOfId(id)).map(r => r.id);
+  return now.recipes.filter(({ id }) => !findRecipe(recipes, id)).map(r => r.id);
 }
 /** For how many times the recipe it is on the list; null when it is not. */
-export const useListed = (id: string) => useKept().recipes.find(r => r.id === id || recipeOfId(r.id)?.id === id)?.scale ?? null;
+export const useListed = (id: string) => useKept().recipes.find(r => r.id === id || currentId(r.id) === id)?.scale ?? null;
 
 export const putRecipe = (id: string, scale: number) => set({ recipes: kept.recipes.some(r => r.id === id) ? kept.recipes.map(r => (r.id === id ? { id, scale } : r)) : [...kept.recipes, { id, scale }] });
 /** An improvised dish that was saved is the same dish on the list. */
 export const renameRecipe = (from: string, to: string) => { const old = kept.recipes.find(r => r.id === from); if (old && !kept.recipes.some(r => r.id === to)) set({ recipes: kept.recipes.map(r => (r === old ? { ...r, id: to } : r)) }); else if (old) dropRecipe(from); };
 export const dropLost = (ids: string[]) => set({ recipes: kept.recipes.filter(r => !ids.includes(r.id)) });
-export const dropRecipe = (id: string) => set({ recipes: kept.recipes.filter(r => r.id !== id && recipeOfId(r.id)?.id !== id) });
+export const dropRecipe = (id: string) => set({ recipes: kept.recipes.filter(r => r.id !== id && currentId(r.id) !== id) });
 
 /** Several things may be written at once, with commas between them. */
 export function addOwn(text: string) {

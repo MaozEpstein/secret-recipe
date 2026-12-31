@@ -1,5 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { inStep, isolate, scaleIngredient } from '../domain/amounts';
+import { fitOf, fitted } from '../domain/adapt/adapt';
 import type { Ingredient, Recipe } from '../domain/recipe';
 import { swapsFor } from '../domain/mix/choose';
 import { breaksDiet } from '../domain/diet';
@@ -59,11 +60,13 @@ function Sheet({ recipe, ingredient, scale, cooking }: Asked) {
   const own = stockIdOf(ingredient.name);
   const atHome = (s: Substitute) => known && s.parts.every(p => { const id = stockIdOf(p.name); return id !== null && (id === WATER || (id !== own && stock.has(id))); });
   const all = substitutesFor(ingredient, recipe, scale).filter(s => !s.parts.some(p => breaksDiet(p.name, diets) || foods.some(w => isRefused(p.name, w)))), found = [...all.filter(atHome), ...all.filter(s => !atHome(s))];
-  const real = cooking ? [] : swapsFor(recipe.id, ingredient.name, known ? stock : null, diets, 4, foods);
+  const fit = fitOf(recipe);
+  const real = cooking ? [] : swapsFor(fit?.base.id ?? recipe.id, ingredient.name, known ? stock : null, diets, 4, foods);
   /** The finger that opened this window is still down, and lifting it is not a press on what is now under it. */
   const pressed = useRef(false);
   /** Another recipe in place of this one, at the same amount and with the same things already on the counter. */
-  const swap = (to: Recipe) => {
+  const swap = (other: Recipe) => {
+    const to = fit ? fitted(other, fit.wanted) : other;
     carryState(recipe.id, to.id, scale, id => { const was = named(recipe, id); return Boolean(was) && was === named(to, id); });
     rememberSwap(recipe.id, to.id);
     renameRecipe(recipe.id, to.id);

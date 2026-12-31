@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { Back } from '../components/icons';
 import { pictureOf } from '../components/illustrations';
 import { IngredientList } from '../components/IngredientList';
-import { StepText } from '../components/Live';
+import { KeepFit, StepBody } from '../components/FitBar';
 import { Notes } from '../components/Notes';
 import { SetupNote } from '../components/RecipeParts';
 import { RescueSheet } from '../components/RescueSheet';
@@ -15,10 +15,11 @@ import { usePress } from '../components/usePress';
 import { Vessels, VesselDefs } from '../components/Vessel';
 import { useLibrary } from '../data/library';
 import { isolate, scaleIngredient } from '../domain/amounts';
+import { fitOf, isFit, wantedText } from '../domain/adapt/adapt';
 import { isMix } from '../domain/mix/mix';
 import type { Recipe, Step } from '../domain/recipe';
 import { servingsLabel, setupFor, timeFor } from '../domain/scaling';
-import { referencedIds, renderStepText } from '../domain/stepText';
+import { referencedIds } from '../domain/stepText';
 import { itemsOf } from '../domain/search';
 import { BASICS, isMinor, stockItem } from '../domain/stock';
 import { hasChosen, toggleStock, useStock } from '../kitchen/stock';
@@ -49,7 +50,7 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
   const last = recipe.steps.length + 1;
   const [page, setPage] = useState(() => loadPlace(recipe.id, last));
   const [rescue, setRescue] = useState(false);
-  const main = useRef<HTMLElement>(null);
+  const main = useRef<HTMLElement>(null), fit = fitOf(recipe);
   useAwake(true);
 
   useEffect(() => {
@@ -96,6 +97,7 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
             <>
               <h1>לפני שמתחילים</h1>
               <p className="cook-servings">{servingsLabel(recipe, scale)}, {timeFor(recipe, scale)}. מוציאים את הכול ומסמנים.</p>
+              {fit && <p className="fit-bar"><b>מותאם אליך:</b> {wantedText(fit.base, fit.wanted.picks)}</p>}
               <Against recipe={recipe} />
               <SetupNote recipe={recipe} scale={scale} />
               <Notes recipe={recipe} canEdit={false} />
@@ -108,9 +110,10 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
               <h1>בתיאבון!</h1>
               <p className="cook-text">{recipe.title} מוכן להגשה.</p>
               <img className="cook-art" src={pictureOf(recipe).url} alt="" />
-              {isMix(recipe.id) && canEdit && <><p className="cook-servings">יצא טוב? אפשר לשמור את האלתור, ולשנות אחר כך מה שרוצים.</p><SaveMix recipe={recipe} scale={scale} /></>}
+              {fit && canEdit && <><p className="cook-servings">יצא טוב? אפשר לשמור את ההתאמה ליד המתכון המקורי.</p><KeepFit recipe={recipe} scale={scale} className="main-btn" /></>}
+              {isMix(recipe.id) && !fit && canEdit && <><p className="cook-servings">יצא טוב? אפשר לשמור את האלתור, ולשנות אחר כך מה שרוצים.</p><SaveMix recipe={recipe} scale={scale} /></>}
               <UsedUp recipe={recipe} />
-              {!recipe.isSample && !isMix(recipe.id) && canEdit && <><p className="cook-servings">איך יצא? אפשר לכתוב עכשיו מה לשנות.</p><Notes recipe={recipe} canEdit /></>}
+              {!recipe.isSample && !isMix(recipe.id) && !isFit(recipe.id) && canEdit && <><p className="cook-servings">איך יצא? אפשר לכתוב עכשיו מה לשנות.</p><Notes recipe={recipe} canEdit /></>}
               <p className="cook-end"><a href={`#/${recipe.id}`} onClick={e => { e.preventDefault(); returnTo(recipe.id); }}>חזרה למתכון</a><a href={homeMemory.hash}>לכל המתכונים</a></p>
             </>
           )}
@@ -152,7 +155,7 @@ function StepPage({ recipe, step, number, scale }: { recipe: Recipe; step: Step;
   return (
     <>
       <h1><small>{number}</small>{step.verb}</h1>
-      <p className="cook-text"><StepText segments={renderStepText(step.detailed ?? step.short, recipe, scale)} pulse={0} /></p>
+      <p className="cook-text"><StepBody recipe={recipe} step={step.id} text={step.detailed ?? step.short} scale={scale} pulse={0} /></p>
       <TimerButton recipe={recipe} step={step} text={isolate((step.time ?? '').replace('{time}', time))} large />
       {step.showsScalingNote && note && <p className="setup setup-warn">{note}</p>}
       {items.length > 0 && (

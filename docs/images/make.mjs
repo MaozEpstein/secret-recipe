@@ -58,6 +58,21 @@ await Promise.all([
   shot('taken', '#/shopping', PHONE, async p => { await toBuy(p); for (let k = 0; k < 4; k++) await p.locator('.shopping-aisles .aisle-row').first().click(); await p.locator('.aisle-done').evaluate(e => e.scrollIntoView({ block: 'center' })); }),
 ]);
 
+/** "להתאים אלי" with two directions chosen in it. */
+const choose = async p => {
+  await p.getByRole('button', { name: 'להתאים אלי' }).click();
+  const window = p.locator('.fit-sheet'), press = name => window.getByRole('button', { name }).click();
+  await press(/^אופי/);
+  await press('עם יותר רוטב, קצת');
+  await press(/^טעם/);
+  await press('חריף יותר, הרבה');
+};
+await Promise.all([
+  shot('fitChoose', '#/savta-beef-goulash', PHONE, choose),
+  shot('fitSee', '#/savta-beef-goulash', PHONE, async p => { await choose(p); await p.getByRole('button', { name: 'לראות מה ישתנה' }).click(); }),
+  shot('fitDone', '#/savta-beef-goulash--fit-hot2-sauce1', PHONE),
+]);
+
 /* ---------- arranging ---------- */
 
 const icon = `data:image/svg+xml;base64,${readFileSync(new URL('../../public/icon.svg', import.meta.url)).toString('base64')}`;
@@ -85,6 +100,7 @@ await arrange('hero', 1600, 860, '#FFD94A', `
   <div class="at desk" style="left:-70px;top:84px;width:930px"><img src="${shots.desk}"></div>
   <div class="at" style="left:720px;top:236px">${phone('home')}</div>`);
 await arrange('cook', 1200, 800, '#54DAD8', row([['recipe', 'רואים'], ['double', 'משנים כמות'], ['cook', 'מבשלים']]));
+await arrange('adapt', 1200, 800, '#FFD94A', row([['fitChoose', 'בוחרים כיוון'], ['fitSee', 'רואים מה ישתנה'], ['fitDone', 'מבשלים']]));
 await arrange('improvise', 1200, 800, '#FFB36E', row([['pantry', 'מה יש בבית'], ['ideas', 'מה אפשר להכין'], ['mix', 'מאלתרים']]));
 await arrange('shopping', 1200, 800, '#A3E57A', row([['toList', 'מוסיפים מתכון'], ['shopping', 'רואים מה לקנות'], ['taken', 'מסמנים בחנות']]));
 await arrange('import', 1200, 800, '#CEB5FD', row([['import', 'קישור או טקסט'], ['form', 'הטופס מתמלא'], ['share', 'שולחים הלאה']]));

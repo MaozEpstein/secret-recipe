@@ -3,8 +3,7 @@ import { useState, type CSSProperties } from 'react';
 import { isolate } from '../domain/amounts';
 import type { Recipe, Step } from '../domain/recipe';
 import { setupFor } from '../domain/scaling';
-import { renderStepText } from '../domain/stepText';
-import { StepText } from './Live';
+import { StepBody } from './FitBar';
 import { Chevron } from './icons';
 import { TimerButton } from './TimerButton';
 
@@ -13,7 +12,7 @@ interface Props { recipe: Recipe; scale: number; pulse: number; detailed: boolea
 export function StepList({ recipe, scale, pulse, detailed }: Props) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const { note, time: cookingTime } = setupFor(recipe, scale);
-  const text = (t: string) => <StepText segments={renderStepText(t, recipe, scale)} pulse={pulse} />;
+  const text = (s: Step, t: string) => <StepBody recipe={recipe} step={s.id} text={t} scale={scale} pulse={pulse} />;
   const time = (s: Step) => <TimerButton recipe={recipe} step={s} text={isolate((s.time ?? '').replace('{time}', cookingTime))} />;
   const toggle = (id: string) => setOpen(was => { const next = new Set(was); if (!next.delete(id)) next.add(id); return next; });
   const doneWhen = (s: Step) => s.doneWhen && <span className="step-done"><b>מוכן כש:</b> {s.doneWhen}</span>;
@@ -27,7 +26,7 @@ export function StepList({ recipe, scale, pulse, detailed }: Props) {
             return (
               <li key={s.id} className="step">
                 <div className="step-head"><h3>{s.verb}</h3>{time(s)}</div>
-                <p className="step-text">{text(s.detailed ?? s.short)}</p>
+                <p className="step-text">{text(s, s.detailed ?? s.short)}</p>
                 {s.showsScalingNote && note && <p className="step-note">{note}</p>}
                 {s.doneWhen && <p>{doneWhen(s)}</p>}
               </li>
@@ -40,7 +39,7 @@ export function StepList({ recipe, scale, pulse, detailed }: Props) {
               <span className="step-verb" id={`verb-${s.id}`}>{s.verb}</span>
               {time(s)}
               <Chevron up={isOpen} />
-              <span className="step-text" id={`text-${s.id}`}>{text(isOpen ? s.detailed ?? s.short : s.short)}</span>
+              <span className="step-text" id={`text-${s.id}`}>{text(s, isOpen ? s.detailed ?? s.short : s.short)}</span>
               {isOpen && s.showsScalingNote && note && <span className="step-note">{note}</span>}
               {isOpen && doneWhen(s)}
             </li>

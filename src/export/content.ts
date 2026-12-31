@@ -1,4 +1,5 @@
 import { isolate, scaleIngredient, toFraction } from '../domain/amounts';
+import { fitOf, wantedText } from '../domain/adapt/adapt';
 import { isMix } from '../domain/mix/mix';
 import type { Ingredient, Recipe } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
@@ -27,7 +28,7 @@ export interface Content {
 
 export function contentOf(recipe: Recipe, scale: number, view: ExportView, withNotes = false): Content {
   const { setup, note, time } = setupFor(recipe, scale);
-  const detailed = view === 'detailed';
+  const detailed = view === 'detailed', fit = fitOf(recipe);
   return {
     title: recipe.title,
     facts: [recipe.kosher, servingsLabel(recipe, scale), recipe.totalTime],
@@ -48,7 +49,7 @@ export function contentOf(recipe: Recipe, scale: number, view: ExportView, withN
       ...(detailed && s.doneWhen && { done: s.doneWhen }),
       ...(s.showsScalingNote && note && { note }),
     })),
-    notes: [...(isMix(recipe.id) ? ['אלתור לפי יחסים מקובלים. השילוב לא נוסה, אז כדאי לטעום בדרך.'] : []), ...(withNotes ? (recipe.notes ?? []).map(n => n.text) : [])],
+    notes: [...(fit ? [`מותאם: ${wantedText(fit.base, fit.wanted.picks)}. לפי יחסים מקובלים, ועוד לא נוסה.`] : []), ...(isMix(recipe.id) ? ['אלתור לפי יחסים מקובלים. השילוב לא נוסה, אז כדאי לטעום בדרך.'] : []), ...(withNotes ? (recipe.notes ?? []).map(n => n.text) : [])],
   };
 }
 
