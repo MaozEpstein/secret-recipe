@@ -37,10 +37,13 @@ const LEBEN = /^(לבן(\s+\d+%?)?|(קצפת|פירה|לבנה)(\s.*)?)$/;
 const has = (name: string, d: (typeof DIETS)[number]) => (d.id === 'milk' ? isDairy(name) : d.id === 'meat' ? isMeat(name) : d.id === 'chametz' ? names(name, GLUTEN.has, [...GLUTEN.not, ...d.not]) : names(name, d.has, d.not));
 const GLUTEN = DIETS.find(d => d.id === 'gluten')!;
 const MILK = DIETS.find(d => d.id === 'milk')!;
+/** Words that only look like it. They are taken out, and do not decide for the whole name: "נתח בקר לצלייה" is meat, and "גבינה מחלב כבשים" is milk. */
+const NOT_MEAT = /(?<![א-ת])(?:בצלי(?= שאלוט)|לצליי?ה|תבלין (?:ל|של |גריל )?-?(?!ו)[א-ת]+(?: עוף)?|מ?חלב (?:כבשים|כבשה|בקר)|(?:גבינה|גבינת|פטה|בולגרית|לאבנה|יוגורט) (?:(?!ו|בשר)[א-ת]+ )?(?:כבשים|כבשה|בקר))(?![א-ת])/g;
+const NOT_MILK = /^מחלב(?= טחון|,|$)[^/]*|(?<![א-ת])יוגורט (?:סויה|קוקוס|שקדים)(?![א-ת])/g;
 /** Told from the name, so that it does not depend on anybody remembering to mark it. */
-export const isDairy = once(name => names(name, MILK.has, MILK.not) || LEBEN.test(name));
-export const isMeat = once(name => names(name,
-  ['עוף', 'הודו', 'פרגית', 'פרגיות', 'בשר', 'בקר', 'כבש', 'טלה', 'עגל', 'שוקיים', 'כרעיים', 'כנפיים', 'ירכיים', 'אסאדו', 'אנטריקוט', 'אנטרקוט', 'נקניקיות', 'נקניק', 'סלמי', 'פסטרמה', 'כבד', 'טחול', 'לבבות', 'לשון', 'קבב', 'המבורגר', 'מח עצם', 'אווז', 'ברווז', 'סטייק', 'שניצל', 'שווארמה', 'קורקבנים', 'צלעות', 'צלי', 'רוסטביף', 'מרגז'],
+export const isDairy = once(raw => { const name = raw.replace(NOT_MILK, ' '); return names(name, MILK.has, MILK.not) || LEBEN.test(name); });
+export const isMeat = once(name => names(name.replace(NOT_MEAT, ' '),
+  ['עוף', 'הודו', 'פרגית', 'פרגיות', 'בשר', 'בקר', 'כבש', 'טלה', 'עגל', 'שוקיים', 'כרעיים', 'כנפיים', 'ירכיים', 'אסאדו', 'אנטריקוט', 'אנטרקוט', 'נקניקיות', 'נקניק', 'סלמי', 'פסטרמה', 'כבד', 'טחול', 'לבבות', 'לשון', 'קבב', 'המבורגר', 'מח עצם', 'אווז', 'ברווז', 'סטייק', 'שניצל', 'שווארמה', 'קורקבנים', 'צלעות', 'צלי', 'רוסטביף', 'מרגז', 'כתף', 'שריר', 'שפונדרה', 'שייטל', 'אוסובוקו', 'צוואר'],
   ['צמחי', 'טבעוני', 'פרווה', 'תחליף', 'סויה', 'טופו', 'שמנת', 'ארטישוק', 'דקל', 'דג', 'דגים', 'טונה', 'סלמון', 'תירס', 'חציל', 'כרובית', 'טל העמק']));
 
 /** What a dish is by its ingredients or by what is written on it, whichever is stricter. */

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Back } from '../components/icons';
 import { useLibrary } from '../data/library';
 import { addressIn, instagramPost, isInstagram, sourceOf } from '../domain/import/address';
+import { complete } from '../domain/import/complete';
 import type { Found, ImportProblem, ImportReply } from '../domain/import/found';
 import { readText } from '../domain/import/text';
 import { toImportedForm } from '../domain/import/toForm';
@@ -67,7 +68,7 @@ export function ImportScreen() {
     const reply = await readPage(url);
     if (!alive.current) return;
     setReading(false);
-    if ('found' in reply) { finish(reply.found, url); return; }
+    if ('found' in reply) { finish(complete(reply.found, reply.text), url); return; }
     if ('text' in reply) {
       const found = readText(reply.text, reply.title, true);
       if (found) { finish({ ...found, servings: reply.servings || found.servings, minutes: reply.minutes || found.minutes }, url); return; }

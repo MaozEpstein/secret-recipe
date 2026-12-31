@@ -118,10 +118,14 @@ function without(html, tag) {
   }
 }
 
+const AMOUNT_FIRST = /^(?:\d|[½¼¾⅓⅔]|(?:חצי|רבע|כף|כפית|כוס|קורט|מעט)\s)/;
+
 /** @param {string} html @returns {string[]} */
 export function linesOf(html) {
   let body = html;
   for (const tag of ['script', 'style', 'noscript', 'svg', 'nav', 'footer', 'template', 'select']) body = without(body, tag);
+  // A list that is written as plain lines, and shown as such by the style of the page.
+  body = body.replace(/>([^<>]*\n[^<>]*)</g, (all, t) => (t.split('\n').filter((/** @type {string} */ l) => AMOUNT_FIRST.test(l.trim())).length > 2 ? `>${t.replace(/\n/g, '<br>')}<` : all));
   return plain(body.replace(/\s+/g, ' ').replace(/<(?:br|\/?(?:p|div|li|h[1-6]|tr|ul|ol|table|section|article|dd|dt))\b[^<>]*>/gi, '\n').replace(/<[^<>]*>/g, ''))
     .split('\n').map(s => s.trim()).filter(Boolean);
 }
@@ -133,8 +137,8 @@ const list = v => (Array.isArray(v) ? v : v === undefined || v === null || v ===
 
 /** "PT1H30M" → 90 @param {unknown} v */
 export function isoMinutes(v) {
-  const m = /^P(?:(\d+)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:[\d.]+S)?)?$/i.exec(str(v));
-  return m ? Math.round(Number(m[1] ?? 0) * 1440 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0)) : 0;
+  const m = /^P(?:(\d+)D)?(?:T(?:(\d+(?:\.\d+)?)H)?(?:(\d+(?:\.\d+)?)M)?(?:(\d+(?:\.\d+)?)S)?)?$/i.exec(str(v));
+  return m ? Math.round(Number(m[1] ?? 0) * 1440 + Number(m[2] ?? 0) * 60 + Number(m[3] ?? 0) + Number(m[4] ?? 0) / 60) : 0;
 }
 
 /** Finds the recipe among everything that the page says about itself. @param {any} node @param {number} [depth] @returns {any} */
@@ -165,7 +169,7 @@ export function readData(html) {
     return {
       title: str(r.name) || str(r.headline),
       servings: list(r.recipeYield ?? r.yield).map(str).sort((a, b) => b.length - a.length)[0] ?? '',
-      minutes: isoMinutes(r.totalTime) || isoMinutes(r.prepTime) + isoMinutes(r.cookTime) || null,
+      minutes: Math.max(isoMinutes(r.totalTime), isoMinutes(r.cookTime)) === isoMinutes(r.totalTime) && isoMinutes(r.totalTime) || isoMinutes(r.prepTime) + isoMinutes(r.cookTime) || null,
       parts: lines.length > 1 ? [{ name: '', lines: lines.slice(0, 100) }] : [],
       steps: stepsOf(r.recipeInstructions).slice(0, 60),
     };
@@ -173,26 +177,92 @@ export function readData(html) {
   return null;
 }
 
-/** @param {string} html */
-const titleOf = html => str(/<meta[^<>]+property=["']og:title["'][^<>]*content=(?:"([^"]*)"|'([^']*)')/i.exec(html)?.slice(1).find(Boolean) ?? /<title[^<>]*>([^<]*)/i.exec(html)?.[1] ?? '');
+/** @param {string} html @param {string} name */
+const metaOf = (html, name) => str(new RegExp(`<meta[^<>]+property=["']og:${name}["'][^<>]*content=(?:"([^"]*)"|'([^']*)')`, 'i').exec(html)?.slice(1).find(Boolean));
+/** Without the name of the site at its end. @param {string} html */
+function titleOf(html) {
+  const title = metaOf(html, 'title') || str(/<title[^<>]*>([^<]*)/i.exec(html)?.[1]), site = metaOf(html, 'site_name');
+  return site && title.endsWith(site) && title.length > site.length + 3 ? title.slice(0, -site.length).replace(/[\s|:–—-]+$/, '') : title;
+}
 
-const HEADING = /^[^א-ת\w]*(?:ה?(?:מצרכים|מרכיבים|חומרים|רכיבים)(?![א-ת])|ingredients\b)/i;
+const HEADING = /^[^א-ת\w]*(?:ה?(?:מצרכים|מרכיבים|חומרים|רכיבים)(?![א-ת])|(?:כל )?מה ש?(?:צריך|תצטרכו)|רשימת ה?(?:מצרכים|מרכיבים|קניות)|(?:ל[א-ת]+|[א-ת]+) ?[–:-] ?ה?(?:מצרכים|מרכיבים|חומרים)|ingredients\b)/i;
+const METHOD = /^[^א-ת\w]*(?:אופן ה?(?:הכנה|עשייה)|הוראות ה?הכנה|דרך ה?הכנה|שלבי ה?הכנה|ה?הכנה\s*:?$|איך מכינים)/;
 const AMOUNT = /(?:^|\s)(?:\d|[½¼¾⅓⅔]|חצי |כף |כפית |כוס |רבע )/;
 
 /** From the heading of the ingredients on. A page has much more than its recipe, and only this much is passed on. @param {string} html */
-export function readPage(html) {
-  const lines = linesOf(html);
+export const readPage = html => pageText(linesOf(html));
+
+const UNIT = /^(?:כוס|כוסות|כף|כפות|כפית|כפיות|גרם|ק["״]ג|מ["״]ל|ליטר|קורט|יחידות|יחידה|שיני|חבילה|חבילות|שקית|שקיות|מיכל|גביע|צנצנת|בקבוק|קופסה|צרור)$/;
+/** Where the amount, the unit and the name each have a line: "2", "כפות", "שמרים יבשים". @param {string[]} lines */
+function joined(lines) {
+  const alone = (/** @type {string | undefined} */ l) => /^(?:\d+(?:[.,/]\d+)?(?: \d\/\d)?|\d? ?[½¼¾⅓⅔])$/.test(l ?? '');
+  const end = lines.findIndex(l => METHOD.test(l)), list = lines.slice(0, end < 0 ? undefined : end);
+  if (list.filter((l, k) => alone(l) && UNIT.test(list[k + 1] ?? '')).length < 2) return lines;
+  /** @type {string[]} */
+  const out = [];
+  for (let k = 0; k < list.length; k++) {
+    let l = /** @type {string} */ (list[k]);
+    if (alone(l) && list[k + 1] && !alone(list[k + 1])) l += ` ${list[++k]}`;
+    if (UNIT.test(l.replace(/^[\d.,/ ½¼¾⅓⅔]+ /, '')) && list[k + 1] && !alone(list[k + 1])) l += ` ${list[++k]}`;
+    out.push(l);
+  }
+  return [...out, ...(end < 0 ? [] : lines.slice(end))];
+}
+
+/** @param {string[]} lines */
+function pageText(lines) {
   const from = lines.findIndex((l, k) => HEADING.test(l) && l.length < 400 && [l, ...lines.slice(k + 1, k + 7)].filter(x => AMOUNT.test(x)).length >= 2);
-  return from < 0 ? '' : lines.slice(from, from + 90).map(l => l.slice(0, 1200)).join('\n').slice(0, 14_000);
+  if (from < 0) {
+    // No heading at all: five lines out of six that open with an amount are a list of ingredients. The line above them names the part.
+    const opens = /^[^א-ת\w½¼¾⅓⅔]*(?:כ-?\s?)?(?:\d+(?:[.,/]\d+)?(?: ?[-–] ?\d+)?|[½¼¾⅓⅔]|חצי|רבע|שליש|כף|כפית|כוס|קורט|מעט)(?:\s|[½¼¾⅓⅔]|$)/;
+    const opened = (/** @type {number} */ k, /** @type {number} */ n) => lines.slice(k, k + n).filter(x => opens.test(x) && x.length < 90).length;
+    // Fewer are enough when the method follows them by its name.
+    const at = lines.findIndex((l, k) => opens.test(l) && l.length < 90 && (opened(k, 6) >= 5 || (opened(k, 5) >= 3 && lines.slice(k, k + 25).some(x => METHOD.test(x)))));
+    if (at < 0) return '';
+    const name = lines[at - 1] ?? '';
+    return ['מצרכים:', ...(name.length < 40 && /:$/.test(name) ? [name] : []), ...lines.slice(at, at + 90)].map(l => l.slice(0, 1200)).join('\n').slice(0, 14_000);
+  }
+  return joined(lines.slice(from, from + 220)).slice(0, 90).map(l => l.slice(0, 1200)).join('\n').slice(0, 14_000);
+}
+
+/** What some sites put between the headings of an article only by a program, and tell in full in its description. @param {string} html */
+function readArticle(html) {
+  for (const m of html.matchAll(/"articleBody"\s*:\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g)) {
+    let body;
+    try { body = plain(JSON.parse(`"${/** @type {string} */ (m[1]).replace(/[\u0000-\u001f]+/g, ' ')}"`)); } catch { continue; }
+    // What stands in brackets stays whole.
+    const lines = body.replace(/<[^<>]*>/g, '\n').replace(/\([^()]*\)/g, s => s.replace(/[ \u00a0]/g, '\u2003')).replace(/\s*•\s*|[ \u00a0]{3,}/g, '\n')
+      // "סוכר לבן – 1/3 כוסשמן – 1/2 כוס"
+      .replace(/(– (?:אחת|אחד|\d[^–\n]{0,8}?(?:כוסות|כוס(?!ות)|כפות|כפיות|כפית|ק"ג|גרם|יחידות))(?:\s?\([^()]*\))?)(?=[א-ת]{2}| ל[א-ת]{3,}:)/g, '$1\n')
+      // Its lines are glued to each other: "סוכר3 כפות טחינה 1 ביצה".
+      .replace(/(?<=[א-ת)])(?=(?:\d|[½¼¾⅓⅔]))/g, '\n').replace(/(?<![–\d \u00a0])[ \u00a0]+(?=(?:\d+(?:[.,/]\d+)?|[½¼¾⅓⅔]) (?:כוס|כף|כפ|גרם|מ"ל|ק"ג|ביצ|יחיד|שקית|חביל))/g, '\n')
+      .replace(/(?=(?:ה?(?:מצרכים|מרכיבים|חומרים)(?:\s*\([^()]*\))?|אופן ה?הכנה|הוראות ה?הכנה|דרגת ה?קושי|סוג המנה)\s*:)/g, '\n').replace(/(אופן ה?הכנה|הוראות ה?הכנה)\s*:/g, '$1:\n')
+      .replace(/(?<=[.!)])\s*(?=\d{1,2}\.\s*[א-ת])|(?=צילום\s*:)/g, '\n').replace(/\u2003/g, ' ').split('\n').map(s => s.trim()).filter(Boolean);
+    const text = pageText(lines);
+    if (text) return text;
+  }
+  return '';
+}
+
+/** How many it is for, when that is said above the list and not in it. @param {string} html @param {string} text */
+function servingsAbove(html, text) {
+  const lines = linesOf(html), at = lines.indexOf(text.split('\n')[0] ?? '');
+  for (const l of lines.slice(Math.max(0, at - 12), Math.max(0, at)).reverse()) {
+    const m = l.length < 70 && /(?:^|[\s:-])(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)\s+(מנות|סועדים|אנשים|עוגיות|יחידות|לחמניות|סופגניות|פרוסות)(?![א-ת])/.exec(l);
+    if (m) return `${m[1]} ${m[2]}`;
+  }
+  return '';
 }
 
 /** @param {string} html @returns {ImportReply} */
 export function readHtml(html) {
-  const found = readData(html);
-  if (found?.parts.length) return { found };
+  const found = readData(html), shown = readPage(html);
+  // The page itself is sent as well: the description of the recipe may have only a part of it.
+  if (found?.parts.length) return { found, ...(shown && { text: shown }) };
   // Some sites mark the recipe but leave its ingredients out, and show them only on the page.
-  const text = readPage(html), title = (found?.title || titleOf(html)).slice(0, 200);
-  return text ? { title, text, ...(found && { servings: found.servings, minutes: found.minutes }) } : { problem: 'no-recipe', title };
+  const text = shown || readArticle(html), title = (found?.title || titleOf(html)).slice(0, 200);
+  const servings = found?.servings || (text && servingsAbove(html, text));
+  return text ? { title, text, ...(found && { minutes: found.minutes }), ...((found || servings) && { servings }) } : { problem: 'no-recipe', title };
 }
 
 /** @param {unknown} address @returns {Promise<ImportReply>} */

@@ -5,10 +5,11 @@ import { lookOf } from '../pantry';
 import type { Ingredient, Recipe } from '../recipe';
 import { mentions } from '../search';
 import { goodOf } from '../shopping';
-import { stockIdOf, stockItem } from '../stock';
+import { stockIdOf, stockItem, WATER } from '../stock';
 import type { Found } from './found';
-import { readIngredient, takeQuantity } from './ingredient';
-import { cleanTitle, durationsIn, splitSteps } from './text';
+import { isOnTop, readIngredient } from './ingredient';
+import { takeQuantity } from './quantity';
+import { cleanTitle, durationsIn, servingsIn, splitSteps } from './text';
 import { taskOf, tidyText, verbOf } from './words';
 
 export interface Imported {
@@ -26,7 +27,8 @@ const wordsIn = (text: string): Word[] => [...text.matchAll(/[\p{L}\p{N}½¼¾�
 
 /** The letters that Hebrew puts before a name, when what is left is that name: "והשום" → "וה". */
 const jointOf = (word: string, name: string): string | null => {
-  if (verbOf(word)) return null;
+  // "בין" is not "in wine".
+  if (verbOf(word) || /^ו?ל?בין$/.test(word)) return null;
   // "חמאה ווניל": the first letter is "and".
   if (/^וו/.test(word) && /^ו[^ו]/.test(name) && stem(word.slice(1)) === stem(name)) return 'ו';
   for (const m of ['', ...(/^(?:ו?[הבלמשכ]?ה?)(?=[א-ת]{2})/.exec(word)?.[0] ?? '').split('').map((_, k, all) => all.slice(0, k + 1).join(''))])
@@ -38,14 +40,15 @@ const HOW = /^(?:finely|thinly|roughly|freshly|chopped|sliced|shredded|grated|mi
 
 /** What a cook calls it: "עגבניות" for "עגבניות מכמה שיותר סוגים". */
 function shortName(name: string): string {
-  const head = name.split(',')[0]!.trim(), words = head.split(' ');
+  // "חופן של שזיפים"
+  const head = name.split(',')[0]!.trim().replace(/^\S+ של (?=\S+ \S)/, ''), words = head.split(' ');
   if (words.length < 3) return head;
   const item = stockItem(stockIdOf(name) ?? '');
   const known = item && (item.words ?? [item.name]).filter(w => mentions(head, w)).sort((a, b) => b.length - a.length)[0];
   // In the form that was written: "פלפלים", not "פלפל".
-  if (known) { const all = known.split(' '); const own = words.filter(w => all.some(k => jointOf(w, k) === '')); if (own.length >= all.length) return own.slice(0, 3).join(' '); }
+  if (known) { const all = known.split(' '); const own = words.filter((w, n) => words.indexOf(w) === n && all.some(k => jointOf(w, k) === '')); if (own.length >= all.length) return own.slice(0, 3).join(' '); }
   if (/^[a-z]/i.test(head)) return words.filter(w => !HOW.test(w)).slice(0, 4).join(' ').replace(/ (?:or|and)$/, '') || head;
-  return words.slice(0, words.length > 4 ? 2 : 3).join(' ');
+  return words.slice(0, words.length > 4 ? 2 : 3).join(' ').replace(/ (?:או|עם|ללא|של|מ|ב)$/, '');
 }
 
 /** The names by which the steps may call it. The most exact ones first. */
@@ -55,7 +58,9 @@ function callsOf(name: string): string[] {
   const item = stockItem(stockIdOf(name) ?? '');
   const known = item ? (item.words ?? [item.name]).filter(w => mentions(head, w)) : [];
   // "חבילת פסטה" is called pasta.
-  const bare = /^(?:חביל|שקי|קופס|פחי|גביע|מיכל|צנצנ|בקבוק|צרור|חופן|אגוד|פרוס|רצוע|קובי)/.test(words[0]!) ? words.slice(1) : words;
+  let bare = /^(?:חביל|שקי|קופס|פחי|גביע|מיכל|צנצנ|בקבוק|צרור|חופן|אגוד|פרוס|רצוע|קובי|תערוב|עלי(?![א-ת])|גבעול|ענפ|שורש)/.test(words[0]!) ? words.slice(1) : words;
+  // "צרור קטן של פטרוזיליה"
+  while (bare.length > 1 && /^(?:קטנ|קטן|גדול|בינוני|גדוש|של$|עלי$)/.test(bare[0]!)) bare = bare.slice(1);
   return [...new Set([head, bare.join(' '), bare.slice(0, 2).join(' '), ...known, bare[0] ?? ''])].filter(w => w.length > 1);
 }
 
@@ -66,7 +71,7 @@ const SHARE = /^(?:מחצית|חצי|רבע|שליש|שאר|יתרת|מעט|קצ
 
 interface Place { from: number; to: number; joint: string; differs: string }
 
-function placeOf(text: string, call: string, item: FormIngredient, taken: Array<[number, number]>): Place | null {
+function placeOf(text: string, call: string, item: FormIngredient, taken: Array<[number, number]>, verb: string): Place | null {
   const words = wordsIn(text), names = call.split(' ');
   // Not in a small heading: "הוספת הביצים: …"
   const label = /^[^.,;:]{2,40}:/.exec(text)?.[0].length ?? 0;
@@ -75,11 +80,18 @@ function placeOf(text: string, call: string, item: FormIngredient, taken: Array<
   for (let k = 0; k + names.length <= words.length; k++) {
     const joint = jointOf(words[k]!.text, names[0]!);
     if (joint === null || !names.slice(1).every((n, j) => jointOf(words[k + 1 + j]!.text, n) !== null)) continue;
+    // Olive oil is not olives.
+    if (/^זית/.test(names[0]!) && /שמן$/.test(words[k - 1]?.text ?? '')) continue;
     let from = words[k]!.at;
     let next = k + names.length;
     while (words[next] && /^ו?ה(?:קצוצ|קצוץ|קלופ|חתוכ|פרוס|מגורר|מומס|כתוש|טחונ|טחון|טרי|רותח)/.test(words[next]!.text)) next++;
+    // "עגבניות מגורדות", "הבצל האדום": what the list says of it as well.
+    const own = item.name.split(/[\s,]+/).slice(1);
+    while (words[next] && /^\s+$/.test(text.slice(words[next - 1]!.end, words[next]!.at)) && !verbOf(words[next]!.text) && own.some(n => n.length > 2 && ['', 'ה'].includes(jointOf(words[next]!.text, n) ?? '-'))) next++;
     const to = words[next - 1]!.end;
     if (from < label || taken.some(([a, b]) => from < b && a < to) || /[מכש]/.test(joint) || signs.some(([a, b]) => from > a && from < b)) continue;
+    // Water that washes, soaks or is poured away is not the water of the list.
+    if (stockIdOf(item.name) === WATER && /שוטפ|שטפו|תחת|משרים|השרו|מסננ|סננו|מעט ה?|(?:סיר|קערת|קערה)[^.,;]{0,20}$/.test(`${/[.;]/.test(text.slice(0, from)) ? '' : verb} ${text.slice(Math.max(0, text.slice(0, from).search(/[^.;]*$/)), from)}`)) return null;
     let back = k - 1;
     const before = () => (back >= 0 && /^\s*$/.test(text.slice(words[back]!.end, from)) ? words[back]!.text : '');
     if (SHARE.test(before()) || /^(?:שנשאר|הנותר|שנותר)/.test(words[next]?.text ?? '')) continue;
@@ -96,16 +108,18 @@ function placeOf(text: string, call: string, item: FormIngredient, taken: Array<
     const one = /^([ובלה]*)(כוס|כף|כפית|קורט)$/.exec(before());
     if (!differs && one && !joint && item.original) { const said = `${one[2]} ${words[k]!.text}`, q = takeQuantity(one[2]!); if (q && q.quantity.unit === item.unit && item.original.amount === 1) { from = words[back]!.at + one[1]!.length; back = -1; } else differs = said; }
     if (differs) return { from, to, joint, differs };
+    // "קוביות חמאה קטנות" goes away with its size.
+    const size = /^(?:חתיכות|קוביות|פרוסות)$/.test(before()) && /^(?:קטנ|גדול|דק)(?:ים|ות)$/.test(words[next]?.text ?? '') && /^\s+$/.test(text.slice(to, words[next]!.at));
     while (AROUND.test(before())) { from = words[back]!.at; back--; }
-    return { from, to, joint: joint.replace('ה', ''), differs };
+    return { from, to: size ? words[next]!.end : to, joint: joint.replace('ה', ''), differs };
   }
   return null;
 }
 
 /* ---------- steps ---------- */
 
-const DONE_WHEN = /(?<![א-ת])עד ש(?!עה)([^.,;()]{3,70})/;
-const DONE_WORDS: Array<[RegExp, string]> = [[/עד ל?הזהבה/, 'הצבע זהוב'], [/עד לריכוך/, 'זה רך'], [/עד לרתיחה/, 'הנוזל מבעבע'], [/עד לקבלת ([^.,;()]{3,60})/, 'התקבלה $1'], [/until ([^.,;()]{3,70})/, '$1']];
+const DONE_WHEN = /(?<![א-ת])עד ש(?!עה|עתיים|לוש|ני |תי |ש |בע |מונה |ליש )([^.,;()]{3,70})/;
+const DONE_WORDS: Array<[RegExp, string]> = [[/עד ל?הזהבה/, 'הצבע זהוב'], [/עד לריכוך/, 'זה רך'], [/עד לרתיחה/, 'הנוזל מבעבע'], [/עד לקבלת ([^.,;()]{3,60})/, 'יש $1'], [/until ([^.,;()]{3,70})/, '$1']];
 const doneWhenOf = (text: string): string => {
   const m = DONE_WHEN.exec(text);
   // "עד שהוא מזהיב והופכים": what follows is already the next thing to do.
@@ -114,14 +128,24 @@ const doneWhenOf = (text: string): string => {
   return '';
 };
 
+const MAY = /אפשר|ניתן|מומלץ|כדאי/;
 /** Splits off the command that opens a step. */
-function openStep(text: string): { verb: string; rest: string } {
+function openStep(whole: string): { verb: string; rest: string } {
+  const text = whole.replace(/^(?:כעת|עכשיו|לאחר מכן|אחר כך|לבסוף|בינתיים|בשלב זה|לסיום)[,\s]+(?=\S{2})/, '');
+  // "להכנת הבצק: בקערה גדולה מערבבים קמח": the verb is looked for behind the small heading.
+  const label = /^[^.,;:\d]{2,40}:\s+/.exec(text)?.[0];
+  if (label && !label.split(/\s+/).some(w => verbOf(w) ?? taskOf(w))) {
+    const { verb, rest } = openStep(text.slice(label.length));
+    if (rest.length > 1) return { verb, rest: `${label}${rest}` };
+  }
   const words = wordsIn(text);
   const firstClause = text.search(/[.,:;]/);
   for (const [k, w] of words.slice(0, 14).entries()) {
     const before = text.slice(0, w.at).trim();
-    const verb = verbOf(w.text) ?? (k === 0 || /(?:^|\s)(?:יש|צריך|כדאי)$/.test(before) ? taskOf(w.text) : null);
-    if (!verb) continue;
+    // "במחבת לחמם שמן" is an order as well, but "אפשר לחמם" is not.
+    const verb = verbOf(w.text) ?? (k === 0 || /(?:^|\s)(?:יש|צריך)$/.test(before) || (k < 4 && /^[בל][^.,;]*$/.test(before) && !MAY.test(before)) ? taskOf(w.text) : null);
+    // "שימו לב" is not a thing to put.
+    if (!verb || (verb === 'שמים' && words[k + 1]?.text === 'לב')) continue;
     const after = text.slice(w.end).replace(/^[\s,:–-]+/, '');
     const inSameClause = firstClause < 0 || w.at < firstClause;
     const opener = /^(?:יש|צריך|כדאי|כעת|עכשיו|לאחר מכן|אחר כך|לבסוף|בינתיים|ואז|אז)$/.test(before);
@@ -144,17 +168,28 @@ function shorten(text: string): string {
   return kept.join(' ');
 }
 
+/** Whether anybody is told to do something in it. */
+export const hasOrder = (text: string) => /^[^א-ת]*$/.test(text) || text.split(/\s+/).some((w, k, all) => (verbOf(w) && all[k + 1] !== 'לב') || (k < 5 && taskOf(w) && !MAY.test(all.slice(0, k).join(' '))) || (/^(?:יש|צריך)$/.test(all[k - 1] ?? '') && taskOf(w)));
+/** "השקשוקה מוכנה ברגע ש…": when it is done. */
+const READY = /^[^.,]{0,30}(?:מוכן|מוכנה|מוכנים|מוכנות) (?:ברגע ש|כש|כאשר )(.+?)[.\s]*$/;
+/** What a cook may do, or should know, belongs to the step before it: "אפשר להכין יום מראש". */
+const joinRemarks = (steps: string[]) => steps.reduce<string[]>((all, s) => {
+  const t = tidyText(s), remark = /^\*|^(?:אפשר|ניתן|מומלץ|כדאי|שימו לב|טיפ|הערה|חשוב|אין צורך)(?![א-ת])/.test(t);
+  if (all.length && /[א-ת]/.test(t) && !READY.test(t) && (remark || (!hasOrder(t) && t.length >= 40))) all[all.length - 1] += `${/[.!?:]$/.test(all.at(-1)!) ? '' : '.'} ${t.replace(/^\*\s*/, '')}`; else all.push(s);
+  return all;
+}, []);
+
 /* ---------- what kind of dish ---------- */
 
 const GUESSES: Array<[CategoryId, string[]]> = [
   ['soups', ['מרק', 'soup']],
   ['drinks', ['משקה', 'שייק', 'לימונדה', 'סמודי', 'סחלב', 'קוקטייל', 'שוקו']],
-  ['cakes', ['עוגה', 'עוגת', 'עוגיות', 'עוגיה', 'קינוח', 'בראוניז', 'מאפינס', 'קרמבל', 'מוס', 'גלידה', 'פנקייק', 'פנקייקים', 'וופל', 'סופגניות', 'טירמיסו', 'פבלובה', 'cake', 'cookies']],
-  ['breads', ['לחם', 'חלה', 'חלות', 'פיתות', 'פיתה', 'פוקאצ׳ה', 'לחמניות', 'בורקס', 'פיצה', 'מאפה', 'ג׳בטה', 'bread']],
+  ['cakes', ['עוגה', 'עוגת', 'עוגיות', 'עוגיה', 'קינוח', 'בראוניז', 'מאפינס', 'קרמבל', 'מוס', 'גלידה', 'פנקייק', 'פנקייקים', 'וופל', 'סופגניות', 'טירמיסו', 'פבלובה', 'רולדה', 'קאפקייקס', 'פודינג', 'מלבי', 'פנקוטה', 'אלפחורס', 'מקרון', 'מקרונים', 'חיתוכיות', 'טראפלס', 'ארטיק', 'cake', 'cookies']],
+  ['breads', ['לחם', 'חלה', 'חלות', 'פיתות', 'פיתה', 'פוקאצ׳ה', 'פוקצ׳ה', 'לחמניות', 'לחמנייה', 'מאפים', 'פיתה', 'באגט', 'בגט', 'בורקס', 'פיצה', 'מאפה', 'ג׳בטה', 'מופלטה', 'bread']],
   ['salads', ['סלט', 'salad']],
-  ['spreads', ['ממרח', 'רוטב', 'מטבל', 'ריבה', 'חמוצים', 'סחוג', 'חומוס', 'פסטו', 'לאבנה', 'sauce']],
+  ['spreads', ['ממרח', 'רוטב', 'מטבל', 'ריבה', 'ריבת', 'חרוסת', 'צ׳אטני', 'ויניגרט', 'חמוצים', 'סחוג', 'חומוס', 'פסטו', 'לאבנה', 'sauce']],
 ];
-const FISH = ['דג', 'דגים', 'סלמון', 'דניס', 'לברק', 'אמנון', 'טונה', 'בורי', 'בקלה', 'מוסר', 'נסיכה', 'fish', 'salmon'];
+const FISH = ['דג', 'דגי', 'דגים', 'סלמון', 'דניס', 'לברק', 'אמנון', 'טונה', 'בורי', 'בקלה', 'מוסר', 'נסיכה', 'fish', 'salmon'];
 const SIDES = ['אורז', 'פסטה', 'ספגטי', 'קוסקוס', 'בורגול', 'פתיתים', 'תפוחי אדמה', 'תפוח אדמה', 'פירה', 'ניוקי', 'ריזוטו', 'אטריות', 'נודלס'];
 const any = (text: string, words: string[]) => words.some(w => mentions(text, w));
 
@@ -162,9 +197,13 @@ function guessCategory(title: string, names: string[]): CategoryId | '' {
   // "פסטה ברוטב" is not a sauce, and "רוטב לפסטה" is one.
   const [guess] = GUESSES.find(([id, words]) => any(id === 'spreads' ? title.split(' ')[0]! : title, words)) ?? [];
   if (guess) return guess;
-  if (any(title, FISH)) return 'fish';
+  // A pie may be of lemon or of meat.
+  if (any(title, ['פאי', 'טארט', 'שטרודל']) && names.some(n => any(n, ['סוכר', 'שוקולד', 'סילאן', 'מייפל', 'דבש'])) && !names.some(isMeat)) return 'cakes';
+  // "בקלות" (easily) is spelled like cods.
+  if (any(title.replace(/(?<![א-ת])בקלות(?![א-ת])/g, ''), FISH)) return 'fish';
   if (names.some(isMeat) || isMeat(title)) return 'meat';
   if (any(title, SIDES)) return 'sides';
+  if (any(title, ['קציצות', 'המבורגר', 'לביבות', 'חצילים', 'ירקות', 'כרובית', 'תבשיל', 'מאק אנד צ׳יז', 'מק אנד צ׳יז'])) return names.some(isDairy) ? 'dairy' : 'sides';
   if (names.some(n => any(n, FISH))) return 'fish';
   return names.some(isDairy) ? 'dairy' : '';
 }
@@ -181,9 +220,19 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   form.source = source;
 
   // Ingredients.
+  // "ל-30 עוגיות (2 תבניות)" among them is how many come out.
+  let yields = found.servings;
+  const only = found.parts.map(p => ({ ...p, lines: p.lines.filter(l => { const t = tidyText(l), m = /^(?:ל-?\s?|כמות:?\s*)(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)?) (?!גרם|מ״ל|כוס|כפ|כף|ק״ג)([א-ת]{3,})[^:]*:?$/.exec(t) ?? /^(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)?) (מנות|סועדים|אנשים|עוגיות)\.?$/.exec(t); if (m) yields ||= `${m[1]} ${m[2]}`; return !m; }) }));
+  found = { ...found, servings: yields, parts: only };
+  // "לציפוי:" among the lines of the page's data is the name of what follows.
+  const parts = found.parts.flatMap(p => p.lines.reduce<Array<{ name: string; lines: string[] }>>((all, l) => {
+    const head = /^([^\d:]{2,40}|ל?-?\s?\d+ מנות)\s*:$/.exec(tidyText(l));
+    if (head) all.push({ name: /מנות|מנה|^(?:ה?מצרכים|ה?מרכיבים|ה?חומרים)$/.test(head[1]!) ? '' : head[1]!, lines: [] }); else all.at(-1)!.lines.push(l);
+    return all;
+  }, [{ name: p.name, lines: [] }]).filter(p => p.lines.length));
   let n = 0;
-  form.parts = found.parts.flatMap((p, k): FormPart[] => {
-    const ingredients = p.lines.flatMap(readIngredient).map((i): FormIngredient => {
+  form.parts = parts.flatMap((p, k): FormPart[] => {
+    const ingredients = p.lines.flatMap(l => readIngredient(l, isOnTop(p.name))).map((i): FormIngredient => {
       const id = `i${++n}`;
       if (i.check) checks.push({ field: `amount:${id}`, text: i.check });
       if (i.amount === null) return { id, amount: '', unit: i.unit, name: i.name };
@@ -193,7 +242,7 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
       return { id, amount: amountText(i.amount), unit: i.unit, name: i.name, original };
     });
     const name = tidyText(p.name).replace(/[:{}|#[\]]/g, ' ').trim();
-    return ingredients.length ? [{ id: `p${k + 1}`, name: name || (found.parts.length > 1 && k > 0 ? `חלק ${k + 1}` : 'מצרכים'), ingredients }] : [];
+    return ingredients.length ? [{ id: `p${k + 1}`, name: name || (parts.length > 1 && k > 0 ? `חלק ${k + 1}` : 'מצרכים'), ingredients }] : [];
   });
   const items = form.parts.flatMap(p => p.ingredients);
   const names = items.map(i => i.name);
@@ -202,13 +251,20 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   const waiting = new Map(items.map(i => [i.id, callsOf(i.name)]));
   const firsts = items.map(i => stem(i.name.split(' ')[0]!));
   form.steps = [];
-  for (const raw of found.steps.length === 1 ? splitSteps(found.steps[0]!) : found.steps) {
+  let heading = '';
+  const untold: string[] = [];
+  for (const raw of joinRemarks(found.steps.length === 1 ? splitSteps(found.steps[0]!) : found.steps)) {
     let text = tidyText(raw).replace(/\[\s*\/?\s*caption[^\]]*\]/g, ' ').replace(/[,\s]*בתי?אבון!*/g, '').replace(/[[{]/g, '(').replace(/[\]}]/g, ')').replace(/[|#]/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!text) continue;
+    // "1. " before it and the number of the next one behind it.
+    text = text.replace(/\p{Extended_Pictographic}\ufe0f?/gu, '').replace(/^\d{1,2}[.)]\s*(?=[^\d\s])/, '').replace(/([.!])\s*\d{1,2}\.$/, '$1').trim();
+    if (!/\p{L}/u.test(text)) continue;
+    // "הכנת הבצק", alone in a step, is a heading for the next one. A story before the first thing to do is not a step.
+    if (!hasOrder(text) && !READY.test(text) && /[א-ת]/.test(text) && !/\d/.test(text)) { if (text.length < 40) { heading = text.replace(/[:.\s]+$/, ''); continue; } if (!form.steps.length) { untold.push(text); continue; } }
+    if (heading) { text = `${heading}: ${text}`; heading = ''; }
     // Beside salt, the pepper is the black one.
-    if (names.some(n => mentions(n, 'פלפל שחור'))) text = text.replace(/(מלח,? ו-?ה?פלפל)(?![א-ת]| שחור| לבן| חריף| אדום)/, '$1 שחור');
-    // "השקשוקה מוכנה ברגע ש…" tells when the step before it is done.
-    const ready = /^[^.,]{0,30}(?:מוכן|מוכנה|מוכנים|מוכנות) (?:ברגע ש|כש|כאשר )(.+?)[.\s]*$/.exec(text);
+    if (names.some(n => mentions(n, 'פלפל שחור'))) text = text.replace(/(מלח(?: (?:גס|דק|ים))?(?:,? ו-?|, )ה?פלפל)(?![א-ת]| שחור| לבן| חריף| אדום| ירוק| אנגלי| קלוי| צ׳ילי)/, '$1 שחור');
+    // It belongs to the step before it.
+    const ready = READY.exec(text);
     const last = form.steps.at(-1);
     if (ready && last && !last.doneWhen) { last.doneWhen = ready[1]!; continue; }
 
@@ -222,7 +278,7 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
       // "פלפל" alone is not enough when there is also another kind of it.
       if (only && firsts.filter(f => f === stem(call)).length > 1) continue;
       const item = items.find(i => i.id === iid)!;
-      const place = placeOf(rest, call, item, taken);
+      const place = placeOf(rest, call, item, taken, verb);
       if (!place) continue;
       // "הביצה" for the dough and "הביצים למילוי": with two of a kind, one word is enough only when it is the same word.
       if (!call.includes(' ') && firsts.filter(f => f === stem(call)).length > 1 && !rest.slice(place.from, place.to).endsWith(call)) continue;
@@ -239,13 +295,17 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
     const step: FormStep = { id, verb, time: time?.said ?? '', short: shorten(detailed), detailed, doneWhen: doneWhenOf(text) };
     form.steps.push(step);
   }
+  if (heading && form.steps.length) form.steps.at(-1)!.detailed += ` ${heading}.`;
+  if (untold.length && !form.steps.length) form.steps = untold.map((t, k) => ({ id: `s${k + 1}`, verb: 'מכינים', time: '', short: shorten(t), detailed: t, doneWhen: '' }));
   if (!form.steps.length) { form.steps = emptyForm().steps; checks.push({ field: 'short:s1', text: 'לא מצאתי את אופן ההכנה' }); }
 
   // Facts.
   form.category = guessCategory(form.title, names);
   const meat = names.some(isMeat), dairy = names.some(isDairy), foreign = !names.some(n => /[א-ת]/.test(n));
-  form.kosher = foreign || (meat && dairy) ? '' : meat ? 'בשרי' : dairy ? 'חלבי' : 'פרווה';
+  const saysMeat = !meat && isMeat(form.title) && !/טבעונ|צמחונ|עדשים|טופו|סויה/.test(form.title);
+  form.kosher = foreign || saysMeat || (meat && dairy) ? '' : meat ? 'בשרי' : dairy ? 'חלבי' : 'פרווה';
   if (foreign) checks.push({ field: 'kosher', text: 'המתכון לא בעברית, אז לא בחרתי כשרות' });
+  else if (saysMeat) checks.push({ field: 'kosher', text: 'בשם כתוב בשר, ובמצרכים לא מצאתי בשר. כדאי לבדוק שכל המצרכים כאן' });
   else if (!form.kosher) checks.push({ field: 'kosher', text: 'יש במצרכים גם בשר וגם חלב, אז לא בחרתי כשרות' });
   const strange = form.kosher === 'פרווה' ? names.filter(n => !goodOf(n)?.stock && goodOf(n)?.department === 'other') : [];
   if (strange.length) checks.push({ field: 'kosher', text: `לא הכרתי ${strange.slice(0, 3).map(n => `״${n}״`).join(', ')}. כדאי לבדוק שהמתכון באמת פרווה` });
@@ -253,7 +313,12 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   const chosen = [form.kosher, form.category && `בקטגוריה ״${CATEGORIES[form.category].name}״`].filter(Boolean);
   if (chosen.length) checks.push({ field: form.kosher ? 'kosher' : 'category', text: `בחרתי לפי השם והמצרכים: ${chosen.join(', ')}` });
 
-  const serves = /(\d+)(?:\s*[-–]\s*(\d+))?\s*(?:\d+\s+)?([\p{L}]+)?/u.exec(tidyText(found.servings));
+  // "עוגה בקוטר 24 ס״מ" is the pan.
+  if (/קוטר|תבנית|ס״מ|\binch|\d\s?[״"”]/.test(found.servings) && !/מנות|פרוסות|סועדים|אנשים|יחידות|חתיכות|ריבועים|עוגיות|serv|slices|^\d+ from/.test(found.servings)) { if (!found.pan) form.rules = [{ ...form.rules[0]!, setup: tidyText(found.servings).replace(/[{}|#]/g, ' ') }]; found = { ...found, servings: '' }; }
+  const counted = found.servings || servingsIn(found.steps);
+  if (counted && !found.servings) checks.push({ field: 'servings', text: `לקחתי מאופן ההכנה כמה יוצא: ${counted}` });
+  // "8-6 מנות": written from right to left.
+  const serves = /(\d+)(?:\s*[-–]\s*(\d+))?\s*(?:\d+\s+)?([\p{L}]+)?/u.exec(tidyText(counted).replace(/(\d+)(\s*[-–]\s*)(\d+)/, (all, a: string, dash: string, b: string) => (Number(a) > Number(b) ? `${b}${dash}${a}` : all)));
   if (serves) {
     form.servings = serves[1]!;
     const word = serves[3] ?? '';
@@ -265,6 +330,11 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   if (found.minutes) form.minutes = String(found.minutes);
   else if (cooking) { form.minutes = String(Math.max(10, Math.ceil((cooking + 10) / 5) * 5)); checks.push({ field: 'minutes', text: `הזמן לא היה כתוב. חיברתי את זמני השלבים ועוד 10 דקות הכנה` }); }
   else checks.push({ field: 'minutes', text: 'לא היה כתוב כמה זמן זה לוקח' });
+
+  // Nothing that was in the list disappears without a word.
+  const first = `amount:${items[0]?.id ?? 'i1'}`, left = [...new Set(found.left ?? [])].slice(0, 4).map(l => `״${tidyText(l)}״`).join(', ');
+  if (left) checks.push({ field: first, text: `לא הכנסתי שורות שלא נראו כמו מצרכים: ${left}` });
+  if (found.another) checks.push({ field: 'title', text: 'בדף יש עוד מתכון. לקחתי רק את הראשון' });
 
   // What stops saving comes first.
   const missing = (c: Problem) => Number(/^לא (?:מצאתי|ידעתי)|: לא היה כתוב כמה$|^לא היה כתוב כמה זמן|לא בחרתי/.test(c.text));

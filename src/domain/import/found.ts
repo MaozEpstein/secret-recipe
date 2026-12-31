@@ -8,10 +8,14 @@ export interface Found {
   steps: string[];
   /** What it is made in: "תבנית אינגליש קייק". */
   pan?: string;
+  /** Lines from the list of the page that were not taken, for saying so. */
+  left?: string[];
+  /** The page goes on to another recipe, which was not taken. */
+  another?: boolean;
 }
 
 /** Why a page could not be read. */
 export type ImportProblem = 'address' | 'refused' | 'missing' | 'offline' | 'no-recipe';
 
-/** What api/import.js answers. `text` comes from a page that shows a recipe without marking it as one. */
-export type ImportReply = { found: Found } | { title: string; text: string; servings?: string; minutes?: number | null } | { problem: ImportProblem; title?: string };
+/** What api/import.js answers. `text` is what the page shows: beside `found` to complete it, or alone when the page does not mark its recipe as one. */
+export type ImportReply = { found: Found; text?: string } | { title: string; text: string; servings?: string; minutes?: number | null } | { problem: ImportProblem; title?: string };
