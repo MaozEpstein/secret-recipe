@@ -1,7 +1,8 @@
 import { isDairy, isMeat } from '../diet';
 import { recipeSchema, type Ingredient, type Recipe } from '../recipe';
-import { isMinor, stockIdOf, WATER } from '../stock';
+import { isMinor, stockIdOf, stockItem, WATER } from '../stock';
 import { PORTIONS, type Option, type Picks, type Slot, type Template } from './kit';
+import { whyNot } from './pairs';
 import { TEMPLATES } from './templates';
 
 export { TEMPLATES };
@@ -11,11 +12,13 @@ export const templateOf = (id: string) => TEMPLATES.find(t => t.id === id);
 /* ---------- what goes together ---------- */
 
 const optionOf = (t: Template, slot: string, id: string) => t.slots.find(s => s.id === slot)?.options.find(o => o.id === id);
-const others = (t: Template, picks: Picks, slot: string): Option[] => Object.entries(picks).filter(([s]) => s !== slot).flatMap(([s, ids]) => ids.map(id => optionOf(t, s, id)!));
+const others = (t: Template, picks: Picks, slot: string) => Object.entries(picks).filter(([s]) => s !== slot).flatMap(([s, ids]) => ids.map(id => [s, optionOf(t, s, id)!] as const));
 
 /** Why an option cannot be added to the rest; null when it can. */
 export function clash(t: Template, picks: Picks, slot: string, o: Option): string | null {
-  for (const x of others(t, picks, slot)) {
+  for (const [at, x] of others(t, picks, slot)) {
+    const why = whyNot(t, slot, o.id, at, x.id);
+    if (why) return why;
     if (o.kosher && x.kosher && o.kosher !== x.kosher) return `${o.kosher}, ולא הולך עם ${x.name}`;
     if (o.except?.includes(x.id) || x.except?.includes(o.id)) return `לא מתאים עם ${x.name}`;
   }
@@ -25,30 +28,6 @@ export function clash(t: Template, picks: Picks, slot: string, o: Option): strin
 export const needsOf = (o: Option) => o.needs ?? [o.id];
 export const isHome = (o: Option, have: ReadonlySet<string>) => needsOf(o).every(n => have.has(n));
 
-/* ---------- choosing ---------- */
-
-/**
- * Fills every slot from what is at home. What must be chosen is chosen even when it is missing.
- * With `random` the order is shuffled, and optional things are left out now and then.
- */
-export function choose(t: Template, have: ReadonlySet<string>, random?: () => number): Picks {
-  const picks: Picks = {};
-  const mixed = (list: Option[]) => (random ? list.map(o => [random(), o] as const).sort((a, b) => a[0] - b[0]).map(([, o]) => o) : list);
-  for (const slot of t.slots) {
-    const fits = (o: Option) => !clash(t, picks, slot.id, o);
-    const home = mixed(slot.options.filter(o => isHome(o, have) && fits(o)));
-    let want = slot.best ?? slot.min;
-    if (random && slot.max > 1) want = Math.max(slot.min, Math.min(slot.max, want + Math.floor(random() * 3) - 1));
-    else if (random && !slot.min && random() < 0.2) want = 0;
-    const chosen = home.slice(0, want);
-    // The nearest to being at home: a sauce that lacks one spice before one that lacks everything.
-    const lacks = (o: Option) => needsOf(o).filter(n => !have.has(n)).length;
-    if (chosen.length < slot.min) chosen.push(...slot.options.filter(o => !chosen.includes(o) && fits(o)).sort((a, b) => lacks(a) - lacks(b)).slice(0, slot.min - chosen.length));
-    picks[slot.id] = chosen.map(o => o.id);
-  }
-  return picks;
-}
-
 /** A press on an option: puts it in, or takes it out. The slot always keeps what it must have. */
 export function toggle(t: Template, picks: Picks, slotId: string, id: string): Picks {
   const slot = t.slots.find(s => s.id === slotId)!, now = picks[slotId] ?? [];
@@ -57,6 +36,42 @@ export function toggle(t: Template, picks: Picks, slotId: string, id: string): P
   if (!o || clash(t, picks, slotId, o)) return picks;
   // A full slot lets go of what was chosen first.
   return { ...picks, [slotId]: [...now, id].slice(-slot.max) };
+}
+
+/**
+ * A press on an option that does not go with the rest: it comes in, and what it cannot stay with leaves.
+ * Where something must be chosen, another thing takes its place. The same picks when there is no way.
+ */
+export function swapIn(t: Template, picks: Picks, slotId: string, id: string, have: ReadonlySet<string>): Picks {
+  const slot = t.slots.find(s => s.id === slotId)!, now = picks[slotId] ?? [], alone: Picks = { [slotId]: [id] };
+  // Two of one group may exclude each other as well.
+  const next: Picks = { ...picks, [slotId]: [...now.filter(x => !slot.options.find(o => o.id === x)?.except?.includes(id)), id].slice(-slot.max) };
+  for (const s of t.slots) if (s !== slot) next[s.id] = (next[s.id] ?? []).filter(x => !clash(t, alone, s.id, s.options.find(o => o.id === x)!));
+  return filled(t, next, have) ?? picks;
+}
+
+/** The same picks, with something wherever something must be chosen: from home if there is, and not only salt and pepper. Null when nothing goes. */
+export function filled(t: Template, picks: Picks, have: ReadonlySet<string>, allow: (o: Option) => boolean = () => true): Picks | null {
+  const next = { ...picks };
+  for (const s of t.slots) while ((next[s.id] ?? []).length < s.min) {
+    const now = next[s.id] ?? [], fits = s.options.filter(o => !o.left && allow(o) && !now.includes(o.id) && !clash(t, next, s.id, o));
+    const o = fits.find(x => isHome(x, have) && !x.plain) ?? fits.find(x => isHome(x, have)) ?? fits[0];
+    if (!o) return null;
+    next[s.id] = [...now, o.id];
+  }
+  return next;
+}
+
+/** The names of what an option would push out, for saying so before it is pressed. */
+export function pushedOut(t: Template, picks: Picks, slotId: string, o: Option): string[] {
+  const alone: Picks = { [slotId]: [o.id] };
+  return t.slots.filter(s => s.id !== slotId).flatMap(s => s.options.filter(x => picks[s.id]?.includes(x.id) && clash(t, alone, s.id, x)).map(x => x.name));
+}
+export const namesOf = (t: Template, picks: Picks) => new Map(t.slots.flatMap(s => s.options.filter(o => picks[s.id]?.includes(o.id)).map(o => [`${s.id}.${o.id}`, o.name] as const)));
+/** What changed between two choices: "יצא: שמנת. נכנס: בשר טחון." */
+export function changeText(t: Template, before: Picks, after: Picks): string {
+  const a = namesOf(t, before), b = namesOf(t, after), out = [...a].filter(([k]) => !b.has(k)).map(([, n]) => n), come = [...b].filter(([k]) => !a.has(k)).map(([, n]) => n);
+  return [out.length && `יצא: ${out.join(', ')}.`, come.length && `נכנס: ${come.join(', ')}.`].filter(Boolean).join(' ');
 }
 
 /* ---------- the address ---------- */
@@ -80,7 +95,8 @@ export function readMix(id: string): { template: Template; picks: Picks } | null
       const o = slot.options.find(y => y.id === x);
       if (o && !chosen.includes(x) && chosen.length < slot.max && !clash(template, picks, slot.id, o)) chosen.push(x);
     }
-    for (const o of slot.options) if (chosen.length < slot.min && !chosen.includes(o.id) && !clash(template, picks, slot.id, o)) chosen.push(o.id);
+    // What was left out of the address is filled in with something usual.
+    for (const o of [...slot.options].sort((a, b) => Number(Boolean(a.left ?? a.plain)) - Number(Boolean(b.left ?? b.plain)))) if (chosen.length < slot.min && !chosen.includes(o.id) && !clash(template, picks, slot.id, o)) chosen.push(o.id);
     picks[slot.id] = chosen;
   }
   return { template, picks };
@@ -100,10 +116,10 @@ export function mixRecipe(t: Template, picks: Picks): Recipe {
   recipe = recipeSchema.parse({
     id, title: b.title, category: b.category, kosher: names.some(isMeat) ? 'בשרי' : names.some(isDairy) ? 'חלבי' : 'פרווה', tags: [], servings: b.servings ?? PORTIONS,
     totalTime: timeText(b.minutes), totalMinutes: b.minutes,
-    source: { kind: 'own', label: 'אלתור', story: `אלתור לפי תבנית של ${t.name}, ביחסים מקובלים במטבח. השילוב הזה לא נוסה, אז כדאי לטעום בדרך.` },
+    source: { kind: 'own', label: 'אלתור', story: `אלתור לפי תבנית של ${t.name}, ביחסים מקובלים במטבח. השילוב הזה לא נוסה, אז כדאי לטעום בדרך, אבל לא תערובת עם בשר, דג או ביצים שעוד לא התבשלו.` },
     parts: b.parts, steps: b.steps, scaling: b.scaling,
   });
-  if (made.size > 200) made.clear();
+  if (made.size > 600) made.clear();
   made.set(id, recipe);
   return recipe;
 }
@@ -120,6 +136,13 @@ export const timeText = (minutes: number) => {
   return m === 0 ? hours : m === 15 ? `${hours} ורבע` : m === 30 ? `${hours} וחצי` : `${hours} ו-${m} דקות`;
 };
 
+/** What one of several dishes by the same name has and the others do not: "עם דבש". */
+export function apart(r: Recipe, others: Recipe[]): string {
+  const names = (x: Recipe) => x.parts.flatMap(p => p.ingredients.map(i => i.short ?? i.name)), theirs = new Set(others.flatMap(names));
+  const own = [...new Set(names(r))].filter(n => !theirs.has(n)).slice(0, 2);
+  return own.length ? `עם ${own.join(' ו')}` : '';
+}
+
 /* ---------- how close it is ---------- */
 
 /** What a recipe needs and is not at home, each thing once. */
@@ -128,6 +151,8 @@ export function lacking(recipe: Recipe, have: ReadonlySet<string>): Ingredient[]
   return recipe.parts.flatMap(p => p.ingredients).filter(i => {
     const id = stockIdOf(i.name) ?? i.name;
     if (id === WATER || have.has(id) || seen.has(id)) return false;
+    // To fry an onion any oil will do. Only in a sauce that is made of olive oil it is missed.
+    if (id === 'oliveoil' && have.has('oil') && isMix(recipe.id) && i.id !== 'sauceoil') return false;
     seen.add(id);
     return true;
   });
@@ -135,9 +160,5 @@ export function lacking(recipe: Recipe, have: ReadonlySet<string>): Ingredient[]
 /** Missing chicken matters more than missing cumin. */
 export const weight = (missing: Ingredient[]) => missing.reduce((n, i) => { const id = stockIdOf(i.name); return n + (id && isMinor(id) ? 0.4 : 1); }, 0);
 
-export interface Suggestion { template: Template; picks: Picks; recipe: Recipe; missing: Ingredient[] }
-
-/** Every template with its best filling, the most possible first. */
-export const suggestions = (have: ReadonlySet<string>): Suggestion[] => TEMPLATES
-  .map(template => { const picks = choose(template, have), recipe = mixRecipe(template, picks); return { template, picks, recipe, missing: lacking(recipe, have) }; })
-  .sort((a, b) => weight(a.missing) - weight(b.missing));
+/** Of two that are as possible, the one that takes more of what was marked: the beef before the potatoes alone. */
+export const uses = (r: Recipe, have: ReadonlySet<string>) => new Set(r.parts.flatMap(p => p.ingredients.map(i => stockIdOf(i.name))).filter(id => id && have.has(id) && !isMinor(id) && !stockItem(id)?.basic)).size;

@@ -60,6 +60,9 @@ export function waysOf(r: Recipe): Set<WayId> {
   known.set(r, found);
   return found;
 }
+const VESSELS = [/(?<![א-ת])[ובהל]*(סיר|סירים|סירון|קדירה|קדרה)(?![א-ת])/, /(?<![א-ת])[ובהל]*(מחבת|מחבתות|ווק)(?![א-ת])/, /(?<![א-ת])[ובהל]*תנור(?![א-ת])/];
+/** Only one thing gets dirty: not a pot and a pan. Told by the nouns, because "מטגנים" may be in the same pot. */
+export const isOneVessel = (r: Recipe) => { const text = told(r); return VESSELS.filter(x => x.test(text)).length === 1; };
 /** Whether it cannot be made without: "10 דקות ביד, או 7 דקות במיקסר" can. */
 export const needsWay = (r: Recipe, id: WayId) => waysOf(r).has(id) && !(id === 'mixer' && /(או|אפשר)[^.]*מיקסר|מיקסר[^.]*(או|אפשר) /.test(told(r)));
 export const wayName = (id: WayId) => WAYS.find(w => w.id === id)!.name;

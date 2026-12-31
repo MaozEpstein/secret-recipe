@@ -1,20 +1,25 @@
 import { useDeferredValue, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Divider } from '../components/Divider';
 import { DishRow } from '../components/Dishes';
-import { Back, Clear, Plus } from '../components/icons';
+import { Back, Clear, Dice, Plus } from '../components/icons';
 import { Pic } from '../components/Pic';
+import { Tonight } from '../components/Tonight';
 import { VesselDefs } from '../components/Vessel';
 import { useLibrary } from '../data/library';
-import { ideaNote, ideasFrom } from '../domain/ideas';
-import { mixId, suggestions } from '../domain/mix/mix';
+import { ideaNote, ideasFrom, urgentNote } from '../domain/ideas';
+import { couple, eveningOf, suggestions, surpriseEvening } from '../domain/mix/choose';
+import { mixId, TEMPLATES, weight } from '../domain/mix/mix';
 import { mentions } from '../domain/search';
-import { BASICS, readList, SHELVES, stockItem, type StockItem } from '../domain/stock';
+import { ANYTHING, BASICS, readList, SHELVES, unread, stockItem, type StockItem } from '../domain/stock';
 import { addStock, clearStock, hasChosen, toggleStock, useStock } from '../kitchen/stock';
+import { improvised, improvisedBefore, rememberImprovised } from '../kitchen/improvised';
+import { forGuests, useWish } from '../kitchen/tonight';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory } from './homeMemory';
 import { useLayout } from './useLayout';
 
-let shelfScroll = 0;
+/** Where each list was left, so that coming back lands on the same row. */
+let shelfScroll = 0, ideaScroll = 0;
 
 /** What is at home, on shelves; and what can be made of it. Side by side where there is room, and otherwise one after the other. */
 export function PantryScreen({ ideas }: { ideas: boolean }) {
@@ -35,7 +40,7 @@ export function PantryScreen({ ideas }: { ideas: boolean }) {
     <div className="pantry">
       <VesselDefs />
       {ideas
-        ? <main className="pantry-main"><a className="settings-back" href="#/pantry"><Back />מה יש בבית</a><Ideas have={have} /></main>
+        ? <main className="pantry-main" ref={el => { if (el) el.scrollTop = ideaScroll; }} onScroll={e => { ideaScroll = e.currentTarget.scrollTop; }}><a className="settings-back" href="#/pantry"><Back />מה יש בבית</a><Ideas have={have} /></main>
         : <><main className="pantry-main" ref={el => { if (el) el.scrollTop = shelfScroll; }} onScroll={e => { shelfScroll = e.currentTarget.scrollTop; }}><Shelves have={have} /></main><footer className="pantry-foot"><a className="main-btn" href="#/pantry/ideas">{chosen ? 'מה אפשר להכין?' : 'לרעיונות, גם בלי לסמן'}</a></footer></>}
     </div>
   );
@@ -57,7 +62,8 @@ function Shelves({ have }: { have: ReadonlySet<string> }) {
     const items = read.length ? read.map(id => stockItem(id)!) : near.slice(0, 1);
     if (!items.length) return;
     addStock(items.map(i => i.id));
-    setAdded(`נוספו: ${items.map(i => i.name).join(', ')}`);
+    const lost = read.length ? unread(typed) : [];
+    setAdded(`נוספו: ${items.map(i => i.name).join(', ')}${lost.length ? `. לא הכרתי: ${lost.join(', ')}` : ''}`);
     setText('');
   };
   const count = [...have].filter(id => !BASICS.includes(id)).length;
@@ -84,24 +90,26 @@ function Shelves({ have }: { have: ReadonlySet<string> }) {
   );
 }
 
-const FEW = 4;
-
 function Ideas({ have }: { have: ReadonlySet<string> }) {
   const { recipes } = useLibrary();
-  const stock = useDeferredValue(have);
+  const stock = useDeferredValue(have), layout = useLayout();
   const [all, setAll] = useState(false);
-  const ideas = useMemo(() => ideasFrom(recipes, stock), [recipes, stock]);
+  const { limits, first } = useWish();
+  const ideas = useMemo(() => ideasFrom(recipes, stock, { first, limits }), [recipes, stock, first, limits]);
   const near = ideas.filter(i => i.missing.length <= 3);
   const list = near.length ? near : ideas.slice(0, 3);
   const ready = near.filter(i => !i.missing.length).length;
+  // On a phone what can be improvised should not be two screens down, unless there is really something to choose from.
+  const few = (layout === 'phone' || layout === 'compact') && ready < 3 ? 2 : 4;
   return (
     <>
       <h1>מה אפשר להכין</h1>
+      <Tonight />
       <section className="ideas-own">
         <h2>מהמתכונים שלך</h2>
-        <p role="status">{!hasChosen(stock) ? 'עוד לא סימנת מה יש בבית.' : ready ? (ready === 1 ? 'מתכון אחד מוכן להכנה עכשיו.' : `${ready} מתכונים מוכנים להכנה עכשיו.`) : list.length ? 'אין מתכון עם הכול, אבל אלה קרובים.' : 'שום מתכון לא קרוב. אפשר לאלתר.'}</p>
-        <ul className="dishes dishes-row">{(all ? list : list.slice(0, FEW)).map(i => <DishRow key={i.recipe.id} recipe={i.recipe} note={ideaNote(i.missing, i.swaps)} ready={!i.missing.length} />)}</ul>
-        {!all && list.length > FEW && <button type="button" className="more" onClick={() => setAll(true)}>עוד {list.length - FEW}</button>}
+        <p role="status">{!hasChosen(stock) ? 'עוד לא סימנת מה יש בבית.' : ready ? (ready === 1 ? 'מתכון אחד מוכן להכנה עכשיו.' : `${ready} מתכונים מוכנים להכנה עכשיו.`) : near.length ? 'אין מתכון עם הכול, אבל אלה קרובים.' : list.length ? 'אין מתכון קרוב. אלה דורשים קנייה, ואפשר גם לאלתר.' : 'שום מתכון לא מתאים. אפשר לאלתר.'}</p>
+        <ul className="dishes dishes-row">{(all ? list : list.slice(0, few)).map(i => <DishRow key={i.recipe.id} recipe={i.recipe} note={[ideaNote(i.missing, i.swaps), urgentNote(i.urgent)].filter(Boolean).join('. ')} ready={!i.missing.length} />)}</ul>
+        {!all && list.length > few && <button type="button" className="more" onClick={() => setAll(true)}>עוד {list.length - few}</button>}
       </section>
       <section>
         <h2>לאלתר</h2>
@@ -111,21 +119,44 @@ function Ideas({ have }: { have: ReadonlySet<string> }) {
   );
 }
 
+const and = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ו${names.at(-1)}`);
+
 function IdeasToImprovise({ have }: { have: ReadonlySet<string> }) {
-  const list = useMemo(() => suggestions(have), [have]);
-  const chosen = hasChosen(have);
+  const chosen = hasChosen(have), { wish, first } = useWish();
+  const [none, setNone] = useState(false);
+  // Turned over every evening, and still while one is looking.
+  const { list, second, left } = useMemo(() => {
+    const now = Date.now(), when = { evening: eveningOf(now), past: improvisedBefore(now) };
+    const all = suggestions(chosen ? have : ANYTHING, when, wish);
+    return couple(chosen ? all : TEMPLATES.flatMap(t => all.find(s => s.template === t) ?? []), have, when, wish);
+  }, [have, chosen, wish]);
+  const surprise = () => {
+    const s = surpriseEvening(chosen ? have : ANYTHING, improvised(), wish);
+    if (!s) return setNone(true);
+    rememberImprovised(s.recipe.id);
+    forGuests(null);
+    location.hash = `#/improvise/${s.recipe.id}`;
+  };
+  const out = TEMPLATES.filter(t => !list.some(s => s.template === t)).map(t => t.name), names = (ids: string[]) => and(ids.map(id => stockItem(id)!.name));
   return (
-    <ul className="mixes">
-      {list.map(({ template, picks, recipe, missing }) => (
-        <li key={template.id} style={themeStyle(recipe.category)}>
-          <a href={`#/improvise/${mixId(template, picks)}`}>
-            <b>{template.name}</b>
-            <span>{chosen && missing.length <= 3 ? recipe.title : template.blurb}</span>
-            {chosen && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}
-          </a>
-        </li>
-      ))}
-    </ul>
+    <>
+      {list.length > 0 && <button type="button" className="main-btn main-btn-soft pantry-surprise" onClick={surprise}><Dice />תפתיעו אותי</button>}
+      {(none || !list.length) && <p role="status">שום תבנית לא מתאימה לכל מה שסומן ב״מה חשוב היום״. אפשר להוריד משהו אחד ולנסות שוב.</p>}
+      {second && <p>אין מנה אחת לכל מה שצריך לגמור, אז שתי הראשונות משלימות זו את זו.</p>}
+      {chosen && first.length > 0 && left.length > 0 && list.length > 0 && <p>לא מצאתי מה לאלתר עם {names(left)}.</p>}
+      <ul className="mixes">
+        {list.map(({ template, picks, recipe, missing, urgent }) => (
+          <li key={template.id} style={themeStyle(recipe.category)}>
+            <a href={`#/improvise/${mixId(template, picks)}`} onClick={() => forGuests(null)}>
+              <b>{chosen && weight(missing) <= 3 ? recipe.title : template.name}</b>
+              <span>{chosen && weight(missing) <= 3 ? `${recipe.kosher} · ${recipe.totalTime}` : template.blurb}</span>
+              {chosen && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}
+              {urgent.length > 0 && <small>{urgentNote(urgent)}</small>}
+            </a>
+          </li>
+        ))}
+      </ul>
+      {list.length > 0 && out.length > 0 && <p>לא מתאים להיום: {out.join(', ')}.</p>}
+    </>
   );
 }
-

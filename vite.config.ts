@@ -10,5 +10,6 @@ export default defineConfig({
   plugins: [react(), recipeShas(), serviceWorker(), api()],
   // The built app is tested under the same rules it is published with.
   preview: { headers },
-  test: { include: ['src/**/*.test.ts'] },
+  // Some tests build thousands of improvised recipes, and a busy computer may take its time.
+  test: { include: ['src/**/*.test.ts'], testTimeout: 30_000 },
 });

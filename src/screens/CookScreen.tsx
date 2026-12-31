@@ -17,6 +17,9 @@ import { isMix } from '../domain/mix/mix';
 import type { Recipe, Step } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
 import { referencedIds, renderStepText } from '../domain/stepText';
+import { itemsOf } from '../domain/search';
+import { BASICS, isMinor, stockItem } from '../domain/stock';
+import { hasChosen, toggleStock, useStock } from '../kitchen/stock';
 import { useAwake } from '../kitchen/awake';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory } from './homeMemory';
@@ -29,7 +32,7 @@ const HOURS_12 = 43_200_000;
 function loadPlace(id: string, last: number): number {
   try {
     const saved = JSON.parse(localStorage.getItem(placeKey(id)) ?? 'null') as { page: number; at: number } | null;
-    return saved && Date.now() - saved.at < HOURS_12 && saved.page > 0 && saved.page < last ? saved.page : 0;
+    return saved && Number.isInteger(saved.page) && Date.now() - saved.at < HOURS_12 && saved.page > 0 && saved.page < last ? saved.page : 0;
   } catch { return 0; }
 }
 
@@ -102,7 +105,8 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
               <h1>בתיאבון!</h1>
               <p className="cook-text">{recipe.title} מוכן להגשה.</p>
               <img className="cook-art" src={pictureOf(recipe).url} alt="" />
-              {isMix(recipe.id) && canEdit && <><p className="cook-servings">יצא טוב? אפשר לשמור את האלתור, ולשנות אחר כך מה שרוצים.</p><SaveMix recipe={recipe} /></>}
+              {isMix(recipe.id) && canEdit && <><p className="cook-servings">יצא טוב? אפשר לשמור את האלתור, ולשנות אחר כך מה שרוצים.</p><SaveMix recipe={recipe} scale={scale} /></>}
+              <UsedUp recipe={recipe} />
               {!recipe.isSample && !isMix(recipe.id) && canEdit && <><p className="cook-servings">איך יצא? אפשר לכתוב עכשיו מה לשנות.</p><Notes recipe={recipe} canEdit /></>}
               <p className="cook-end"><a href={`#/${recipe.id}`} onClick={e => { e.preventDefault(); location.replace(`#/${recipe.id}`); }}>חזרה למתכון</a><a href={homeMemory.hash}>לכל המתכונים</a></p>
             </>
@@ -116,6 +120,21 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
         {page < last && <button type="button" className="main-btn" onClick={() => go(1)}>{next}</button>}
       </nav>
     </div>
+  );
+}
+
+/** What went into the pot may be gone from the shelves. Only for whoever keeps the shelves up to date. */
+function UsedUp({ recipe }: { recipe: Recipe }) {
+  const stock = useStock();
+  // What was there when this page opened stays on it, so that a press can be taken back.
+  const [items] = useState(() => [...itemsOf(recipe)].filter(id => stock.has(id) && !BASICS.includes(id)).map(id => stockItem(id)!).filter(i => !isMinor(i.id)));
+  if (!items.length || !hasChosen(stock)) return null;
+  return (
+    <section className="cook-used" aria-label="מה נגמר">
+      <h2>נגמר משהו?</h2>
+      <p>מה שנלחץ יורד מ״מה יש בבית״.</p>
+      <div className="tonight-chips">{items.map(i => <button key={i.id} type="button" aria-pressed={!stock.has(i.id)} onClick={() => toggleStock(i.id)}>{i.name}</button>)}</div>
+    </section>
   );
 }
 
@@ -139,7 +158,7 @@ function StepPage({ recipe, step, number, scale }: { recipe: Recipe; step: Step;
             const s = scaleIngredient(i, scale);
             return (
               <li key={i.id}>
-                <button type="button" aria-label={`${s.amount} ${s.unit} ${s.name}: תחליפים`} {...press(() => {}, () => openSubstitutes({ recipe, ingredient: i, scale }))}>
+                <button type="button" aria-label={`${s.amount} ${s.unit} ${s.name}: תחליפים`} {...press(() => {}, () => openSubstitutes({ recipe, ingredient: i, scale, cooking: true }))}>
                   <Vessels ingredient={i} scaled={s} empty={false} cup={38} room={120} />
                   <span><b><bdi dir="ltr">{s.amount}</bdi>{s.unit && ` ${s.unit}`}</b> {s.name}</span>
                 </button>

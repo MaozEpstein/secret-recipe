@@ -105,31 +105,41 @@ test('choosing changes the dish, and coming back finds the same choice', async (
   const errors = watchErrors(page);
   await page.goto(MIX);
   const title = page.getByRole('heading', { level: 1 });
-  await expect(title).toHaveText('מוקפץ עוף עם פלפלים וגזר');
+  await expect(title).toHaveText('מוקפץ עוף בסויה ודבש');
   await expect(page.locator('.mix-table > *')).toHaveCount(7); // chicken, peppers, carrots, soy, honey, garlic, rice
   const vegetables = page.getByRole('region', { name: 'ירקות' });
   await vegetables.getByRole('button', { name: /^גזר/ }).click();
-  await expect(vegetables.getByRole('status')).toContainText('לפחות 2');
+  await vegetables.getByRole('button', { name: /^פלפלים/ }).click();
+  await expect(vegetables.getByRole('status')).toContainText('לפחות אחד');
   await vegetables.getByRole('button', { name: /^כרוב(?!ית)/ }).click();
   await expect(vegetables.getByRole('status')).toHaveCount(0);
-  await vegetables.getByRole('button', { name: /^גזר/ }).click();
-  await expect(title).toContainText('כרוב');
+  await page.getByRole('region', { name: 'הרוטב' }).getByRole('button', { name: /^לימון ושום/ }).click();
+  await expect(title).toContainText('לימון');
   const chosen = await title.innerText();
   await page.getByRole('link', { name: 'למתכון' }).click();
   await expect(title).toHaveText(chosen);
   await page.goBack();
   await expect(title).toHaveText(chosen);
+  await expect(vegetables.getByRole('button', { name: /^כרוב(?!ית)/ })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'הפתעה' }).click();
   await expect(title).not.toHaveText(chosen);
+  await expect(page).toHaveTitle(new RegExp(`^${await title.innerText()} · `));
+  await page.getByRole('button', { name: 'לחזור אחורה' }).click();
+  await expect(title).toHaveText(chosen);
   expect(errors).toEqual([]);
 });
 
-test('meat and milk are not chosen together', async ({ page }) => {
-  await page.goto('/#/improvise/mix-pasta--sauce-cream--add-mushrooms');
+test('meat takes the place of milk, and says so', async ({ page }) => {
+  await page.goto('/#/improvise/mix-pasta--sauce-cream--veg-mushrooms');
   await expect(page.locator('.mix-hero')).toContainText('חלבי');
   await expect(page.getByText('בשר וחלב לא נבחרים יחד.').first()).toBeVisible();
   const meat = page.locator('.mix-options button').filter({ hasText: /^(בשר טחון|חזה עוף|עוף)/ }).first();
-  await expect(meat).toBeDisabled();
+  await expect(meat).toContainText('במקום שמנת');
+  await meat.click();
+  await expect(page.locator('.mix-hero')).toContainText('בשרי');
+  await expect(page.locator('.mix-said')).toContainText('יצא: שמנת');
+  await page.getByRole('button', { name: 'לחזור אחורה' }).click();
+  await expect(page.locator('.mix-hero')).toContainText('חלבי');
 });
 
 test('an improvised dish is cooked, and has help on the way', async ({ page }) => {
@@ -152,19 +162,95 @@ test('without a key an improvised dish cannot be saved', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'לשמור במתכונים שלי' })).toHaveCount(0);
 });
 
-test('saving twice makes two versions, with names of their own', async ({ page, context }) => {
+test('saving another one makes a second version, and saving the same one opens it', async ({ page, context }) => {
   await allowEditing(context);
   const gh = await fakeGitHub(context), errors = watchErrors(page);
-  const save = async () => { await page.goto(MIX.replace('improvise/', '')); await page.getByRole('button', { name: 'לשמור במתכונים שלי' }).click(); await expect(page).toHaveURL(/#\/own-/); };
+  const save = async (mix = MIX) => { await page.goto(mix.replace('improvise/', '')); await page.getByRole('button', { name: 'לשמור במתכונים שלי' }).click(); await expect(page).toHaveURL(/#\/own-/); };
   await save();
   await expect.poll(() => gh.state.log.length).toBe(1);
   await expect(page.locator('.mix-bar')).toHaveCount(0);
+  const first = page.url();
   await save();
+  await expect(page).toHaveURL(first);
+  // The same name with other vegetables is another version.
+  await save(MIX.replace('carrot', 'cabbage'));
   await expect.poll(() => gh.state.log.length).toBe(2);
   const saved = [...gh.files.keys()].filter(f => f.includes('/own-')).map(f => gh.recipe(f));
   expect(saved.map(r => r.source.label).sort()).toEqual(['אלתור', 'אלתור 2']);
   await expect(page.getByRole('navigation', { name: /גרסאות של/ }).getByRole('link')).toHaveCount(2);
   await page.goto(`/#/edit/${saved[0].id}`);
   await expect(page.getByLabel('כמות: אורז', { exact: true }).or(page.getByLabel(/^כמות: אורז/)).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+const SHELVES = ['oil', 'salt', 'blackpepper', 'water', 'chickenbreast', 'eggs', 'onion', 'carrot', 'potato', 'zucchini', 'pepper', 'tomato', 'rice', 'pasta', 'oliveoil', 'soy', 'honey', 'garlic', 'lemon', 'crushedtomatoes', 'yellowcheese', 'cottage', 'flour'];
+const stocked = (page: Page) => page.addInitScript(ids => { if (!localStorage.getItem('secret-recipe:stock')) localStorage.setItem('secret-recipe:stock', JSON.stringify(ids)); }, SHELVES);
+
+test('what matters today changes the ideas, and what somebody does not eat is remembered', async ({ page }) => {
+  const errors = watchErrors(page);
+  await stocked(page);
+  await page.goto('/#/pantry/ideas');
+  const today = page.locator('.tonight'), cards = page.locator('.mixes a');
+  await today.locator('summary').click();
+  await today.getByRole('region', { name: 'לגמור קודם' }).getByRole('button', { name: 'קישוא', exact: true }).click();
+  await expect(cards.first()).toContainText('מתוך מה שדחוף');
+  await today.getByRole('button', { name: 'עד חצי שעה' }).click();
+  await expect(page.getByText(/^לא מתאים להיום: .*עוגה/)).toBeVisible();
+  for (const text of await cards.allInnerTexts()) expect(text).not.toContain('שעה');
+  await today.getByRole('button', { name: 'בלי ביצים' }).click();
+  await expect(today.locator('summary')).toContainText('קודם קישוא · עד חצי שעה · בלי ביצים');
+  for (const text of await cards.allInnerTexts()) expect(text).not.toContain('ביצים');
+  await page.reload();
+  await expect(today.locator('summary')).toContainText('בלי ביצים');
+  await expect(today.locator('summary')).not.toContainText('חצי שעה');
+  await page.getByRole('button', { name: 'תפתיעו אותי' }).click();
+  await expect(page).toHaveURL(/#\/improvise\/mix-/);
+  await expect(page.locator('.mix-options button').filter({ hasText: 'יש בו ביצים' }).or(page.locator('.mix-missing')).first()).toBeVisible();
+  await page.goto('/#/improvise/mix-eggpan--veg-tomato-onion');
+  await expect(page.locator('.mix-against')).toContainText('ביצים');
+  expect(errors).toEqual([]);
+});
+
+test('for how many is chosen before the recipe, and stays', async ({ page }) => {
+  await page.goto(MIX);
+  const people = page.getByRole('group', { name: 'לכמה אנשים' });
+  await people.getByRole('button', { name: 'יותר' }).click();
+  await people.getByRole('button', { name: 'יותר' }).click();
+  await expect(people).toContainText('6 מנות');
+  await page.getByRole('link', { name: 'למתכון' }).click();
+  await expect(page.locator('.facts')).toContainText('6 מנות');
+  await page.goBack();
+  await expect(people).toContainText('6 מנות');
+  await page.goto('/#/');
+  await page.locator('.search-field input').fill('מוקפץ ל-8');
+  await expect(page.locator('#mix-title')).toContainText('ל-8');
+  await page.locator('.instead .mixes a').first().click();
+  await expect(people).toContainText('8 מנות');
+});
+
+test('an ingredient that ran out is changed for another inside the dish', async ({ page }) => {
+  await stocked(page);
+  await page.goto(MIX.replace('improvise/', ''));
+  await page.getByRole('button', { name: 'מצרכים', exact: true }).click();
+  await page.locator('.item').filter({ hasText: 'גזר' }).first().dblclick();
+  const real = page.getByRole('region', { name: 'להחליף באלתור' });
+  await expect(real).toContainText('יש בבית');
+  await real.getByRole('button', { name: /^קישואים/ }).click();
+  await expect(page).toHaveURL(/zucchini/);
+  await expect(page.locator('.sub-sheet')).toHaveCount(0);
+  await expect(page.locator('.item').filter({ hasText: 'קישוא' }).first()).toBeVisible();
+  await expect(page.locator('.item').filter({ hasText: 'גזר' })).toHaveCount(0);
+});
+
+test('an address that picked something up on the way still opens, and one that leads nowhere says so', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto(`${MIX}/?fbclid=abc`);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('מוקפץ עוף');
+  await page.goto('/#/improvise/challah');
+  await expect(page.locator('h1').first()).toBeVisible();
+  await page.goto('/#/no-such-recipe');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('המתכון הזה כבר לא נמצא כאן');
+  await page.getByRole('link', { name: 'חזרה למתכונים' }).click();
+  await expect(page.locator('.search-field')).toBeVisible();
   expect(errors).toEqual([]);
 });

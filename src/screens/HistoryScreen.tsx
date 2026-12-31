@@ -4,7 +4,8 @@ import { Back, Cart } from '../components/icons';
 import { opened, SHOWN, whenText } from '../data/history';
 import { useLibrary } from '../data/library';
 import { toFraction } from '../domain/amounts';
-import { recipeOfId } from '../domain/mix/mix';
+import { apart, isMix, recipeOfId } from '../domain/mix/mix';
+import type { Recipe } from '../domain/recipe';
 import { restore, usePastLists, useShopping } from '../kitchen/shopping';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
@@ -28,9 +29,12 @@ export function HistoryScreen({ lists }: { lists: boolean }) {
 
 function Dishes() {
   const { recipes } = useLibrary(), now = Date.now();
-  const rows = opened().flatMap(({ id, at }) => { const recipe = recipes.find(r => r.id === id) ?? recipeOfId(id); return recipe ? [{ recipe, at }] : []; }).slice(0, SHOWN);
+  const rows = opened().flatMap(({ id, at }) => { const recipe = recipes.find(r => r.id === id) ?? recipeOfId(id); return recipe ? [{ recipe, at }] : []; })
+    // An old address of an improvised dish may be the same dish as a new one.
+    .filter((o, k, all) => all.findIndex(x => x.recipe.id === o.recipe.id) === k).slice(0, SHOWN);
+  const beside = (r: Recipe) => { const same = rows.map(o => o.recipe).filter(x => x !== r && x.title === r.title); return same.length && isMix(r.id) ? apart(r, same) : ''; };
   if (!rows.length) return <p>עוד לא נפתח כאן מתכון. כל מתכון שייפתח יופיע במסך הזה, האחרון ראשון.</p>;
-  return <><p>המתכונים האחרונים שנפתחו במכשיר הזה.</p><ul className="dishes dishes-row">{rows.map(({ recipe, at }) => <DishRow key={recipe.id} recipe={recipe} ready={false} note={`${CATEGORIES[recipe.category].name} · ${whenText(at, now)}`} />)}</ul></>;
+  return <><p>המתכונים האחרונים שנפתחו במכשיר הזה.</p><ul className="dishes dishes-row">{rows.map(({ recipe, at }) => <DishRow key={recipe.id} recipe={recipe} ready={false} note={[isMix(recipe.id) ? 'אלתור' : CATEGORIES[recipe.category].name, beside(recipe), whenText(at, now)].filter(Boolean).join(' · ')} />)}</ul></>;
 }
 
 function Lists() {

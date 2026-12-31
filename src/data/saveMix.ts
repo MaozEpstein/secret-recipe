@@ -3,14 +3,20 @@ import { newId } from '../domain/changes';
 import type { Recipe } from '../domain/recipe';
 import { getLibrary, saveRecipe } from './library';
 
-/** Keeps an improvised recipe among the others. Returns its new id; null when this device has no room for it. */
+const contents = (r: Recipe) => JSON.stringify([r.parts, r.steps]);
+
+/** Keeps an improvised recipe among the others. Returns its new id, or the id it already has here; null when this device has no room for it. */
 export function saveMix(mix: Recipe): string | null {
-  const { recipes } = getLibrary();
+  const { recipes } = getLibrary(), made = contents(mix);
+  const kept = recipes.find(r => r.id.startsWith('own-') && r.title === mix.title && contents(r) === made);
+  if (kept) return kept.id;
   const id = newId('own');
   const same = recipes.find(r => dishName(r) === mix.title && r.category === mix.category);
   const as = (label: string, dish?: string): Recipe => ({ ...mix, id, ...(same?.topic && { topic: same.topic }), ...(dish && { dish }), source: { ...mix.source, label } });
   // The same mix saved twice becomes another version of the same dish, with a name of its own.
-  let recipe = as('אלתור');
-  for (let n = 2; bookProblems([...recipes, recipe]).length && n < 100; n++) recipe = as(`אלתור ${n}`, same ? undefined : `${mix.title} (אלתור)`);
+  // A dairy one beside a meat one says so in its name, because that is what one looks for.
+  const label = same && same.kosher !== mix.kosher ? `אלתור ${mix.kosher}` : 'אלתור';
+  let recipe = as(label);
+  for (let n = 2; bookProblems([...recipes, recipe]).length && n < 100; n++) recipe = as(`${label} ${n}`, same ? undefined : `${mix.title} (אלתור)`);
   return saveRecipe(id, recipe) ? id : null;
 }

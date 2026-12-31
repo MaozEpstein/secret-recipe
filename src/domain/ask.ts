@@ -11,7 +11,12 @@ export type KindId = 'meat' | 'dairy';
 export interface Asked {
   /** What is left to look for by its words. */
   text: string;
+  kosher?: 'בשרי' | 'חלבי' | 'פרווה';
   maxMinutes?: number;
+  /** "בסיר אחד": nothing else gets dirty. */
+  oneVessel?: true;
+  /** "מרק ל-16". */
+  servings?: number;
   without: string[];
   diets: DietId[];
   /** "בתנור", and "בלי תנור". */
@@ -27,10 +32,22 @@ export interface Asked {
 }
 
 const NUMBERS: Record<string, string> = { שתי: '2', שלוש: '3', ארבע: '4', חמש: '5', עשר: '10', עשרים: '20', שלושים: '30', ארבעים: '40', חמישים: '50' };
-const DIET_WORDS: Record<string, DietId> = { גלוטן: 'gluten', חלב: 'milk', לקטוז: 'milk', 'מוצרי חלב': 'milk', ביצים: 'eggs', ביצה: 'eggs', אגוזים: 'nuts', סוכר: 'sugar' };
+const DIET_WORDS: Record<string, DietId> = { גלוטן: 'gluten', חלב: 'milk', לקטוז: 'milk', 'מוצרי חלב': 'milk', ביצים: 'eggs', ביצה: 'eggs', אגוזים: 'nuts', בוטנים: 'nuts', סוכר: 'sugar', חיטה: 'gluten', סויה: 'soy', שומשום: 'sesame', דגים: 'fish', דג: 'fish' };
 const KIND_WORDS: Record<string, KindId> = { בשר: 'meat', בשרי: 'meat', בשרית: 'meat', בשריים: 'meat', חלבי: 'dairy', חלבית: 'dairy', חלביים: 'dairy' };
 /** They join the words of a request and ask for nothing themselves. */
 const FILLER = /^(עם|מתכון|מתכונים|למתכון|משהו|אני|רוצה|רוצים|צריך|צריכה|צריכים|בא|לי|לנו|של|יש|שיש|בו|גם|זה|קצת|לא|ולא|יותר|להכין|שלוקח|לוקח|בערך|טעם|בטעם|מדי|ממש|מאוד|מוכן|מוכנה|או)$/;
+
+/** Written without final letters, as the search compares. */
+const SOFT = /^(ו?מה|איכ|אפשר|לעשות|עושימ|עושה|מכינימ|לבשל|מבשלימ|לאכול|אוכל|נשאר[הו]?|ו?נשארו|שאריות|מלא|רק|אבל|כי|אז|היומ|עכשיו|מחר|טעימ|טעימה|טוב|נחמד|פשוט|פשוטה|ארוחה|ארוחת|לארוחת|מנה|מנת|ערב|צהרימ|בוקר|לילדימ|הילדימ|ילדימ|לאורחימ|אורחימ|חמ|חמה|וחמ|קל|קלה|קילו|קג|גרמ|ליטר|חצי|רבע|חבילת|חבילה|קופסת|קופסה|קופסאת|כמה|וקצת|שני|ושני|שתי|ושתי|אחד|אחת|שלושה|שלוש|ארבעה|ובא|ויש|במקרר|בבקשה|תודה|רבה|מקסימומ|רעב|רעבה|רעבימ|בשביל|אנשימ|סועדימ|לשנימ|ביתי|ביתית|בריא|בריאה|\d+)$/;
+/** Words of a request that no recipe has to have: they help when they are there, and do not spoil it when they are not. */
+export const isSoft = (word: string) => SOFT.test(word.replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]!));
+const LACKS = /(^|\s)(?:ו?אין (?:לי|לנו|בבית)(?: (?:בבית|יותר|כרגע))?|ו?נגמר[הו]?(?: לי| לנו)?|ו?(?:אני )?(?:שונא|לא אוהב|לא אוכל)(?:ת|ים|ות)?(?: את)?)(?=\s+(?!כוח|כח|זמן|מושג|חשק|רעיון|סבלנות|מה|הרבה)[א-ת])/g;
+const ALLERGIC = /(^|\s)(?:ש?ה?אלרג(?:י|ית|יים|יות|יה)|ש?רגיש(?:ה|ים|ות)?)\s+ל(?=[א-ת]{3})/g;
+/** "נטול גלוטן", "חופשי מגלוטן" and "ללא". */
+const FREE = /(^|\s)(?:נטול(?:ת|י|ות)?\s+|חופשי(?:ת|ים)?\s+מ-?|ללא\s+)(?=[א-ת]{2})/g;
+const QUICK = /(^|\s)(ו?מהיר(ה|ים|ות)?|מהר|זריז(ה|ים|ות)?|בזריזות|אין (לי |לנו )?(הרבה )?זמן)(?=\s|$)/g;
+const PEOPLE: Record<string, number> = { 'לאדם אחד': 1, לשניים: 2, לשנינו: 2, לזוג: 2, לשלושה: 3, לארבעה: 4, לחמישה: 5, לשישה: 6, לשבעה: 7, לשמונה: 8, לתשעה: 9, לעשרה: 10 };
+const FOR = new RegExp(String.raw`(?:^|\s)(?:ל-?\s?(\d{1,2})(?!\s*(?:דק|שע|\d|%|גרם|כוס))|(${Object.keys(PEOPLE).join('|')}))(?:\s+(?:אנשים|סועדים|איש|נפשות|אורחים|מנות))?(?=\s|$)`);
 
 const NUMBER = String.raw`(?:\d+(?:[.,]\d+)?|שתי|שלוש|ארבע|חמש|עשר|עשרים|שלושים|ארבעים|חמישים)`;
 const MINUTES = String.raw`(?:דקות|דקה|דק[׳'’]?)`;
@@ -60,7 +77,8 @@ function nameAt(words: string[], k: number): { name: string; length: number } {
 
 export function understand(sentence: string): Asked {
   const found: Asked = { text: '', without: [], diets: [], ways: [], noWays: [], noKinds: [], tastes: [], noTastes: [], tasteWords: [] };
-  let rest = sentence.replace(/[!?]+|\.(?!\d)/g, ' ').replace(/,(?!\d)/g, ' , ').replace(/\s+/g, ' ');
+  let rest = sentence.replace(/<[^>]*>/g, ' ').replace(/(^|\s)(["״“”'׳])(\S[^"״“”]*?)\2(?=\s|$)/g, '$1$3').replace(/[/+&|•·]|\s-\s/g, ' , ').replace(/(\d)(?=[א-ת]{2})/g, '$1 ').replace(/חצישעה/g, 'חצי שעה')
+    .replace(LACKS, '$1בלי').replace(ALLERGIC, '$1בלי ').replace(FREE, '$1בלי ').replace(/(^|\s)(ל?צליאק(ית|ים)?)(?=\s|$)/g, ' בלי גלוטן ').replace(/[!?]+|\.(?!\d)/g, ' ').replace(/,(?!\d)/g, ' , ').replace(/\s+/g, ' ');
 
   const time = rest.match(TIMES[0]!) ?? rest.match(TIMES[1]!);
   if (time) {
@@ -68,6 +86,24 @@ export function understand(sentence: string): Asked {
     // While "עד 4" is still being typed it may become 40, and is not a time to filter by.
     if (minutes && minutes.to >= 5) { found.maxMinutes = Math.round(minutes.to); rest = rest.replace(time[0], ' '); }
   }
+
+  // "משהו מהיר" is a time as well. A length that was said wins.
+  const slower = rest.replace(QUICK, ' ');
+  if (slower !== rest) { found.maxMinutes ??= 30; rest = slower; }
+  const people = rest.match(FOR);
+  if (people) { const n = Number(people[1] ?? PEOPLE[people[2]!]); if (n >= 1) { found.servings = n; rest = rest.replace(people[0], ' '); } }
+  // "בסיר אחד": one vessel is still that vessel.
+  rest = rest.replace(/(^|\s)ב?(סיר|מחבת|תבנית|קערה) אח[דת](?=\s|$)/g, (_, a: string, b: string) => { found.oneVessel = true; if (b === 'מחבת') found.noWays.push('pot'); return b === 'קערה' ? a : `${a}ב${b === 'תבנית' ? 'תנור' : b}`; });
+  // Without a stove an oven is still possible.
+  rest = rest.replace(/(^|\s)בלי (כיריים|גז)(?=\s|$)/g, () => { found.noWays.push('pot', 'pan'); return ' '; });
+  const kind = /(^|[^א-ת])(גבינ[הת]|שמנת|חלב|חמאה|מיונז|יוגורט) (טבעוני|צמחי)/.test(rest) ? null : rest.match(/(?:^|\s)(טבעוני|צמחוני)(?:ת|ים|ות)?(?=\s|$)/);
+  if (kind) {
+    found.noKinds.push('meat'); found.diets.push('fish');
+    if (kind[1] === 'טבעוני') { found.noKinds.push('dairy'); found.diets.push('eggs'); found.without.push('דבש'); }
+    rest = rest.replace(kind[0], ' ');
+  }
+  const kosher = rest.match(/(?:^|\s)(?<!לא |בלי )(פרווה|פרוה|חלבי(?:ת|ים|ות)?|בשרי(?:ת|ים|ות)?)(?=\s|$)/);
+  if (kosher && !/(לא|בלי|ללא)\s*$/.test(rest.slice(0, kosher.index))) { found.kosher = kosher[1]!.startsWith('פר') ? 'פרווה' : kosher[1]!.startsWith('חלבי') ? 'חלבי' : 'בשרי'; rest = rest.replace(kosher[0], ' '); }
 
   // Both ways of saying that nothing is cooked.
   if (/(^|\s)(רק לחבר|בלי (בישול|אש|לבשל))(?=\s|$)/.test(rest)) { found.ways.push('cold'); rest = rest.replace(/(^|\s)(רק לחבר|בלי (בישול|אש|לבשל))(?=\s|$)/g, ' '); }
@@ -116,9 +152,10 @@ export function understand(sentence: string): Asked {
   }
   const useful = left.filter(w => !FILLER.test(w));
   // "עם" by itself may be the beginning of a word.
-  found.text = (useful.length || found.maxMinutes || found.without.length || found.diets.length || found.ways.length || found.noWays.length || found.noKinds.length || found.tastes.length || found.noTastes.length ? useful : left).join(' ');
+  found.text = (useful.length || found.kosher || found.maxMinutes || found.servings || found.without.length || found.diets.length || found.ways.length || found.noWays.length || found.noKinds.length || found.tastes.length || found.noTastes.length ? useful : left).join(' ');
   found.diets = [...new Set(found.diets)];
   found.without = [...new Set(found.without)];
+  found.noWays = [...new Set(found.noWays)];
   found.noKinds = [...new Set(found.noKinds)];
   found.tastes = [...new Set(found.tastes)];
   found.noTastes = [...new Set(found.noTastes)];

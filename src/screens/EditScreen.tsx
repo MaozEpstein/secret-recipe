@@ -8,6 +8,7 @@ import { versionsOf } from '../domain/book';
 import { newId, sameRecipe } from '../domain/changes';
 import { buildRecipe, dropIngredient, emptyForm, eraseWholeLabel, fromLabels, insertLabel, labelsOf, newIngredient, newPart, newStep, SERVINGS, toForm, toLabels, UNIT_LABELS, unlinked, type Form, type FormIngredient, type FormStep, type Problem } from '../domain/form';
 import { lookOf } from '../domain/pantry';
+import { isDairy, isMeat } from '../domain/diet';
 import { UNITS, type Recipe, type Unit } from '../domain/recipe';
 import { parseAmount } from '../domain/scaling';
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../theme/categories';
@@ -91,6 +92,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
   /** Name, and mark when it is wrong, for the field that a problem can point to. */
   const field = (name: string) => ({ 'data-field': name, 'aria-invalid': bad(name) });
   const servingWords = [...new Set([form.servingsMany, ...Object.keys(SERVINGS)])];
+  const names = form.parts.flatMap(p => p.ingredients.map(i => i.name)), mixed = names.some(isMeat) && names.some(isDairy);
   const hasRules = original && original.scaling.length > 0;
 
   return (
@@ -126,6 +128,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
               {['בשרי', 'חלבי', 'פרווה'].map(k => <option key={k}>{k}</option>)}
             </select>
           </label>
+          {mixed && <p className="edit-mixed" role="status">יש כאן גם {names.find(isMeat)} וגם {names.find(isDairy)}: בשר וחלב יחד. כדאי לבדוק.</p>}
           <label><span>כמה יוצא</span>
             <span className="edit-pair">
               <input inputMode="decimal" aria-label="מספר" value={form.servings} onChange={e => set({ servings: e.target.value })} {...field('servings')} />

@@ -31,6 +31,9 @@ const store = (key: string, value: Saved) => { try { localStorage.setItem(key, J
 /** Sets the scale another recipe will open with. */
 export const carryScale = (recipeId: string, scale: number) => store(keyFor(recipeId), { ...load(keyFor(recipeId)), scale });
 
+/** The same dish under another id: how much, how it is shown, and what is already on the counter. */
+export const carryState = (from: string, to: string, scale: number, has: (ingredient: string) => boolean = () => true) => { const was = load(keyFor(from)); store(keyFor(to), { ...was, scale, ticked: was.ticked.filter(has) }); };
+
 /** Scale, view and ticked ingredients, remembered on this device for each recipe. */
 export function useRecipeState(recipeId: string) {
   const key = keyFor(recipeId);

@@ -1,11 +1,17 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { inStep, isolate, scaleIngredient } from '../domain/amounts';
 import type { Ingredient, Recipe } from '../domain/recipe';
-import { substitutesFor } from '../domain/substitutes';
+import { swapsFor } from '../domain/mix/choose';
+import { stockIdOf, WATER } from '../domain/stock';
+import { substitutesFor, type Substitute } from '../domain/substitutes';
+import { renameRecipe } from '../kitchen/shopping';
+import { hasChosen, useStock } from '../kitchen/stock';
+import { useWithout } from '../kitchen/tonight';
+import { carryState } from '../screens/useRecipeState';
 import { themeStyle } from '../theme/themeStyle';
 import { Vessels } from './Vessel';
 
-interface Asked { recipe: Recipe; ingredient: Ingredient; scale: number }
+interface Asked { recipe: Recipe; ingredient: Ingredient; scale: number; /** In the middle of cooking: too late for another recipe, but not for another spice. */ cooking?: true }
 
 const SEEN = 'secret-recipe:substitutes-seen';
 const wasSeen = () => { try { return localStorage.getItem(SEEN) === 'yes'; } catch { return false; } };
@@ -31,7 +37,8 @@ export function SubstituteSheet() {
   return asked && <Sheet key={asked.ingredient.id} {...asked} />;
 }
 
-function Sheet({ recipe, ingredient, scale }: Asked) {
+function Sheet({ recipe, ingredient, scale, cooking }: Asked) {
+  const stock = useStock(), known = hasChosen(stock), diets = useWithout();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dialog.current!;
@@ -42,11 +49,27 @@ function Sheet({ recipe, ingredient, scale }: Asked) {
     return () => { window.removeEventListener('hashchange', close); d.close(); };
   }, []);
   const close = () => set({ asked: null });
-  const found = substitutesFor(ingredient, recipe, scale);
+  const atHome = (s: Substitute) => known && s.parts.every(p => { const id = stockIdOf(p.name); return id !== null && (id === WATER || stock.has(id)); });
+  const all = substitutesFor(ingredient, recipe, scale), found = [...all.filter(atHome), ...all.filter(s => !atHome(s))];
+  const real = cooking ? [] : swapsFor(recipe.id, ingredient.name, known ? stock : null, diets);
+  /** Another recipe in place of this one, at the same amount and with the same things already on the counter. */
+  const swap = (to: Recipe) => {
+    carryState(recipe.id, to.id, scale, id => to.parts.some(p => p.ingredients.some(i => i.id === id)));
+    renameRecipe(recipe.id, to.id);
+    location.replace(`#/${location.hash.startsWith('#/cook/') ? 'cook/' : ''}${to.id}`);
+  };
   return (
     <dialog ref={dialog} className="sheet sub-sheet" style={themeStyle(recipe.category)} aria-labelledby="sub-title" onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === dialog.current) close(); }}>
       <div>
         <h2 id="sub-title">במקום {isolate(inStep(ingredient, scale).full)}</h2>
+        {real.length > 0 && (
+          <section className="sub-real" aria-label="להחליף באלתור">
+            <h3>להחליף באלתור</h3>
+            <div className="tonight-chips">{real.map(s => <button key={s.recipe.id} type="button" onClick={() => swap(s.recipe)}>{s.name}{s.home && <small>יש בבית</small>}</button>)}</div>
+            <p className="sub-small">הכמויות והשלבים יתעדכנו.</p>
+          </section>
+        )}
+        {real.length > 0 && found.length > 0 && <h3>או להמשיך עם אותו מתכון</h3>}
         {found.length ? (
           <ul>
             {found.map((s, k) => (
@@ -60,12 +83,12 @@ function Sheet({ recipe, ingredient, scale }: Asked) {
                     </p>
                   );
                 })}
-                <p className="sub-note">{s.makesDairy && <b>הופך את המתכון לחלבי. </b>}{s.note}</p>
+                <p className="sub-note">{atHome(s) && <b className="ready">יש בבית. </b>}{s.makesDairy && <b>הופך את המתכון לחלבי. </b>}{s.note}</p>
               </li>
             ))}
           </ul>
-        ) : <p className="sub-none">אין לי תחליף טוב ל{ingredient.short ?? ingredient.name}. עדיף להשיג אותו, או לוותר עליו אם הוא רק לטעם.</p>}
-        {found.length > 0 && !ingredient.substitutes?.length && <p className="sub-small">יחסים מקובלים במטבח. הם לא נוסו במתכון הזה.</p>}
+        ) : !real.length && <p className="sub-none">אין לי תחליף טוב ל{ingredient.short ?? ingredient.name}. עדיף להשיג אותו, או לוותר עליו אם הוא רק לטעם.</p>}
+        {found.length > 0 && <p className="sub-small">{!ingredient.substitutes?.length && 'יחסים מקובלים במטבח. הם לא נוסו במתכון הזה. '}יש רק חלק? שמים את מה שיש, ומשלימים את החסר בתחליף לפי אותו יחס.</p>}
         <button type="button" className="sheet-close" onClick={close}>סגירה</button>
       </div>
     </dialog>

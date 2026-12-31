@@ -19,7 +19,18 @@ describe('amounts', () => {
   });
   it('tells a small part of a cup in spoons, when no mark on the cup is near it', () => {
     const sugar = (amount: number) => { const s = scaleIngredient({ ...ing('sugar'), amount }, 1); return `${s.amount} ${s.unit}`; };
-    expect([3 / 16, 1 / 6, 1 / 16, 1 / 8, 1 / 4].map(sugar)).toEqual(['3 כפות', '2⅔ כפות', '1 כף', '⅛ כוס', '¼ כוס']);
+    expect([3 / 16, 1 / 6, 1 / 16, 1 / 8, 1 / 4].map(sugar)).toEqual(['3 כפות', '2⅔ כפות', '1 כף', '2 כפות', '¼ כוס']);
+  });
+  it('tells many spoons in cups, and leaves alone what has no mark on a cup', () => {
+    const of = (amount: number, unit: 'tbsp' | 'tsp' | 'cup') => { const s = scaleIngredient({ ...ing('sugar'), amount, unit }, 1); return `${s.amount} ${s.unit}`; };
+    expect([of(8, 'tbsp'), of(12, 'tbsp'), of(16, 'tbsp'), of(10, 'tbsp'), of(7, 'tbsp'), of(6, 'tsp'), of(4, 'tsp')]).toEqual(['½ כוס', '¾ כוס', '1 כוס', '10 כפות', '7 כפות', '2 כפות', '4 כפיות']);
+    expect([of(3.1, 'cup'), of(1.125, 'cup')]).toEqual(['3 כוסות', '1⅛ כוסות']);
+  });
+  it('halves an onion, but never an egg', () => {
+    const onions = { ...ing('eggs'), name: 'בצלים קצוצים', singular: 'בצל קצוץ', vessel: 'onion' as const };
+    const said = (n: number) => { const s = scaleIngredient({ ...onions, amount: n }, 1); return `${s.amount} ${s.name}`; };
+    expect([0.5, 1, 1.5, 3.5].map(said)).toEqual(['½ בצל קצוץ', '1 בצל קצוץ', '1½ בצלים קצוצים', '4 בצלים קצוצים']);
+    expect(scaleIngredient({ ...ing('eggs'), amount: 0.5 }, 1).amount).toBe('1');
   });
   it('never writes zero', () => expect(toFraction(0.01)).toBe('⅛'));
   it('chooses one or many', () => {

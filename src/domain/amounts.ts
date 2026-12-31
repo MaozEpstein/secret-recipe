@@ -15,18 +15,27 @@ const UNIT_NAMES: Record<Unit, readonly [one: string, many: string]> = {
   piece: ['', ''],
 };
 
-/** "⅛ כוס" for 3 tablespoons would be a third too little: a small part of a cup that has no mark of its own is told in spoons. */
+/**
+ * The spoon or cup that a cook would take. "⅛ כוס" for 3 tablespoons would be a third too little, and nobody counts
+ * 12 tablespoons: a small part of a cup is told in spoons, and many spoons in cups.
+ */
 function readable(n: number, unit: Unit): [number, Unit] {
-  if (unit !== 'cup' || n >= 0.245 || FRACTIONS.some(([f]) => Math.abs(f - n) <= n * 0.1)) return [n, unit];
-  return n * 16 >= 0.95 ? [n * 16, 'tbsp'] : [n * 48, 'tsp'];
+  if (unit === 'cup' && n < 0.245) return n * 16 >= 0.95 ? readable(n * 16, 'tbsp') : [n * 48, 'tsp'];
+  // Only when it is a part of a cup that has a mark on it.
+  const cups = unit === 'tbsp' ? n / 16 : unit === 'tsp' ? n / 48 : 0;
+  if (cups >= 0.49 && FRACTIONS.some(([f]) => Math.abs(f - (cups % 1)) <= 0.02 && f !== 1 / 8 && f !== 7 / 8)) return [cups, 'cup'];
+  if (unit === 'tsp' && n >= 6) return [n / 3, 'tbsp'];
+  return [n, unit];
 }
 
 /** A number as a cook reads it: 1.25 → "1¼". Never "0": the smallest amount is ⅛. */
-export function toFraction(n: number): string {
+export const toFraction = (n: number): string => fraction(n, true);
+
+function fraction(n: number, eighths: boolean): string {
   let whole = Math.floor(n + 1e-6);
   const rest = n - whole;
   let best = FRACTIONS[0]!;
-  for (const f of FRACTIONS) if (Math.abs(f[0] - rest) <= Math.abs(best[0] - rest) + 1e-9) best = f;
+  for (const f of FRACTIONS.filter(([part]) => eighths || (part !== 1 / 8 && part !== 7 / 8))) if (Math.abs(f[0] - rest) <= Math.abs(best[0] - rest) + 1e-9) best = f;
   if (best[0] === 1) whole += 1;
   if (whole === 0) return best[1] || '⅛';
   return whole + best[1];
@@ -39,6 +48,9 @@ export function isolate(text: string): string {
 
 /** Things that are counted, not measured: nobody adds 3¾ eggs. */
 const isCounted = (unit: Unit) => unit === 'piece' || unit === 'clove';
+/** What a knife divides, and the other half is kept: half an onion is half an onion, and half an egg is a mess. */
+const HALVED = /^(בצל|גזר|קישוא|חציל|פלפל|גמב|בטט|תפוח|עגבני(ות|יה|יה)(?! שרי)|מלפפו|לימו|תפוז|חבוש|סלק|קולורבי|כרוב|כרובי|אבוקדו|אגס|בננ)/;
+const canHalve = (i: Ingredient) => i.unit === 'piece' && HALVED.test(i.name);
 
 export interface ScaledAmount {
   /** The exact scaled quantity, in the ingredient's unit. */
@@ -56,7 +68,9 @@ export interface ScaledAmount {
 export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAmount {
   const raw = ingredient.amount * scale;
   const counted = isCounted(ingredient.unit);
-  const value = counted ? Math.max(1, Math.round(raw)) : raw;
+  // From three on, a half no longer matters.
+  const halves = canHalve(ingredient) && raw < 2.75;
+  const value = !counted ? raw : halves ? Math.max(0.5, Math.round(raw * 2) / 2) : Math.max(1, Math.round(raw));
 
   let amount: string;
   let unit: string;
@@ -66,7 +80,7 @@ export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAm
     [amount, unit] = n >= 1000 ? [toFraction(n / 1000), large] : [String(n), small];
   } else {
     const [n, measure] = readable(raw, ingredient.unit);
-    amount = counted ? String(value) : toFraction(n);
+    amount = counted ? toFraction(value) : fraction(n, n < (measure === 'cup' ? 2 : 1));
     // "1 כוס" but "1¼ כוסות"
     unit = UNIT_NAMES[measure][(counted ? value : n) > 1.06 ? 1 : 0];
   }
@@ -77,7 +91,7 @@ export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAm
     value,
     amount,
     unit,
-    name: value === 1 && counted ? (ingredient.singular ?? ingredient.name) : ingredient.name,
+    name: value <= 1 && counted ? (ingredient.singular ?? ingredient.name) : ingredient.name,
     metric: metric ? `${Math.max(metric.per < 10 ? 1 : 5, roundMetric(raw * metric.per))} ${metric.unit}` : '',
     roundedFrom: counted && Math.abs(raw - value) > 0.01 ? toFraction(raw) : '',
   };
@@ -88,7 +102,7 @@ const roundMetric = (n: number) => (n < 20 ? Math.round(n) : Math.round(n / 5) *
 /** The ingredient as it is said inside a step: "2½ כוסות קמח". */
 export function inStep(ingredient: Ingredient, scale: number): { full: string; amount: string; value: number } {
   const s = scaleIngredient(ingredient, scale);
-  const name = s.value === 1 && isCounted(ingredient.unit)
+  const name = s.value <= 1 && isCounted(ingredient.unit)
     ? (ingredient.shortSingular ?? ingredient.singular ?? ingredient.short ?? ingredient.name)
     : (ingredient.short ?? ingredient.name);
   const amount = [s.amount, s.unit].filter(Boolean).join(' ');

@@ -32,7 +32,7 @@ export function renderStepText(text: string, recipe: Recipe, scale: number): Seg
     const [, id, amountOnly, one, many] = m;
     if (id === 'time') { push(setupFor(recipe, scale).time, false); continue; }
     const said = inStep(byId.get(id!)!, scale);
-    if (one !== undefined) push(said.value === 1 ? one : many!.replace('#', said.amount), true);
+    if (one !== undefined) push(said.value <= 1 ? one : many!.replace('#', said.amount), true);
     else push(amountOnly ? said.amount : said.full, true);
   }
   push(text.slice(at), false);

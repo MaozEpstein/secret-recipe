@@ -1,0 +1,149 @@
+import type { Picks, Template } from './kit';
+
+/**
+ * What goes well together, from dishes that many home cooks know. General knowledge: nobody tasted these for the app.
+ * Everything that is not written here is neutral, and neutral is fine. "a: b c" says a with b, and a with c.
+ * An id that two slots of the template share is written with its slot: "veg.tomato".
+ */
+interface Pairs { good: string; odd?: string; /** The dish itself fails, whatever one likes. */ wrong?: Array<[a: string, b: string, why: string]> }
+
+export const PAIRS: Record<string, Pairs> = {
+  // Chow mein, fried rice, chicken with broccoli, sweet and sour, coconut curry.
+  stirfry: {
+    good: `carrot: cabbage pepper onion peas; mushrooms: cabbage broccoli onion; cabbage: onion; pepper: onion; cauliflower: peas
+      chickenbreast: broccoli pepper mushrooms soy soygarlic sweetsour coconut lemon rice; tofu: broccoli mushrooms soygarlic coconut; eggs: peas carrot onion soygarlic rice
+      soy: broccoli carrot cabbage rice pasta; soygarlic: mushrooms broccoli cabbage pasta rice; chili: pepper carrot cabbage pasta; sweetsour: pepper onion carrot rice
+      coconut: cauliflower peas carrot rice; lemon: zucchini broccoli couscous; greenbeans: carrot mushrooms soy soygarlic`,
+    odd: 'couscous: soy soygarlic chili sweetsour coconut; eggs: coconut lemon',
+  },
+  // Salmon with lemon and dill, chicken with potato and rosemary, Greek tray with feta, cauliflower with chickpeas, silan and sweet potato.
+  tray: {
+    good: `salmon: taste.lemon honey silan potato broccoli dill; fish: taste.lemon potato veg.tomato oregano parsley; chickenparts: potato onion carrot sweetpotato honey silan rosemary taste.lemon; chickenbreast: honey pepper oregano
+      tofu: silan broccoli mushrooms springonion; chickpeas: cauliflower sweetpotato eggplant oregano; feta: veg.tomato pepper zucchini sweetpotato oregano mint basil
+      potato: carrot onion rosemary; sweetpotato: carrot onion silan rosemary; pumpkin: silan rosemary onion; carrot: onion honey; mushrooms: onion rosemary; eggplant: veg.tomato pepper zucchini oregano; pepper: onion zucchini oregano; zucchini: veg.tomato oregano
+      cauliflower: broccoli taste.lemon; broccoli: taste.lemon; parsley: taste.lemon oregano; dill: taste.lemon; veg.tomato: oregano basil; silan: springonion; greenbeans: potato taste.lemon; fennel: fish salmon potato taste.lemon; beet: feta carrot honey`,
+    odd: 'silan: feta fish veg.tomato mushrooms dill basil; tofu: rosemary oregano dill; honey: feta mint basil; rosemary: coriander mint springonion; dill: oregano rosemary; mushrooms: pumpkin',
+  },
+  // Goulash, tzimmes and tagine, chraime, bean stew, majadra's lentils in tomato, vegetables for couscous, coconut curry.
+  stew: {
+    good: `beef: onion carrot potato mushrooms rosemary paste; chickenparts: onion carrot potato mushrooms cumin silan coconut; lentils: onion carrot sweetpotato cumin taste.tomato; beans: onion carrot taste.tomato paste
+      chickpeas: pumpkin sweetpotato eggplant cumin taste.tomato coconut couscous; fish: pepper potato veg.tomato taste.tomato cumin coriander; salmon: coconut pepper coriander
+      cumin: pumpkin carrot zucchini couscous coriander; silan: sweetpotato pumpkin carrot onion couscous; coconut: sweetpotato pumpkin carrot rice coriander; rosemary: potato carrot mushrooms; garlic: potato mushrooms parsley
+      taste.tomato: pepper eggplant zucchini rice; paste: pepper eggplant zucchini parsley basil; onion: carrot potato mushrooms pepper; carrot: potato pumpkin cabbage; pepper: veg.tomato eggplant; eggplant: veg.tomato zucchini; zucchini: veg.tomato pumpkin; cabbage: potato beef taste.tomato; greenbeans: beef taste.tomato potato; fennel: fish taste.tomato`,
+    odd: 'silan: beans mushrooms veg.tomato dill basil; coconut: cabbage beans dill bulgur; rosemary: fish coriander mint springonion; cumin: mushrooms; cabbage: fish salmon; springonion: taste.tomato paste; mushrooms: pumpkin',
+  },
+  // Al funghi, alla norma, bolognese, tuna and tomato, puttanesca, primavera, lemon and spinach, broccoli and garlic.
+  pasta: {
+    good: `cream: mushrooms spinach broccoli peas parmesan chickenbreast; sauce.tomato: tuna ground eggplant zucchini pepper onion parmesan mozzarella
+      garlic: broccoli chickpeas spinach zucchini mushrooms parmesan; butter: spinach peas zucchini broccoli parmesan; lemon: tuna spinach zucchini broccoli chickpeas parmesan feta
+      olives: tuna veg.tomato pepper eggplant feta; tuna: veg.tomato onion; ground: onion mushrooms eggplant; chickenbreast: mushrooms broccoli spinach; chickpeas: spinach veg.tomato; salmon: cream butter lemon spinach peas
+      mozzarella: veg.tomato eggplant; feta: spinach veg.tomato; mushrooms: onion spinach; eggplant: veg.tomato pepper zucchini; zucchini: veg.tomato pepper; coconut: peas broccoli pepper chickenbreast salmon; butterpepper: parmesan mushrooms peas broccoli; greenbeans: garlic sauce.tomato`,
+    odd: 'butter: tuna eggplant pepper feta; cream: eggplant chickpeas; lemon: ground; olives: peas; yellowcheese: garlic lemon olives butter; eggplant: peas broccoli salmon; salmon: mozzarella yellowcheese; coconut: parmesan mozzarella feta yellowcheese tuna; butterpepper: tuna eggplant feta',
+  },
+  // Yellow rice with chicken, mujaddara and maqluba, plov, stuffed pepper and cabbage in one pot, biryani, fried rice, rice with peas and dill.
+  ricepot: {
+    good: `turmeric: chickenparts chickpeas onion carrot cauliflower pumpkin; tomato: ground pepper onion zucchini cabbage; curry: chickpeas chickenbreast cauliflower peas sweetpotato carrot
+      dill: peas zucchini chickenparts; soy: chickenbreast mushrooms cabbage carrot peas; raisins: carrot onion ground chickenparts pumpkin chickpeas
+      onion: carrot mushrooms pepper chickenparts ground chickpeas; carrot: peas chickenparts chickpeas; mushrooms: chickenbreast; ground: pepper cabbage; lentils: onion turmeric carrot`,
+    odd: 'soy: chickpeas lentils ground pumpkin; raisins: mushrooms; dill: sweetpotato pumpkin; mushrooms: pumpkin',
+  },
+  // Orange soup, lentil soup, minestrone, borscht and cabbage soup, mushroom soup, corn chowder, green soup, coconut and pumpkin.
+  soup: {
+    good: `chickenparts: onion carrot potato zucchini pumpkin fennel leek cumin lemon thyme; coconut: pumpkin sweetpotato carrot cauliflower redlentils smooth; cumin: redlentils chickpeas carrot onion pumpkin cauliflower; taste.tomato: beans chickpeas ptitim rice cabbage carrot veg.tomato zucchini potato
+      thyme: mushrooms potato onion beans cauliflower zucchini; lemon: redlentils chickpeas rice spinach zucchini potato
+      onion: carrot potato mushrooms pumpkin sweetpotato zucchini cauliflower cabbage veg.tomato; pumpkin: carrot sweetpotato; carrot: sweetpotato potato cabbage peas; potato: zucchini cauliflower broccoli mushrooms cabbage corn peas; veg.tomato: cabbage beans
+      redlentils: carrot pumpkin sweetpotato; lentils: carrot onion potato cumin taste.tomato; beans: carrot cabbage; smooth: pumpkin sweetpotato cauliflower broccoli zucchini; chunky: cabbage beans ptitim chickpeas corn; beet: cabbage carrot potato lemon; fennel: potato veg.tomato carrot lemon`,
+    odd: 'chickenparts: beet broccoli; coconut: cabbage beans ptitim; cumin: mushrooms; lemon: corn; broccoli: cabbage veg.tomato; cauliflower: cabbage; pumpkin: mushrooms; smooth: cabbage; beet: corn; fennel: coconut',
+    wrong: [['ptitim', 'smooth', 'פתיתים שטוחנים נעשים דביקים']],
+  },
+  // Meatballs in tomato sauce, Moroccan fish patties, tuna and potato, gefilte-like fish, falafel.
+  patties: {
+    good: `ground: onion breadcrumbs bread parsley cumin sauce; tuna: potato sweetpotato parsley dill mustard; salmon: potato sweetpotato dill mustard; fish: onion carrot coriander sauce cumin; chickpeas: onion parsley coriander cumin
+      cumin: coriander parsley; mustard: dill`,
+    odd: 'mustard: chickpeas sauce coriander',
+  },
+  // Quiches and pashtidot that every Israeli table has.
+  pashtida: {
+    good: `mushrooms: onion sourcream yellowcheese; zucchini: onion cottage feta yellowcheese; broccoli: cottage cauliflower yellowcheese; cauliflower: yellowcheese; spinach: feta ricotta mozzarella onion
+      potato: onion sourcream yellowcheese; sweetpotato: feta onion; pumpkin: feta; corn: cottage yellowcheese; cabbage: onion carrot; carrot: zucchini`,
+    odd: 'mayo: yellowcheese mozzarella feta parmesan; spinach: corn; cabbage: ricotta sweetpotato pumpkin; mushrooms: pumpkin',
+  },
+  // Shakshuka, tortilla of potato and onion, frittata of greens.
+  eggpan: {
+    good: `shakshuka: pepper onion veg.tomato eggplant feta; frittata: mushrooms spinach zucchini potato onion
+      pepper: onion veg.tomato; onion: mushrooms potato spinach; spinach: feta mushrooms; zucchini: feta onion; mushrooms: yellowcheese; corn: yellowcheese; mozzarella: veg.tomato; eggplant: veg.tomato feta; potato: yellowcheese; scramble: onion mushrooms veg.tomato yellowcheese`,
+    odd: 'corn: eggplant spinach; shakshuka: corn leftpasta; leftpasta: leftpotato',
+  },
+  // Israeli and Greek salad, tabbouleh, coleslaw, nicoise, sabich, pasta salad with tuna and corn, fattoush.
+  salad: {
+    good: `cucumber: veg.tomato pepper lettuce yogurt feta tahini; veg.tomato: pepper feta bulgur; cabbage: carrot mustard sesame almonds; lettuce: mustard eggs chickenbreast; carrot: mustard nuts
+      corn: tuna pasta; bulgur: chickpeas lemon; couscous: chickpeas lemon almonds; pasta: tuna; chickpeas: tahini lemon veg.tomato cucumber; tuna: lemon; eggs: tahini mustard; chickenbreast: mustard
+      feta: lemon seeds nuts; lettuce: seeds; parsley: bulgur lemon; mint: bulgur cucumber feta; dill: cucumber yogurt eggs; basil: veg.tomato pasta feta; coriander: chickpeas tahini cabbage; springonion: cabbage corn eggs; fennel: lettuce cucumber taste.lemon feta; beet: feta nuts lettuce`,
+    odd: 'tahini: feta corn pasta; yogurt: tuna corn; nuts: tuna corn; almonds: tuna corn; mint: tuna mustard; basil: tahini; beet: tuna corn',
+  },
+  // Apple and cinnamon, carrot cake, banana bread, chocolate and orange, lemon and berries, lemon and yogurt.
+  cake: {
+    good: `chocolate: cocoa vanilla banana nuts orange; apple: cinnamon nuts raisins; banana: vanilla cinnamon nuts chocolate; carrot: cinnamon nuts raisins orange; berries: lemon vanilla yogurt; nuts: cinnamon cocoa
+      raisins: cinnamon; coconut: vanilla coconutmilk chocolate; lemon: yogurt; cocoa: milk; vanilla: milk butter; cinnamon: orange`,
+    odd: 'lemon: chocolate nuts; cocoa: apple carrot raisins; chocolate: apple carrot; carrot: berries; berries: raisins; coconutmilk: apple butter',
+  },
+};
+
+/** What goes with the second goes with the first too, wherever a template has both. */
+const LIKE: Record<string, string> = { leftchicken: 'chickenbreast', leftrice: 'rice', leftpotato: 'potato', leftpasta: 'pasta', leek: 'onion', quinoa: 'bulgur', bread: 'breadcrumbs', oilpepper: 'garlic' };
+
+/** `shy`: allowed, but only a person puts them together. See Option.shy. */
+export type Pairing = 'good' | 'odd' | 'shy';
+interface Table { of: Map<string, Map<string, Pairing>>; wrong: Map<string, string> }
+const both = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+const tables = new Map<string, Table>();
+
+/** The table of one template by "slot.option". It throws on a name that the template does not have, so a test sees a typing mistake. */
+export function tableOf(t: Template): Table {
+  let table = tables.get(t.id);
+  if (table) return table;
+  const full = (name: string) => {
+    const found = t.slots.flatMap(s => s.options.filter(o => name === o.id || name === `${s.id}.${o.id}`).map(o => `${s.id}.${o.id}`));
+    if (found.length !== 1) throw new Error(`${t.id}: "${name}" is ${found.length ? found.join(' or ') : 'unknown'}`);
+    return found[0]!;
+  };
+  table = { of: new Map(), wrong: new Map() };
+  const { good = '', odd = '', wrong = [] } = PAIRS[t.id] ?? {};
+  for (const [kind, text] of [['good', good], ['odd', odd]] as const) for (const line of text.split(/[;\n]/).filter(l => l.trim())) {
+    const [a, rest] = line.split(':') as [string, string];
+    for (const b of rest.trim().split(/\s+/)) {
+      const x = full(a.trim()), y = full(b), was = table.of.get(x)?.get(y);
+      if (was && was !== kind) throw new Error(`${t.id}: ${x} and ${y} are both good and odd`);
+      for (const [p, q] of [[x, y], [y, x]] as const) table.of.set(p, (table.of.get(p) ?? new Map()).set(q, kind));
+    }
+  }
+  for (const s of t.slots) for (const o of s.options) {
+    const from = LIKE[o.id] && s.options.some(x => x.id === LIKE[o.id]) && table.of.get(`${s.id}.${LIKE[o.id]}`), me = `${s.id}.${o.id}`;
+    // What is said of the thing itself comes first.
+    if (from) for (const [b, kind] of from) if (b !== me && !table.of.get(me)?.has(b)) for (const [p, q] of [[me, b], [b, me]] as const) table.of.set(p, (table.of.get(p) ?? new Map()).set(q, kind));
+  }
+  // Said last, because it is stronger: salmon with cream is good to eat, and still not for everyone.
+  for (const s of t.slots) for (const o of s.options) for (const other of o.shy ?? []) for (const s2 of t.slots) if (s2 !== s && s2.options.some(x => x.id === other)) {
+    const a = `${s.id}.${o.id}`, b = `${s2.id}.${other}`;
+    for (const [p, q] of [[a, b], [b, a]] as const) table.of.set(p, (table.of.get(p) ?? new Map()).set(q, 'shy'));
+  }
+  for (const [a, b, why] of wrong) table.wrong.set(both(full(a), full(b)), why);
+  tables.set(t.id, table);
+  return table;
+}
+
+export const whyNot = (t: Template, slotA: string, a: string, slotB: string, b: string) => tableOf(t).wrong.get(both(`${slotA}.${a}`, `${slotB}.${b}`)) ?? null;
+
+export interface Fit { good: string[]; odd: string[]; shy: string[] }
+/** How one option sits with what is chosen: the "slot.option" that it goes well with, and those that it is odd with. */
+export function fitOf(t: Template, picks: Picks, slot: string, id: string): Fit {
+  const mine = tableOf(t).of.get(`${slot}.${id}`), fit: Fit = { good: [], odd: [], shy: [] };
+  if (mine) for (const s in picks) for (const x of picks[s]!) { const it = `${s}.${x}`, kind = mine.get(it); if (kind) fit[kind].push(it); }
+  return fit;
+}
+
+/** Every odd or good pair inside a choice, each once. */
+export function pairsIn(t: Template, picks: Picks, kind: Pairing): Array<[string, string]> {
+  const all = Object.entries(picks).flatMap(([s, ids]) => ids.map(id => `${s}.${id}`)), { of } = tableOf(t);
+  return all.flatMap((a, i) => all.slice(i + 1).filter(b => of.get(a)?.get(b) === kind).map((b): [string, string] => [a, b]));
+}

@@ -1,11 +1,15 @@
 import { useMemo } from 'react';
 import { ideaNote } from '../domain/ideas';
 import { nearest, offers, tastesAsked } from '../domain/instead';
+import { understand } from '../domain/ask';
+import { isDairy, isMeat } from '../domain/diet';
 import { mixId } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
 import { hasWord, type Filter } from '../domain/search';
-import { stockItem } from '../domain/stock';
+import { MAX_SCALE, MIN_SCALE } from '../domain/scaling';
+import { readList, stockItem } from '../domain/stock';
 import { hasChosen, useStock } from '../kitchen/stock';
+import { forGuests, useWithout } from '../kitchen/tonight';
 import { tasteName } from '../domain/taste';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
@@ -16,14 +20,37 @@ const quoted = (words: string[]) => words.map(w => `״${w}״`).join(', ');
 /** What was asked for and is in the dish, although its title does not say so. */
 const unsaid = (recipe: Recipe, uses: string[]) => { const names = uses.map(id => stockItem(id)!).filter(i => !(i.words ?? [i.name]).some(n => n.split(' ').some(w => hasWord(recipe.title, w)))).map(i => i.name); return names.length ? [`עם ${names.join(', ')}`] : []; };
 
-/** Nothing fits, so two other ways: what is nearly right, and what can be improvised. A way that leads nowhere is not shown. */
-export function Instead({ recipes, filter }: { recipes: Recipe[]; filter: Filter }) {
-  const stock = useStock(), have = hasChosen(stock) ? stock : null;
-  const near = useMemo(() => nearest(recipes, filter), [recipes, filter]);
-  const mixes = useMemo(() => offers(filter, have), [filter, have]);
+/** Dishes to improvise with what was asked for. Beside recipes that were found it is shorter. */
+export function Offers({ filter, title }: { filter: Filter; title: string }) {
+  const stock = useStock(), have = hasChosen(stock) ? stock : null, diets = useWithout();
+  const mixes = useMemo(() => offers(filter, have, 3, diets), [filter, have, diets]);
+  if (!mixes.length) return null;
+  const said = understand(filter.text);
   // Only what is in every one of them: otherwise the line would promise a dish that has it all.
   const tastes = tastesAsked(filter);
   const uses = (mixes[0]?.uses ?? []).filter(id => mixes.every(m => m.uses.includes(id))).map(id => stockItem(id)!.name);
+  const asked = readList(said.text).map(id => stockItem(id)!.name), both = asked.some(isMeat) && asked.some(isDairy) && !said.kosher;
+  // "מרק ל-16": the amounts of the dish are already for sixteen.
+  const scaleOf = (r: Recipe) => (said.servings ? said.servings / r.servings.amount : null);
+  return (
+    <section aria-labelledby="mix-title">
+      <h2 id="mix-title">{title}{said.servings && mixes.every(m => scaleOf(m.recipe)! >= MIN_SCALE && scaleOf(m.recipe)! <= MAX_SCALE) ? `, ל-${said.servings}` : ''}</h2>
+      <p>{(uses.length > 0 || tastes.length > 0) && `${[...(uses.length ? [`עם ${uses.join(', ')}`] : []), ...(tastes.length ? [`בטעם ${tastes.map(tasteName).join(' ו')}`] : [])].join(', ')}. `}לפי תבנית ויחסים מקובלים. עוד לא נוסה.</p>
+      {both && <p>בשר וחלב לא מתבשלים יחד, אז בכל הצעה יש רק אחד מהם.</p>}
+      <ul className="mixes">
+        {mixes.map(({ template, picks, recipe, missing, uses: used, by }) => (
+          <li key={template.id} style={themeStyle(recipe.category)}>
+            <a href={`#/improvise/${mixId(template, picks)}`} onClick={() => forGuests(scaleOf(recipe))}><b>{recipe.title}</b><span>{[recipe.kosher, recipe.totalTime, ...unsaid(recipe, used), ...by].join(' · ')}</span>{have && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Nothing fits, so two other ways: what is nearly right, and what can be improvised. A way that leads nowhere is not shown. */
+export function Instead({ recipes, filter }: { recipes: Recipe[]; filter: Filter }) {
+  const near = useMemo(() => nearest(recipes, filter), [recipes, filter]);
   return (
     <div className="instead">
       {near.rows.length > 0 && (
@@ -33,20 +60,8 @@ export function Instead({ recipes, filter }: { recipes: Recipe[]; filter: Filter
           <ul className="dishes dishes-row">{near.rows.map(({ recipe: r, differs }) => <DishRow key={r.id} recipe={r} ready={false} note={[CATEGORIES[r.category].name, ...(differs.length ? differs : [r.totalTime])].join(' · ')} />)}</ul>
         </section>
       )}
-      {mixes.length > 0 && (
-        <section aria-labelledby="mix-title">
-          <h2 id="mix-title">לאלתר משהו חדש</h2>
-          <p>{(uses.length > 0 || tastes.length > 0) && `${[...(uses.length ? [`עם ${uses.join(', ')}`] : []), ...(tastes.length ? [`בטעם ${tastes.map(tasteName).join(' ו')}`] : [])].join(', ')}. `}לפי תבנית ויחסים מקובלים. עוד לא נוסה.</p>
-          <ul className="mixes">
-            {mixes.map(({ template, picks, recipe, missing, uses: used, by }) => (
-              <li key={template.id} style={themeStyle(recipe.category)}>
-                <a href={`#/improvise/${mixId(template, picks)}`}><b>{recipe.title}</b><span>{[recipe.kosher, recipe.totalTime, ...unsaid(recipe, used), ...by].join(' · ')}</span>{have && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {!mixes.length && <p className="instead-all"><a href="#/pantry/ideas">לכל מה שאפשר לאלתר</a></p>}
+      <Offers filter={filter} title="לאלתר משהו חדש" />
+      <p className="instead-all"><a href="#/pantry/ideas">לכל מה שאפשר לאלתר</a></p>
     </div>
   );
 }

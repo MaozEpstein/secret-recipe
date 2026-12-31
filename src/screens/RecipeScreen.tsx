@@ -16,6 +16,8 @@ import { useLibrary } from '../data/library';
 import { dishName, versionsOf } from '../domain/book';
 import { isMix } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
+import { rememberImprovised } from '../kitchen/improvised';
+import { forGuests } from '../kitchen/tonight';
 import { themeStyle } from '../theme/themeStyle';
 import { rememberVersion } from './homeMemory';
 import { useLayout } from './useLayout';
@@ -34,8 +36,11 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const isPhone = layout === 'phone' || layout === 'compact';
 
   const mix = isMix(recipe.id);
-  useEffect(() => { rememberOpened(recipe.id); }, [recipe.id]);
+  useEffect(() => { rememberOpened(recipe.id); if (isMix(recipe.id)) rememberImprovised(recipe.id); }, [recipe.id]);
   useEffect(() => { if (!mix) rememberVersion(dishName(recipe), recipe.id); }, [recipe, mix]);
+
+  // Going back to change the ingredients keeps for how many it is.
+  useEffect(() => { if (mix) forGuests(scale); }, [mix, scale]);
 
   // Changing the view shows its beginning: never below the hero, never halfway down the old text.
   const lastView = useRef(view);
@@ -54,7 +59,7 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const ticked = state.ticked.length;
 
   const versions = mix
-    ? <div className="mix-bar"><p><b>אלתור.</b> יחסים מקובלים, ועוד לא נוסה.</p><a href={`#/improvise/${recipe.id}`}>לשנות מצרכים</a>{canEdit && <SaveMix recipe={recipe} />}</div>
+    ? <div className="mix-bar"><p><b>אלתור.</b> יחסים מקובלים, ועוד לא נוסה.</p><a href={`#/improvise/${recipe.id}`}>לשנות מצרכים</a>{canEdit && <SaveMix recipe={recipe} scale={scale} />}</div>
     : <VersionPicker recipe={recipe} versions={versionsOf(recipe, recipes)} scale={scale} />;
 
   const hero = (

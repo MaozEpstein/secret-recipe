@@ -122,8 +122,9 @@ test.describe('phone', () => {
     await expect(field(page)).toBeFocused();
   });
 
-  test('an unknown address opens the book', async ({ page }) => {
+  test('a recipe that is gone says so, and an unknown category opens the book', async ({ page }) => {
     await page.goto('/#/no-such-recipe');
+    await page.getByRole('link', { name: 'חזרה למתכונים' }).click();
     await expect(page.locator('.card')).toHaveCount(10);
     await page.goto('/#/category/nothing');
     await expect(page.locator('.card')).toHaveCount(10);

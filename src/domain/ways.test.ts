@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { recipes } from '../data';
-import { choose, mixRecipe, TEMPLATES } from './mix/mix';
+import { choose } from './mix/choose';
+import { mixRecipe, TEMPLATES } from './mix/mix';
 import { countOf, NO_FILTER, search, SPANS } from './search';
 import { STOCK } from './stock';
 import { needsWay, waysOf, type WayId } from './ways';

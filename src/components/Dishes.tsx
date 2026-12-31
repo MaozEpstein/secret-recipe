@@ -6,7 +6,7 @@ import { lastVersion } from '../screens/homeMemory';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { Clear } from './icons';
-import { Instead } from './Instead';
+import { Instead, Offers } from './Instead';
 import { pictureOf } from './illustrations';
 
 /** The version that the dish's name opens: the last one opened here, or else the first. */
@@ -110,6 +110,8 @@ export function Results({ recipes, hits, filter, look, onFilter, onClear }: { re
       <ul className={`dishes dishes-${look}`}>
         {hits.map(h => <DishCard key={`${h.category}/${h.name}`} dish={h} look={look} query={query} note={[CATEGORIES[h.category].name, h.reason || (h.versions.length > 1 ? `${h.versions.length} גרסאות` : h.versions[0]!.totalTime)].join(' · ')} />)}
       </ul>
+      {/* With only a few to choose from, there is also what can be improvised. */}
+      {asked && count <= 3 && <div className="instead"><Offers filter={filter} title="אפשר גם לאלתר" /></div>}
     </section>
   );
 }

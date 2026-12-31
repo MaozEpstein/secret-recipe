@@ -48,7 +48,9 @@ export function useShopping() {
 }
 function useWants() {
   const { recipes } = useLibrary();
-  return useCallback((list: Pick<Kept, 'recipes'>) => list.recipes.flatMap(({ id, scale }) => { const recipe = recipes.find(r => r.id === id) ?? recipeOfId(id); return recipe ? [{ recipe, scale }] : []; }), [recipes]);
+  return useCallback((list: Pick<Kept, 'recipes'>) => list.recipes.flatMap(({ id, scale }) => { const recipe = recipes.find(r => r.id === id) ?? recipeOfId(id); return recipe ? [{ recipe, scale }] : []; })
+    // An old address of an improvised dish may be the same dish as a new one.
+    .filter((w, k, all) => all.findIndex(x => x.recipe.id === w.recipe.id) === k), [recipes]);
 }
 
 /** The lists that are over, the newest first, with what had to be bought for each. One that only had recipes that were deleted is left out. */
@@ -61,10 +63,12 @@ export function usePastLists() {
 }
 
 /** For how many times the recipe it is on the list; null when it is not. */
-export const useListed = (id: string) => useKept().recipes.find(r => r.id === id)?.scale ?? null;
+export const useListed = (id: string) => useKept().recipes.find(r => r.id === id || recipeOfId(r.id)?.id === id)?.scale ?? null;
 
 export const putRecipe = (id: string, scale: number) => set({ recipes: kept.recipes.some(r => r.id === id) ? kept.recipes.map(r => (r.id === id ? { id, scale } : r)) : [...kept.recipes, { id, scale }] });
-export const dropRecipe = (id: string) => set({ recipes: kept.recipes.filter(r => r.id !== id) });
+/** An improvised dish that was saved is the same dish on the list. */
+export const renameRecipe = (from: string, to: string) => { const old = kept.recipes.find(r => r.id === from); if (old && !kept.recipes.some(r => r.id === to)) set({ recipes: kept.recipes.map(r => (r === old ? { ...r, id: to } : r)) }); else if (old) dropRecipe(from); };
+export const dropRecipe = (id: string) => set({ recipes: kept.recipes.filter(r => r.id !== id && recipeOfId(r.id)?.id !== id) });
 
 /** Several things may be written at once, with commas between them. */
 export function addOwn(text: string) {

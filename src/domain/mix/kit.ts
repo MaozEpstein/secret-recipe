@@ -15,8 +15,14 @@ export interface Option {
   kosher?: 'בשרי' | 'חלבי';
   /** Options of other slots that it does not work with. */
   except?: string[];
+  /** Options that it is not put with by itself, though a person may: fish and milk, or two things that do not suit each other. */
+  shy?: string[];
   /** What it makes the whole dish taste of. */
   tastes?: TasteId[];
+  /** Always possible and not exciting: it is chosen only when nothing else is at home. */
+  plain?: true;
+  /** What remained from yesterday. It is never chosen, nor asked to be bought, when it is not marked as being at home. */
+  left?: true;
 }
 
 export interface Slot { id: string; title: string; min: number; max: number; /** How many are chosen by themselves. */ best?: number; options: Option[] }
@@ -74,13 +80,17 @@ interface Vegetable {
   /** Less of it than of the others. */
   share?: number;
   grated?: readonly [many: string, one: string];
+  /** How it goes into a salad, when it is too hard for cubes. */
+  raw?: readonly [many: string, one: string];
+  /** What goes into a patty by the cup: leaves, and what is too large to count in whole ones. */
+  fine?: readonly [name: string, weighs: number];
 }
 
 export const VEGETABLES: Record<string, Vegetable> = {
-  onion: { title: 'בצל', many: 'בצלים', one: 'בצל', weighs: 120, by: 'piece', cooks: 'hard', share: 0.6, grated: ['בצלים מגוררים', 'בצל מגורר'] },
-  carrot: { title: 'גזר', many: 'גזרים', one: 'גזר', weighs: 100, by: 'piece', cooks: 'hard', grated: ['גזרים מגוררים', 'גזר מגורר'] },
+  onion: { title: 'בצל', many: 'בצלים', one: 'בצל', weighs: 120, by: 'piece', cooks: 'hard', share: 0.6, grated: ['בצלים מגוררים וסחוטים', 'בצל מגורר וסחוט'] },
+  carrot: { title: 'גזר', many: 'גזרים', one: 'גזר', weighs: 100, by: 'piece', cooks: 'hard', grated: ['גזרים מגוררים', 'גזר מגורר'], raw: ['גזרים מגוררים', 'גזר מגורר'] },
   potato: { title: 'תפוחי אדמה', many: 'תפוחי אדמה', one: 'תפוח אדמה', weighs: 170, by: 'piece', cooks: 'hard', grated: ['תפוחי אדמה מגוררים וסחוטים', 'תפוח אדמה מגורר וסחוט'] },
-  sweetpotato: { title: 'בטטה', many: 'בטטות', one: 'בטטה', weighs: 250, by: 'piece', cooks: 'hard', grated: ['בטטות מגוררות', 'בטטה מגוררת'] },
+  sweetpotato: { title: 'בטטה', many: 'בטטות', one: 'בטטה', weighs: 250, by: 'piece', cooks: 'hard', fine: ['בטטה מגוררת', 120] },
   pumpkin: { title: 'דלעת', many: 'קוביות דלעת', weighs: 120, by: 'cup', cooks: 'hard' },
   cauliflower: { title: 'כרובית', many: 'פרחי כרובית', weighs: 100, by: 'cup', cooks: 'hard' },
   broccoli: { title: 'ברוקולי', many: 'פרחי ברוקולי', weighs: 90, by: 'cup', cooks: 'mid' },
@@ -90,15 +100,22 @@ export const VEGETABLES: Record<string, Vegetable> = {
   cabbage: { title: 'כרוב', many: 'כרוב קצוץ', weighs: 80, by: 'cup', cooks: 'mid' },
   mushrooms: { title: 'פטריות', many: 'פטריות פרוסות', weighs: 80, by: 'cup', cooks: 'mid' },
   tomato: { title: 'עגבניות', many: 'עגבניות', one: 'עגבנייה', weighs: 120, by: 'piece', cooks: 'soft' },
-  spinach: { title: 'תרד', many: 'עלי תרד', weighs: 30, by: 'cup', cooks: 'soft', share: 0.35 },
+  spinach: { title: 'תרד', many: 'עלי תרד', weighs: 30, by: 'cup', cooks: 'soft', share: 0.35, fine: ['עלי תרד קצוצים דק', 30] },
   peas: { title: 'אפונה', many: 'אפונה', weighs: 145, by: 'cup', cooks: 'soft' },
   corn: { title: 'תירס', many: 'גרגרי תירס', weighs: 160, by: 'cup', cooks: 'soft' },
   cucumber: { title: 'מלפפונים', many: 'מלפפונים', one: 'מלפפון', weighs: 110, by: 'piece', cooks: 'soft' },
+  leek: { title: 'כרישה', many: 'כרישות', one: 'כרישה', weighs: 150, by: 'piece', cooks: 'mid', share: 0.7 },
+  fennel: { title: 'שומר', many: 'שומרים', one: 'שומר', weighs: 220, by: 'piece', cooks: 'hard', raw: ['שומרים בפרוסות דקות', 'שומר בפרוסות דקות'] },
+  beet: { title: 'סלק', many: 'סלקים', one: 'סלק', weighs: 170, by: 'piece', cooks: 'hard', raw: ['סלקים מגוררים', 'סלק מגורר'] },
+  greenbeans: { title: 'שעועית ירוקה', many: 'שעועית ירוקה חתוכה', weighs: 110, by: 'cup', cooks: 'mid' },
+  leftpotato: { title: 'תפוחי אדמה', many: 'תפוחי אדמה מבושלים מאתמול', one: 'תפוח אדמה מבושל מאתמול', weighs: 170, by: 'piece', cooks: 'mid' },
+  leftpasta: { title: 'פסטה', many: 'פסטה מבושלת מאתמול', weighs: 110, by: 'cup', cooks: 'mid' },
   lettuce: { title: 'חסה', many: 'חסה קרועה', weighs: 50, by: 'cup', cooks: 'soft', share: 0.4 },
 };
 
+const LEFT: Record<string, string> = { leftpotato: 'תפוחי אדמה מאתמול', leftpasta: 'פסטה מאתמול' };
 export const vegetableSlot = (ids: string[], min: number, max: number, best: number): Slot => ({
-  id: 'veg', title: min ? 'ירקות' : 'ירקות, אם רוצים', min, max, best, options: ids.map(id => ({ id, name: VEGETABLES[id]!.title })),
+  id: 'veg', title: min ? 'ירקות' : 'ירקות, אם רוצים', min, max, best, options: ids.map(id => (LEFT[id] ? { id, name: LEFT[id], left: true, except: [id.replace('left', '')] } : { id, name: VEGETABLES[id]!.title })),
 });
 
 export interface Vegetables { all: Ingredient[]; hard: Ingredient[]; mid: Ingredient[]; soft: Ingredient[]; titles: string[] }
@@ -106,12 +123,14 @@ export interface Vegetables { all: Ingredient[]; hard: Ingredient[]; mid: Ingred
 /** Divides a total weight between the chosen vegetables, in pieces or cups that a cook would count. */
 export function vegetables(ids: string[], grams: number, cut: string): Vegetables {
   const shares = ids.map(id => VEGETABLES[id]!.share ?? 1);
-  const sum = shares.reduce((a, b) => a + b, 0);
+  // Spinach alone would otherwise fill the whole weight: 25 cups of leaves.
+  const sum = Math.max(0.6, shares.reduce((a, b) => a + b, 0));
   const all = ids.map((id, k) => {
-    const v = VEGETABLES[id]!, amount = (grams * shares[k]!) / sum / v.weighs;
-    if (v.by === 'cup') return ing(id, v.many, Math.max(0.5, Math.round(amount * 2) / 2), 'cup');
-    const [many, one] = cut === 'grated' ? v.grated! : [`${v.many} ${cut}`, `${v.one} ${cut}`];
-    return ing(id, many, Math.max(1, Math.round(amount)), 'piece', { singular: one, short: v.many, shortSingular: v.one });
+    const v = VEGETABLES[id]!, fine = cut === 'grated' ? v.fine : undefined, amount = (grams * shares[k]!) / sum / (fine?.[1] ?? v.weighs);
+    if (fine || v.by === 'cup') return ing(id, fine?.[0] ?? v.many, Math.max(0.5, Math.round(amount * 2) / 2), 'cup');
+    const [many, one] = cut === 'grated' ? v.grated! : cut === 'raw' ? v.raw ?? [`${v.many} בקוביות`, `${v.one} בקוביות`] : [`${v.many} ${cut}`, `${v.one} ${cut}`];
+    // Half an onion can be taken as well. From three on it no longer matters.
+    return ing(id, many, amount < 2.75 ? Math.max(0.5, Math.round(amount * 2) / 2) : Math.round(amount), 'piece', { singular: one, short: v.many, shortSingular: v.one });
   });
   const of = (cooks: Vegetable['cooks']) => all.filter((_, k) => VEGETABLES[ids[k]!]!.cooks === cooks);
   return { all, hard: of('hard'), mid: of('mid'), soft: of('soft'), titles: ids.map(id => VEGETABLES[id]!.title) };
@@ -132,11 +151,13 @@ type Step = Recipe['steps'][number];
 export const step = (id: string, verb: string, time: string, short: string, detailed: string, doneWhen: string, more: Partial<Step> = {}): Step => ({ id, verb, ...(time && { time }), short, detailed, doneWhen, ...more });
 export const only = <T,>(...list: Array<T | false | undefined | null | ''>): T[] => list.filter(Boolean) as T[];
 
-/** On the stove more food needs a wider pan, and beyond that a second one. */
-export const onStove = (small: string, large: string, several: string, time: string, why: string): Recipe['scaling'] => [
+type Rule = Recipe['scaling'][number];
+/** On the stove more food needs a wider pan, and beyond that a second one. `half` is for so little that the usual pan is too large. */
+export const onStove = (small: string, large: string, several: string, time: string, why: string, half?: Omit<Rule, 'upTo' | 'time'> & { time?: string }, many = 'מחלקים הכול שווה בשווה בין הכלים, וכל אחד מהם מתבשל לפי אותן הוראות.'): Recipe['scaling'] => [
+  ...(half ? [{ upTo: 0.6, time, ...half }] : []),
   { upTo: 1.1, setup: small, time },
   { upTo: 2.1, setup: large, time, note: why },
-  { upTo: 4, setup: several, time, note: 'מחלקים ל-{n} כלים, כדי שהכול יתבשל באותו קצב.' },
+  { upTo: 4, setup: several, time, note: many },
 ];
 
 export const PORTIONS = { amount: 4, one: 'מנה אחת', many: 'מנות' };

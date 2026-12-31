@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useLibrary } from './data/library';
 import { EditScreen } from './screens/EditScreen';
 import { HistoryScreen } from './screens/HistoryScreen';
@@ -6,6 +6,8 @@ import { HomeScreen } from './screens/HomeScreen';
 import { ImportScreen } from './screens/ImportScreen';
 import { RecipeScreen } from './screens/RecipeScreen';
 import { ShoppingScreen } from './screens/ShoppingScreen';
+import { useHead } from './screens/useHead';
+import { GoneScreen } from './screens/GoneScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { MixScreen } from './screens/MixScreen';
 import { PantryScreen } from './screens/PantryScreen';
@@ -13,14 +15,23 @@ import { CookScreen } from './screens/CookScreen';
 import { Rescue } from './components/Rescue';
 import { SubstituteSheet } from './components/SubstituteSheet';
 import { TimerDock } from './components/TimerDock';
-import { recipeOfId } from './domain/mix/mix';
+import { isMix, recipeOfId } from './domain/mix/mix';
 import { onPalette, palette } from './theme/palette';
 import { fieldOf } from './theme/themeStyle';
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from './theme/categories';
 
+/** Counts the visits. The address of an improvised dish follows its choices, and only a real visit starts it over. */
+let visit = 0;
+window.addEventListener('hashchange', () => { visit++; });
 const subscribe = (onChange: () => void) => {
   window.addEventListener('hashchange', onChange);
   return () => window.removeEventListener('hashchange', onChange);
+};
+/** An address that was passed on may have picked something up on the way: "%2D", a slash at the end, "?fbclid=…". */
+const cleaned = (hash: string) => {
+  let path = hash.replace(/^#\/?/, '').replace(/[?&].*$/, '');
+  try { path = decodeURIComponent(path); } catch { /* as it is */ }
+  return path.trim().replace(/\/+$/, '');
 };
 const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as CategoryId) ? (id as CategoryId) : null);
 
@@ -35,10 +46,10 @@ const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as Cate
  * #/shopping         what to buy for the chosen recipes
  * #/history          the last recipes that were opened; #/history/shopping is the last shopping lists
  * #/settings          the timer's sound, this device's permission to edit, and what waits to be sent
- * anything else       the book
+ * #/ and #/category   the book; anything else is a recipe that is not here
  */
 export function App() {
-  const path = useSyncExternalStore(subscribe, () => window.location.hash).replace(/^#\/?/, '');
+  const path = useSyncExternalStore(subscribe, () => cleaned(window.location.hash));
   const { recipes, canEdit } = useLibrary();
   // Another palette: everything is drawn again.
   useSyncExternalStore(onPalette, palette);
@@ -51,11 +62,7 @@ export function App() {
 
   const here = settings ? 'הגדרות' : page === 'new' ? 'מתכון חדש' : page === 'import' ? 'לייבא מתכון' : page === 'pantry' ? 'מה יש בבית' : page === 'history' ? 'היסטוריה' : page === 'shopping' ? 'רשימת קניות' : recipe ? recipe.title : category && CATEGORIES[category].name;
   const strip = settings || !recipe ? '#fcfcfd' : ['edit', 'cook', 'improvise'].includes(page!) ? CATEGORIES[recipe.category].hero : fieldOf(recipe.category);
-  useEffect(() => {
-    document.title = here ? `${here} · המתכון הסודי` : 'המתכון הסודי';
-    // The strip behind the phone's clock continues the colour at the top of the screen.
-    document.querySelector('meta[name=theme-color]')?.setAttribute('content', strip);
-  }, [here, strip]);
+  useHead(here || null, strip);
 
   const screen = settings ? <SettingsScreen editing={page !== 'settings'} />
     : editing ? <EditScreen key={path} id={page === 'edit' ? recipe!.id : null} category={asCategory(detail)} />
@@ -63,8 +70,8 @@ export function App() {
     : page === 'pantry' ? <PantryScreen ideas={detail === 'ideas'} />
     : page === 'history' ? <HistoryScreen lists={detail === 'shopping'} />
     : page === 'shopping' ? <ShoppingScreen />
-    : !recipe ? <HomeScreen category={category} />
-    : page === 'improvise' ? <MixScreen key={path} id={recipe.id} />
+    : !recipe ? (path && page !== 'category' ? <GoneScreen /> : <HomeScreen category={category} />)
+    : page === 'improvise' && isMix(recipe.id) ? <MixScreen key={visit} id={recipe.id} />
     : page === 'cook' ? <CookScreen key={path} recipe={recipe} />
     : <RecipeScreen key={recipe.id} recipe={recipe} />;
   return <Rescue path={path}><TimerDock /><div className="screen">{screen}</div><SubstituteSheet /></Rescue>;

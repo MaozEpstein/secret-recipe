@@ -1,10 +1,10 @@
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../theme/categories';
 import { scaleIngredient } from './amounts';
-import { dietName, understand } from './ask';
+import { dietName, isSoft, understand } from './ask';
 import { dishName, groupDishes, type Dish } from './book';
 import { containsOf, DIETS, kindOf, type DietId } from './diet';
 import type { Recipe } from './recipe';
-import { AVOIDED, avoidedName, needsWay, wayName, WAYS, waysOf, type WayId } from './ways';
+import { AVOIDED, avoidedName, isOneVessel, needsWay, wayName, WAYS, waysOf, type WayId } from './ways';
 import { tasteMiss, tasteName, TASTES, tastesOf, type TasteId } from './taste';
 import { isMinor, stockIdOf, stockItem, WATER } from './stock';
 
@@ -52,7 +52,10 @@ const plain = (text: string) =>
 
 /** A phrase as it was typed, with its spaces. */
 const unquoted = (text: string) => plain(text).trim();
-const wordsOf = (text: string) => plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+const SPELLED: Record<string, string> = { תפוא: 'תפוחי אדמה', תפודימ: 'תפוחי אדמה', תפוד: 'תפוחי אדמה', ברוקלי: 'ברוקולי', שקשוקא: 'שקשוקה', פשתידה: 'פשטידה', פשתידת: 'פשטידת', חביטה: 'חביתה', קשואימ: 'קישואימ', קישוימ: 'קישואימ', קשוא: 'קישוא', ביצמ: 'ביצימ', בצימ: 'ביצימ', פטרוזליה: 'פטרוזיליה', פטרוסיליה: 'פטרוזיליה', כוסברא: 'כוסברה', טימינ: 'תימינ', קרי: 'קארי', יוגרט: 'יוגורט', מוצארלה: 'מוצרלה', בורגל: 'בורגול', חמוס: 'חומוס', גרגירי: 'גרגרי', פרורי: 'פירורי', בשרטחונ: 'בשר טחונ', חזהעופ: 'חזה עופ', דלורית: 'דלעת', גינגר: 'גינגר', זנגוויל: 'גינגר',
+  chicken: 'עופ', pasta: 'פסטה', rice: 'אורז', egg: 'ביצה', eggs: 'ביצימ', tuna: 'טונה', salad: 'סלט', soup: 'מרק', pizza: 'פיצה', cake: 'עוגה', fish: 'דג', salmon: 'סלמונ', tofu: 'טופו', cheese: 'גבינה', chocolate: 'שוקולד', milk: 'חלב', potato: 'תפוחי אדמה', potatoes: 'תפוחי אדמה', onion: 'בצל', garlic: 'שומ', tomato: 'עגבניה', carrot: 'גזר', mushrooms: 'פטריות', bread: 'לחמ', burger: 'המבורגר', shakshuka: 'שקשוקה', hummus: 'חומוס' };
+const spelled = (w: string) => { const own = SPELLED[w]; if (own) return own.split(' '); const rest = /^[והבלמשכ]/.test(w) ? SPELLED[w.slice(1)] : undefined; return rest ? `${w[0]}${rest}`.split(' ') : [w]; };
+const wordsOf = (text: string) => plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean).flatMap(spelled);
 
 /** The word without its plural or feminine ending: עגבניה and עגבניות are both עגבני. */
 function stem(word: string): string {
@@ -75,7 +78,7 @@ const matchesWord = either(sameWord), isTheWord = either(isWord);
 const contains = (text: string, asked: string) => wordsOf(text).some(w => matchesWord(w, asked));
 
 /** A word that is whole as it is: "שום" is garlic, and not the beginning of שומשום. */
-const WHOLE = /^(ינ|קל|עופ|דג|דגימ|חג)$/;
+const WHOLE = /^(ינ|חמ|חמה|מה|פירה|קל|עופ|דג|דגימ|חג)$/;
 /** Several things on the shelves that one word stands for. */
 const FAMILY: Array<[word: string, ids: string[]]> = [
   ['שמנ', ['oil', 'oliveoil']], ['בצל', ['onion', 'springonion']], ['עגבניה', ['tomato', 'crushedtomatoes', 'tomatopaste']], ['גבינה', ['whitecheese', 'cottage', 'yellowcheese', 'mozzarella', 'parmesan', 'feta', 'ricotta']],
@@ -92,7 +95,7 @@ function meantBy(asked: string): string[] | null {
 const isWhole = (asked: string) => WHOLE.test(asked) || meantBy(asked) !== null;
 const names = (text: string, asked: string) => (isWhole(asked) ? wordsOf(text).some(w => isTheWord(w, asked)) : contains(text, asked));
 /** Whether an ingredient is what the word asks for: black pepper is not a pepper, and potatoes are not apples. */
-function isThing(name: string, asked: string): boolean {
+export function isThing(name: string, asked: string): boolean {
   const ids = asked.includes(' ') ? [stockIdOf(asked)] : meantBy(asked), id = stockIdOf(name);
   if (ids?.includes(id) && id) return true;
   // What is on another shelf is something else, unless the word is not from the shelves at all.
@@ -200,10 +203,11 @@ export function missesOf(r: Recipe, filter: Filter, said = understand(filter.tex
   const out: Miss[] = [];
   const miss = (kind: Miss['kind'], text = '') => { out.push({ kind, text }); };
   if (r.totalMinutes > Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity) || (filter.spans.length && !filter.spans.some(id => inSpan(r.totalMinutes, id)))) miss('time', `לוקח ${r.totalTime}`);
-  if (filter.kosher && r.kosher !== filter.kosher) miss('never');
+  if ((filter.kosher && r.kosher !== filter.kosher) || (said.kosher && r.kosher !== said.kosher)) miss('never');
   if ([...filter.diets, ...said.diets].some(d => containsOf(r).has(d))) miss('never');
   if ([...filter.noWays, ...said.noWays].some(w => needsWay(r, w))) miss('never');
   if (said.without.some(w => r.parts.some(p => p.ingredients.some(i => isThing(i.name, unquoted(w)))) || (/^דג(ים)?$/.test(w) && r.category === 'fish'))) miss('never');
+  if (said.oneVessel && !isOneVessel(r)) miss('never');
   if (said.noKinds.some(k => kindOf(r)[k])) miss('never');
   if (said.noTastes.some(t => tastesOf(r).has(t))) miss('never');
   const taste = tasteMiss(r, [...filter.tastes, ...said.tastes]);
@@ -223,6 +227,7 @@ export function wordsIn(r: Recipe, filter: Filter): { score: number; found: stri
   const found: string[] = [], lost: string[] = [];
   let score = 0;
   for (const word of understand(filter.text).text.split(/[^\p{L}\p{N}'׳״"’]+/u).filter(Boolean)) {
+    if (isSoft(plain(word))) continue;
     const m = matchWord(r, plain(word)) ?? matchWord(r, withoutPrefix(plain(word)));
     if (m && m.score !== IN_CATEGORY) { found.push(word); score += m.score; } else lost.push(word);
   }
@@ -230,7 +235,7 @@ export function wordsIn(r: Recipe, filter: Filter): { score: number; found: stri
 }
 
 /** Whether a name has a word that was asked for. */
-export const hasWord = (name: string, word: string) => (word.includes(' ') ? mentions(name, word) : names(name, plain(word)));
+export const hasWord = (name: string, word: string) => (word.includes(' ') ? mentions(name, word) : wordsOf(word).every(w => names(name, w)));
 
 /** Dishes that fit, best first. A dish holds only the versions that fit. */
 export function search(recipes: Recipe[], filter: Filter): Hit[] {
@@ -243,6 +248,8 @@ export function search(recipes: Recipe[], filter: Filter): Hit[] {
   let found = run(asked);
   // "בלימון" is read as "לימון" only when it finds nothing as it was typed.
   if (!found.size) found = run(asked.map(withoutPrefix));
+  const firm = asked.filter(w => !isSoft(w));
+  if (!found.size && firm.length < asked.length && (firm.length || said.maxMinutes)) { found = run(firm); if (!found.size) found = run(firm.map(withoutPrefix)); }
 
   // A taste is worked out, so a dish that says it in its name comes first.
   const named = (r: Recipe) => (said.tasteWords.some(w => contains(r.title, plain(w))) ? 50 : 0);
@@ -306,6 +313,8 @@ export function summary(f: Filter): Array<{ label: string; without: Filter | nul
   return [
     ...(said.maxMinutes ? [{ label: timeLabel(said.maxMinutes), without: null }] : []),
     ...[...said.diets.map(dietName), ...said.without].map(w => ({ label: `בלי ${w}`, without: null })),
+    ...(said.kosher ? [{ label: said.kosher, without: null }] : []),
+    ...(said.oneVessel ? [{ label: 'כלי אחד', without: null }] : []),
     ...said.noKinds.map(k => ({ label: k === 'meat' ? 'בלי בשר' : 'לא חלבי', without: null })),
     ...said.tastes.map(t => ({ label: `טעם ${tasteName(t)}`, without: null })),
     ...said.noTastes.map(t => ({ label: `לא ${tasteName(t)}`, without: null })),

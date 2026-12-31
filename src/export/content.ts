@@ -1,4 +1,5 @@
 import { isolate, scaleIngredient } from '../domain/amounts';
+import { isMix } from '../domain/mix/mix';
 import type { Ingredient, Recipe } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
 import { byDepartment, type Row } from '../domain/shopping';
@@ -47,7 +48,7 @@ export function contentOf(recipe: Recipe, scale: number, view: ExportView, withN
       ...(detailed && s.doneWhen && { done: s.doneWhen }),
       ...(s.showsScalingNote && note && { note }),
     })),
-    notes: withNotes ? (recipe.notes ?? []).map(n => n.text) : [],
+    notes: [...(isMix(recipe.id) ? ['אלתור לפי יחסים מקובלים. השילוב לא נוסה, אז כדאי לטעום בדרך.'] : []), ...(withNotes ? (recipe.notes ?? []).map(n => n.text) : [])],
   };
 }
 

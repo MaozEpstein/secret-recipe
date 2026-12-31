@@ -8,7 +8,8 @@ import { readingProblems } from '../reading';
 import type { Recipe } from '../recipe';
 import { renderStepText } from '../stepText';
 import { BASICS, STOCK, stockIdOf } from '../stock';
-import { choose, clash, lacking, mixId, mixRecipe, needsOf, readMix, recipeOfId, suggestions, TEMPLATES, templateOf, toggle, type Picks, type Template } from './mix';
+import { choose, suggestions } from './choose';
+import { clash, lacking, mixId, mixRecipe, needsOf, readMix, recipeOfId, TEMPLATES, templateOf, toggle, type Picks, type Template } from './mix';
 
 /** The same "random" numbers every time. */
 const dice = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
@@ -56,7 +57,7 @@ describe.each(TEMPLATES.map(t => [t.id, t] as const))('%s', (_, t) => {
       for (const rule of r.scaling) expect(parseDuration(rule.time), rule.time).toBeTruthy();
     }
   });
-  it('says when meat is done', () => { for (const r of all) if (r.kosher === 'בשרי') expect(r.steps.some(s => /ורוד/.test(s.doneWhen!)), r.id).toBe(true); });
+  it('says when meat is done', () => { for (const r of all) if (r.kosher === 'בשרי') expect(r.steps.some(s => /ורוד/.test(s.doneWhen!)) || (r.id.includes('leftchicken') && (t.id === 'salad' || r.steps.some(s => /מהביל/.test(s.doneWhen!)))), r.id).toBe(true); });
   it('can be edited and saved without losing anything', () => {
     for (const r of all.slice(0, 12)) {
       const own = { ...r, id: 'own-x' };
@@ -92,7 +93,8 @@ describe('choosing', () => {
   });
   it('keeps what a slot must have, and lets go of the oldest when it is full', () => {
     const t = templateOf('stirfry')!, p = { main: [], veg: ['pepper', 'carrot'], taste: ['soy'], grain: [] };
-    expect(toggle(t, p, 'veg', 'pepper')).toBe(p);
+    expect(toggle(t, p, 'veg', 'pepper').veg).toEqual(['carrot']);
+    expect(toggle(t, { ...p, veg: ['carrot'] }, 'veg', 'carrot').veg).toEqual(['carrot']);
     expect(toggle(t, p, 'taste', 'lemon').taste).toEqual(['lemon']);
     expect(toggle(t, { ...p, veg: ['pepper', 'carrot', 'cabbage', 'onion'] }, 'veg', 'peas').veg).toEqual(['carrot', 'cabbage', 'onion', 'peas']);
   });

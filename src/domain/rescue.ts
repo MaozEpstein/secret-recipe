@@ -1,9 +1,10 @@
 import type { CategoryId } from '../theme/categories';
 import type { Recipe } from './recipe';
-import { kindOf } from './diet';
+import { containsOf, kindOf } from './diet';
+import { readMix } from './mix/mix';
 
 interface Fix { text: string; /** Brings milk, so it is not for a dish with meat. */ dairy?: true }
-export interface Trouble { id: string; name: string; in: CategoryId[]; fixes: Fix[] }
+export interface Trouble { id: string; name: string; in: CategoryId[]; /** Only in improvised dishes of these templates. */ mix?: string[]; fixes: Fix[] }
 
 const POT: CategoryId[] = ['meat', 'soups', 'sides', 'fish', 'spreads', 'dairy', 'salads'];
 const OVEN: CategoryId[] = ['cakes', 'breads'];
@@ -33,9 +34,25 @@ const TROUBLES: Trouble[] = [
   { id: 'lumps', name: 'יש גושים', in: ['cakes', 'drinks', 'spreads', 'dairy'], fixes: [{ text: 'ברוטב או במשקה: מטרפה, או מסננת.' }, { text: 'בבלילה של עוגה גושים קטנים זה בסדר. ערבוב נוסף יעשה אותה קשה.' }] },
   { id: 'sweet', name: 'מתוק מדי', in: ['drinks', 'spreads'], fixes: [{ text: 'מעט לימון וקורט מלח. במשקה, גם מים וקרח.' }] },
   { id: 'tahini', name: 'הטחינה התקשתה', in: ['spreads', 'salads'], fixes: [{ text: 'זה קורה באמצע הדרך. ממשיכים להוסיף מים קרים, כף בכל פעם, ולערבב, עד שהיא חלקה.' }] },
+  // What happens in one kind of dish.
+  { id: 'watery', name: 'המוקפץ מימי', in: [], mix: ['stirfry'], fixes: [{ text: 'מוציאים את הירקות לצלחת, ומצמצמים את הרוטב לבד על אש גבוהה 2–3 דקות. מחזירים ומערבבים.' }, { text: 'עדיין דליל? כפית קורנפלור בכף מים קרים, ומרתיחים דקה.' }] },
+  { id: 'panstuck', name: 'הביצים נדבקו למחבת', in: [], mix: ['eggpan'], fixes: [{ text: 'מכבים, מכסים ומחכים 5 דקות. האדים משחררים אותן.' }, { text: 'עוברים במרית דקה מסביב ומתחת. לא יוצא? מגישים מהמחבת, בפרוסות.' }] },
+  { id: 'runny', name: 'למטה שחום ולמעלה נוזלי', in: [], mix: ['eggpan'], fixes: [{ text: 'מנמיכים לאש הכי נמוכה, מכסים, ובודקים כל 2 דקות.' }, { text: 'מחבת שמתאימה לתנור? 3 דקות מתחת לגריל.' }] },
+  { id: 'wetmiddle', name: 'הפשטידה רטובה באמצע', in: [], mix: ['pashtida'], fixes: [{ text: 'מחזירים לתנור, 180°, לעוד 10–15 דקות. משחימה? מכסים בנייר כסף.' }, { text: 'המרכז יציב ורק לח? מחכים 20 דקות. היא מתייצבת כשהיא מתקררת.' }, { text: 'נוזלים מהירקות למעלה? סופגים בנייר סופג וממשיכים לאפות.' }] },
+  { id: 'crumble', name: 'הקציצות מתפרקות', in: [], mix: ['patties'], fixes: [{ text: 'עוד לא בישלתם? 2 כפות פירורי לחם או קמח, ו-15 דקות במקרר.' }, { text: 'כבר במחבת? לא נוגעים עד שהצד התחתון שחום, והופכים במרית רחבה.' }, { text: 'ממשיכות להתפרק? מעבירים את השאר לתבנית, 200°, 20 דקות. בבשר ובדג בודקים שהמרכז מבושל.' }] },
+  { id: 'ricedone', name: 'האורז מוכן והעוף לא', in: [], mix: ['ricepot'], fixes: [{ text: 'מוציאים את האורז לקערה ומכסים. לעוף רבע כוס מים רותחים, מכסה ואש נמוכה. בודקים כל 5 דקות, עד שאין ורוד ליד העצם.' }] },
+  { id: 'drypasta', name: 'הפסטה נדבקה או יבשה', in: [], mix: ['pasta'], fixes: [{ text: 'חצי כוס ממי הבישול, או מים רותחים, וכף שמן זית. מערבבים על האש דקה.' }] },
+  { id: 'palevegetables', name: 'הירקות רכים ולא משחימים', in: [], mix: ['tray'], fixes: [{ text: 'מפזרים לשתי תבניות, כדי שלא ישבו זה על זה. 220° לעוד 10 דקות.' }, { text: 'נוזלים בתחתית? שופכים אותם בזהירות וממשיכים.' }] },
 ];
 
+/** General troubles that do not fit a template, although they fit its category: a salad does not burn. */
+const NOT_IN: Record<string, string[]> = { rice: ['patties', 'pasta', 'tray', 'stirfry', 'stew', 'pashtida', 'eggpan', 'salad', 'soup'], burnt: ['salad', 'pashtida', 'tray', 'cake'], thin: ['salad', 'pashtida', 'tray', 'eggpan', 'ricepot'], thick: ['salad', 'pashtida', 'tray', 'eggpan', 'ricepot', 'patties'], tahini: ['stirfry', 'soup', 'eggpan'] };
+
 export function troublesFor(recipe: Recipe): Trouble[] {
-  const { meat } = kindOf(recipe);
-  return TROUBLES.filter(t => t.in.includes(recipe.category)).map(t => ({ ...t, fixes: t.fixes.filter(f => !(meat && f.dairy)) }));
+  const { meat, dairy } = kindOf(recipe), mix = readMix(recipe.id)?.template.id;
+  // Whoever put meat or fish into a salad or a stir-fry has to know that it is done.
+  const raw = (t: Trouble) => t.id === 'raw' && Boolean(mix) && (meat || containsOf(recipe).has('fish'));
+  return TROUBLES.filter(t => (t.mix ? Boolean(mix && t.mix.includes(mix)) && !(t.id === 'ricedone' && !meat) : (t.in.includes(recipe.category) || raw(t)) && !(mix && NOT_IN[t.id]?.includes(mix))))
+    .sort((a, b) => Number(Boolean(b.mix)) - Number(Boolean(a.mix)))
+    .map(t => ({ ...t, fixes: t.fixes.filter(f => !(meat && f.dairy)).map(f => (f.dairy && !dairy ? { ...f, text: `${f.text} זה הופך את המנה לחלבית.` } : f)) }));
 }

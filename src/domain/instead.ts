@@ -1,11 +1,12 @@
-import { understand } from './ask';
+import { isSoft, understand } from './ask';
 import { groupDishes } from './book';
-import { breaksDiet, isDairy, isMeat } from './diet';
-import { choose, isHome, lacking, mixRecipe, needsOf, TEMPLATES, toggle, weight, type Picks, type Suggestion, type Template } from './mix/mix';
+import { isMeat, type DietId } from './diet';
+import { breaks, fillings, fitsLimits, plainOf, within, type Limits, type Suggestion, type Wish } from './mix/choose';
+import { isHome, lacking, mixRecipe, needsOf, TEMPLATES, toggle, uses as used, weight, type Picks, type Template } from './mix/mix';
 import type { Recipe } from './recipe';
-import { hasWord, itemsOf, missesOf, wordsIn, type Filter } from './search';
+import { hasWord, isThing, itemsOf, missesOf, wordsIn, type Filter } from './search';
 import { brings, isAgainst, type TasteId } from './taste';
-import { BASICS, readList, STOCK, stockItem } from './stock';
+import { ANYTHING, BASICS, readList, stockItem } from './stock';
 
 /* What to offer when nothing fits: the recipes that are nearly right, and dishes to improvise. */
 
@@ -39,11 +40,18 @@ export function nearest(recipes: Recipe[], filter: Filter, most = 4): Nearest {
   };
 }
 
-/** The same "random" choices every time, so that the offers do not change under one's finger. */
-const steady = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-
 /** Other names for what a template makes. */
-const CALLED: Record<string, string[]> = { patties: ['המבורגר', 'קבב', 'קציצה'], eggpan: ['חביתה', 'אומלט'], pashtida: ['קיש'], cake: ['מאפינס'], stirfry: ['הקפצה'], ricepot: ['פילאף'] };
+const CALLED: Record<string, string[]> = {
+  patties: ['המבורגר', 'קבב', 'קציצה', 'כדורי בשר'], eggpan: ['חביתה', 'אומלט', 'ביצת עין', 'שקשוקה', 'פריטטה', 'מקושקשת'], pashtida: ['קיש'], cake: ['מאפינס', 'קינוח'], stirfry: ['הקפצה', 'נודלס', 'סיני', 'תאילנדי', 'אסייתי'],
+  ricepot: ['פילאף', 'מג׳דרה', 'מגדרה'], tray: ['צלוי'], stew: ['תבשיל', 'נזיד', 'גולש', 'חריימה', 'צ׳ולנט'], pasta: ['ספגטי', 'מקרוני', 'בולונז', 'איטלקי'],
+};
+/** What suits an occasion, when nothing else was said. */
+const MEALS: Array<[RegExp, string[]]> = [
+  [/(^|\s)ל?ה?ילדים(?=\s|$)/, ['pasta', 'patties', 'cake']], [/ארוחת ערב|לערב/, ['eggpan', 'pasta', 'salad']], [/ארוחת צהריים|לצהריים/, ['tray', 'ricepot', 'patties']], [/ארוחת בוקר|לבוקר/, ['eggpan', 'salad']],
+  [/(^|\s)ו?חמ?[םה](?=\s|$)/, ['soup', 'stew', 'ricepot']], [/בריא|קיצי/, ['salad', 'soup', 'stirfry']],
+];
+/** Near relatives, for a template that does not have the thing itself. */
+const LIKE: Record<string, string[]> = { lentils: ['redlentils'], beef: ['ground'], tomato: ['crushedtomatoes'], chickenbreast: ['chickenparts'], whitecheese: ['yellowcheese', 'feta', 'mozzarella', 'parmesan'] };
 
 /** Changes a sauce or adds something, until the dish has every taste that was asked for. Never in place of what was asked for by name. */
 function flavoured(t: Template, picks: Picks, tastes: TasteId[], keep: ReadonlyArray<readonly [string, string]>, turn: number, have: ReadonlySet<string> | null): Picks {
@@ -57,43 +65,69 @@ function flavoured(t: Template, picks: Picks, tastes: TasteId[], keep: ReadonlyA
 
 export interface Offer extends Suggestion { /** The kitchen items that were asked for and are in it. */ uses: string[]; /** What gives it the taste that was asked for: "סויה ושום". */ by: string[] }
 
+/** What was asked for, each in its place, before anything is chosen by itself. */
+function placed(t: Template, asked: ReadonlyArray<readonly [string, string]>, turn: number): Picks {
+  let picks: Picks = Object.fromEntries(t.slots.map(s => [s.id, []]));
+  for (const s of t.slots) {
+    const here = asked.filter(([slot]) => slot === s.id);
+    // Several sauces have garlic, and only one of them goes in: each time another one.
+    for (const [slot, id] of s.max === 1 ? here.slice(turn % (here.length || 1)).slice(0, 1) : here.slice(0, s.max)) picks = toggle(t, picks, slot, id);
+  }
+  return picks;
+}
+
 /** Dishes to improvise with what was asked for, each from another template. Every one fits everything else that was asked. */
-export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 3): Offer[] {
-  const said = understand(filter.text), diets = [...filter.diets, ...said.diets];
-  const wanted = [...new Set([...filter.with, ...readList(said.text)])].filter(id => !BASICS.includes(id));
-  const spoken = said.text.split(/\s+/).filter(Boolean);
+export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 3, diets: readonly DietId[] = []): Offer[] {
+  const said = understand(filter.text), kosher = filter.kosher ?? said.kosher;
+  const noMeat = said.noKinds.includes('meat') || kosher === 'חלבי' || kosher === 'פרווה', noMilk = said.noKinds.includes('dairy') || kosher === 'בשרי' || kosher === 'פרווה';
+  const limits: Limits = {
+    diets: [...new Set<DietId>([...diets, ...filter.diets, ...said.diets, ...(noMeat ? ['meat' as const] : []), ...(noMilk ? ['milk' as const] : [])])],
+    ...((filter.maxMinutes ?? said.maxMinutes) && { minutes: Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity) }), noWays: [...filter.noWays, ...said.noWays], oneVessel: said.oneVessel,
+  };
+  // Somebody who does not eat meat and asks for a schnitzel gets the same idea without it.
+  const wanted = [...new Set([...filter.with, ...readList(said.text)])].filter(id => !BASICS.includes(id)).flatMap(id => (noMeat && isMeat(stockItem(id)!.name) ? ['tofu', 'chickpeas'] : [id]));
+  const spoken = said.text.split(/\s+/).filter(w => w.length > 1 && /\p{L}/u.test(w) && !isSoft(w));
+  const meal = MEALS.filter(([say]) => say.test(said.text)).flatMap(([, ids]) => ids);
   const tastes = tastesAsked(filter);
-  // "משהו חריף": any dish will do, as long as it is hot.
-  const anything = tastes.length > 0 && !spoken.length && !filter.with.length;
+  const nothing = !spoken.length && !filter.with.length;
+  // "משהו חריף", "עד 20 דקות": any dish will do, as long as it is so.
+  const anything = nothing && !meal.length;
   const words = spoken.filter(w => !wanted.some(id => (stockItem(id)!.words ?? [stockItem(id)!.name]).some(n => hasWord(n, w))));
-  const allowed = (name: string) => !breaksDiet(name, diets) && !(said.noKinds.includes('meat') && isMeat(name)) && !(said.noKinds.includes('dairy') && isDairy(name)) && !said.without.some(w => hasWord(name, w))
-    && !(isDairy(name) && (filter.kosher === 'בשרי' || filter.kosher === 'פרווה')) && !(isMeat(name) && (filter.kosher === 'חלבי' || filter.kosher === 'פרווה'));
-  const all = STOCK.filter(i => allowed(i.name)).map(i => i.id);
-  const home = new Set([...(have ? all.filter(id => have.has(id)) : all), ...wanted.filter(id => all.includes(id))]), any = new Set(all);
+  const wish: Wish = { limits, allow: o => !said.without.some(w => needsOf(o).some(n => isThing(stockItem(n)?.name ?? n, w))) };
+  const home = new Set([...(have ?? ANYTHING), ...wanted]);
   // Tags are given by hand, so no improvised dish has one.
   const rest: Filter = { ...filter, with: [], tags: [] };
+  const vegetables = spoken.some(w => hasWord('ירקות', w));
 
   return TEMPLATES.flatMap((template): Array<Offer & { score: number }> => {
-    const isNamed = spoken.some(w => [template.name, ...(CALLED[template.id] ?? [])].some(n => hasWord(n, w)));
-    const asked = template.slots.flatMap(s => s.options.filter(o => needsOf(o).some(n => wanted.includes(n)) || words.some(w => hasWord(o.name, w))).map(o => [s.id, o.id] as const));
+    const isNamed = (nothing && meal.includes(template.id)) || spoken.some(w => [w, w.replace(/ת$/, 'ה')].some(x => [template.name, ...(CALLED[template.id] ?? [])].some(n => hasWord(n, x))));
+    const asked = template.slots.flatMap(s => s.options.filter(o => !breaks(o, limits.diets).length && (needsOf(o).some(n => wanted.includes(n) || wanted.some(w => LIKE[w]?.includes(n) && !s.options.some(x => needsOf(x).includes(w)))) || words.some(w => hasWord(o.name, w)))).map(o => [s.id, o.id] as const));
     if (!isNamed && !asked.length && !anything) return [];
     let best: (Offer & { score: number }) | undefined;
-    for (let k = 0; k < 10; k++) {
-      let picks = choose(template, k < 5 ? home : any, k % 5 ? steady(k * 7919) : undefined);
-      for (const [slot, id] of asked) if (!picks[slot]?.includes(id)) picks = toggle(template, picks, slot, id);
+    const consider = (from: Picks, k: number): boolean => {
+      let picks = from;
+      // "מגש ירקות": without meat or fish, unless that was asked for as well.
+      if (vegetables) for (const s of template.slots) if (s.id === 'main' && !s.min && !asked.some(([slot]) => slot === s.id)) picks = { ...picks, [s.id]: [] };
       if (tastes.length) picks = flavoured(template, picks, tastes, asked, k, have);
       // What was asked for comes first, so that the title names it.
       const first = (slot: string, id: string) => Number(!asked.some(([s, o]) => s === slot && o === id));
       picks = Object.fromEntries(Object.entries(picks).map(([slot, ids]) => [slot, [...ids].sort((a, b) => first(slot, a) - first(slot, b))]));
       const recipe = mixRecipe(template, picks);
-      if (missesOf(recipe, rest, said).length) continue;
-      const uses = wanted.filter(id => itemsOf(recipe).has(id));
-      const said2 = asked.filter(([slot, id]) => picks[slot]?.includes(id)).length;
-      if (!isNamed && !uses.length && !said2 && !anything) continue;
+      if (!fitsLimits(recipe, limits) || missesOf(recipe, rest, said).length) return false;
+      const uses = wanted.filter(id => itemsOf(recipe).has(id)), there = asked.filter(([slot, id]) => picks[slot]?.includes(id)).length;
+      if (!isNamed && !uses.length && !there && !anything) return false;
       const missing = have ? lacking(recipe, have) : [];
-      const score = uses.length * 3 + (isNamed ? 4 : 0) + Math.min(said2, 2) - weight(missing) * 0.2;
-      if (!best || score > best.score + 0.01) best = { template, picks, recipe, missing, uses, score, by: template.slots.flatMap(s => s.options.filter(o => picks[s.id]?.includes(o.id) && brings(o.tastes, tastes)).map(o => o.name)) };
+      const score = uses.length * 3 + (isNamed ? 6 : 0) + Math.min(there, 2) - weight(missing) * 0.2 - plainOf(template, picks) * 0.5;
+      if (!best || score > best.score + 0.01) best = { template, picks, recipe, missing, urgent: [], uses, score, by: template.slots.flatMap(s => s.options.filter(o => picks[s.id]?.includes(o.id) && brings(o.tastes, tastes)).map(o => o.name)) };
+      return true;
+    };
+    for (const [k, from] of [home, ANYTHING].entries()) {
+      let first: Picks | undefined, fitted = false;
+      for (let turn = 0; turn < 4; turn++) for (const p of fillings(template, from, { ...wish, keep: placed(template, asked, turn) }, 4, turn)) { first ??= p; fitted = consider(p, turn) || fitted; }
+      // Nothing fits as it is: the same dish with less, or with another sauce.
+      const near = !fitted && first && within(template, first, from, r => fitsLimits(r, limits) && !missesOf(r, rest, said).length, wish, asked);
+      if (near) consider(near, k);
     }
     return best ? [best] : [];
-  }).sort((a, b) => b.score - a.score).slice(0, most).map(({ score: _, ...offer }) => offer);
+  }).sort((a, b) => b.score - a.score || (have ? used(b.recipe, have) - used(a.recipe, have) : 0)).slice(0, most).map(({ score: _, ...offer }) => offer);
 }

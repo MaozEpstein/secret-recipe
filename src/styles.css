@@ -661,7 +661,9 @@ textarea { display: block; resize: none; overflow: hidden; }
 .mix-hero > a { display: inline-flex; align-items: center; gap: 4px; min-height: 46px; color: inherit; font-weight: 500; text-decoration: none; }
 .mix-hero h1 { font-size: clamp(28px, 8vw, 44px); line-height: 1.1; font-weight: 700; text-wrap: balance; }
 .mix-hero > p { margin-block-start: 5px; font-size: 17px; }
-.mix-table { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 13px; min-height: 46px; margin-block-start: 12px; }
+.mix-table { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 13px; min-height: 71px; margin-block-start: 8px; }
+.mix-people { display: flex; align-items: center; gap: 4px; margin-block-start: 6px; } .mix-people b { min-width: 86px; font-size: 19px; font-weight: 600; text-align: center; }
+.mix-people button { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: color-mix(in srgb, #fff 62%, transparent); color: inherit; } .mix-people button:disabled { opacity: .35; }
 .mix-body { padding: 6px max(18px, env(safe-area-inset-right)) 26px max(18px, env(safe-area-inset-left)); }
 .mix-body > *, .mix-hero > * { max-width: 860px; margin-inline: auto; } .mix-hero > a { display: flex; }
 .mix-missing { padding-block-start: 10px; font-weight: 500; }
@@ -672,9 +674,48 @@ textarea { display: block; resize: none; overflow: hidden; }
 .mix-options button[aria-pressed='true'] { background: var(--hero-soft); box-shadow: inset 0 0 0 3px var(--deep); }
 .mix-options button:disabled { opacity: .45; }
 .mix-options .mix-away { background: none; }
+.mix-options .mix-other { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
+.mix-against { margin-block-start: 10px; padding: 10px 14px; border-radius: 16px; background: var(--hero-soft); font-weight: 500; }
+.mix .more, .mix-said button { min-height: 44px; padding-inline: 8px; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+.mix-hints { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 12px; }
+.mix-hints button { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 5px 16px 5px 12px; border: 2px dashed var(--line); border-radius: 18px; color: var(--deep2); font-size: 17px; line-height: 1.15; text-align: start; }
+.mix-hints b { display: block; font-weight: 500; } .mix-hints small { display: block; color: var(--line); font-size: 14px; }
+.mix-odd { margin-block-start: 22px; font-size: 16px; font-weight: 500; }
+.mix-diet { margin-block-start: 24px; } .mix-diet summary { min-height: 46px; padding-block: 10px; font-weight: 500; cursor: pointer; } .mix-diet summary small { margin-inline-start: 10px; color: var(--line); font-size: 15px; }
 .mix-why { margin-block-start: 7px; color: var(--line); font-size: 15px; }
 .mix-honest { margin-block-start: 24px; color: var(--line); font-size: 16px; }
-.mix-foot > * { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 420px; padding-inline: 12px; text-decoration: none; } .mix-foot { justify-content: center; }
+.mix-foot { flex-wrap: wrap; justify-content: center; padding-block-start: 4px; }
+.mix-foot > * { flex: 1 1 120px; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 420px; padding-inline: 12px; text-decoration: none; }
+.mix-foot .mix-said { flex: 1 0 100%; justify-content: center; max-width: none; min-height: 44px; padding: 0; font-size: 16px; line-height: 1.25; }
+.mix-said button { flex: none; } .mix-said span:empty { display: none; } .mix-said span { text-wrap: balance; }
+.mix-now { overflow: hidden; color: var(--deep); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+
+.edit-mixed { grid-column: 1 / -1; padding: 10px 14px; border-radius: 14px; background: var(--hero-soft); font-size: 16px; }
+
+/* What today asks for */
+.tonight { margin-block-start: 12px; border-radius: 20px; background: #f1f2f8; }
+.tonight summary { display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 9px 18px; border-radius: 20px; cursor: pointer; list-style: none; } .tonight summary::-webkit-details-marker { display: none; }
+.tonight summary > span { flex: 1; min-width: 0; } .tonight summary b { display: block; font-size: 19px; font-weight: 600; line-height: 1.2; } .tonight summary small { display: block; color: var(--ink-soft); font-size: 15px; line-height: 1.3; }
+.tonight[open] .chevron { transform: rotate(180deg); }
+.tonight > div { padding: 0 18px 16px; } .tonight h3 { margin-block: 10px 7px; font-size: 17px; font-weight: 600; } .tonight p { margin-block-start: 7px; color: var(--ink-soft); font-size: 15px; }
+.tonight-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tonight-chips button { min-height: 44px; padding: 5px 15px; border-radius: 22px; background: #fff; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, currentColor 30%, transparent); color: inherit; font-size: 16px; font-weight: 500; line-height: 1.15; }
+.tonight-chips button[aria-pressed='true'] { background: var(--ink, var(--night)); box-shadow: none; color: var(--sun); }
+.tonight-chips small { display: block; color: #1f6b2a; font-size: 14px; }
+.mix .tonight-chips button[aria-pressed='true'], .cook .tonight-chips button[aria-pressed='true'] { background: var(--deep); color: var(--pop); }
+.pantry-surprise + p, .mixes + p { margin-block-start: 10px; }
+.pantry .pantry-surprise { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 420px; margin-block-start: 10px; }
+.sub-real { margin-block: 12px 16px; } .sub-real .sub-small { margin-block-start: 7px; } .sub-sheet h3 { margin-block: 8px 8px; color: var(--deep); font-size: 18px; font-weight: 600; } .sub-note .ready { color: #1f6b2a; }
+.cook-used { margin-block: 18px; } .cook-used h2 { font-size: 21px; } .cook-used p { margin-block: 2px 9px; font-size: 16px; }
+@media (max-width: 599px) { .mix-hero h1 { display: grid; align-content: end; min-height: 2.2em; } }
+@media (orientation: landscape) and (max-height: 500px) { .mix-hero h1 { min-height: 0; font-size: 26px; } .mix-table { display: none; } .mix-foot .mix-said { flex: 2 1 200px; order: 1; } }
+/* Windows with its own colours: a pressed button must not look like any other. */
+@media (forced-colors: active) {
+  .mix-options button, .jar-name, .main-btn, .views button, .tonight-chips button { border: 1px solid ButtonText; }
+  .mix-options button[aria-pressed='true'], .jar[aria-pressed='true'] .jar-name, .views button[aria-pressed='true'], .tonight-chips button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .mix-options button[aria-pressed='true'] small { color: inherit; }
+}
+@media (max-width: 290px) { .app-compact .hero .art, .app-compact .hero::before { display: none; } .app-compact .title { inset-inline-end: 16px; } .app-compact .title h1 { font-size: 24px; } .title h1 span { display: inline; white-space: normal; } }
 .mix-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-block-end: 10px; padding: 8px 14px; border-radius: 18px; background: var(--hero-soft); color: var(--deep); font-size: 16px; }
 .mix-bar p { flex: 1 1 200px; } .mix-bar a { display: grid; place-items: center; min-height: 46px; color: inherit; font-weight: 500; text-underline-offset: 4px; } .mix-bar .main-btn { min-height: 46px; padding-inline: 18px; font-size: 17px; }
 .desk .mix-bar { flex: none; margin-block: 14px 8px; }

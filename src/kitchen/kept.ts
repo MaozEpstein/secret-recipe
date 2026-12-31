@@ -1,0 +1,20 @@
+import { useSyncExternalStore } from 'react';
+
+/** One small thing that this device remembers. Where storage is blocked it lasts until the page is closed. */
+export function kept<T>(key: string | null, read: (saved: unknown) => T) {
+  const load = (): T => { try { return read(key === null ? null : JSON.parse(localStorage.getItem(key) ?? 'null')); } catch { return read(null); } };
+  let now = load();
+  const listeners = new Set<() => void>(), tell = () => listeners.forEach(f => f());
+  const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+  // A second window of the app changed it.
+  if (key !== null && typeof window !== 'undefined') window.addEventListener('storage', e => { if (e.key === key) { now = load(); tell(); } });
+  return {
+    get: () => now,
+    use: () => useSyncExternalStore(subscribe, () => now),
+    set(next: T) {
+      now = next;
+      if (key !== null) try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* private mode */ }
+      tell();
+    },
+  };
+}
