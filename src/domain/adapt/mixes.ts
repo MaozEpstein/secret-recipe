@@ -1,8 +1,8 @@
 import { VEGETABLES } from '../mix/kit';
 import type { DirectionId } from './directions';
 import type { Dish } from './dish';
-import { item, newStep, set, times, two, work, type Edit } from './edits';
-import { glaze, hotPaprika, into, lemon, plan, TASTE, way, type Rule } from './taste';
+import { item, LITTLE, newStep, reduce, set, slower, times, two, uncovered, work, type Edit } from './edits';
+import { glaze, hotPaprika, into, lemon, plan, TASTE, way, type Rule, tart, tarter } from './taste';
 
 /** What the improvised dishes do in their own way. Their steps are known by name, so each thing goes exactly where it belongs. Undefined: the rule for the kind of dish is good enough. */
 type MixRule = (d: Dish) => ReturnType<Rule> | undefined;
@@ -25,23 +25,30 @@ const hot: MixRule = d => {
 
 /* ---------- sour ---------- */
 
+/** Fish in a sauce is not stirred: a part goes into the sauce before it, and the rest is poured over it at the end, where it stays fresh. */
+export function overFish(d: Dish, sauce: string, last: string) {
+  const [, much] = tart(d), n = Math.max(3, Math.round(Math.min(much, d.portions * 1.25))), over = into(d, last, item('lemonend', 'מיץ לימון לסיום', 2, 'tbsp', { short: 'מיץ לימון' }), 'לכבות את האש, לזלף @ מעל ולנענע את הסיר.', 'טרי ובסוף, כי בבישול הריח הרענן של הלימון נעלם. לא מערבבים, כדי שהדג לא יתפרק.');
+  return way(plan('חמצמץ בעדינות.', over), plan('חמצמצות ברורה, גם ברוטב וגם מעל הדג.', into(d, sauce, lemon(n - 2), 'לרוטב גם @.', 'ברוטב, לפני הדג, כדי שהחמיצות תהיה בכל המנה.'), over));
+}
+
 const sour: MixRule = d => {
   const acid = d.get('lemon') ?? d.get('vinegar'), little = 'חמצמץ בעדינות.', lot = 'חמצמצות ברורה.';
   const both = (at: string | undefined, text: string, why: string, a: number, b: number, first?: 'first') => way(plan(little, into(d, at, lemon(a), text, why, first)), plan(lot, into(d, at, lemon(b), text, why, first)));
   if (d.mix === 'cake') return /לימון/.test(d.byId('zest')?.name ?? '') ? way(plan('ציפוי לימוני חמצמץ מלמעלה. העוגה עצמה לא משתנה.', glaze(d, 'לימון בתוך הבלילה היה מפריע לה לתפוח. בציפוי הוא מורגש, והעוגה נשארת גבוהה.'))) : undefined;
-  if (d.mix === 'patties') return inSauce(d) ? both('sauce', 'לרוטב גם @.', 'ברוטב, כדי שהקציצות יישארו יציבות.', 1, 2) : undefined;
+  if (d.mix === 'patties') return inSauce(d) ? both('sauce', 'לרוטב גם @.', 'ברוטב, כדי שהקציצות יישארו יציבות.', 1.5, 3) : undefined;
   if (d.mix === 'pashtida') return undefined;
-  if (acid) { const [a, b] = two(acid, 1.3, 1.65, 'החמיצות כבר חלק מהמנה, אז רק מחזקים אותה.'); return way(plan(little, a), plan(lot, b)); }
+  const [some, much] = tart(d), end = 'בסוף, כי לימון שמתבשל הרבה מאבד את הטעם הרענן.';
+  if (acid) { const [a, b] = tarter(d, acid, 'החמיצות כבר חלק מהמנה, אז רק מחזקים אותה.'); return way(plan(little, a), plan(lot, b)); }
   switch (d.mix) {
-    case 'stirfry': return both('sauce', 'לרוטב גם @.', 'ברוטב, שנכנס רק בסוף, כדי שהטעם יישאר רענן.', 1, 2);
-    case 'tray': return both('sauce', 'לרוטב גם @.', 'ברוטב, כדי שיגיע לכל התבנית.', 1.5, 3);
-    case 'pasta': return both('join', 'בסוף גם @.', 'רק בסוף, כדי שהטעם יישאר רענן.', 1, 2);
-    case 'ricepot': return both('rest', 'לזלף מעל @, ולערבב במזלג.', 'רק אחרי שהאורז מוכן. בבישול הלימון היה מאבד את הטעם.', 2, 4);
-    case 'soup': return both('taste', 'לסיום @, ולטעום.', 'בסוף, כי לימון שמתבשל הרבה מאבד את הטעם הרענן.', 2, 4);
-    case 'salad': return both('dress', 'לרוטב גם @.', 'נותן חמיצות ומחזיק את הירקות רעננים.', 1, 2);
-    case 'eggpan': return shakshuka(d) ? both('sauce', 'לרוטב גם @.', 'ברוטב, לפני הביצים. אחר כך כבר לא מערבבים.', 1, 2)
+    case 'stirfry': return both('sauce', 'לרוטב גם @.', 'ברוטב, שנכנס רק בסוף, כדי שהטעם יישאר רענן.', 1.5, 3);
+    case 'tray': return both('sauce', 'לרוטב גם @.', 'ברוטב, כדי שיגיע לכל התבנית.', 2, 4);
+    case 'pasta': return both('join', 'בסוף גם @.', 'רק בסוף, כדי שהטעם יישאר רענן.', 2, 4);
+    case 'ricepot': return both('rest', 'לזלף מעל @, ולערבב במזלג.', 'רק אחרי שהאורז מוכן. בבישול הלימון היה מאבד את הטעם.', some, much);
+    case 'soup': return both('taste', 'לסיום @, ולטעום.', end, some, much);
+    case 'salad': return both('dress', 'לרוטב גם @.', 'נותן חמיצות ומחזיק את הירקות רעננים.', some, Math.min(much, 4));
+    case 'eggpan': return shakshuka(d) ? both('sauce', 'לרוטב גם @.', 'ברוטב, לפני הביצים. אחר כך כבר לא מערבבים.', some, much)
       : way(plan('רענן יותר.', newStep('lemon', d.cook, { verb: 'מכבים', short: 'את האש, ולזלף {xlemon} מעל.', detailed: 'את האש, מזלפים {xlemon} מעל ומגישים מיד.', doneWhen: 'הביצים רכות ומבריקות.' }, 'רק אחרי שמכבים את האש. לימון בתוך הביצים היה עושה אותן גרגיריות.', { items: [lemon(1)] })));
-    case 'stew': return d.step('fish') ? both('veg', 'לרוטב גם @.', 'ברוטב, לפני הדג. אחר כך כבר לא מערבבים.', 1, 2) : d.meat ? undefined : both('finish', 'להוסיף @.', 'בסוף, כי לימון שמתבשל הרבה מאבד את הטעם הרענן.', 1.5, 3, 'first');
+    case 'stew': return d.step('fish') ? overFish(d, 'veg', 'finish') : d.meat ? undefined : both('finish', 'להוסיף @.', end, some, much, 'first');
     default: return undefined;
   }
 };
@@ -75,8 +82,8 @@ const thick: MixRule = d => {
   const water = d.byId('water');
   if (d.mix === 'eggpan') {
     if (!shakshuka(d)) return null;
-    const lid = (n: number) => work('lid', `לצמצם עוד ${n} דקות`, 'sauce', `לבשל עוד ${n} דקות, עד שכף משאירה שביל רחב.`, 'לפני שהביצים נכנסות. המים מתאדים, והטעם מתחזק.');
-    return way(plan('רוטב שנדבק ללחם.', lid(5)), plan('רוטב סמיך מאוד, שמחזיק את הביצים.', lid(5), d.byId('potato') ? work('mash', 'למעוך כמה קוביות תפוח אדמה', 'sauce', 'למעוך כמה קוביות תפוח אדמה לתוך הרוטב.', 'מסמיך בלי קמח.') : into(d, 'sauce', item('paste', 'רסק עגבניות', 2, 'tbsp'), 'לרוטב גם @.', 'מסמיך ומעמיק את הטעם.')));
+    const lid = (n: number, done: string) => reduce('sauce', n, done, 'לפני שהביצים נכנסות');
+    return way(plan('רוטב שנדבק ללחם.', lid(5, LITTLE)), plan('רוטב סמיך מאוד, שמחזיק את הביצים.', lid(10, 'כף משאירה שביל רחב, והביצים לא ישקעו.'), d.byId('potato') ? work('mash', 'למעוך כמה קוביות תפוח אדמה', 'sauce', 'למעוך כמה קוביות תפוח אדמה לתוך הרוטב.', 'מסמיך בלי קמח.') : into(d, 'sauce', item('paste', 'רסק עגבניות', 2, 'tbsp'), 'לרוטב גם @.', 'מסמיך ומעמיק את הטעם.')));
   }
   if (d.mix === 'stirfry') {
     // Four cups of rice drink whatever is poured over them.
@@ -92,8 +99,7 @@ const thick: MixRule = d => {
   }
   if (d.mix === 'stew' && /שעועית|חומוס|עדשים/.test(d.byId('main')?.name ?? '')) {
     const what = /שעועית/.test(d.byId('main')!.name) ? 'שעועית' : /חומוס/.test(d.byId('main')!.name) ? 'חומוס' : 'עדשים';
-    const lid = work('lid', 'לצמצם בלי מכסה', 'veg', 'ב-10 הדקות האחרונות בלי מכסה.', 'המים מתאדים והרוטב מתרכז, אז גם הטעם מתחזק.');
-    return way(plan('רוטב שנדבק מעט לכף.', lid), plan('רוטב סמיך שעוטף את המנה.', lid, work('mash', `למעוך חצי כוס ${what}`, 'veg', `בסוף למעוך חצי כוס ${what} לתוך הרוטב.`, 'מסמיך בלי קמח.')));
+    return way(plan('רוטב שנדבק מעט לכף.', uncovered('veg', 10)), plan('רוטב סמיך שעוטף את המנה.', uncovered('veg', 15), work('mash', `למעוך חצי כוס ${what}`, 'veg', `בסוף למעוך חצי כוס ${what} לתוך הרוטב.`, 'מסמיך בלי קמח.')));
   }
   return undefined;
 };
@@ -156,7 +162,7 @@ const crisp: MixRule = d => {
   if (d.mix === 'stirfry') return /טופו/.test(d.byId('main')?.name ?? '') ? way(plan('קוביות טופו עם קרום פריך.', into(d, 'sear', item('crust', 'קורנפלור לציפוי', 2, 'tbsp', { short: 'קורנפלור' }), 'לגלגל את הטופו ב-@.', 'העמילן סופח את המים, ונהיה קרום דק ופריך.', 'first'),
     d.byId('coconutmilk') ? { key: 'dotop', head: 'את הטופו מעל, ולא בתוך הרוטב', why: 'ברוטב קוקוס הקרום היה מתרכך תוך דקה.', retell: s => (s.id !== 'join' ? s : { ...s, short: s.short.replace(/^להחזיר את הטופו ו/, '').replace(/\.$/, ', ולהניח את הטופו מעל בהגשה.'), detailed: s.detailed?.replace(/^מחזירים את הטופו, /, '').replace(/$/, ' את הטופו מניחים מעל, ממש לפני שאוכלים.') }) } : null)) : null;
   if (d.mix === 'salad') {
-    const base = partOf(d, 'לבסיס')[0]?.name.split(' ')[0], pasta = base === 'פסטה', hot = d.step('main')?.verb === 'צורבים' ? work('rest', 'לצנן את העוף 10 דקות', 'main', 'להעביר לצלחת, ולצנן 10 דקות לפני שמערבבים.', 'עוף חם מרכך את הירקות ואת מה שפריך.') : null, cool = base && d.step('grain') ? (pasta ? work('shake', 'לנער את המים מהפסטה', 'grain', 'לנער היטב, שלא יישארו מים.', 'מים שנשארים מדללים את הרוטב, והירקות מתרככים.') : work('cool', `לקרר את ה${base}`, 'grain', 'לפזר על צלחת רחבה, ולקרר לגמרי לפני שמערבבים.', 'אדים חמים מרככים את הירקות ואת מה שפריך.')) : null, crunch = d.byId('crunch');
+    const base = partOf(d, 'לבסיס')[0]?.name.split(' ')[0], pasta = base === 'פסטה', hot = d.step('main')?.verb === 'צורבים' ? slower(work('rest', 'לצנן את העוף 10 דקות', 'main', 'להעביר לצלחת, ולצנן 10 דקות לפני שמערבבים.', 'עוף חם מרכך את הירקות ואת מה שפריך.'), 10) : null, cool = base && d.step('grain') ? (pasta ? work('shake', 'לנער את המים מהפסטה', 'grain', 'לנער היטב, שלא יישארו מים.', 'מים שנשארים מדללים את הרוטב, והירקות מתרככים.') : work('cool', `לקרר את ה${base}`, 'grain', 'לפזר על צלחת רחבה, ולקרר לגמרי לפני שמערבבים.', 'אדים חמים מרככים את הירקות ואת מה שפריך.')) : null, crunch = d.byId('crunch');
     return cool || crunch ? way(plan('הירקות נשארים פריכים.', hot, cool || work('late', 'את הרוטב רק לפני ההגשה', 'join', 'לערבב עם הרוטב רק ברגע האחרון.', 'מלח ולימון מרככים ירקות תוך רבע שעה.')), crunch ? plan('משהו פריך בכל ביס.', hot, cool, times(crunch, 1.34, 'להוסיף ממש בסוף, כדי שהפריכות תישמר.')) : null) : null;
   }
   if (d.mix === 'patties') {

@@ -10,8 +10,11 @@ import { referencedIds, renderStepText } from '../stepText';
 import { changesOf, fitId, fitOf, fitted, offersFor, offersOf, readFit, restOf, told, wantedText } from './adapt';
 import { DIRECTIONS, press, type DirectionId, type Level, type Picks } from './directions';
 import { findRecipe } from './find';
+import { typed } from '../../test/typed';
+import { dishOf } from './dish';
 import { WITHOUT } from './not';
 import { portionOf } from './nutrition';
+import { spoonsOf } from './taste';
 
 const files = import.meta.glob('../../data/recipes/*.json', { eager: true, import: 'default' }) as Record<string, Recipe>;
 const samples = import.meta.glob('../../test/recipes/*.json', { eager: true, import: 'default' }) as Record<string, Recipe>;
@@ -65,10 +68,46 @@ describe('every direction of every recipe', () => {
         if (a && b && !offer.levels[level - 1]!.edits.every(e => e.key.startsWith('do')) && (id === 'protein' ? b[k] <= a[k] : b[k] >= a[k])) wrong.push(`${at}: ${k} from ${a[k].toFixed(1)} to ${b[k].toFixed(1)}`);
         if (a && b && level === 2) { const c = portionOf(make(r, [[id, 1]]))!; if (id === 'protein' ? b[k] <= c[k] : b[k] >= c[k]) wrong.push(`${at}: no more than a little`); }
       }
-      if (level === 2 && JSON.stringify(offer.levels[0]!.edits.map(e => [e.key, e.set, e.items])) === JSON.stringify(offer.levels[1]!.edits.map(e => [e.key, e.set, e.items]))) wrong.push(`${at}: the same as a little`);
+      if (level === 2 && JSON.stringify(offer.levels[0]!.edits.map(e => [e.key, e.set, e.items, e.head])) === JSON.stringify(offer.levels[1]!.edits.map(e => [e.key, e.set, e.items, e.head]))) wrong.push(`${at}: the same as a little`);
       if (id === 'quick' && made.totalMinutes >= r.totalMinutes) wrong.push(`${at}: ${made.totalMinutes} minutes`);
     }
     expect(wrong).toEqual([]);
+  });
+
+  /** Asked by the user: "קצת" and "הרבה" had the same ten minutes, and only the water was another. */
+  test('a sauce that is reduced a lot is reduced for longer, and the recipe takes as long as it says', () => {
+    const wrong: string[] = [], lid = (o: (typeof ways)[number]['offer'], k: number) => o.levels[k]?.edits.find(e => e.key.endsWith('lid')), n = (t?: string) => Number(t?.match(/\d+/)?.[0] ?? 0);
+    let seen = 0;
+    for (const r of [...recipes, ...typed]) for (const [id, o] of offersOf(r)) {
+      const a = lid(o, 0), b = lid(o, 1), at = `${r.title} ${id}`;
+      if (a && b) { seen++; if (n(b.head) <= n(a.head)) wrong.push(`${at}: ${a.head} / ${b.head}`); }
+      for (const k of [0, 1]) { const e = lid(o, k), made = o.levels[k] && make(r, [[id, (k + 1) as Level]]); if (e?.longer && made!.totalMinutes < r.totalMinutes + e.longer) wrong.push(`${at}: ${made!.totalTime} with ${e.longer} minutes more`); }
+    }
+    expect(wrong).toEqual([]);
+    expect(seen).toBeGreaterThan(12);
+    const fish = files['../../data/recipes/moroccan-fish.json']!, c = (l: Level) => changesOf(fish, { picks: [['thick', l]], off: [] })!;
+    expect([c(1).recipe.totalMinutes, c(2).recipe.totalMinutes]).toEqual([55, 60]);
+    expect(c(2).out).toContain('שעה סך הכול, במקום 50 דקות');
+    expect(c(2).recipe.steps.map(s => s.id).slice(-4)).toEqual(['sauce', 'xlid', 'fish', 'finish']);
+    expect(c(2).recipe.steps.find(s => s.id === 'xlid')!.time).toBe('10 דק׳');
+  });
+
+  /** Asked by the user: three spoons of lemon in a whole pot of fish and sauce are not felt. */
+  test('a lot of sourness is tasted also in a big pot', () => {
+    const wrong: string[] = [], acid = (r: Recipe) => items(r).filter(i => /^(מיץ לימון|חומץ)/.test(i.name)).reduce((s, i) => s + spoonsOf(i), 0);
+    let seen = 0;
+    for (const r of [...recipes, ...typed]) {
+      const o = offersOf(r).get('sour'), d = dishOf(r);
+      if (!o || o.levels.length < 2 || !['stew', 'pan', 'soup', 'rice', 'pasta', 'tray', 'eggs'].includes(d.kind)) continue;
+      seen++;
+      const was = acid(r), [a, b] = [1, 2].map(l => acid(make(r, [['sour', l as Level]]))) as [number, number], more = (b - was) / d.grams * 1000;
+      if (b - was < 2 || (more < 1.25 && b < was * 1.9) || more > 3.2 || a <= was || b - was < (a - was) * 1.3) wrong.push(`${r.title}: ${was} → ${a.toFixed(1)}, ${b.toFixed(1)} (${more.toFixed(2)})`);
+    }
+    expect(wrong).toEqual([]);
+    expect(seen).toBeGreaterThan(35);
+    const made = make(files['../../data/recipes/moroccan-fish.json']!, [['sour', 2]]);
+    expect(acid(made)).toBe(5);
+    expect(made.steps.at(-1)!.short).toContain('{xlemonend}');
   });
 
   test('keeps to amounts that a kitchen knows', () => {
@@ -81,7 +120,7 @@ describe('every direction of every recipe', () => {
         if (/^(צ׳ילי|פפריקה חריפה)/.test(i.name) && i.unit === 'tsp' && i.amount > Math.max(1, n) && !before) wrong.push(at);
         if (/^מלח/.test(i.name) && before && i.amount > before.amount * 1.61) wrong.push(`${at}, was ${before.amount}`);
         if (!before && i.unit === 'cup' && i.amount > 4) wrong.push(at);
-        if (!before && /לימון|חומץ/.test(i.name) && i.unit === 'tbsp' && i.amount > n * 1.5) wrong.push(at);
+        if (!before && /לימון|חומץ/.test(i.name) && i.unit === 'tbsp' && i.amount > n * 1.8) wrong.push(at);
         for (const s of [0.5, 1, 2, 3]) { const a = scaleIngredient(i, s); if (!a.amount || /NaN|undefined/.test(a.amount + a.unit)) wrong.push(`${at} ×${s}`); }
       }
     }

@@ -1,7 +1,7 @@
 import type { Ingredient } from '../recipe';
 import { NAMES, type Dish } from './dish';
 import type { DirectionId } from './directions';
-import { add, item, list, newStep, set, swap, times, two, work, type Edit } from './edits';
+import { add, item, list, newStep, set, sourer, swap, times, two, work, type Edit } from './edits';
 
 /** One level of a direction: what changes, and what it will be like. */
 export interface Plan { edits: Edit[]; out: string }
@@ -11,7 +11,7 @@ export type Rule = (d: Dish) => Way | null;
 export const plan = (out: string, ...edits: Array<Edit | null | undefined | false>): Plan => ({ out, edits: list(...edits) });
 /** A level that changes nothing is not there, and a lot that is the same as a little is not there either. */
 export const way = (first: Plan, second?: Plan | null, names: Pick<Way, 'name' | 'said'> = {}): Way | null => {
-  const same = (a: Plan, b: Plan) => JSON.stringify(a.edits.map(e => [e.key, e.set, e.items, e.say, e.swap])) === JSON.stringify(b.edits.map(e => [e.key, e.set, e.items, e.say, e.swap]));
+  const same = (a: Plan, b: Plan) => JSON.stringify(a.edits.map(e => [e.key, e.set, e.items, e.say, e.swap, e.step])) === JSON.stringify(b.edits.map(e => [e.key, e.set, e.items, e.say, e.swap, e.step]));
   const levels = [first, ...(second && (!first.edits.length || !same(first, second)) ? [second] : [])].filter(p => p.edits.length);
   return levels.length ? { levels, ...names } : null;
 };
@@ -21,7 +21,8 @@ export const way = (first: Plan, second?: Plan | null, names: Pick<Way, 'name' |
 export const hotPepper = (n: number, seeds: boolean) => { const end = seeds ? '' : ', בלי גרעינים'; return item('hotpepper', `פלפלים חריפים קצוצים דק${end}`, n, 'piece', { singular: `פלפל חריף קצוץ דק${end}`, short: 'פלפלים חריפים', shortSingular: 'פלפל חריף' }); };
 export const chili = (tsp: number) => item('chili', 'צ׳ילי גרוס', tsp, 'tsp');
 export const hotPaprika = (tsp: number) => item('hotpaprika', 'פפריקה חריפה', tsp, 'tsp');
-export const lemon = (tbsp: number) => (tbsp >= 3.5 ? item('lemon', 'מיץ לימון', tbsp / 16, 'cup') : item('lemon', 'מיץ לימון', tbsp, 'tbsp'));
+/** A third of a cup, when that is what it is. Seven spoons are seven spoons, and not half a cup. */
+export const lemon = (tbsp: number) => { const cup = item('lemon', 'מיץ לימון', tbsp / 16, 'cup'); return tbsp >= 3.5 && Math.abs(cup.amount * 16 - tbsp) <= tbsp * 0.1 ? cup : item('lemon', 'מיץ לימון', tbsp, 'tbsp'); };
 export const garlic = (n: number) => item('garlic', 'שום כתוש', n, 'clove', { short: 'שום' });
 
 /** "עם הבצל גם …": said by the thing that is already in the step. */
@@ -88,7 +89,9 @@ export const mixing = (d: Dish) => d.at(d.get('salt')) ?? d.at(d.get('pepper')) 
 const SEEDS = 'עם הגרעינים והקרומים הלבנים, שבהם רוב החריפות.';
 
 const hot: Rule = d => {
-  const have = d.every('hot').filter(i => !/מתוק/.test(i.name)), little = Math.max(1, Math.round(d.portions / 6)), lot = Math.max(2, Math.round(d.portions / 3));
+  const have = d.every('hot').filter(i => !/מתוק/.test(i.name)), kilos = d.grams / 1000;
+  // A pepper that is felt in a pan is lost in a big pot, so it goes by the portions and by the weight, whichever is more.
+  const little = Math.max(1, Math.round(d.portions / 6), Math.round(kilos / 2.4)), lot = Math.max(2, Math.round(d.portions / 3), Math.round(kilos / 1.2)), dose = Math.max(d.portions / 6, kilos * 0.35);
   if (have.length && !['batter', 'dough', 'cookies', 'cream', 'cheesecake'].includes(d.kind)) {
     const whole = have.filter(i => i.unit === 'piece');
     return way(plan('עוד דרגה אחת. המנה הזו חריפה גם במקור.', ...(whole.length ? whole : have).map(i => times(i, 1.35, 'כבר יש כאן חריפות, אז מוסיפים ממנה עצמה.'))),
@@ -97,7 +100,7 @@ const hot: Rule = d => {
   if (inPot(d)) {
     const roles = ['onion', 'garlic', 'gamba', 'paprika', 'cumin', 'soy', 'pepper', 'salt'] as const, spice = d.get('paprika') ? hotPaprika : chili;
     return way(plan('עקצוץ קל. מתאים גם למי שאוהב רק קצת חריף.', addBeside(d, hotPepper(little, false), [...roles], d.kind === 'tray' ? 'ברוטב, כדי שהחריפות תגיע לכל התבנית ולא תישרף.' : 'מתפזר בכל המנה, ולא רק בביס אחד.')),
-      plan('חריפות ברורה שנשארת אחרי הביס. לילדים עדיף ״קצת״.', addBeside(d, hotPepper(lot, true), [...roles], SEEDS), d.mix === 'stirfry' ? into(d, 'sauce', spice(d.portions / 6), 'לרוטב גם @.', 'ברוטב, כי על אש גבוהה פתיתי חריף נשרפים.') : addBeside(d, spice(d.portions / 6), ['paprika', 'cumin', 'pepper', 'salt', 'garlic'], d.get('paprika') ? 'נותנת חריפות עמוקה, ולא רק עוקצת.' : 'נותן חריפות אחידה בכל המנה.')));
+      plan('חריפות ברורה שנשארת אחרי הביס. לילדים עדיף ״קצת״.', addBeside(d, hotPepper(lot, true), [...roles], SEEDS), d.mix === 'stirfry' ? into(d, 'sauce', spice(dose), 'לרוטב גם @.', 'ברוטב, כי על אש גבוהה פתיתי חריף נשרפים.') : addBeside(d, spice(dose), ['paprika', 'cumin', 'pepper', 'salt', 'garlic'], d.get('paprika') ? 'נותנת חריפות עמוקה, ולא רק עוקצת.' : 'נותן חריפות אחידה בכל המנה.')));
   }
   if (d.kind === 'fried') return way(plan('חמימות קלה אחרי הביס.', addBeside(d, hotPaprika(d.grams / 1000), ['paprika', 'pepper', 'salt'], 'מתערבבת בכל התערובת, אז כל יחידה חריפה באותה מידה.')),
     plan('חריף, ועדיין מרגישים את הטעם של התערובת.', addBeside(d, hotPaprika(d.grams / 650), ['paprika', 'pepper', 'salt'], 'מתערבבת בכל התערובת, אז כל יחידה חריפה באותה מידה.'), addBeside(d, hotPepper(1, true), ['paprika', 'pepper', 'salt'], 'קצוץ דק מאוד, כדי שהתערובת תישאר יציבה.')));
@@ -116,19 +119,39 @@ const hot: Rule = d => {
 
 /* ---------- sour ---------- */
 
+/**
+ * How many spoons of lemon it takes to be tasted. Three spoons are a lot in a salad and vanish in a big pot, so it goes by what the
+ * dish weighs: about a spoon for each kilo is a hint, and two and a half are plainly sour. Vinegar bites more than lemon.
+ */
+export function tart(d: Dish, vinegar = false): [little: number, lot: number] {
+  const kilos = d.grams / 1000, a = Math.max(1, kilos * (vinegar ? 1 : 1.2)), b = Math.min(kilos * (vinegar ? 2 : 2.5), d.portions * (vinegar ? 1.25 : 2));
+  return [Math.min(a, d.portions * 0.7), Math.max(2, b, Math.min(a, d.portions * 0.7) * 1.6)];
+}
+/** The same for a dish that is sour already: half as much again and twice as much, or more when the pot is big. */
+export function tarter(d: Dish, acid: Ingredient, why: string): [Edit | null, Edit | null] {
+  const was = spoonsOf(acid) || acid.amount * 3, kilos = d.grams / 1000, to = (by: number, more: number) => Math.max(by, Math.min(was + kilos * more, kilos * 3.5) / was);
+  // One that is mostly lemon already has nowhere far to go.
+  if (was / kilos > 4) return sourer(acid, 1.3, 1.6, why);
+  const a = to(1.5, 0.8);
+  return sourer(acid, a, Math.max(to(2, 1.7), a * 1.3), why);
+}
+
 const sour: Rule = d => {
-  const acid = [...d.every('lemon'), ...d.every('vinegar')][0], p = d.portions;
+  const acid = [...d.every('lemon'), ...d.every('vinegar')][0];
   if (['stew', 'pan', 'soup', 'rice', 'eggs'].includes(d.kind)) {
-    if (acid) { const [a, b] = two(acid, 1.5, 2, 'החמיצות כבר חלק מהמנה, אז רק מחזקים אותה.'); return way(plan('חמצמץ בעדינות.', a), plan('חמצמצות ברורה.', b)); }
+    if (acid) { const [a, b] = tarter(d, acid, 'החמיצות כבר חלק מהמנה, אז רק מחזקים אותה.'); return way(plan('חמצמץ בעדינות.', a), plan('חמצמצות ברורה.', b)); }
     const from = (tbsp: number) => (d.meat ? item('vinegar', 'חומץ', tbsp, 'tbsp') : lemon(tbsp)), soup = d.kind === 'soup', fatty = d.all.some(i => /^בשר (בקר|לבישול)|^לשון|אסאדו|כבש/.test(i.name));
     const why = d.meat ? 'בסוף, כדי שהחמיצות תישאר מורגשת.' : 'בסוף, כי לימון שמתבשל הרבה מאבד את הטעם הרענן.';
-    const put = (n: number) => atEnd(d, from(n), why, soup ? 0 : 5);
-    return way(plan('חמצמץ בעדינות.', put(soup ? 2 : Math.max(1, p / 4))), plan(fatty ? 'חמצמצות ברורה, שחותכת את השומן של הבשר.' : 'חמצמצות ברורה.', put(soup ? 4 : Math.max(2, p / 2))));
+    // Five more minutes take the edge off vinegar. Lemon goes in when the fire is off, and beef in a pan is not cooked again.
+    const put = (n: number) => atEnd(d, from(n), why, (soup || !d.meat || d.kind === 'pan') && d.r.id !== 'savta-lecho' ? 0 : 5), [a, b] = tart(d, d.meat);
+    return way(plan('חמצמץ בעדינות.', put(a)), plan(fatty ? 'חמצמצות ברורה, שחותכת את השומן של הבשר.' : 'חמצמצות ברורה.', put(b)));
   }
   if (d.kind === 'salad' || d.kind === 'mash') {
     const fresh = d.kind === 'mash' ? 'מבליט את הטעם המעושן של החציל.' : 'נותן חמיצות ומחזיק את הירקות רעננים.';
-    if (acid) { const [a, b] = two(acid, 1.3, 1.5, 'אותה חמיצות של המתכון, רק יותר ממנה.'); return way(plan('חמצמץ יותר ורענן.', a), plan('סלט חמוץ ממש.', b)); }
-    return way(plan('רענן יותר.', addBeside(d, lemon(p / 4), ['salt', 'oil', 'onion'], fresh)), plan('חמיצות ברורה.', addBeside(d, lemon(p / 2), ['salt', 'oil', 'onion'], fresh)));
+    // One that is mostly lemon already has nowhere far to go.
+    if (acid) { const full = spoonsOf(acid) / d.grams * 1000 > 4, [a, b] = sourer(acid, full ? 1.3 : 1.4, full ? 1.5 : 1.9, 'אותה חמיצות של המתכון, רק יותר ממנה.'); return way(plan('חמצמץ יותר ורענן.', a), plan('סלט חמוץ ממש.', b)); }
+    const [a, b] = tart(d);
+    return way(plan('רענן יותר.', addBeside(d, lemon(a), ['salt', 'oil', 'onion'], fresh)), plan('חמיצות ברורה.', addBeside(d, lemon(b), ['salt', 'oil', 'onion'], fresh)));
   }
   if (d.kind === 'spread' && acid) { const [a, b] = two(acid, 1.25, 1.6, 'אותה חמיצות של המתכון, רק יותר ממנה.'); return way(plan('חמצמץ יותר.', a), plan('חמוץ ממש.', b)); }
   if (d.kind === 'spread') return way(plan('ממרח רענן יותר.', addBeside(d, lemon(d.grams / 500), ['salt', 'pepper'], 'מוסיפים לאט, כדי שהממרח לא ייצא נוזלי.')), plan('חמיצות ברורה.', addBeside(d, lemon(d.grams / 350), ['salt', 'pepper'], 'מוסיפים לאט, כדי שהממרח לא ייצא נוזלי.')));
@@ -161,7 +184,7 @@ const sweet: Rule = d => {
   if (d.kind === 'compote') return way(plan('מתוק יותר, והפרי עדיין במרכז.', times(main, 1.33, 'הסוכר נמס בנוזל, אז אפשר גם להוסיף אותו בהדרגה ולטעום.')), plan('מתוק כמו קינוח.', times(main, 1.8, 'הסוכר נמס בנוזל, אז אפשר גם להוסיף אותו בהדרגה ולטעום.')));
   if (d.kind === 'liqueur') return way(plan('ליקר מתוק וסמיך מעט יותר.', times(main, 1.17, 'הסוכר גם מסמיך, אז מוסיפים ממנו מעט.')), plan('ליקר מתוק מאוד.', times(main, 1.34, 'הסוכר גם מסמיך, אז לא יותר מזה.')));
   if (d.kind === 'bread' && main) return way(plan('בצק מתקתק.', times(main, 1.5, 'הסוכר גם עוזר לקרום להזהיב.')), plan('חלה מתוקה ממש. בודקים את הצבע כמה דקות קודם.', times(main, 2, 'יותר מזה היה מאט את השמרים.')));
-  if (['salad', 'spread', 'pan', 'stew', 'tray', 'poached', 'filled', 'pie'].includes(d.kind) && main) { const few = spoonsOf(main) <= 2.01, [a, b] = two(main, few ? 1.5 : 1.35, few ? 2 : 1.7, 'המתיקות כבר חלק מהמתכון, אז רק מחזקים אותה.'); return way(plan('מתקתק יותר.', a), plan('מתיקות ברורה.', b)); }
+  if (['salad', 'spread', 'pan', 'stew', 'tray', 'poached', 'filled', 'pie'].includes(d.kind) && main) { const was = spoonsOf(main), few = was <= 2.01, kilos = ['pan', 'stew', 'tray'].includes(d.kind) ? d.grams / 1000 : 0, by = (f: number, more: number) => (was ? Math.max(f, Math.min(3, 1 + kilos * more / was)) : f), [a, b] = two(main, by(few ? 1.5 : 1.35, 0.35), by(few ? 2 : 1.7, 0.75), 'המתיקות כבר חלק מהמתכון, אז רק מחזקים אותה.'); return way(plan('מתקתק יותר.', a), plan('מתיקות ברורה.', b)); }
   return null;
 };
 
@@ -169,22 +192,24 @@ const sweet: Rule = d => {
 
 const SPICE = /^(פפריקה|אבקת קארי|רוזמרין|ג׳ינג׳ר|כמון|כורכום|קינמון|בהרט|קארי|כוסברה טחונה|אורגנו|תימין|זעתר|ראס אל|פלפל אנגלי)/;
 const strong: Rule = d => {
-  const spices = d.all.filter(i => SPICE.test(i.name) && !/לבישול|חריפ/.test(i.name)), p = d.portions;
+  const spices = d.all.filter(i => SPICE.test(i.name) && !/לבישול|חריפ/.test(i.name)), p = d.portions, kilos = d.grams / 1000;
+  /** Cloves for a dish that has none: two in a big pot of soup are not felt. */
+  const cloves = (k: 1 | 2) => Math.max(p / 2, kilos * 0.9) * k;
   const more = (f: number, g: number) => [...spices.map(i => times(i, /^כורכום/.test(i.name) ? Math.min(f, 1.25) : f, 'התבלינים נותנים את האופי. המלח נשאר כמו שהוא.')), ...(d.get('garlic') ? [times(d.get('garlic'), g, 'יותר שום, ויותר עומק.')] : [])];
   if (d.kind === 'stew' && d.meat) {
     const brown = d.at(d.all.find(i => NAMES.meat.test(i.name))), beef = d.all.some(i => /^בשר (בקר|לבישול)|שריר|אסאדו|כבש/.test(i.name)), browned = Boolean(beef && brown && /מטגנים|מוסיפים|צורבים/.test(d.step(brown)!.verb) && brown !== d.cook), before = browned && d.get('onion') && d.r.steps.findIndex(s => s.id === d.at(d.get('onion'))) < d.r.steps.findIndex(s => s.id === brown);
     const brownIt = browned && work('brown', 'להשחים את הבשר יותר', brown, before ? 'לטגן בשני סבבים, עד שהבשר חום ולא רק אפור, ולהחזיר את הבצל.' : 'לטגן בשני סבבים, עד שהבשר חום ולא רק אפור.', 'משם מגיע רוב הטעם של תבשיל. בסיר צפוף הבשר מתבשל במיץ של עצמו ולא משחים.');
     if (brownIt && brown && before) brownIt.more = [{ step: brown, text: 'להוציא את הבצל לצלחת, כדי שיהיה מקום לבשר.', first: true }];
     const depth = 'מוסיף עומק וצבע, בלי להפוך את התבשיל לרוטב עגבניות.', paste = item('paste', 'רסק עגבניות', p / 3, 'tbsp');
-    return way(plan(browned ? 'רוטב כהה יותר, עם יותר טעם של בשר.' : 'אותה מנה, עם יותר אופי.', brownIt, ...more(1.25, 1.25), !d.get('garlic') && garlicInto(d, p / 2)),
-      plan(browned ? 'רוטב כהה, עמוק ומרוכז.' : 'טעם מלא ונוכח.', brownIt, ...more(1.5, 1.5), !d.get('garlic') && garlicInto(d, p),
+    return way(plan(browned ? 'רוטב כהה יותר, עם יותר טעם של בשר.' : 'אותה מנה, עם יותר אופי.', brownIt, ...more(1.25, 1.25), !d.get('garlic') && garlicInto(d, cloves(1))),
+      plan(browned ? 'רוטב כהה, עמוק ומרוכז.' : 'טעם מלא ונוכח.', brownIt, ...more(1.5, 1.5), !d.get('garlic') && garlicInto(d, cloves(2)),
         !d.get('paste') && (d.mix === 'stew' && !d.get('garlic') && d.get('onion') ? into(d, 'open', paste, 'אחרי השום גם @, לעוד דקה.', depth) : addBeside(d, paste, ['garlic', 'paprika', 'onion'], depth)), !d.all.some(i => /דפנה/.test(i.name)) && addBeside(d, item('bay', 'עלי דפנה', Math.max(2, p / 3), 'piece'), ['water', 'garlic', 'pepper'], 'נותנים טעם לאורך כל הבישול. מוציאים לפני ההגשה.')));
   }
   // On a high flame paprika burns and is bitter. Ginger goes into the sauce, and belongs with soy.
   const lone = (n: number) => d.get('garlic') && !spices.length && (d.mix === 'stirfry' ? into(d, 'sauce', item('ginger', 'ג׳ינג׳ר טרי מגורר', n, 'tsp', { short: 'ג׳ינג׳ר' }), 'לרוטב גם @.', 'רענן ומעט חריף, והולך עם שום.') : addBeside(d, item('paprika', 'פפריקה מתוקה', n, 'tsp'), ['pepper', 'salt'], 'נותנת צבע ועומק, בלי חריפות.'));
   if (['stew', 'pan', 'rice', 'pasta', 'eggs', 'tray', 'soup'].includes(d.kind)) return way(
-    plan('אותה מנה, עם יותר אופי.', ...more(1.35, 1.35), !d.get('garlic') && garlicInto(d, p / 2), lone(p / 4)),
-    plan('טעם מלא ונוכח.', ...more(1.75, 1.6), !d.get('garlic') && garlicInto(d, p), d.get('herb') ? times(d.get('herb'), 1.5, 'עשבי תיבול בסוף נותנים ריח וצבע.') : null, lone(p / 2)));
+    plan('אותה מנה, עם יותר אופי.', ...more(1.35, 1.35), !d.get('garlic') && garlicInto(d, cloves(1)), lone(p / 4)),
+    plan('טעם מלא ונוכח.', ...more(1.75, 1.6), !d.get('garlic') && garlicInto(d, cloves(2)), d.get('herb') ? times(d.get('herb'), 1.5, 'עשבי תיבול בסוף נותנים ריח וצבע.') : null, lone(p / 2)));
   if (['fried', 'salad', 'mash', 'spread'].includes(d.kind)) return way(
     plan(spices.length ? 'יותר תבלין בכל ביס.' : 'יותר טעם של שום.', ...more(1.35, 1.35), !spices.length && !d.get('garlic') && (garlicInto(d, p / 4, 'שן אחת משנה הרבה, אז מתחילים במעט.'))),
     plan(spices.length ? 'טעם חזק וברור.' : 'שום ברור בכל ביס.', ...more(1.75, 1.7), !spices.length && !d.get('garlic') && (garlicInto(d, p / 2, 'שום חי הוא חזק, אז לא יותר מזה.')), times(d.get('herb'), 1.4, 'עשבי תיבול נותנים ריח וצבע.')));

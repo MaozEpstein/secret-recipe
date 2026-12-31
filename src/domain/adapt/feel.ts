@@ -2,7 +2,7 @@ import type { Recipe, Step } from '../recipe';
 import { timeText } from '../mix/mix';
 import type { Dish } from './dish';
 import type { DirectionId } from './directions';
-import { add, item, newStep, set, swap, times, work, type Edit } from './edits';
+import { add, item, LITTLE, LOT, newStep, reduce, set, slower, swap, times, uncovered, work, type Edit } from './edits';
 import { grill } from './mixes';
 import { addBeside, beside, plan, way, type Rule } from './taste';
 
@@ -11,15 +11,15 @@ import { addBeside, beside, plan, way, type Rule } from './taste';
 const thick: Rule = d => {
   const water = d.all.find(i => /^מים/.test(i.name) && i.unit === 'cup' && i.amount >= 0.5 && d.at(i) !== undefined), at = d.kind === 'stew' ? d.sauce : d.lastHot;
   if (d.kind === 'stew' && d.cook) {
-    const lid = work('lid', 'לצמצם בלי מכסה', at, d.r.totalMinutes < 65 || d.sauce !== d.cook ? 'בלי מכסה, ועוד 5 דקות, עד שהרוטב מצפה את הכף.' : 'ב-20 הדקות האחרונות בלי מכסה.', 'המים מתאדים והרוטב מתרכז, אז גם הטעם מתחזק.');
+    const short = d.r.totalMinutes < 65 || d.sauce !== d.cook, lid = (level: 1 | 2) => (short ? reduce(at, level * 5, level === 1 ? LITTLE : LOT, d.step('fish') && d.sauce !== d.cook ? 'לפני שהדג נכנס' : '') : uncovered(at, level === 1 ? 20 : 30));
     const mash = d.get('potato') && work('mash', 'למעוך כמה קוביות תפוח אדמה', at, 'בסוף למעוך כמה קוביות תפוח אדמה לתוך הרוטב.', 'מסמיך בלי קמח.');
     const slurry = newStep('starch', at, { verb: 'מסמיכים', time: '2 דק׳', short: 'עם {xstarch}: להמיס במעט מים קרים, לצקת פנימה ולבשל עד שמסמיך.', detailed: 'עם {xstarch}: ממיסים בכוס קטנה עם מעט מים קרים, יוצקים לתוך הרוטב הרותח ומערבבים בעדינות עוד 2 דקות.', doneWhen: 'הרוטב מצפה את הכף.' }, 'מסמיך תוך דקה, בלי טעם ובלי גושים. במים חמים הוא היה נהיה גושי.', { items: [item('starch', 'קורנפלור', Math.min(1.5, d.portions / 5), 'tbsp')] });
-    return way(plan('רוטב שנדבק מעט לכף.', lid), plan('רוטב סמיך שעוטף את המנה.', lid, times(water, 0.75, 'פחות מים מההתחלה. בודקים באמצע שלא התייבש.'), mash || times(d.get('flour'), 1.5, 'הקמח כבר מסמיך כאן, אז רק מוסיפים ממנו.') || slurry));
+    return way(plan('רוטב שנדבק מעט לכף.', lid(1)), plan('רוטב סמיך שעוטף את המנה.', lid(2), times(water, 0.75, 'פחות מים מההתחלה. בודקים באמצע שלא התייבש.'), mash || times(d.get('flour'), 1.5, 'הקמח כבר מסמיך כאן, אז רק מוסיפים ממנו.') || slurry));
   }
   if (d.kind === 'soup') return way(plan('מרק סמיך יותר, ועדיין עם חתיכות.', work('blend', 'לטחון שליש מהמרק', at, 'בסוף לטחון שליש מהמרק בבלנדר מוט, ולערבב.', 'הירקות עצמם מסמיכים. אין צורך בקמח או בשמנת.')), plan('מרק סמיך וקטיפתי.', work('blend', 'לטחון את רוב המרק', at, 'בסוף לטחון את רוב המרק בבלנדר מוט, ולהשאיר מעט חתיכות.', 'הירקות עצמם מסמיכים. אין צורך בקמח או בשמנת.'), times(water, 0.88, 'פחות מים, ויותר טעם.')));
-  if (d.kind === 'compote') return way(plan('נוזל סירופי יותר.', work('lid', 'בסוף, בלי מכסה', d.cook, 'ב-20 הדקות האחרונות בלי מכסה.', 'המים מתאדים, והסירופ מתרכז.')), plan('קומפוט סמיך, כמעט כמו ריבה דלילה.', work('lid', 'בסוף, בלי מכסה', d.cook, 'ב-20 הדקות האחרונות בלי מכסה.', 'המים מתאדים, והסירופ מתרכז.'), times(water, 0.75, 'פחות מים מההתחלה.')));
+  if (d.kind === 'compote') return way(plan('נוזל סירופי יותר.', uncovered(d.cook, 20, 'המים מתאדים, והסירופ מתרכז.')), plan('קומפוט סמיך, כמעט כמו ריבה דלילה.', uncovered(d.cook, 30, 'המים מתאדים, והסירופ מתרכז.'), times(water, 0.75, 'פחות מים מההתחלה.')));
   if (d.kind === 'porridge') return way(plan('דייסה שעומדת על הצלחת.', times(water, 0.85, 'פחות נוזל לאותה כמות קמח.')), plan('סמיכה מאוד. אפשר לחתוך אותה כשהיא מתקררת.', times(water, 0.7, 'פחות נוזל לאותה כמות קמח. מערבבים בלי הפסקה.')));
-  if (d.kind === 'mash') return way(plan('סלט יציב, שלא מגיר נוזלים.', work('drain', 'לסנן יותר זמן', d.at(d.get('salt')), 'לסנן את החציל עוד חצי שעה במסננת.', 'רוב הנוזל נמצא בחציל, והוא גם מריר.', 'first')));
+  if (d.kind === 'mash') return way(plan('סלט יציב, שלא מגיר נוזלים.', slower(work('drain', 'לסנן יותר זמן', d.at(d.get('salt')), 'לסנן את החציל עוד חצי שעה במסננת.', 'רוב הנוזל נמצא בחציל, והוא גם מריר.', 'first'), 30)));
   if (d.kind === 'spread' && d.get('cheese')) return way(plan('ממרח יציב יותר.', times(d.get('sourcream'), 0.75, 'השמנת היא מה שמדלל.')), plan('סמיך כמו גבינה למריחה.', times(d.get('sourcream'), 0.5, 'השמנת היא מה שמדלל.'), work('strain', 'לסנן את הגבינה', d.at(d.get('cheese')), 'לסנן את הגבינה שעה, במסננת עם נייר סופג.', 'יוצא ממנה נוזל, והיא נהיית סמיכה.', 'first')));
   if (d.kind === 'pizza' && d.get('paste')) return null;
   return null;
@@ -58,7 +58,7 @@ const creamy: Rule = d => {
   if (d.kind === 'soup') return way(plan('מרק רך, עם מרקם קטיפתי.', work('blend', 'לטחון חצי מהמרק', d.lastHot, 'בסוף לטחון חצי מהמרק בבלנדר מוט, ולערבב.', 'הירקות הטחונים נותנים קרמיות בעצמם.'), cream && times(cream, 1.33, 'מוסיפים בצלחת, אחרי שהמרק ירד מהאש.')), cream ? plan('מרק קרמי ועשיר.', work('blend', 'לטחון את כל המרק', d.lastHot, 'בסוף לטחון את כל המרק בבלנדר מוט, עד שהוא חלק.', 'הירקות הטחונים נותנים קרמיות בעצמם.'), times(cream, 1.6, 'מוסיפים בצלחת, אחרי שהמרק ירד מהאש.')) : null);
   if (d.kind === 'porridge') { const milk = d.all.find(i => /^חלב/.test(i.name)), water = d.get('water'); return milk && water ? way(plan('דייסה רכה יותר.', { key: 'milkwater', set: { id: milk.id, to: milk.amount + 0.5 }, why: 'חצי כוס חלב במקום חצי כוס מים.' }, set(water, water.amount - 0.5, 'את מקומם תופס חלב.')), plan('דייסה קרמית, כמעט כמו פירה.', { key: 'milkwater', set: { id: milk.id, to: milk.amount + 1 }, why: 'הדייסה מתבשלת בעיקר בחלב. מערבבים כל הזמן, כי חלב נתפס בתחתית.' }, set(water, water.amount - 1, 'את מקומם תופס חלב.'))) : null; }
   if (d.kind === 'spread' && cream && d.dairy) return way(plan('רך וקל יותר למריחה.', times(cream, 1.25, 'השמנת מרככת את הגבינה.')), plan('ממרח רך ועשיר.', times(cream, 1.25, 'השמנת מרככת את הגבינה.'), addBeside(d, item('creamcheese', 'גבינת שמנת', 100, 'gram'), ['salt', 'pepper', 'paprika'], 'נותנת קרמיות בלי לדלל.')));
-  if (d.kind === 'pie' && cream) return way(plan('פשטידה רכה ועשירה יותר.', times(cream, 1.25, 'השמנת מרככת את המילוי.')), plan('פשטידה רכה מאוד. חותכים אותה רק אחרי שנחה.', times(cream, 1.6, 'השמנת מרככת את המילוי.'), work('longer', 'עוד 5 עד 10 דקות בתנור', d.bake, 'לאפות עוד 5 עד 10 דקות, עד שהמרכז יציב.', 'יותר שמנת צריכה יותר זמן כדי להתייצב.')));
+  if (d.kind === 'pie' && cream) return way(plan('פשטידה רכה ועשירה יותר.', times(cream, 1.25, 'השמנת מרככת את המילוי.')), plan('פשטידה רכה מאוד. חותכים אותה רק אחרי שנחה.', times(cream, 1.6, 'השמנת מרככת את המילוי.'), slower(work('longer', 'עוד 5 עד 10 דקות בתנור', d.bake, 'לאפות עוד 5 עד 10 דקות, עד שהמרכז יציב.', 'יותר שמנת צריכה יותר זמן כדי להתייצב.'), 10)));
   if (d.kind === 'pasta' && cream) return way(plan('רוטב עשיר יותר.', times(cream, 1.25, 'יותר שמנת, ואותו זמן בישול.')), plan('קרמי מאוד.', times(cream, 1.6, 'יותר שמנת, ואותו זמן בישול.')));
   if (d.kind === 'filled' && d.get('cheese')) { const at = d.at(d.get('cheese')); return at ? way(plan('מילוי רך יותר.', add(item('fillcream', 'שמנת חמוצה למילוי', 2, 'tbsp', { short: 'שמנת חמוצה' }), at, 'ובנוסף {xfillcream}.', d.cook === d.at(d.all.find(i => /טיגון/.test(i.name))) ? 'רק מעט, כדי שהמילוי לא ייזל כשמגלגלים.' : 'רק מעט, כדי שהמילוי לא יברח בזמן הבישול.', d.get('cheese')!.id))) : null; }
   return null;

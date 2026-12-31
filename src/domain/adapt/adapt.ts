@@ -146,7 +146,8 @@ export function changesOf(r: Recipe, wanted: Wanted): Changes | null {
   const kosher = kosherOf(recipe, r, kosherOf(r, r, true) === r.kosher);
   const made = { ...recipe, kosher, ...(recipe.totalMinutes !== r.totalMinutes && { totalTime: timeText(recipe.totalMinutes) }) };
   const out = outcome(picks.flatMap(([id], k) => (plans[k]!.edits.some(e => live.some(l => l.key === e.key)) ? [(plans[k]!.edits.some(e => e.set || e.items || e.swap || e.drop) && broken(r, made, id)) || `${plans[k]!.out} ${numbers(r, made, id)}`] : [])));
-  return { all, rows: all.filter(e => !(e.set && live.some(s => s.swap?.id === e.set!.id))), recipe: made, marks, out };
+  const slow = made.totalMinutes > r.totalMinutes ? ` ${made.totalTime} סך הכול, במקום ${r.totalTime}.` : '';
+  return { all, rows: all.filter(e => !(e.set && live.some(s => s.swap?.id === e.set!.id))), recipe: made, marks, out: `${out}${slow}` };
 }
 
 /** The one direction after which nothing is left that this home does not eat. */

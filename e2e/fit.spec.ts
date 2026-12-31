@@ -163,6 +163,25 @@ test('the shopping list follows the change', async ({ page }) => {
   await expect(page.locator('.shopping')).toContainText('פלפלים חריפים');
 });
 
+/** Asked by the user: "קצת" and "הרבה" had the same ten minutes, and three spoons of lemon were lost in the pot. */
+test('a thicker sauce takes longer the thicker it is, and lemon comes at the end too', async ({ page }) => {
+  for (const [level, minutes, all] of [['קצת', 5, '55 דקות'], ['הרבה', 10, 'שעה']] as const) {
+    await page.goto('/#/moroccan-fish');
+    await ask(page, `אופי > סמיך יותר, ${level}`);
+    await expect(sheet(page)).toContainText(`לצמצם עוד ${minutes} דקות`);
+    await expect(sheet(page)).toContainText(`${all} סך הכול, במקום 50 דקות`);
+    await page.reload();
+  }
+  await ask(page, 'טעם > חמוץ יותר, הרבה', 'אופי > סמיך יותר, הרבה');
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/fish.png` });
+  await apply(page);
+  await expect(page.locator('.step-added').filter({ hasText: 'מיץ לימון' })).toHaveCount(2);
+  await page.getByRole('button', { name: /לרשימת הקניות/ }).first().click();
+  await page.goto('/#/shopping');
+  // Both of them are one line to buy.
+  await expect(page.getByRole('button', { name: /^לימונים .* 2$/ })).toHaveCount(1);
+});
+
 test('an improvised dish can be adapted as well', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('secret-recipe:stock', JSON.stringify(['chickenbreast', 'carrot', 'onion', 'rice', 'zucchini', 'oil', 'salt', 'soy', 'garlic'])));
   await page.goto('/#/pantry/ideas');

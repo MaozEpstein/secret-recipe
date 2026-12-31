@@ -1,11 +1,11 @@
 import type { Ingredient, Recipe, Step } from '../recipe';
 import type { Dish, Role } from './dish';
 import type { DirectionId } from './directions';
-import { item, newStep, swap, times, work, type Edit } from './edits';
+import { item, newStep, swap, times, work, slower, type Edit } from './edits';
 import { FEEL } from './feel';
 import { FOOD } from './food';
 import { isFrying } from './nutrition';
-import { addBeside, atEnd, beside, garlic, hotPaprika, hotPepper, chili, into, lemon, plan, TASTE, way, type Rule } from './taste';
+import { addBeside, atEnd, beside, garlic, hotPaprika, hotPepper, chili, into, lemon, plan, TASTE, way, type Rule, tart } from './taste';
 
 /**
  * Recipes that somebody typed or brought from a link. Nobody read them for this, so what they are is told from their own words,
@@ -53,7 +53,7 @@ const breaded = (d: Dish): Answers => {
     strong: () => way(plan('יותר טעם בציפוי.', powder(p / 8), ...spices.map(i => times(i, 1.5, inside))), plan('ציפוי עם אופי.', powder(p / 4), ...spices.map(i => times(i, 2, inside)))),
     protein: main && (d.get('meat') || d.get('fish')) ? () => way(plan('עוד מנה לחלוקה.', times(main, 1.25, 'הציפוי מספיק. אם הפירורים נגמרים, מוסיפים מעט.'))) : null,
     fat: () => way(plan('אותו טיגון, עם פחות שמן בפנים.', s && says(s, /מטגנים|לטגן/) && work('drain', 'שמן חם באמת, ומיד לנייר סופג', fryAt, 'השמן צריך להיות חם: פירור שנזרק פנימה מבעבע מיד. להעביר ישר לנייר סופג.', 'בשמן פושר הציפוי סופג. ככה נספג הרבה פחות.')), plan('ציפוי דק ואפוי. אחר מטיגון, וקל בהרבה.', oven())),
-    crisp: fry && says(s, /מטגנים|לטגן/) ? () => way(plan('ציפוי פריך יותר.', rounds), plan('פריך מאוד. לאכול מיד.', crumbs && /^פירורי לחם/.test(crumbs.name) ? swap(crumbs, { ...item('panko', 'פירורי פנקו', crumbs.amount, crumbs.unit), amount: crumbs.amount }, 'פירורים גדולים ויבשים. זה הציפוי הכי פריך.') : null, at !== fryAt && work('rest', 'לנוח 10 דקות לפני הטיגון', at, 'להניח ל-10 דקות לפני הטיגון.', 'הציפוי נדבק, ולא נופל בשמן.'), rounds)) : null,
+    crisp: fry && says(s, /מטגנים|לטגן/) ? () => way(plan('ציפוי פריך יותר.', rounds), plan('פריך מאוד. לאכול מיד.', crumbs && /^פירורי לחם/.test(crumbs.name) ? swap(crumbs, { ...item('panko', 'פירורי פנקו', crumbs.amount, crumbs.unit), amount: crumbs.amount }, 'פירורים גדולים ויבשים. זה הציפוי הכי פריך.') : null, at !== fryAt && slower(work('rest', 'לנוח 10 דקות לפני הטיגון', at, 'להניח ל-10 דקות לפני הטיגון.', 'הציפוי נדבק, ולא נופל בשמן.'), 10), rounds)) : null,
     sugar: undefined, nogluten: undefined, noeggs: undefined, nomilk: undefined, nonuts: undefined, nosoy: undefined,
   };
 };
@@ -141,16 +141,16 @@ function around(d: Dish): Answer {
 }
 
 const SHARED: Partial<Record<DirectionId, (d: Dish) => Answer>> = {
-  hot: d => (overnight(d) ? () => way(plan('חריפות עדינה, שמתפזרת לאורך הלילה.', addBeside(d, chili(d.portions / 12), ['paprika', 'pepper', 'salt'], 'בבישול ארוך החריפות מתחזקת, אז מספיק מעט.')), plan('חריף ברור.', addBeside(d, chili(d.portions / 6), ['paprika', 'pepper', 'salt'], 'בבישול ארוך החריפות מתחזקת, אז לא יותר מזה.'))) : undefined),
+  hot: d => (overnight(d) ? () => way(plan('חריפות עדינה, שמתפזרת לאורך הלילה.', addBeside(d, chili(Math.max(d.portions / 12, d.grams / 10000)), ['paprika', 'pepper', 'salt'], 'בבישול ארוך החריפות מתחזקת, אז מספיק מעט.')), plan('חריף ברור.', addBeside(d, chili(Math.max(d.portions / 6, d.grams / 4000)), ['paprika', 'pepper', 'salt'], 'בבישול ארוך החריפות מתחזקת, אז לא יותר מזה.'))) : undefined),
   sour: d => {
     if (overnight(d)) return null;
     const acid = d.get('lemon') ?? d.get('vinegar');
     if (acid) return undefined;
-    if (coconut(d) && d.kind === 'stew') return () => way(plan('חמצמץ בעדינות.', atEnd(d, lemon(d.portions / 4), 'בסוף. חמיצות מאזנת את הקוקוס.', 0)), plan('חמצמצות ברורה.', atEnd(d, lemon(d.portions / 2), 'בסוף. חמיצות מאזנת את הקוקוס.', 0)));
+    if (coconut(d) && d.kind === 'stew') return () => way(plan('חמצמץ בעדינות.', atEnd(d, lemon(tart(d)[0]), 'בסוף. חמיצות מאזנת את הקוקוס.', 0)), plan('חמצמצות ברורה.', atEnd(d, lemon(tart(d)[1]), 'בסוף. חמיצות מאזנת את הקוקוס.', 0)));
     // Eggs that are not in a sauce have nowhere to be sour in.
     if (d.get('egg') && ['pan', 'eggs'].includes(d.kind) && !d.get('crushed') && !(d.get('tomato') && d.get('tomato')!.amount >= 3)) return null;
-    if (d.kind === 'rice') return () => way(plan('רענן יותר, טוב ליד דג.', atEnd(d, lemon(d.portions / 4), 'בסוף, כדי שהטעם יישאר רענן.', 0)), plan('חמצמצות ברורה.', atEnd(d, lemon(d.portions / 2), 'בסוף, כדי שהטעם יישאר רענן.', 0)));
-    if (['stew', 'pan', 'eggs'].includes(d.kind) && delicate(d)) { const put = (n: number) => addBeside(d, lemon(n), ['crushed', 'tomato', 'paste'], 'עם הרוטב ולא בסוף, כדי לא לבשל את השאר יותר מדי.'); return () => way(plan('חמצמץ בעדינות.', put(d.portions / 4)), plan('חמצמצות ברורה.', put(d.portions / 2))); }
+    if (d.kind === 'rice') return () => way(plan('רענן יותר, טוב ליד דג.', atEnd(d, lemon(tart(d)[0]), 'בסוף, כדי שהטעם יישאר רענן.', 0)), plan('חמצמצות ברורה.', atEnd(d, lemon(tart(d)[1]), 'בסוף, כדי שהטעם יישאר רענן.', 0)));
+    if (['stew', 'pan', 'eggs'].includes(d.kind) && delicate(d)) { const put = (n: number) => addBeside(d, lemon(n), ['crushed', 'tomato', 'paste'], 'עם הרוטב ולא בסוף, כדי לא לבשל את השאר יותר מדי.'); return () => way(plan('חמצמץ בעדינות.', put(tart(d)[0])), plan('חמצמצות ברורה.', put(tart(d)[1]))); }
     return undefined;
   },
   sweet: d => (d.kind === 'bread' && !/חלה|חלות/.test(d.r.title) ? () => more(d, d.get('sugar'), 1.5, 2, 'יותר מזה היה מאט את השמרים.', 'בצק מתקתק.', 'מתוק ממש. בודקים את הצבע כמה דקות קודם.') : undefined),

@@ -35,6 +35,8 @@ export interface Edit {
   scaling?: (rules: Recipe['scaling']) => Recipe['scaling'];
   /** How many minutes the whole of it takes now. */
   minutes?: number;
+  /** How many minutes it adds to the whole. */
+  longer?: number;
   /** For what is not an ingredient: "להשחים את הבשר יותר". */
   head?: string;
   /** Which directions asked for it. */
@@ -84,6 +86,12 @@ export function two(i: Ingredient | undefined, a: number, b: number, why: string
   for (let f = b; a > 1 ? f <= b * 1.3 : f >= b * 0.7; f *= a > 1 ? 1.05 : 0.95) { const e = times(i, f, why); if (e?.set && e.set.to !== first.set.to && e.set.to > first.set.to === a > 1) return [first, e]; }
   return [first, null];
 }
+/** The same for lemon and vinegar. A cup that has no mark near the amount is said in spoons: six are six, and not half a cup. */
+export function sourer(i: Ingredient, a: number, b: number, why: string): [Edit | null, Edit | null] {
+  const exact = (e: Edit | null, f: number) => { const want = i.amount * f; return e?.set && i.unit === 'cup' && want < 1 && Math.abs(e.set.to - want) > want * 0.1 ? set(i, Math.round(want * 16), why, 'tbsp') : e; };
+  const [x, y] = two(i, a, b, why);
+  return [exact(x, a), exact(y, b)];
+}
 /** A fifth less, and never more than a quarter: what a cake can lose and still stand. In spoons, when no cup has a mark for it. */
 export function gentle(i: Ingredient, why: string): Edit | null {
   const to = changed(i, 0.8);
@@ -101,6 +109,19 @@ export const work = (key: string, head: string, at: string | undefined, text: st
 export const swap = (i: Ingredient | undefined, to: Ingredient, why: string, and?: Ingredient[]): Edit | null => (i ? { key: `swap${keyOf(i.id)}`, swap: { id: i.id, item: { ...to, id: i.id }, ...(and && { and }) }, why } : null);
 export const drop = (i: Ingredient | undefined, why: string): Edit | null => (i ? { key: `drop${keyOf(i.id)}`, drop: i.id, why } : null);
 export const newStep = (key: string, after: string | undefined, s: Omit<Step, 'id'>, why: string, more: Partial<Edit> = {}): Edit | null => (after ? { key: `step${key}`, step: { after, step: { ...s, id: `x${key}` } }, why, ...more } : null);
+/** It takes this much longer because of it. */
+export const slower = (e: Edit | null, minutes: number): Edit | null => e && { ...e, longer: minutes };
+
+const BOILS = 'המים מתאדים והרוטב מתרכז, אז גם הטעם מתחזק.';
+/** A little and a lot of it: the time is what sets them apart. */
+export const LITTLE = 'הרוטב נדבק מעט לכף.', LOT = 'כף שעוברת בסיר משאירה שביל ברוטב.';
+/** More time on the fire. A step of its own, with a timer, so that nobody asks whether these are the minutes that were there already. */
+export const reduce = (after: string | undefined, minutes: number, done: string, before = '', why = BOILS): Edit | null => slower(newStep('lid', after, {
+  verb: 'מצמצמים', time: `${minutes} דק׳`, short: `בלי מכסה, על אש בינונית${before && `, ${before}`}.`,
+  detailed: `מורידים את המכסה ומבשלים עוד ${minutes} דקות על אש בינונית${before && `, ${before}`}. מערבבים מדי פעם, כדי שלא ייתפס בתחתית.`, doneWhen: done,
+}, why, { head: `לצמצם עוד ${minutes} דקות${before && `, ${before}`}` }), minutes);
+/** The same time, and the end of it without a lid: for what cooks long anyway. */
+export const uncovered = (at: string | undefined, minutes: number, why = BOILS): Edit | null => work('lid', `${minutes} הדקות האחרונות בלי מכסה`, at, `ב-${minutes} הדקות האחרונות בלי מכסה.`, why);
 export const list = (...all: Array<Edit | null | undefined | false>): Edit[] => all.filter(Boolean) as Edit[];
 
 const SPOONS: Partial<Record<Ingredient['unit'], number>> = { cup: 48, tbsp: 3, tsp: 1, pinch: 1 / 8 };
@@ -111,7 +132,7 @@ const muchOf = (amount: number, unit: Ingredient['unit']) => amount * (SPOONS[un
 function merge(a: Edit, b: Edit, r: Recipe): Edit {
   const from = [...new Set([...(a.from ?? []), ...(b.from ?? [])])];
   if (a.set && b.set) { const i = r.parts.flatMap(p => p.ingredients).find(x => x.id === a.set!.id), was = i ? muchOf(i.amount, i.unit) : 0, now = (s: NonNullable<Edit['set']>) => muchOf(s.to, s.unit ?? i?.unit ?? 'piece') - was; return { ...(now(b.set) * now(a.set) < 0 || Math.abs(now(b.set)) > Math.abs(now(a.set)) ? b : a), from }; }
-  const much = (e: Edit) => (e.items ?? []).reduce((n, i) => n + i.amount, 0);
+  const much = (e: Edit) => (e.items ?? []).reduce((n, i) => n + muchOf(i.amount, i.unit), e.longer ?? 0);
   return { ...(much(b) > much(a) ? b : a), from };
 }
 export function together(all: Edit[], r: Recipe): Edit[] {
@@ -175,7 +196,9 @@ function append(t: string, more: string): string {
 }
 
 /** The recipe with the changes in it. Null when one of them cannot be told properly in its steps. */
-export function put(r: Recipe, edits: Edit[]): { recipe: Recipe; marks: Marks } | null {
+export function put(r: Recipe, asked: Edit[]): { recipe: Recipe; marks: Marks } | null {
+  // The sauce is reduced before vinegar or starch go into it.
+  const isLid = (e: Edit) => e.key === 'steplid', edits = [...asked.filter(isLid), ...asked.filter(e => !isLid(e))];
   const marks: Marks = { items: new Map(), steps: new Map() };
   let parts = r.parts.map(p => ({ ...p, ingredients: p.ingredients.map(i => ({ ...i })) })), steps = r.steps.map(s => ({ ...s })), scaling = r.scaling, minutes = r.totalMinutes, twice = false;
   const was = new Map(r.parts.flatMap(p => p.ingredients.map(i => [i.id, i] as const)));
@@ -229,6 +252,9 @@ export function put(r: Recipe, edits: Edit[]): { recipe: Recipe; marks: Marks } 
     }
   }
   if (twice) return null;
+  // Two minutes more are not worth another number at the top of the recipe.
+  const longer = edits.reduce((n, e) => n + (e.longer ?? Number(e.step?.step.time?.match(/^(\d+) דק/)?.[1] ?? 0)), 0);
+  if (longer >= 5) minutes += Math.round(longer / 5) * 5;
   const says = edits.flatMap(e => [...(e.say ? [e.say] : []), ...(e.more ?? [])].map(s => ({ ...s, puts: Boolean(e.items) })));
   for (const id of new Set(says.map(s => s.step))) {
     const at = steps.findIndex(x => x.id === id), s = steps[at];
