@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { recipes } from '../data';
 import { contentOf, fileName, messageOf, whatsAppLink } from './content';
 import { A4, pdfOf } from './pdf';
+import { manyOf } from '../domain/plural';
 
 const cake = recipes.find(r => r.id === 'lemon-cake')!;
 
@@ -12,7 +13,7 @@ describe('the message', () => {
       expect(text, r.id).not.toMatch(/undefined|NaN|[{}]|\n{3}|\*\*| {2}/);
       expect(text.match(/\*/g)!.length % 2, r.id).toBe(0);
       expect(text.includes('*הכנה*')).toBe(view !== 'items');
-      for (const i of r.parts.flatMap(p => p.ingredients)) expect(text.includes(i.name) || text.includes(i.singular ?? i.name), `${r.id}: ${i.name}`).toBe(true);
+      for (const i of r.parts.flatMap(p => p.ingredients)) expect([i.name, i.singular ?? i.name, manyOf(i.name)].some(n => text.includes(n)), `${r.id}: ${i.name}`).toBe(true);
     }
   });
   it('is at the chosen amount, and says so', () => {

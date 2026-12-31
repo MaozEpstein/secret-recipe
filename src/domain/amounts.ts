@@ -42,9 +42,12 @@ function fraction(n: number, eighths: boolean): string {
   return whole + best[1];
 }
 
+const ONE = String.raw`(?:\d+(?:[.,]\d+)?[½¼¾⅓⅔⅛⅞]?|[½¼¾⅓⅔⅛⅞])`;
+/** A range is one thing, with everything that is in its numbers: "1.5–2", "2–2½". */
+const RANGE = new RegExp(String.raw`(?<![\d.,])(?:${ONE}–${ONE}|\d+[½¼¾⅓⅔⅛⅞])`, 'g');
 /** Keeps "2½" and "45–50" in order inside Hebrew text. */
 export function isolate(text: string): string {
-  return text.replace(/\d+[½¼¾⅓⅔⅛⅞]|\d+–\d+/g, m => `\u2066${m}\u2069`);
+  return text.replace(RANGE, m => `\u2066${m}\u2069`);
 }
 
 /**
@@ -124,7 +127,8 @@ export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAm
   let unit: string;
   if (ingredient.unit === 'gram' || ingredient.unit === 'ml') {
     const [small, large] = ingredient.unit === 'gram' ? ['גרם', 'ק״ג'] : ['מ״ל', 'ליטר'];
-    const n = grams(ingredient, raw);
+    // At the usual amount it is as the recipe says it: 12 grams are not 10.
+    const n = scale === 1 && Number.isInteger(raw * 2) ? raw : grams(ingredient, raw);
     [amount, unit] = n >= 1000 ? [kilos(n / 1000), large] : [n % 1 ? toFraction(n) : String(n), small];
   } else {
     const [n, measure] = readable(raw, ingredient.unit);
@@ -140,7 +144,7 @@ export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAm
     value,
     amount,
     unit,
-    name: value <= 1 && counted ? (ingredient.singular ?? ingredient.name) : counted && !ingredient.singular && value > 1 ? manyOf(ingredient.name) : ingredient.name,
+    name: value <= 1 && counted ? (ingredient.singular ?? ingredient.name) : counted && (!ingredient.singular || ingredient.singular === ingredient.name) && value > 1 ? manyOf(ingredient.name) : ingredient.name,
     metric: metric ? `${Math.max(metric.per < 10 ? 1 : 5, roundMetric(raw * metric.per))} ${metric.unit}` : '',
     roundedFrom: counted && Math.abs(raw - value) > 0.01 && toFraction(raw) !== amount ? toFraction(raw) : '',
   };

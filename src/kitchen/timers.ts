@@ -83,6 +83,12 @@ export function addMinutes(id: string, minutes: number) {
 
 export const pauseTimer = (id: string) => change(id, t => (t.state === 'running' ? { ...t, left: Math.max(1000, remaining(t)), endsAt: null, state: 'paused' } : t));
 export const resumeTimer = (id: string) => { unlockBell(); change(id, t => (t.state === 'paused' ? { ...t, endsAt: Date.now() + t.left, state: 'running' } : t)); };
+/** The same pot under another name: a dish that was adapted, changed or saved while it cooks. */
+export function renameTimers(from: string, to: string, title?: string) {
+  if (from === to || !timers.some(t => t.recipeId === from)) return;
+  const moved = timers.map(t => (t.recipeId === from ? { ...t, id: t.id.replace(`${from}/`, () => `${to}/`), recipeId: to, ...(title && { recipeTitle: title }) } : t));
+  set(moved.filter((t, k) => moved.findIndex(x => x.id === t.id) === k));
+}
 export const stopTimer = (id: string) => set(timers.filter(t => t.id !== id));
 
 /* ---------- a notice when the window is hidden ---------- */

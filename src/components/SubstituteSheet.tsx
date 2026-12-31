@@ -9,6 +9,7 @@ import { stockIdOf, WATER } from '../domain/stock';
 import { substitutesFor, type Substitute } from '../domain/substitutes';
 import { renameRecipe } from '../kitchen/shopping';
 import { hasChosen, useStock } from '../kitchen/stock';
+import { renameTimers } from '../kitchen/timers';
 import { rememberSwap } from '../kitchen/swapped';
 import { useRefused, useWithout } from '../kitchen/tonight';
 import { carryState } from '../screens/useRecipeState';
@@ -70,6 +71,7 @@ function Sheet({ recipe, ingredient, scale, cooking }: Asked) {
     carryState(recipe.id, to.id, scale, id => { const was = named(recipe, id); return Boolean(was) && was === named(to, id); });
     rememberSwap(recipe.id, to.id);
     renameRecipe(recipe.id, to.id);
+    renameTimers(recipe.id, to.id, to.title);
     location.replace(`#/${location.hash.startsWith('#/cook/') ? 'cook/' : ''}${to.id}`);
   };
   return (

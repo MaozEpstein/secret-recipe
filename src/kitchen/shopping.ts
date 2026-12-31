@@ -10,7 +10,10 @@ const KEY = 'secret-recipe:shopping';
 const PAST_KEY = 'secret-recipe:shopping-past';
 const EMPTY: Kept = { recipes: [], own: [], done: {}, need: [] };
 
-const clean = (s: Partial<Kept> | null): Kept => ({
+/** What was ticked belongs to a list. With nothing left on it, the next list begins clean. */
+const settled = (k: Kept): Kept => (k.recipes.length || k.own.length ? k : EMPTY);
+
+const clean = (s: Partial<Kept> | null): Kept => settled({
   // An improvised dish that was listed by an older version has another address now.
   recipes: (Array.isArray(s?.recipes) ? s.recipes : []).filter(r => typeof r?.id === 'string' && r.scale > 0).map(r => ({ ...r, id: currentId(r.id) })).filter((r, k, all) => all.findIndex(x => x.id === r.id) === k),
   own: (Array.isArray(s?.own) ? s.own : []).filter(o => typeof o?.id === 'string' && typeof o.text === 'string' && (o.amount === undefined || typeof o.amount === 'string')),
@@ -36,7 +39,7 @@ window.addEventListener('storage', e => {
   listeners.forEach(f => f());
 });
 function set(next: Partial<Kept>) {
-  kept = { ...kept, ...next };
+  kept = settled({ ...kept, ...next });
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* private mode: it lasts until the page is closed */ }
   listeners.forEach(f => f());
   noteChange(KEY);

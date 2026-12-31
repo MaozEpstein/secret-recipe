@@ -257,11 +257,18 @@ function StepCard({ step, number, labels, field, onChange, onUp, onDown, onRemov
   );
 }
 
+let pressed = false;
+for (const [say, is] of [['pointerdown', true], ['mousedown', true], ['pointerup', false], ['mouseup', false], ['pointercancel', false]] as const) window.addEventListener(say, () => { pressed = is; }, true);
+const isPressed = () => pressed;
+
 /** A step's text. Amounts are inserted as labels, so that they keep following the scale. */
 function StepField({ label, name, step, labels, field, onChange }: { label: string; name: 'short' | 'detailed'; step: FormStep; labels: Map<string, string>; field: FieldProps; onChange: (patch: Partial<FormStep>) => void }) {
   const input = useRef<HTMLTextAreaElement>(null);
   const caret = useRef<number | null>(null);
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(false), closing = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // The row goes away only after the finger does: otherwise the button that is being pressed moves from under it.
+  const close = () => { clearTimeout(closing.current); closing.current = setTimeout(() => (isPressed() ? close() : setActive(false)), 120); };
+  useEffect(() => () => clearTimeout(closing.current), []);
   const shown = toLabels(step[name], labels);
   const put = (next: { text: string; caret: number }) => {
     caret.current = next.caret;
@@ -276,7 +283,7 @@ function StepField({ label, name, step, labels, field, onChange }: { label: stri
   const first = unlinked(step[name], labels);
   const named = [...labels].filter(([, l]) => l !== 'מצרך' && !/^מצרך \d+$/.test(l)).sort((a, b) => Number(first.includes(b[0])) - Number(first.includes(a[0])));
   return (
-    <div className="edit-text" onFocus={() => setActive(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setActive(false); }}>
+    <div className="edit-text" onFocus={() => { clearTimeout(closing.current); setActive(true); }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) close(); }}>
       <label><span>{label}</span>
         <AutoTextarea ref={input} value={shown} {...field(`${name}:${step.id}`)} onChange={e => {
           const { value, selectionStart } = e.target;

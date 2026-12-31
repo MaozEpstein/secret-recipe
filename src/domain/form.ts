@@ -188,6 +188,13 @@ const tidy = (s: string) => s.replace(/(?<=[א-ת])['’‘`´]/g, '׳').replace
 /** Step texts keep their references, which may hold | and #. */
 const tidyStep = (s: string) => s.split(/(\{[^{}]*\})/).map((t, k) => (k % 2 ? t : t.replace(/[|#{}]/g, ' '))).join('').replace(/\s+/g, ' ').trim();
 
+/** What is known about a recipe by its origin holds as long as it is made of mostly the same things. */
+const stillIt = (r: Recipe, form: Form) => { const was = r.parts.flatMap(p => p.ingredients), now = new Set(form.parts.flatMap(p => p.ingredients.map(i => i.id))); return r.category === form.category && was.filter(i => now.has(i.id)).length >= was.length / 2; };
+
+/** A number, or the word for one: "חצי". */
+const amountOf = (s: string) => parseAmount(s) ?? AMOUNT_WORDS[tidy(s)] ?? null;
+const AMOUNT_WORDS: Record<string, number | undefined> = { חצי: 1 / 2, רבע: 1 / 4, שליש: 1 / 3, 'שני שליש': 2 / 3, 'שלושת רבעי': 3 / 4, אחד: 1, אחת: 1, 'אחד וחצי': 1.5, 'אחת וחצי': 1.5, שניים: 2, שתיים: 2, שני: 2, שתי: 2, שלוש: 3, שלושה: 3 };
+
 export function buildRecipe(form: Form, { id, original, versionLabel, book }: Target): Built {
   const errors: Problem[] = [];
   const fail = (field: string, text: string) => { errors.push({ field, text }); };
@@ -206,9 +213,9 @@ export function buildRecipe(form: Form, { id, original, versionLabel, book }: Ta
   if (!parts.length) fail(`name:${form.parts[0]?.ingredients[0]?.id ?? ''}`, 'צריך לפחות מצרך אחד');
   const ingredientsOf = (p: FormPart) => p.ingredients.map((i): Ingredient => {
     const name = tidy(i.name), was = i.original;
-    const amount = was && amountText(was.amount) === i.amount.trim() ? was.amount : parseAmount(i.amount);
+    const amount = was && amountText(was.amount) === i.amount.trim() ? was.amount : amountOf(i.amount);
     if (!name) fail(`name:${i.id}`, 'חסר שם של מצרך');
-    if (!amount) fail(`amount:${i.id}`, `${name || 'מצרך'}: חסרה כמות, למשל 2 או ½`);
+    if (!amount) fail(`amount:${i.id}`, /טעם|קצת|מעט/.test(i.amount) ? `${name || 'מצרך'}: במקום ״${tidy(i.amount)}״ כותבים 1, ובוחרים קורט` : /\d\s*[-–]\s*\d/.test(i.amount) ? `${name || 'מצרך'}: צריך מספר אחד, כדי שאפשר יהיה להכפיל אותו` : `${name || 'מצרך'}: חסרה כמות, למשל 2 או ½`);
     if (was && was.name === name && was.unit === i.unit) return { ...was, amount: amount ?? 1 };
     return { id: i.id, name, amount: amount ?? 1, unit: i.unit, ...lookOf(name, i.unit, amount ?? 1) };
   });
@@ -252,7 +259,7 @@ export function buildRecipe(form: Form, { id, original, versionLabel, book }: Ta
   const topic = twinOf ? twinOf.topic : siblings.length ? original!.topic : tidy(form.topic) || undefined;
   const many = tidy(form.servingsMany) || 'מנות';
   const base = {
-    ...kept, id, title, category: form.category, topic, dish: dish === title && !original?.dish ? undefined : dish, kosher: form.kosher,
+    ...kept, root: original && stillIt(original, form) ? original.root : undefined, id, title, category: form.category, topic, dish: dish === title && !original?.dish ? undefined : dish, kosher: form.kosher,
     tags: [...new Set(form.tags.split(',').map(tidy).filter(Boolean))],
     servings: original && original.servings.many === many ? { ...original.servings, amount: servings } : { amount: servings, one: SERVINGS[many] ?? `1 ${many}`, many },
     totalTime: original?.totalMinutes === minutes ? original.totalTime : timeText(minutes), totalMinutes: minutes,

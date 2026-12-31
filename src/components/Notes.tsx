@@ -8,6 +8,10 @@ import { Clear, Plus } from './icons';
 
 const day = (date: string) => new Date(`${date}T12:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
 
+const DRAFT = 'secret-recipe:note-draft:';
+const draftOf = (id: string) => { try { return localStorage.getItem(DRAFT + id); } catch { return null; } };
+const keepDraft = (id: string, text: string | null) => { try { if (text?.trim()) localStorage.setItem(DRAFT + id, text); else localStorage.removeItem(DRAFT + id); } catch { /* private mode: it lasts until the page is closed */ } };
+
 interface Props {
   recipe: Recipe;
   /** A note goes into the recipe, and from there to every device. */
@@ -23,13 +27,15 @@ interface Props {
 /** "Less sugar next time": seen before the cooking starts, written without opening the recipe for editing. */
 export function Notes({ recipe, canEdit, own = false, onlyAdd = false, wanted = false }: Props) {
   const synced = useSynced();
-  const [text, setText] = useState<string | null>(null);
+  // Kept while it is being written: a phone may close the app in the middle of a word.
+  const [text, setWords] = useState<string | null>(() => ((canEdit || own) && !onlyAdd ? draftOf(recipe.id) : null));
+  const setText = (next: string | null | ((t: string | null) => string | null)) => setWords(t => { const now = typeof next === 'function' ? next(t) : next; keepDraft(recipe.id, now); return now; });
   const [failed, setFailed] = useState(false), [saved, setSaved] = useState(false), [byHand, setByHand] = useState(false);
   const notes = recipe.notes ?? [], mine = useOwnNotes(recipe.id), canAdd = canEdit || own;
   const keep = (words: string) => (canEdit ? addNote(recipe, words) : addOwnNote(recipe.id, words));
   // Whoever writes and goes on without pressing "לשמור" did not mean to throw it away.
   const leaving = useRef(() => {});
-  useEffect(() => { leaving.current = () => { if (text?.trim()) keep(text); }; });
+  useEffect(() => { leaving.current = () => { if (text?.trim()) { keepDraft(recipe.id, null); keep(text); } }; });
   useEffect(() => () => leaving.current(), []);
   // Only when it is said here and now: the same page opened again later does not ask again.
   const was = useRef(wanted);

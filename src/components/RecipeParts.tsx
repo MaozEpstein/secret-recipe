@@ -41,7 +41,7 @@ export function Title({ recipe, scale, pulse }: { recipe: Recipe; scale: number;
   const lines = titleLines(recipe.title);
   return (
     // The longest line sets the type size, so that every title fits beside the jug.
-    <div className="title" style={{ '--chars': Math.max(5, ...lines.map(l => l.length)) } as CSSProperties}>
+    <div className={`title ${Math.max(...lines.map(l => l.length)) > 15 ? 'title-long' : ''}`} style={{ '--chars': Math.max(5, ...lines.map(l => l.length)), '--all': recipe.title.length } as CSSProperties}>
       <h1>{lines.map((l, i) => <span key={l}>{i > 0 && ' '}{l}</span>)}</h1>
       <p className="facts">
         <span>{recipe.kosher}{isVegan(recipe) && <Leaf />}</span><span><Flash pulse={pulse}>{servingsLabel(recipe, scale)}</Flash></span><span>{recipe.totalTime}{scale > 1.5 && recipe.totalTime.length <= 10 ? ' לכמות הרגילה' : recipe.totalTime.includes(' ו-') ? '' : ' סך הכול'}</span>

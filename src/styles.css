@@ -51,6 +51,8 @@ h1, h2, h3, .step-verb, .views, .stepper, .jug, .bar, .topbar a { font-family: '
 .title { position: absolute; inset-inline-start: 16px; }
 .title h1 { font-size: min(var(--max), calc((100cqw - var(--beside)) / (var(--chars) * .52))); line-height: .98; font-weight: 700; }
 .title h1 span { display: block; white-space: nowrap; }
+/* A long name, as imported ones often have: more lines, and never too small to read. */
+.title-long h1 { max-width: calc((100cqw - var(--beside)) * 1.08); font-size: max(17px, min(var(--max), calc((100cqw - var(--beside)) / (var(--chars) * .52)))); line-height: 1.04; } .title-long h1 span { white-space: normal; }
 .facts { margin-block-start: 7px; font-size: 16px; line-height: 23px; font-weight: 500; }
 .facts span:nth-child(3) { display: block; }
 .facts > span:nth-child(2)::before { content: ' · '; }
@@ -193,7 +195,7 @@ h1, h2, h3, .step-verb, .views, .stepper, .jug, .bar, .topbar a { font-family: '
   .app-compact .title h1 span { display: inline; }
   .app-compact .facts span:nth-child(3) { display: inline; }
   .app-compact .facts span:nth-child(3)::before { content: ' · '; }
-  .app-compact .title h1 { font-size: 34px; }
+  .app-compact .title h1 { max-width: calc(100cqw - 190px); font-size: clamp(20px, calc((100cqw - 200px) / (var(--all) * .5)), 34px); } .app-compact .title-long h1 span { white-space: normal; }
   .app-compact .art { bottom: 58px; height: 100px; max-width: 200px; }
   .app-compact .topbar { top: 0; justify-content: flex-start; gap: 6px; }
   /* Beside the way back: at the other end they would lie on the drawing. */
@@ -721,7 +723,9 @@ textarea { display: block; resize: none; overflow: hidden; }
   .mix-options button[aria-pressed='true'], .jar[aria-pressed='true'] .jar-name, .views button[aria-pressed='true'], .tonight-chips button[aria-pressed='true'] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .mix-options button[aria-pressed='true'] small { color: inherit; }
 }
-@media (max-width: 290px) { .app-compact .hero .art, .app-compact .hero::before { display: none; } .app-compact .title { inset-inline-end: 16px; } .app-compact .title h1 { font-size: 24px; } .title h1 span { display: inline; white-space: normal; } }
+@media (max-width: 290px) { .app-compact .hero .art, .app-compact .hero::before { display: none; } .app-compact .title { inset-inline-end: 16px; } .app-compact .title h1 { font-size: 24px; } .title h1 span { display: inline; white-space: normal; }
+  /* A phone at 200%: the buttons above the name, and only words on the yellow one. */
+  .home-tools { position: static; justify-content: flex-end; margin-block-end: 4px; } .home-top { display: flex; flex-direction: column; align-items: stretch; } .home-top > .home-tools { order: -1; } .home-top > h1 { font-size: 24px; } .home-pantry-pics { display: none; } }
 .mix-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-block-end: 10px; padding: 8px 14px; border-radius: 18px; background: var(--hero-soft); color: var(--deep); font-size: 16px; }
 .mix-bar p { flex: 1 1 200px; } .mix-bar a { display: grid; place-items: center; min-height: 46px; color: inherit; font-weight: 500; text-underline-offset: 4px; } .mix-bar .main-btn { min-height: 46px; padding-inline: 18px; font-size: 17px; }
 .desk .mix-bar { flex: none; margin-block: 14px 8px; }

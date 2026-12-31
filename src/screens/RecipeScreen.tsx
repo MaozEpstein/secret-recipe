@@ -95,7 +95,7 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
       ? (
         <>
           <div className="fold-row"><button type="button" className="fold" aria-expanded={unfolded} onClick={() => setUnfolded(u => !u)}>
-            <span>{count} מצרכים{ticked > 0 && `, ${ticked} מסומנים`}</span><small>{unfolded ? 'לסגור' : 'להציג'}</small><Chevron up={unfolded} />
+            <span>{count === 1 ? 'מצרך אחד' : `${count} מצרכים`}{ticked > 0 && `, ${ticked} מסומנים`}</span><small>{unfolded ? 'לסגור' : 'להציג'}</small><Chevron up={unfolded} />
           </button><ShopButton recipe={recipe} scale={scale} small /></div>
           <ShopState recipe={recipe} scale={scale} />
           {unfolded && list('compact')}

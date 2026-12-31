@@ -70,6 +70,8 @@ export const recipeSchema = z
     topic: text.optional(),
     /** The dish this is one version of. Recipes with the same dish are shown together. Defaults to the title. */
     dish: text.optional(),
+    /** The id of the recipe or of the improvised dish that this one was adapted from, for what is known only about that one. */
+    root: id.optional(),
     kosher: z.enum(['בשרי', 'חלבי', 'פרווה']),
     tags: z.array(text),
     servings: z.strictObject({ amount: z.number().positive(), one: text, many: text }),
@@ -131,6 +133,8 @@ export const recipeSchema = z
   });
 
 export type Recipe = z.infer<typeof recipeSchema>;
+/** What a recipe is by its origin: a version that was kept has a new id, and is still the same cake. */
+export const rootOf = (r: Pick<Recipe, 'id' | 'root'>): string => r.root ?? r.id.split('--fit-')[0]!;
 export type Ingredient = Recipe['parts'][number]['ingredients'][number];
 export type Note = NonNullable<Recipe['notes']>[number];
 export type Step = Recipe['steps'][number];

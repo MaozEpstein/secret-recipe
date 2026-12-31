@@ -49,6 +49,12 @@ export function useRecipeState(recipeId: string) {
   const [pulse, setPulse] = useState(0);
 
   useEffect(() => store(key, saved), [key, saved]);
+  // The same recipe in another window: the last press counts in both.
+  useEffect(() => {
+    const heard = (e: StorageEvent) => { if (e.key === key && e.newValue) setSaved(load(key)); };
+    window.addEventListener('storage', heard);
+    return () => window.removeEventListener('storage', heard);
+  }, [key]);
 
   const setScale = (scale: number) => {
     if (scale === saved.scale) return;
