@@ -32,7 +32,7 @@ export interface Asked {
 }
 
 const NUMBERS: Record<string, string> = { שתי: '2', שלוש: '3', ארבע: '4', חמש: '5', עשר: '10', עשרים: '20', שלושים: '30', ארבעים: '40', חמישים: '50' };
-const DIET_WORDS: Record<string, DietId> = { גלוטן: 'gluten', חלב: 'milk', לקטוז: 'milk', 'מוצרי חלב': 'milk', ביצים: 'eggs', ביצה: 'eggs', אגוזים: 'nuts', בוטנים: 'nuts', סוכר: 'sugar', חיטה: 'gluten', סויה: 'soy', שומשום: 'sesame', דגים: 'fish', דג: 'fish' };
+const DIET_WORDS: Record<string, DietId> = { גלוטן: 'gluten', חלב: 'milk', לקטוז: 'milk', 'מוצרי חלב': 'milk', ביצים: 'eggs', ביצה: 'eggs', אגוזים: 'nuts', בוטנים: 'nuts', סוכר: 'sugar', חיטה: 'gluten', סויה: 'soy', שומשום: 'sesame', דגים: 'fish', דג: 'fish', חמץ: 'chametz', קטניות: 'legumes', קיטניות: 'legumes', קטנית: 'legumes' };
 const KIND_WORDS: Record<string, KindId> = { בשר: 'meat', בשרי: 'meat', בשרית: 'meat', בשריים: 'meat', חלבי: 'dairy', חלבית: 'dairy', חלביים: 'dairy' };
 /** They join the words of a request and ask for nothing themselves. */
 const FILLER = /^(עם|מתכון|מתכונים|למתכון|משהו|אני|רוצה|רוצים|צריך|צריכה|צריכים|בא|לי|לנו|של|יש|שיש|בו|גם|זה|קצת|לא|ולא|יותר|להכין|שלוקח|לוקח|בערך|טעם|בטעם|מדי|ממש|מאוד|מוכן|מוכנה|או)$/;
@@ -42,12 +42,18 @@ const SOFT = /^(ו?מה|איכ|אפשר|לעשות|עושימ|עושה|מכינ�
 /** Words of a request that no recipe has to have: they help when they are there, and do not spoil it when they are not. */
 export const isSoft = (word: string) => SOFT.test(word.replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]!));
 const LACKS = /(^|\s)(?:ו?אין (?:לי|לנו|בבית)(?: (?:בבית|יותר|כרגע))?|ו?נגמר[הו]?(?: לי| לנו)?|ו?(?:אני )?(?:שונא|לא אוהב|לא אוכל)(?:ת|ים|ות)?(?: את)?)(?=\s+(?!כוח|כח|זמן|מושג|חשק|רעיון|סבלנות|מה|הרבה)[א-ת])/g;
-const ALLERGIC = /(^|\s)(?:ש?ה?אלרג(?:י|ית|יים|יות|יה)|ש?רגיש(?:ה|ים|ות)?)\s+ל(?=[א-ת]{3})/g;
+const ALLERGIC = /(^|\s)(?:(?:יש (?:לו|לה|לי|לנו|להם) )?[שלהו]{0,2}אלרג(?:י|ית|יים|יות|יה)|[שלהו]{0,2}רגיש(?:ה|ים|ות)?)\s+ל(?=[א-ת]{3})/g;
 /** "נטול גלוטן", "חופשי מגלוטן" and "ללא". */
-const FREE = /(^|\s)(?:נטול(?:ת|י|ות)?\s+|חופשי(?:ת|ים)?\s+מ-?|ללא\s+)(?=[א-ת]{2})/g;
+const FREE = /(^|\s)(?:נטול(?:ת|י|ות)?\s+|חופשי(?:ת|ים)?\s+מ-?|ללא\s+|ש?אין ב(?:ה|ו|הם|הן)\s+|שלא (?:מכיל(?:ה|ים|ות)?|כולל(?:ת|ים|ות)?)\s+)(?=[א-ת]{2})/g;
 const QUICK = /(^|\s)(ו?מהיר(ה|ים|ות)?|מהר|זריז(ה|ים|ות)?|בזריזות|אין (לי |לנו )?(הרבה )?זמן)(?=\s|$)/g;
+/** Another request joined to the one before: "בלי גלוטן וצמחוני". It is not one more thing to leave out. */
+const JOINED = /(^|\s)ו-?(?=(?:ל-?)?(?:צליאק|צמחוני|טבעוני|פרווה|פרוה|כשר לפסח|לפסח)(?:ת|ית|ים|ות)?(?=\s|$|,))/g;
+const PASSOVER = /(^|\s)(?:ו?כשר(?:ה|ים|ות)?\s+)?(?:(?:ל|ב|ל?ליל\s+ה?|ל?חג\s+ה?)?פסח|ל?ליל ה?סדר)(?=\s|$)/g;
+/** "לשישה עשר", with the words in every spelling that people use. */
+const TEENS = [[/אחד|אחת/, 1], [/שניי?ם|שתיי?ם|שנים|שנים|שתים/, 2], [/שלושה|שלוש/, 3], [/ארבעה|ארבע/, 4], [/חמישה|חמש/, 5], [/שישה|שש/, 6], [/שבעה|שבע/, 7], [/שמונה/, 8], [/תשעה|תשע/, 9]] as const;
+const teens = (text: string) => text.replace(/(^|\s)ל([א-ת]+)[\s-](?:עשר|עשרה)(?=\s|$)/g, (all, a: string, w: string) => { const n = TEENS.find(([say]) => new RegExp(`^(?:${say.source})$`).test(w)); return n ? `${a}ל-${10 + n[1]}` : all; }).replace(/(^|\s)לעשרים(?=\s+(?:אנשים|סועדים|איש|נפשות|אורחים|מנות)|\s*$)/g, '$1ל-20');
 const PEOPLE: Record<string, number> = { 'לאדם אחד': 1, לשניים: 2, לשנינו: 2, לזוג: 2, לשלושה: 3, לארבעה: 4, לחמישה: 5, לשישה: 6, לשבעה: 7, לשמונה: 8, לתשעה: 9, לעשרה: 10 };
-const FOR = new RegExp(String.raw`(?:^|\s)(?:ל-?\s?(\d{1,2})(?!\s*(?:דק|שע|\d|%|גרם|כוס))|(${Object.keys(PEOPLE).join('|')}))(?:\s+(?:אנשים|סועדים|איש|נפשות|אורחים|מנות))?(?=\s|$)`);
+const FOR = new RegExp(String.raw`(?:^|\s)(?:ל-?\s?(\d{1,2})(?!\s*(?:דק|שע|\d|%|גרם|כוס))|(${Object.keys(PEOPLE).join('|')}))(?:\s+(?:אנשים|סועדים|איש|נפשות|אורחים|מנות))?(?=\s|$)|(?:^|\s)(\d{1,2})\s+(?:אנשים|סועדים|איש|נפשות|אורחים|מנות)(?=\s|$)`);
 
 const NUMBER = String.raw`(?:\d+(?:[.,]\d+)?|שתי|שלוש|ארבע|חמש|עשר|עשרים|שלושים|ארבעים|חמישים)`;
 const MINUTES = String.raw`(?:דקות|דקה|דק[׳'’]?)`;
@@ -77,8 +83,8 @@ function nameAt(words: string[], k: number): { name: string; length: number } {
 
 export function understand(sentence: string): Asked {
   const found: Asked = { text: '', without: [], diets: [], ways: [], noWays: [], noKinds: [], tastes: [], noTastes: [], tasteWords: [] };
-  let rest = sentence.replace(/<[^>]*>/g, ' ').replace(/(^|\s)(["״“”'׳])(\S[^"״“”]*?)\2(?=\s|$)/g, '$1$3').replace(/[/+&|•·]|\s-\s/g, ' , ').replace(/(\d)(?=[א-ת]{2})/g, '$1 ').replace(/חצישעה/g, 'חצי שעה')
-    .replace(LACKS, '$1בלי').replace(ALLERGIC, '$1בלי ').replace(FREE, '$1בלי ').replace(/(^|\s)(ל?צליאק(ית|ים)?)(?=\s|$)/g, ' בלי גלוטן ').replace(/[!?]+|\.(?!\d)/g, ' ').replace(/,(?!\d)/g, ' , ').replace(/\s+/g, ' ');
+  let rest = sentence.replace(/<[^>]*>/g, ' ').replace(/(^|\s)(ו?בלי|ו?ללא)\s*:/g, '$1$2 ').replace(/(^|\s)(["״“”'׳])(\S[^"״“”]*?)\2(?=\s|$)/g, '$1$3').replace(/[/+&|•·]|\s-\s/g, ' , ').replace(/(\d)(?=[א-ת]{2})/g, '$1 ').replace(/חצישעה/g, 'חצי שעה')
+    .replace(LACKS, '$1בלי').replace(ALLERGIC, '$1בלי ').replace(FREE, '$1בלי ').replace(JOINED, '$1, ').replace(PASSOVER, '$1 , בלי חמץ , ').replace(/(^|\s)(ל?צליאק(ית|ים)?)(?=\s|$)/g, ' בלי גלוטן ').replace(/[!?]+|\.(?!\d)/g, ' ').replace(/,(?!\d)/g, ' , ').replace(/\s+/g, ' ');
 
   const time = rest.match(TIMES[0]!) ?? rest.match(TIMES[1]!);
   if (time) {
@@ -90,8 +96,9 @@ export function understand(sentence: string): Asked {
   // "משהו מהיר" is a time as well. A length that was said wins.
   const slower = rest.replace(QUICK, ' ');
   if (slower !== rest) { found.maxMinutes ??= 30; rest = slower; }
+  rest = teens(rest);
   const people = rest.match(FOR);
-  if (people) { const n = Number(people[1] ?? PEOPLE[people[2]!]); if (n >= 1) { found.servings = n; rest = rest.replace(people[0], ' '); } }
+  if (people) { const n = Number(people[1] ?? people[3] ?? PEOPLE[people[2]!]); if (n >= 1) { found.servings = n; rest = rest.replace(people[0], ' '); } }
   // "בסיר אחד": one vessel is still that vessel.
   rest = rest.replace(/(^|\s)ב?(סיר|מחבת|תבנית|קערה) אח[דת](?=\s|$)/g, (_, a: string, b: string) => { found.oneVessel = true; if (b === 'מחבת') found.noWays.push('pot'); return b === 'קערה' ? a : `${a}ב${b === 'תבנית' ? 'תנור' : b}`; });
   // Without a stove an oven is still possible.

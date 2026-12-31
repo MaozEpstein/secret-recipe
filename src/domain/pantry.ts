@@ -57,6 +57,7 @@ const KNOWN: Known[] = [
   { names: ['בטטה', 'בטטות'], color: '#F08A3C', vessel: 'lemon', singular: 'בטטה' },
   { names: ['חלמון', 'חלמונים'], color: '#FFC23C', vessel: 'egg', singular: 'חלמון' },
   { names: ['חלבון', 'חלבונים'], color: '#FBF3DF', vessel: 'egg', singular: 'חלבון' },
+  { names: ['שעועית ירוקה'], color: '#6FB64F', cup: 110 },
   { names: ['ביצי דגים'], color: '#F2A07A' },
   { names: ['ביצה', 'ביצים'], color: '#FFBE86', vessel: 'egg', singular: 'ביצה' },
   { names: ['בצל סגול', 'בצלים סגולים'], color: '#C77BB4', cup: 130, vessel: 'onion', singular: 'בצל סגול' },
@@ -88,6 +89,7 @@ const KNOWN: Known[] = [
   { names: ['פטריות'], color: '#CBB591', cup: 80 },
   { names: ['דלעת'], color: '#F79A2E', cup: 120 },
   { names: ['אורז'], color: '#FBF6EA', cup: 190 },
+  { names: ['קינואה'], color: '#F0DCA8', cup: 170 },
   { names: ['קוסקוס', 'בורגול', 'פתיתים'], color: '#F6D488', cup: 180 },
   { names: ['פסטה', 'לזניה', 'אטריות', 'ספגטי'], color: '#F7D488', cup: 100 },
   { names: ['עדשים'], color: '#F58A3C', cup: 190 },
@@ -138,14 +140,18 @@ const OTHER = ['#F2B8A0', '#BFD98A', '#F5D27A', '#D8B4E2', '#9FD3D0', '#E8B98A']
 const PER_CUP = { cup: 1, tbsp: 16, tsp: 48 } as const;
 const ML = { cup: 240, tbsp: 15, tsp: 5 } as const;
 
+/** The same few hundred names are asked for again and again. */
+const found = new Map<string, (typeof KNOWN)[number] | undefined>();
+const knownOf = (name: string) => { if (!found.has(name)) { if (found.size > 3000) found.clear(); found.set(name, KNOWN.find(k => k.names.some(n => mentions(name, n)))); } return found.get(name); };
+
 /** Weight of one cup in grams, when it is known and it is not a liquid. */
-export const cupWeight = (name: string): number | null => { const cup = KNOWN.find(k => k.names.some(n => mentions(name, n)))?.cup; return typeof cup === 'number' ? cup : null; };
+export const cupWeight = (name: string): number | null => { const cup = knownOf(name)?.cup; return typeof cup === 'number' ? cup : null; };
 
 type Look = Pick<Ingredient, 'vessel' | 'color'> & Partial<Pick<Ingredient, 'vesselHolds' | 'metric' | 'singular'>>;
 
 /** The drawing, colour and weight that suit a name and a unit, for an ingredient that was typed by hand. */
 export function lookOf(name: string, unit: Unit, amount: number): Look {
-  const known = KNOWN.find(k => k.names.some(n => mentions(name, n)));
+  const known = knownOf(name);
   const color = known?.color ?? OTHER[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % OTHER.length]!;
   const spoon = unit === 'cup' || unit === 'tbsp' || unit === 'tsp' ? unit : null;
   if (spoon) {

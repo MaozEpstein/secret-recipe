@@ -176,7 +176,7 @@ test('saving another one makes a second version, and saving the same one opens i
   await save(MIX.replace('carrot', 'cabbage'));
   await expect.poll(() => gh.state.log.length).toBe(2);
   const saved = [...gh.files.keys()].filter(f => f.includes('/own-')).map(f => gh.recipe(f));
-  expect(saved.map(r => r.source.label).sort()).toEqual(['אלתור', 'אלתור 2']);
+  expect(saved.map(r => r.source.label).sort()).toEqual(['אלתור בשרי', 'אלתור בשרי 2']);
   await expect(page.getByRole('navigation', { name: /גרסאות של/ }).getByRole('link')).toHaveCount(2);
   await page.goto(`/#/edit/${saved[0].id}`);
   await expect(page.getByLabel('כמות: אורז', { exact: true }).or(page.getByLabel(/^כמות: אורז/)).first()).toBeVisible();

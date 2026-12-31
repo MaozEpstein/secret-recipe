@@ -656,12 +656,12 @@ textarea { display: block; resize: none; overflow: hidden; }
 
 /* ---------- improvising ---------- */
 .mix { height: 100%; display: flex; flex-direction: column; background: #fcfcfd; color: var(--deep2); font-size: 18px; line-height: 1.4; }
-.mix-main { flex: 1; min-height: 0; overflow: hidden auto; }
+.mix-main { flex: 1; min-height: 0; overflow: hidden auto; overflow-anchor: none; }
 .mix-hero { padding: 8px max(18px, env(safe-area-inset-right)) 14px max(18px, env(safe-area-inset-left)); border-block-end: 3px solid var(--edge); background: var(--hero); color: var(--deep); }
 .mix-hero > a { display: inline-flex; align-items: center; gap: 4px; min-height: 46px; color: inherit; font-weight: 500; text-decoration: none; }
 .mix-hero h1 { font-size: clamp(28px, 8vw, 44px); line-height: 1.1; font-weight: 700; text-wrap: balance; }
 .mix-hero > p { margin-block-start: 5px; font-size: 17px; }
-.mix-table { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 6px 13px; min-height: 71px; margin-block-start: 8px; }
+.mix-table { display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-end; gap: 6px 13px; min-height: 71px; margin-block-start: 8px; }
 .mix-people { display: flex; align-items: center; gap: 4px; margin-block-start: 6px; } .mix-people b { min-width: 86px; font-size: 19px; font-weight: 600; text-align: center; }
 .mix-people button { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: color-mix(in srgb, #fff 62%, transparent); color: inherit; } .mix-people button:disabled { opacity: .35; }
 .mix-body { padding: 6px max(18px, env(safe-area-inset-right)) 26px max(18px, env(safe-area-inset-left)); }
@@ -672,7 +672,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 .mix-options button { display: flex; align-items: center; gap: 9px; min-width: 60px; min-height: 52px; padding: 6px 14px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2px var(--hero-soft); color: var(--deep2); font-size: 17px; font-weight: 500; line-height: 1.15; text-align: start; }
 .mix-options small { display: block; color: var(--line); font-size: 14px; font-weight: 400; }
 .mix-options button[aria-pressed='true'] { background: var(--hero-soft); box-shadow: inset 0 0 0 3px var(--deep); }
-.mix-options button:disabled { opacity: .45; }
+.mix-options button:disabled .pic { opacity: .4; } .mix-options button:disabled { background: none; box-shadow: inset 0 0 0 1.5px var(--hero-soft); color: var(--line); }
 .mix-options .mix-away { background: none; }
 .mix-options .mix-other { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
 .mix-against { margin-block-start: 10px; padding: 10px 14px; border-radius: 16px; background: var(--hero-soft); font-weight: 500; }
@@ -707,7 +707,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 .pantry .pantry-surprise { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; max-width: 420px; margin-block-start: 10px; }
 .sub-real { margin-block: 12px 16px; } .sub-real .sub-small { margin-block-start: 7px; } .sub-sheet h3 { margin-block: 8px 8px; color: var(--deep); font-size: 18px; font-weight: 600; } .sub-note .ready { color: #1f6b2a; }
 .cook-used { margin-block: 18px; } .cook-used h2 { font-size: 21px; } .cook-used p { margin-block: 2px 9px; font-size: 16px; }
-@media (max-width: 599px) { .mix-hero h1 { display: grid; align-content: end; min-height: 2.2em; } }
+@media (max-width: 599px) { .mix-hints button:nth-child(n + 2) { display: none; } .mix-hero h1 { display: grid; align-content: end; min-height: 2.2em; } }
 @media (orientation: landscape) and (max-height: 500px) { .mix-hero h1 { min-height: 0; font-size: 26px; } .mix-table { display: none; } .mix-foot .mix-said { flex: 2 1 200px; order: 1; } }
 /* Windows with its own colours: a pressed button must not look like any other. */
 @media (forced-colors: active) {
@@ -868,3 +868,5 @@ textarea { display: block; resize: none; overflow: hidden; }
 .home-wide .instead .dishes-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); column-gap: 26px; margin-block-start: 6px; }
 .home-wide .instead .dish-row { border-color: #cfd4e6; }
 .instead-all { margin-block-start: 18px; text-align: center; } .instead-all a { display: inline-block; padding: 11px 14px; font-size: 17px; font-weight: 500; text-underline-offset: 4px; }
+.tonight-old { margin-block: 12px; padding: 12px 16px 14px; border-radius: 18px; background: #fff; } .tonight-old .tonight-chips { margin-block-start: 8px; }
+.shopping-lost { display: flex; align-items: center; gap: 10px; margin-block: 10px; padding: 10px 14px; border-radius: 16px; background: #fff; } .shopping-lost p { flex: 1; } .shopping-lost button { min-height: 44px; padding-inline: 12px; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }

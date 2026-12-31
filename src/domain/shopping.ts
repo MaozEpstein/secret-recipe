@@ -112,7 +112,7 @@ const BY_STOCK: Record<string, { name?: string; one?: string; sold: Sold }> = {
   milk: { sold: VOLUME }, cream: { sold: VOLUME }, coconutmilk: { sold: VOLUME },
   butter: { sold: weight() }, cottage: { sold: weight() }, yellowcheese: { sold: weight() }, mozzarella: { sold: weight() }, parmesan: { sold: weight() }, feta: { sold: weight() },
   ricotta: { sold: weight() }, yogurt: { sold: weight() }, sourcream: { sold: weight() },
-  rice: { sold: weight() }, lasagna: { sold: weight() }, couscous: { sold: weight() }, bulgur: { sold: weight() }, ptitim: { sold: weight() }, redlentils: { sold: weight() },
+  rice: { sold: weight() }, lasagna: { sold: weight() }, couscous: { sold: weight() }, bulgur: { sold: weight() }, ptitim: { sold: weight() }, quinoa: { sold: weight() }, greenbeans: { sold: weight() }, redlentils: { sold: weight() },
   chickpeas: { name: 'גרגרי חומוס מבושלים או מקופסה', sold: weight() },
   tomatopaste: { sold: weight() }, breadcrumbs: { sold: weight() }, matzomeal: { sold: weight() }, oats: { sold: weight() }, almonds: { sold: weight() }, sesame: { sold: weight() },
   flour: { sold: weight() }, sugar: { sold: weight() }, brownsugar: { sold: weight() }, icingsugar: { sold: weight() },

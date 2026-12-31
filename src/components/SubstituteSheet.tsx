@@ -2,10 +2,12 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { inStep, isolate, scaleIngredient } from '../domain/amounts';
 import type { Ingredient, Recipe } from '../domain/recipe';
 import { swapsFor } from '../domain/mix/choose';
+import { breaksDiet } from '../domain/diet';
 import { stockIdOf, WATER } from '../domain/stock';
 import { substitutesFor, type Substitute } from '../domain/substitutes';
 import { renameRecipe } from '../kitchen/shopping';
 import { hasChosen, useStock } from '../kitchen/stock';
+import { rememberSwap } from '../kitchen/swapped';
 import { useWithout } from '../kitchen/tonight';
 import { carryState } from '../screens/useRecipeState';
 import { themeStyle } from '../theme/themeStyle';
@@ -32,6 +34,9 @@ export function SubstituteHint() {
   return <p className="items-hint">חסר מצרך? {touch ? 'לחיצה ארוכה' : 'לחיצה כפולה'} עליו מציגה תחליפים.</p>;
 }
 
+/** What an ingredient is, whatever its amount. The main thing of a dish keeps its id when it is changed for another. */
+const named = (r: Recipe, id: string) => { const i = r.parts.flatMap(p => p.ingredients).find(x => x.id === id); return i && (stockIdOf(i.name) ?? i.name); };
+
 export function SubstituteSheet() {
   const { asked } = useAsked();
   return asked && <Sheet key={asked.ingredient.id} {...asked} />;
@@ -49,17 +54,22 @@ function Sheet({ recipe, ingredient, scale, cooking }: Asked) {
     return () => { window.removeEventListener('hashchange', close); d.close(); };
   }, []);
   const close = () => set({ asked: null });
-  const atHome = (s: Substitute) => known && s.parts.every(p => { const id = stockIdOf(p.name); return id !== null && (id === WATER || stock.has(id)); });
-  const all = substitutesFor(ingredient, recipe, scale), found = [...all.filter(atHome), ...all.filter(s => !atHome(s))];
+  /** Turkey breast and chicken breast are one shelf. That the one is there says nothing of the other. */
+  const own = stockIdOf(ingredient.name);
+  const atHome = (s: Substitute) => known && s.parts.every(p => { const id = stockIdOf(p.name); return id !== null && (id === WATER || (id !== own && stock.has(id))); });
+  const all = substitutesFor(ingredient, recipe, scale).filter(s => !s.parts.some(p => breaksDiet(p.name, diets))), found = [...all.filter(atHome), ...all.filter(s => !atHome(s))];
   const real = cooking ? [] : swapsFor(recipe.id, ingredient.name, known ? stock : null, diets);
+  /** The finger that opened this window is still down, and lifting it is not a press on what is now under it. */
+  const pressed = useRef(false);
   /** Another recipe in place of this one, at the same amount and with the same things already on the counter. */
   const swap = (to: Recipe) => {
-    carryState(recipe.id, to.id, scale, id => to.parts.some(p => p.ingredients.some(i => i.id === id)));
+    carryState(recipe.id, to.id, scale, id => { const was = named(recipe, id); return Boolean(was) && was === named(to, id); });
+    rememberSwap(recipe.id, to.id);
     renameRecipe(recipe.id, to.id);
     location.replace(`#/${location.hash.startsWith('#/cook/') ? 'cook/' : ''}${to.id}`);
   };
   return (
-    <dialog ref={dialog} className="sheet sub-sheet" style={themeStyle(recipe.category)} aria-labelledby="sub-title" onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === dialog.current) close(); }}>
+    <dialog ref={dialog} className="sheet sub-sheet" style={themeStyle(recipe.category)} aria-labelledby="sub-title" onPointerDownCapture={() => { pressed.current = true; }} onClickCapture={e => { if (!pressed.current && e.detail !== 0) { e.preventDefault(); e.stopPropagation(); } }} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === dialog.current) close(); }}>
       <div>
         <h2 id="sub-title">במקום {isolate(inStep(ingredient, scale).full)}</h2>
         {real.length > 0 && (

@@ -2,7 +2,7 @@ import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../theme/categories';
 import { scaleIngredient } from './amounts';
 import { dietName, isSoft, understand } from './ask';
 import { dishName, groupDishes, type Dish } from './book';
-import { containsOf, DIETS, kindOf, type DietId } from './diet';
+import { CHOSEN_DIETS, containsOf, kindOf, type DietId } from './diet';
 import type { Recipe } from './recipe';
 import { AVOIDED, avoidedName, isOneVessel, needsWay, wayName, WAYS, waysOf, type WayId } from './ways';
 import { tasteMiss, tasteName, TASTES, tastesOf, type TasteId } from './taste';
@@ -83,7 +83,7 @@ const WHOLE = /^(ינ|חמ|חמה|מה|פירה|קל|עופ|דג|דגימ|חג)$
 const FAMILY: Array<[word: string, ids: string[]]> = [
   ['שמנ', ['oil', 'oliveoil']], ['בצל', ['onion', 'springonion']], ['עגבניה', ['tomato', 'crushedtomatoes', 'tomatopaste']], ['גבינה', ['whitecheese', 'cottage', 'yellowcheese', 'mozzarella', 'parmesan', 'feta', 'ricotta']],
   ['עופ', ['chickenbreast', 'chickenparts']], ['דג', ['fish', 'salmon', 'tuna']], ['שמנת', ['cream', 'sourcream']], ['פלפל', ['pepper', 'hotpepper']], ['עדשימ', ['lentils', 'redlentils']], ['קמח', ['flour', 'matzomeal']],
-  ['סוכר', ['sugar', 'brownsugar', 'icingsugar']], ['בשר', ['beef', 'ground']], ['אגוז', ['nuts']],
+  ['סוכר', ['sugar', 'brownsugar', 'icingsugar']], ['בשר', ['beef', 'ground']], ['אגוז', ['nuts']], ['לחמ', ['bread', 'breadcrumbs']],
 ];
 /** The things on the shelves that a word stands for; null when none is known. */
 function meantBy(asked: string): string[] | null {
@@ -240,7 +240,10 @@ export const hasWord = (name: string, word: string) => (word.includes(' ') ? men
 /** Dishes that fit, best first. A dish holds only the versions that fit. */
 export function search(recipes: Recipe[], filter: Filter): Hit[] {
   const said = understand(filter.text);
-  const pool = recipes.filter(r => !missesOf(r, filter, said).length);
+  // A dish that is called by exactly these words is meant: "פסטה מהירה" may be its name, and not a limit of half an hour.
+  const typed = wordsOf(filter.text), called = (r: Recipe) => typed.length > 1 && typed.every(w => contains(r.title, w)) && !missesOf(r, filter, { ...said, maxMinutes: undefined, oneVessel: undefined, ways: [], tastes: [] }).length;
+  const byName = new Set(recipes.filter(called));
+  const pool = recipes.filter(r => !byName.has(r) && !missesOf(r, filter, said).length);
 
   const tags = new Set(recipes.flatMap(r => r.tags.flatMap(wordsOf)));
   const run = (asked: string[]) => new Map(pool.flatMap(r => { const m = matchText(r, asked, tags); return m ? [[r, m] as const] : []; }));
@@ -250,6 +253,8 @@ export function search(recipes: Recipe[], filter: Filter): Hit[] {
   if (!found.size) found = run(asked.map(withoutPrefix));
   const firm = asked.filter(w => !isSoft(w));
   if (!found.size && firm.length < asked.length && (firm.length || said.maxMinutes)) { found = run(firm); if (!found.size) found = run(firm.map(withoutPrefix)); }
+
+  for (const r of byName) found.set(r, { score: 1000, reason: '' });
 
   // A taste is worked out, so a dish that says it in its name comes first.
   const named = (r: Recipe) => (said.tasteWords.some(w => contains(r.title, plain(w))) ? 50 : 0);
@@ -299,7 +304,7 @@ export function choicesFor(recipes: Recipe[], f: Filter): ChoiceGroup[] {
     { title: 'מה כולל', choices: WAYS.filter(w => recipes.some(r => waysOf(r).has(w.id))).map(w => choice(w.name, f.ways.includes(w.id), { ...f, ways: swap(f.ways, w.id), noWays: f.noWays.filter(x => x !== w.id) })) },
     { title: 'אפשר בלי', note: 'לפי הוראות ההכנה של כל מתכון.', choices: AVOIDED.filter(w => recipes.some(r => waysOf(r).has(w.id))).map(w => choice(`בלי ${w.name}`, f.noWays.includes(w.id), { ...f, noWays: swap(f.noWays, w.id), ways: f.ways.filter(x => x !== w.id) })) },
     { title: 'יש בו', choices: shown.map(id => choice(stockItem(id)!.name, f.with.includes(id), { ...f, with: swap(f.with, id) })) },
-    { title: 'אין בו', note: 'לפי שמות המצרכים במתכון. מי שרגיש צריך לבדוק גם את האריזות.', choices: DIETS.map(d => choice(d.name, f.diets.includes(d.id), { ...f, diets: swap(f.diets, d.id) })) },
+    { title: 'אין בו', note: 'לפי שמות המצרכים במתכון. מי שרגיש צריך לבדוק גם את האריזות.', choices: CHOSEN_DIETS.map(d => choice(d.name, f.diets.includes(d.id), { ...f, diets: swap(f.diets, d.id) })) },
     { title: 'סוג', choices: CATEGORY_IDS.filter(id => recipes.some(r => r.category === id)).map(id => one('category', id, CATEGORIES[id].name, id)) },
     ...(tags.length ? [{ title: 'תגיות', choices: tags.map(t => choice(t, f.tags.includes(t), { ...f, tags: swap(f.tags, t) })) }] : []),
   ];

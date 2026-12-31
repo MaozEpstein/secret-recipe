@@ -49,7 +49,7 @@ export function isolate(text: string): string {
 /** Things that are counted, not measured: nobody adds 3¾ eggs. */
 const isCounted = (unit: Unit) => unit === 'piece' || unit === 'clove';
 /** What a knife divides, and the other half is kept: half an onion is half an onion, and half an egg is a mess. */
-const HALVED = /^(בצל|גזר|קישוא|חציל|פלפל|גמב|בטט|תפוח|עגבני(ות|יה|יה)(?! שרי)|מלפפו|לימו|תפוז|חבוש|סלק|קולורבי|כרוב|כרובי|אבוקדו|אגס|בננ)/;
+const HALVED = /^(בצל|גזר|קישוא|חציל|פלפל|גמב|בטט|תפוח|עגבני(ות|ה|יה)(?! שרי)|מלפפו|לימו|תפוז|חבוש|סלק|קולורבי|כרוב|כרובי|אבוקדו|אגס|בננ)/;
 const canHalve = (i: Ingredient) => i.unit === 'piece' && HALVED.test(i.name);
 
 export interface ScaledAmount {
@@ -65,6 +65,9 @@ export interface ScaledAmount {
   roundedFrom: string;
 }
 
+/** "1½ ק״ג", but 2,400 grams are 2.4: a third is not a mark on a scale. */
+const kilos = (n: number) => (Math.abs(n * 4 - Math.round(n * 4)) < 0.02 ? toFraction(n) : String(+n.toFixed(2)));
+
 export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAmount {
   const raw = ingredient.amount * scale;
   const counted = isCounted(ingredient.unit);
@@ -77,7 +80,7 @@ export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAm
   if (ingredient.unit === 'gram' || ingredient.unit === 'ml') {
     const [small, large] = ingredient.unit === 'gram' ? ['גרם', 'ק״ג'] : ['מ״ל', 'ליטר'];
     const n = raw < 10 ? Math.max(1, Math.round(raw)) : Math.round(raw / 5) * 5;
-    [amount, unit] = n >= 1000 ? [toFraction(n / 1000), large] : [String(n), small];
+    [amount, unit] = n >= 1000 ? [kilos(n / 1000), large] : [String(n), small];
   } else {
     const [n, measure] = readable(raw, ingredient.unit);
     amount = counted ? toFraction(value) : fraction(n, n < (measure === 'cup' ? 2 : 1));

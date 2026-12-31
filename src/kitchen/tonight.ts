@@ -4,7 +4,8 @@ import { NO_LIMITS, type Limits, type Wish } from '../domain/mix/choose';
 import { clampScale } from '../domain/scaling';
 import { stockItem } from '../domain/stock';
 import { kept } from './kept';
-import { useStock } from './stock';
+import { toggleStock, useStock } from './stock';
+import { useEvening } from './today';
 
 /* What tonight asks for: who does not eat what, how much time there is, what has to be used up, and for how many. */
 
@@ -24,20 +25,27 @@ export const setLimits = (l: Tonight) => limits.set(l);
 export const MOST_FIRST = 3;
 const DAYS_3 = 3 * 86_400_000;
 interface First { ids: string[]; at: number }
-/** What must be used up, in the order it was pressed. After three days it was used, or it was thrown away. */
+const isNow = (f: First) => Date.now() - f.at < DAYS_3;
+/** What must be used up, in the order it was pressed. After three days it was used, or it was thrown away, and this is asked. */
 const first = kept<First>('secret-recipe:use-first', s => {
   const { ids, at } = (s ?? {}) as Partial<First>;
-  return typeof at === 'number' && Date.now() - at < DAYS_3 ? { ids: strings(ids).filter(id => stockItem(id)).slice(0, MOST_FIRST), at } : { ids: [], at: 0 };
+  return typeof at === 'number' ? { ids: strings(ids).filter(id => stockItem(id)).slice(0, MOST_FIRST), at } : { ids: [], at: 0 };
 });
 /** Returns false when there are already as many as one evening can take. */
 export function toggleFirst(id: string, have: ReadonlySet<string>): boolean {
-  const ids = first.get().ids.filter(x => have.has(x));
+  const ids = isNow(first.get()) ? first.get().ids.filter(x => have.has(x)) : [];
   if (!ids.includes(id) && ids.length >= MOST_FIRST) return false;
   first.set({ ids: ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id], at: Date.now() });
   return true;
 }
 /** Only what is still on the shelves. */
-export const useFirst = () => { const have = useStock(), { ids } = first.use(); return ids.filter(id => have.has(id)); };
+export const useFirst = () => { const have = useStock(), f = first.use(); useEvening(); return isNow(f) ? f.ids.filter(id => have.has(id)) : []; };
+/** What was to be used up days ago and is still on the shelves, for asking whether it is. */
+export const useForgotten = () => { const have = useStock(), f = first.use(); useEvening(); return isNow(f) ? [] : f.ids.filter(id => have.has(id)); };
+export function answerForgotten(ids: string[], isLeft: boolean) {
+  first.set({ ids: [], at: 0 });
+  if (!isLeft) for (const id of ids) toggleStock(id);
+}
 
 export const forgetTonight = () => { limits.set({}); without.set([]); first.set({ ids: [], at: 0 }); };
 
@@ -55,7 +63,8 @@ export function useWish(): { wish: Wish; limits: Limits; first: string[] } {
 
 const usual = kept<number>('secret-recipe:mix-scale', s => (typeof s === 'number' && s > 0 ? clampScale(s) : 1));
 /** "מרק ל-16" is for this dish only, and does not change for how many this home cooks. */
-let guests: number | null = null;
+let guests: number | null = null, asked = false;
 export const mixScale = () => guests ?? usual.get();
-export const forGuests = (scale: number | null) => { guests = scale === null ? null : clampScale(scale); };
-export const setMixScale = (scale: number) => { guests = null; usual.set(clampScale(scale)); };
+/** `said`: the number was in the request. Changing it then is still about tonight. */
+export const forGuests = (scale: number | null, said = asked) => { guests = scale === null ? null : clampScale(scale); asked = scale !== null && said; };
+export const setMixScale = (scale: number) => { if (asked) guests = clampScale(scale); else { guests = null; usual.set(clampScale(scale)); } };

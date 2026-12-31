@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Against } from '../components/Against';
 import { Divider } from '../components/Divider';
 import { ExportSheet } from '../components/ExportSheet';
 import { Notes } from '../components/Notes';
@@ -70,7 +71,7 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
       {layout === 'compact' ? <ScaleBar {...scaleProps} /> : <ScaleJug {...scaleProps} size={layout === 'phone' || layout === 'low' ? 'phone' : 'large'} />}
     </header>
   );
-  const notes = <Notes recipe={recipe} canEdit={canEdit && !recipe.isSample && !mix} />;
+  const notes = <><Against recipe={recipe} /><Notes recipe={recipe} canEdit={canEdit && !recipe.isSample && !mix} /></>;
   const footer = <Footer recipe={recipe} canEdit={canEdit && !mix} canReset={state.isChanged} onReset={state.reset} />;
 
   const content = view === 'items'

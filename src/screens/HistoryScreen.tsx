@@ -32,7 +32,7 @@ function Dishes() {
   const rows = opened().flatMap(({ id, at }) => { const recipe = recipes.find(r => r.id === id) ?? recipeOfId(id); return recipe ? [{ recipe, at }] : []; })
     // An old address of an improvised dish may be the same dish as a new one.
     .filter((o, k, all) => all.findIndex(x => x.recipe.id === o.recipe.id) === k).slice(0, SHOWN);
-  const beside = (r: Recipe) => { const same = rows.map(o => o.recipe).filter(x => x !== r && x.title === r.title); return same.length && isMix(r.id) ? apart(r, same) : ''; };
+  const beside = (r: Recipe) => { const same = rows.map(o => o.recipe).filter(x => x !== r && x.title === r.title); if (!same.length) return ''; const kosher = same.some(x => x.kosher !== r.kosher) ? r.kosher : ''; return [kosher, isMix(r.id) ? apart(r, same) : r.source.label].filter(Boolean).join(' · '); };
   if (!rows.length) return <p>עוד לא נפתח כאן מתכון. כל מתכון שייפתח יופיע במסך הזה, האחרון ראשון.</p>;
   return <><p>המתכונים האחרונים שנפתחו במכשיר הזה.</p><ul className="dishes dishes-row">{rows.map(({ recipe, at }) => <DishRow key={recipe.id} recipe={recipe} ready={false} note={[isMix(recipe.id) ? 'אלתור' : CATEGORIES[recipe.category].name, beside(recipe), whenText(at, now)].filter(Boolean).join(' · ')} />)}</ul></>;
 }

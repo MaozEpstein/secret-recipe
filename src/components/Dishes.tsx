@@ -1,3 +1,4 @@
+import { useDeferredValue } from 'react';
 import type { Dish, TopicGroup } from '../domain/book';
 import type { Recipe } from '../domain/recipe';
 import { understand } from '../domain/ask';
@@ -6,7 +7,11 @@ import { lastVersion } from '../screens/homeMemory';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { Clear } from './icons';
-import { Instead, Offers } from './Instead';
+import { useWithout } from '../kitchen/tonight';
+import { MAX_SCALE, MIN_SCALE } from '../domain/scaling';
+import { carryScale } from '../screens/useRecipeState';
+import { inside } from './Against';
+import { Instead, Offers, PassoverNote } from './Instead';
 import { pictureOf } from './illustrations';
 
 /** The version that the dish's name opens: the last one opened here, or else the first. */
@@ -26,17 +31,21 @@ function Versions({ dish }: { dish: Dish }) {
   );
 }
 
-interface Props { dish: Dish; look: 'row' | 'tile'; query?: string; note?: string }
+interface Props { dish: Dish; look: 'row' | 'tile'; query?: string; note?: string; /** "עוף ל-16": it opens for sixteen. */ servings?: number }
+
+/** For how many times the recipe that is; null when it does not count in portions, or it is too far from what was written. */
+const scaleTo = (r: Recipe, servings: number | undefined) => { const n = servings && r.servings.many === 'מנות' ? servings / r.servings.amount : 0; return n >= MIN_SCALE && n <= MAX_SCALE && n !== 1 ? n : null; };
 
 /** One dish. Its name opens a version, and each version also has its own button. */
-export function DishCard({ dish, look, query = '', note }: Props) {
+export function DishCard({ dish, look, query = '', note, servings }: Props) {
   const main = preferred(dish);
   const picture = pictureOf(main);
   const several = dish.versions.length > 1;
-  const facts = [main.kosher, several ? `${dish.versions.length} גרסאות` : main.totalTime].join(' · ');
+  const scale = scaleTo(main, servings);
+  const facts = [[...new Set(dish.versions.map(v => v.kosher))].join(' / '), several ? `${dish.versions.length} גרסאות` : main.totalTime].join(' · ');
   return (
     <li className={`dish dish-${look}`} style={themeStyle(dish.category)}>
-      <a className="dish-main" href={`#/${main.id}`}>
+      <a className="dish-main" href={`#/${main.id}`} onClick={() => { if (scale) carryScale(main.id, scale); }}>
         <span className={`dish-pic ${picture.whole ? 'dish-pic-whole' : ''}`}><img src={picture.url} alt="" /></span>
         <span className="dish-text">
           <b><Marked text={several ? dish.name : main.title} query={query} /></b>
@@ -92,14 +101,17 @@ function Asked({ filter, onFilter }: { filter: Filter; onFilter: (f: Filter) => 
 
 export function Results({ recipes, hits, filter, look, onFilter, onClear }: { recipes: Recipe[]; hits: Hit[]; filter: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void }) {
   const said = understand(filter.text), query = [said.text, ...said.tasteWords].join(' '), asks = <Asked filter={filter} onFilter={onFilter} />;
+  // Typing comes first, and the ideas follow it.
+  const later = useDeferredValue(filter), diets = useWithout();
   const count = hits.reduce((n, h) => n + h.versions.length, 0);
   const asked = query.trim();
+  const against = (h: Hit) => { const all = h.versions.map(v => inside(v, diets)); return all.every(Boolean) ? [`יש בו ${all[0]}`] : []; };
   if (!count)
     return (
       <section className="results results-none">
         <p role="status">{asked ? <>לא מצאתי מתכון שמתאים ל<b>״{asked}״</b>.</> : 'אין מתכון שמתאים לסינון הזה.'}</p>
         {asks}
-        <Instead recipes={recipes} filter={filter} />
+        <Instead recipes={recipes} filter={later} />
         <button type="button" className="results-clear" onClick={onClear}>לנקות ולחזור לכל המתכונים</button>
       </section>
     );
@@ -107,11 +119,12 @@ export function Results({ recipes, hits, filter, look, onFilter, onClear }: { re
     <section className="results">
       {asks}
       <p role="status">{recipeCount(count)}</p>
+      {said.diets.includes('chametz') && <PassoverNote />}
       <ul className={`dishes dishes-${look}`}>
-        {hits.map(h => <DishCard key={`${h.category}/${h.name}`} dish={h} look={look} query={query} note={[CATEGORIES[h.category].name, h.reason || (h.versions.length > 1 ? `${h.versions.length} גרסאות` : h.versions[0]!.totalTime)].join(' · ')} />)}
+        {hits.map(h => <DishCard key={`${h.category}/${h.name}`} dish={h} look={look} query={query} servings={said.servings} note={[CATEGORIES[h.category].name, h.reason || (h.versions.length > 1 ? `${h.versions.length} גרסאות` : h.versions[0]!.totalTime), ...against(h)].join(' · ')} />)}
       </ul>
       {/* With only a few to choose from, there is also what can be improvised. */}
-      {asked && count <= 3 && <div className="instead"><Offers filter={filter} title="אפשר גם לאלתר" /></div>}
+      {asked && count <= 3 && <div className="instead"><Offers filter={later} title="אפשר גם לאלתר" /></div>}
     </section>
   );
 }

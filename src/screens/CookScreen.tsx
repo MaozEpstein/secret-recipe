@@ -6,6 +6,7 @@ import { StepText } from '../components/Live';
 import { Notes } from '../components/Notes';
 import { SetupNote } from '../components/RecipeParts';
 import { RescueSheet } from '../components/RescueSheet';
+import { Against } from '../components/Against';
 import { SaveMix } from '../components/SaveMix';
 import { openSubstitutes } from '../components/SubstituteSheet';
 import { TimerButton } from '../components/TimerButton';
@@ -15,7 +16,7 @@ import { useLibrary } from '../data/library';
 import { isolate, scaleIngredient } from '../domain/amounts';
 import { isMix } from '../domain/mix/mix';
 import type { Recipe, Step } from '../domain/recipe';
-import { servingsLabel, setupFor } from '../domain/scaling';
+import { servingsLabel, setupFor, timeFor } from '../domain/scaling';
 import { referencedIds, renderStepText } from '../domain/stepText';
 import { itemsOf } from '../domain/search';
 import { BASICS, isMinor, stockItem } from '../domain/stock';
@@ -24,9 +25,8 @@ import { useAwake } from '../kitchen/awake';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory } from './homeMemory';
 import { useLayout } from './useLayout';
-import { useRecipeState } from './useRecipeState';
+import { placeKey, useRecipeState } from './useRecipeState';
 
-const placeKey = (id: string) => `secret-recipe:cooking:${id}`;
 const HOURS_12 = 43_200_000;
 /** Where the cooking stopped, if it was today. Yesterday's cake starts from the beginning. */
 function loadPlace(id: string, last: number): number {
@@ -93,7 +93,8 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
           {page === 0 && (
             <>
               <h1>לפני שמתחילים</h1>
-              <p className="cook-servings">{servingsLabel(recipe, scale)}, {recipe.totalTime} סך הכול. מוציאים את הכול ומסמנים.</p>
+              <p className="cook-servings">{servingsLabel(recipe, scale)}, {timeFor(recipe, scale)}. מוציאים את הכול ומסמנים.</p>
+              <Against recipe={recipe} />
               <SetupNote recipe={recipe} scale={scale} />
               <Notes recipe={recipe} canEdit={false} />
               <IngredientList recipe={recipe} scale={scale} pulse={0} ticked={ticked} onToggle={toggle} size={layout === 'phone' || layout === 'compact' ? 'large' : 'large-wide'} />
@@ -127,8 +128,8 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
 function UsedUp({ recipe }: { recipe: Recipe }) {
   const stock = useStock();
   // What was there when this page opened stays on it, so that a press can be taken back.
-  const [items] = useState(() => [...itemsOf(recipe)].filter(id => stock.has(id) && !BASICS.includes(id)).map(id => stockItem(id)!).filter(i => !isMinor(i.id)));
-  if (!items.length || !hasChosen(stock)) return null;
+  const [items] = useState(() => (hasChosen(stock) ? [...itemsOf(recipe)] : []).filter(id => stock.has(id) && !BASICS.includes(id)).map(id => stockItem(id)!).filter(i => !isMinor(i.id)));
+  if (!items.length) return null;
   return (
     <section className="cook-used" aria-label="מה נגמר">
       <h2>נגמר משהו?</h2>

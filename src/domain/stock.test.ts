@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { recipes } from '../data';
-import { breaksDiet, containsOf, DIETS, isMeat } from './diet';
+import { breaksDiet, CHOSEN_DIETS, containsOf, isMeat } from './diet';
 import { readList, STOCK, stockIdOf } from './stock';
 
 describe('the shelves', () => {
@@ -23,7 +23,7 @@ describe('the shelves', () => {
 });
 
 describe('what is in a name', () => {
-  const eats = (name: string) => DIETS.filter(d => breaksDiet(name, [d.id])).map(d => d.id);
+  const eats = (name: string) => CHOSEN_DIETS.filter(d => breaksDiet(name, [d.id])).map(d => d.id);
   it.each<[string, string[]]>([
     ['חלה', ['gluten', 'eggs']], ['אבקת מרק עוף', ['gluten', 'meat']], ['אטריות אורז', []], ['קמח ללא גלוטן', []], ['פנקו', ['gluten']], ['לבן', ['milk']], ['יין לבן', []], ['בצל לבן', []],
     ['שוקולד לבן', ['milk', 'sugar']], ['חמאת קקאו', []], ['חלב אורז', []], ['נוטלה', ['milk', 'nuts', 'sugar']], ['שקדי מרק', ['gluten']], ['ביצי דגים', ['fish']], ['ביצי חופש', ['eggs']], ['חלבה', ['sesame', 'sugar']],
@@ -41,10 +41,10 @@ describe('what is in a name', () => {
 describe('what a recipe contains', () => {
   const of = (id: string) => [...containsOf(recipes.find(r => r.id === id)!)].sort();
   it('is read from its ingredients', () => {
-    expect(of('challah')).toEqual(['eggs', 'gluten', 'sesame', 'sugar']);
+    expect(of('challah')).toEqual(['chametz', 'eggs', 'gluten', 'sesame', 'sugar']);
     expect(of('cheese-lasagna')).toContain('milk');
     expect(of('green-tahini')).toEqual(['sesame']);
     expect(of('almond-rice')).toEqual(['nuts']);
-    expect(of('sweet-chicken-mom')).toEqual(['gluten', 'meat', 'soy', 'sugar']);
+    expect(of('sweet-chicken-mom')).toEqual(['chametz', 'gluten', 'legumes', 'meat', 'soy', 'sugar']);
   });
 });

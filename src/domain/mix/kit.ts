@@ -59,10 +59,10 @@ export function refs(items: Array<Ingredient | string>): string {
 /** "גזר וכרוב" */
 export const and = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ו${names.at(-1)}`);
 
-/** Adds "עם …" only while the title stays short enough to be large. */
-export const titled = (start: string, extra: string[]) => {
-  for (const n of [2, 1]) { const t = `${start} עם ${and(extra.slice(0, n))}`; if (extra.length >= n && t.length <= 27) return t; }
-  return start;
+/** Adds "עם …" only while the title stays short enough to be large. When the first of them is the heart of the dish, it is named even at the cost of the taste. */
+export const titled = (start: string, taste: string, extra: string[], heart = false) => {
+  for (const t of heart ? [taste, ''] : [taste]) for (const n of [2, 1]) { const whole = `${start}${t} עם ${and(extra.slice(0, n))}`; if (extra.length >= n && whole.length <= 27) return whole; }
+  return start + taste;
 };
 
 /* ---------- vegetables ---------- */
@@ -130,7 +130,7 @@ export function vegetables(ids: string[], grams: number, cut: string): Vegetable
     if (fine || v.by === 'cup') return ing(id, fine?.[0] ?? v.many, Math.max(0.5, Math.round(amount * 2) / 2), 'cup');
     const [many, one] = cut === 'grated' ? v.grated! : cut === 'raw' ? v.raw ?? [`${v.many} בקוביות`, `${v.one} בקוביות`] : [`${v.many} ${cut}`, `${v.one} ${cut}`];
     // Half an onion can be taken as well. From three on it no longer matters.
-    return ing(id, many, amount < 2.75 ? Math.max(0.5, Math.round(amount * 2) / 2) : Math.round(amount), 'piece', { singular: one, short: v.many, shortSingular: v.one });
+    return ing(id, many, amount < 2.75 ? Math.max(0.5, Math.round(amount * 2) / 2) : Math.round(amount), 'piece', cut === 'grated' || cut === 'raw' ? { singular: one } : { singular: one, short: v.many, shortSingular: v.one });
   });
   const of = (cooks: Vegetable['cooks']) => all.filter((_, k) => VEGETABLES[ids[k]!]!.cooks === cooks);
   return { all, hard: of('hard'), mid: of('mid'), soft: of('soft'), titles: ids.map(id => VEGETABLES[id]!.title) };

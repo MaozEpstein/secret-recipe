@@ -46,7 +46,7 @@ const shortName = (i: Ingredient) => { const id = stockIdOf(i.name); return (id 
 const and = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ו${names.at(-1)}`);
 
 /** "מתוך מה שדחוף: 4 קישואים, 1 כוס קוטג׳" */
-export const urgentNote = (urgent: Ingredient[]) => (urgent.length ? `מתוך מה שדחוף: ${urgent.map(i => isolate(inStep(i, 1).full)).join(', ')}` : '');
+export const urgentNote = (urgent: Ingredient[], scale = 1) => (urgent.length ? `מתוך מה שדחוף: ${urgent.map(i => isolate(inStep(i, scale).full)).join(', ')}` : '');
 
 /** "חסר: חמאה וקמח", "יש הכול", "במקום חמאה: שמן קנולה" */
 export function ideaNote(missing: Ingredient[], swaps: Swap[] = []): string {

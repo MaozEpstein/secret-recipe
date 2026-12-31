@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { Back, Dice, Minus, Plus } from '../components/icons';
 import { Pic } from '../components/Pic';
 import { Without } from '../components/Tonight';
@@ -6,10 +6,10 @@ import { Vessels, VesselDefs } from '../components/Vessel';
 import { scaleIngredient } from '../domain/amounts';
 import { containsOf, DIETS, type DietId } from '../domain/diet';
 import { ideaNote } from '../domain/ideas';
-import { breaks, hints, mended, surprise as another, surpriseEvening, unusual } from '../domain/mix/choose';
+import { breaks, hints, isLimited, mended, surprise as another, surpriseEvening, unusual } from '../domain/mix/choose';
 import { HEAT } from '../domain/mix/kit';
 import { changeText, isHome, lacking, mixId, mixRecipe, needsOf, pushedOut, readMix, swapIn, toggle, type Option, type Picks, type Slot } from '../domain/mix/mix';
-import { MAX_SCALE, MIN_SCALE, nudge, servingsLabel } from '../domain/scaling';
+import { MAX_SCALE, MIN_SCALE, nudge, servingsLabel, timeFor } from '../domain/scaling';
 import { tasteName, tastesOf } from '../domain/taste';
 import { ANYTHING, stockItem } from '../domain/stock';
 import { improvised, rememberImprovised } from '../kitchen/improvised';
@@ -20,7 +20,7 @@ import { themeStyle } from '../theme/themeStyle';
 import { useHead } from './useHead';
 import { carryScale } from './useRecipeState';
 
-const PLAIN = /^(oil|salt|water|saucesalt|sauceoil|panoil|slurrywater|grainwater)$/;
+const PLAIN = /^(oil|salt|water|saucesalt|sauceoil|panoil|slurrywater|grainwater|grainsalt)$/;
 const dietName = (id: DietId) => DIETS.find(d => d.id === id)!.name;
 const and = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ו${names.at(-1)}`);
 
@@ -49,17 +49,33 @@ export function MixScreen({ id }: { id: string }) {
   const settled = useRef(settle);
   settled.current = settle;
   useEffect(() => {
-    if (location.hash === address) return;
+    if (location.hash === address) { waiting.current = ''; return; }
     waiting.current = address;
     const wait = setTimeout(() => settled.current(), 250);
     return () => clearTimeout(wait);
   }, [address]);
 
-  const go = (p: Picks, text = '', keep = Boolean(text)) => {
-    if (keep) setBefore(b => [...b, picks].slice(-10));
+  const go = (p: Picks, text = '', keep = Boolean(text) || before.length > 0) => {
+    if (keep) setBefore(b => [...b, picks].slice(-50));
     setAtLeast('');
     setSaid(text ? { text } : null);
     show(p);
+  };
+  /** A hint may stand in for what was chosen, and then says so. */
+  const take = (slot: Slot, o: Option) => { const next = toggle(t, picks, slot.id, o.id); if (slot.max === 1 && picks[slot.id]!.length && !pushedOut(t, picks, slot.id, o).length && next !== picks) go(next, changeText(t, picks, next)); else press(slot, o); };
+  // What appears above a pressed button would move it from under the finger, and the second tap would choose something else.
+  const main = useRef<HTMLElement>(null), held = useRef<{ button: Element; top: number } | null>(null), last = useRef({ at: 0, x: 0, y: 0, button: null as Element | null });
+  useLayoutEffect(() => {
+    const h = held.current;
+    held.current = null;
+    if (h?.button.isConnected && main.current) main.current.scrollTop += h.button.getBoundingClientRect().top - h.top;
+  });
+  const guard = (e: MouseEvent) => {
+    const button = (e.target as Element).closest('button'), was = last.current;
+    if (!button || !e.detail) return;
+    if (button !== was.button && e.timeStamp - was.at < 400 && Math.hypot(e.clientX - was.x, e.clientY - was.y) < 24) { e.preventDefault(); e.stopPropagation(); return; }
+    last.current = { at: e.timeStamp, x: e.clientX, y: e.clientY, button };
+    held.current = { button, top: button.getBoundingClientRect().top };
   };
   const press = (slot: Slot, o: Option) => {
     const out = pushedOut(t, picks, slot.id, o);
@@ -72,16 +88,19 @@ export function MixScreen({ id }: { id: string }) {
   };
   const surprise = () => {
     const p = another(t, picks, have, [mixId(t, picks), ...improvised()], { limits });
-    if (!p) return setSaid({ text: known ? 'ממה שיש בבית יוצא כאן רק השילוב הזה.' : 'לא נמצא כאן שילוב אחר.', elsewhere: true });
+    if (!p) return setSaid({ text: isLimited(limits) ? 'אין כאן שילוב אחר שמתאים למה שנבחר היום.' : known ? 'לא נמצא כאן שילוב אחר ממה שיש בבית.' : 'לא נמצא כאן שילוב אחר.', elsewhere: true });
     rememberImprovised(mixId(t, p));
-    go(p, `נבחר: ${mixRecipe(t, p).title}.`);
+    const title = mixRecipe(t, p).title;
+    // The title has only two of the vegetables, so the change may be elsewhere.
+    go(p, title === recipe.title ? changeText(t, picks, p) || `נבחר: ${title}.` : `נבחר: ${title}.`);
   };
   const elsewhere = () => { const s = surpriseEvening(have, [mixId(t, picks), ...improvised()], { limits }); if (s) { rememberImprovised(s.recipe.id); location.hash = `#/improvise/${s.recipe.id}`; } else setSaid({ text: 'אין מנה אחרת שמתאימה למה שנבחר היום.' }); };
   const back = () => { const last = before.at(-1); if (!last) return; setBefore(before.slice(0, -1)); setAtLeast(''); setSaid(null); show(last); };
   /** Somebody does not eat something: the dish gives it up at once, if it can. */
   const without = (now: readonly DietId[]) => {
     const p = mended(t, picks, have, now);
-    if (p && p !== picks) go(p, changeText(t, picks, p) || 'המנה הותאמה.');
+    if (!p) setSaid({ text: 'המנה בנויה על מה שלא אוכלים. עדיף מנה אחרת.', elsewhere: true });
+    else if (p !== picks) go(p, changeText(t, picks, p) || 'המנה הותאמה.');
   };
   const people = (by: 1 | -1) => { const next = nudge(scale, by); setScale(next); setMixScale(next); };
 
@@ -91,11 +110,11 @@ export function MixScreen({ id }: { id: string }) {
   return (
     <div className="mix" style={themeStyle(recipe.category)}>
       <VesselDefs />
-      <main className="mix-main">
+      <main className="mix-main" ref={main} onClickCapture={guard}>
         <header className="mix-hero">
           <a href="#/pantry/ideas"><Back /><span>כל הרעיונות</span></a>
           <h1 aria-live="polite">{recipe.title}</h1>
-          <p>{[recipe.kosher, recipe.totalTime, ...[...tastesOf(recipe)].map(tasteName)].join(' · ')}</p>
+          <p>{[recipe.kosher, scale > 1.5 ? timeFor(recipe, scale) : recipe.totalTime, ...[...tastesOf(recipe)].map(tasteName)].join(' · ')}</p>
           <div className="mix-people" role="group" aria-label="לכמה אנשים">
             <button type="button" aria-label="פחות" disabled={scale <= MIN_SCALE} onClick={() => people(-1)}><Minus /></button>
             <b aria-live="polite">{servingsLabel(recipe, scale)}</b>
@@ -108,7 +127,7 @@ export function MixScreen({ id }: { id: string }) {
           {against.length > 0 && <p className="mix-against" role="alert">יש כאן {and(against)}, וסומן שמישהו לא אוכל. {mended(t, picks, have, diets) ? <button type="button" className="more" onClick={() => without(diets)}>להתאים את המנה</button> : <a href="#/pantry/ideas">לבחור מנה אחרת</a>}</p>}
           {more.length > 0 && (
             <section className="mix-hints" aria-label="רעיונות להוספה">
-              {more.map(h => { const slot = t.slots.find(s => s.id === h.slot)!, o = slot.options.find(x => x.id === h.id)!; return <button key={`${h.slot}.${h.id}`} type="button" onClick={() => press(slot, o)}><Plus /><span><b>{h.name}</b><small>{h.text}</small></span></button>; })}
+              {more.map(h => { const slot = t.slots.find(s => s.id === h.slot)!, o = slot.options.find(x => x.id === h.id)!; const was = slot.max === 1 ? slot.options.find(x => picks[slot.id]!.includes(x.id)) : undefined; return <button key={`${h.slot}.${h.id}`} type="button" onClick={() => take(slot, o)}>{!was && <Plus />}<span><b>{h.name}</b><small>{was ? `במקום ${was.name}. ` : ''}{h.text}</small></span></button>; })}
             </section>
           )}
           {t.slots.map(slot => {
@@ -118,10 +137,10 @@ export function MixScreen({ id }: { id: string }) {
               <section key={slot.id} aria-label={slot.title}>
                 <h2>{slot.title}{slot.max > 1 && <small>{slot.min > 1 ? `${slot.min} עד ${slot.max}` : `עד ${slot.max}`}</small>}</h2>
                 <div className="mix-options">
-                  {slot.options.filter(o => !o.left || isHome(o, stock) || picks[slot.id]!.includes(o.id)).map(o => {
+                  {slot.options.filter(o => !o.left || isHome(o, stock) || picks[slot.id]!.includes(o.id) || start.picks[slot.id]?.includes(o.id)).map(o => {
                     const on = picks[slot.id]!.includes(o.id), item = stockItem(needsOf(o)[0] ?? ''), home = isHome(o, stock), needs = needsOf(o);
                     const bad = breaks(o, diets), out = on ? [] : pushedOut(t, picks, slot.id, o), lacks = needs.filter(n => !stock.has(n)).map(n => stockItem(n)?.name ?? n);
-                    const small = bad.length ? [`יש בו ${and(bad.map(dietName))}`] : out.length ? [`במקום ${and(out)}`] : [slot !== HEAT && o.tastes?.map(tasteName).join(' ו'), known && !home && (needs.length > 1 && lacks.length < needs.length ? `חסר ${and(lacks)}` : 'אין בבית')];
+                    const small = bad.length ? [`יש בו ${and(bad.map(dietName))}`] : out.length ? [`במקום ${and(out)}`, known && !home && 'אין בבית'] : [slot !== HEAT && o.tastes?.map(tasteName).join(' ו'), known && !home && (needs.length > 1 && lacks.length < needs.length ? `חסר ${and(lacks)}` : 'אין בבית')];
                     return (
                       <button key={o.id} type="button" className={`${known && !home ? 'mix-away' : ''} ${out.length ? 'mix-other' : ''}`} aria-pressed={on} disabled={bad.length > 0 && !on} onClick={() => press(slot, o)}>
                         {item && <Pic item={item} size={32} />}

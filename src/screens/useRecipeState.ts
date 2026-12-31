@@ -34,6 +34,10 @@ export const carryScale = (recipeId: string, scale: number) => store(keyFor(reci
 /** The same dish under another id: how much, how it is shown, and what is already on the counter. */
 export const carryState = (from: string, to: string, scale: number, has: (ingredient: string) => boolean = () => true) => { const was = load(keyFor(from)); store(keyFor(to), { ...was, scale, ticked: was.ticked.filter(has) }); };
 
+/** Where the cooking stopped. */
+export const placeKey = (recipeId: string) => `secret-recipe:cooking:${recipeId}`;
+export const carryPlace = (from: string, to: string) => { try { const at = localStorage.getItem(placeKey(from)); if (at) localStorage.setItem(placeKey(to), at); } catch { /* private mode */ } };
+
 /** Scale, view and ticked ingredients, remembered on this device for each recipe. */
 export function useRecipeState(recipeId: string) {
   const key = keyFor(recipeId);

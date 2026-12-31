@@ -7,19 +7,20 @@ import { Tonight } from '../components/Tonight';
 import { VesselDefs } from '../components/Vessel';
 import { useLibrary } from '../data/library';
 import { ideaNote, ideasFrom, urgentNote } from '../domain/ideas';
-import { couple, eveningOf, suggestions, surpriseEvening } from '../domain/mix/choose';
+import { couple, suggestions, surpriseEvening } from '../domain/mix/choose';
 import { mixId, TEMPLATES, weight } from '../domain/mix/mix';
 import { mentions } from '../domain/search';
-import { ANYTHING, BASICS, readList, SHELVES, unread, stockItem, type StockItem } from '../domain/stock';
+import { ANYTHING, BASICS, goneIn, readList, SHELVES, unread, stockItem, type StockItem } from '../domain/stock';
 import { addStock, clearStock, hasChosen, toggleStock, useStock } from '../kitchen/stock';
 import { improvised, improvisedBefore, rememberImprovised } from '../kitchen/improvised';
-import { forGuests, useWish } from '../kitchen/tonight';
+import { useEvening } from '../kitchen/today';
+import { forGuests, mixScale, useWish } from '../kitchen/tonight';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory } from './homeMemory';
 import { useLayout } from './useLayout';
 
 /** Where each list was left, so that coming back lands on the same row. */
-let shelfScroll = 0, ideaScroll = 0;
+let shelfScroll = 0, ideaScroll = 0, showAll = false;
 
 /** What is at home, on shelves; and what can be made of it. Side by side where there is room, and otherwise one after the other. */
 export function PantryScreen({ ideas }: { ideas: boolean }) {
@@ -33,7 +34,7 @@ export function PantryScreen({ ideas }: { ideas: boolean }) {
         <VesselDefs />
         <main className="pantry-side"><Shelves have={have} /></main>
         <Divider part="pantry" />
-        <aside className="pantry-ideas" aria-label="מה אפשר להכין">{chosen ? <Ideas have={have} /> : <Invite />}</aside>
+        <aside className="pantry-ideas" aria-label="מה אפשר להכין" ref={el => { if (el) el.scrollTop = ideaScroll; }} onScroll={e => { ideaScroll = e.currentTarget.scrollTop; }}>{chosen ? <Ideas have={have} /> : <Invite />}</aside>
       </div>
     );
   return (
@@ -41,7 +42,7 @@ export function PantryScreen({ ideas }: { ideas: boolean }) {
       <VesselDefs />
       {ideas
         ? <main className="pantry-main" ref={el => { if (el) el.scrollTop = ideaScroll; }} onScroll={e => { ideaScroll = e.currentTarget.scrollTop; }}><a className="settings-back" href="#/pantry"><Back />מה יש בבית</a><Ideas have={have} /></main>
-        : <><main className="pantry-main" ref={el => { if (el) el.scrollTop = shelfScroll; }} onScroll={e => { shelfScroll = e.currentTarget.scrollTop; }}><Shelves have={have} /></main><footer className="pantry-foot"><a className="main-btn" href="#/pantry/ideas">{chosen ? 'מה אפשר להכין?' : 'לרעיונות, גם בלי לסמן'}</a></footer></>}
+        : <><main className="pantry-main" ref={el => { if (el) el.scrollTop = shelfScroll; }} onScroll={e => { shelfScroll = e.currentTarget.scrollTop; }}><Shelves have={have} /></main><footer className="pantry-foot"><a className="main-btn" href="#/pantry/ideas" onClick={() => { ideaScroll = 0; }}>{chosen ? 'מה אפשר להכין?' : 'לרעיונות, גם בלי לסמן'}</a></footer></>}
     </div>
   );
 }
@@ -55,15 +56,18 @@ function Shelves({ have }: { have: ReadonlySet<string> }) {
   const typed = text.trim();
   // While a list is being written, everything it names is shown first, ready to be added at once.
   const read = useMemo(() => readList(typed), [typed]);
-  const near = useMemo(() => (typed && !read.length ? SHELVES.flatMap(s => s.items).filter(i => (i.words ?? [i.name]).some(w => w.split(' ').some(x => x.startsWith(typed)) || mentions(w, typed))) : []), [typed, read]);
+  /** "נגמר החלב" takes it off. */
+  const gone = useMemo(() => goneIn(typed).filter(id => have.has(id) && !read.includes(id)), [typed, have, read]);
+  const near = useMemo(() => (typed && !read.length && !goneIn(typed).length ? SHELVES.flatMap(s => s.items).filter(i => (i.words ?? [i.name]).some(w => w.split(' ').some(x => x.startsWith(typed)) || mentions(w, typed))) : []), [typed, read]);
   const found = [...read.map(id => stockItem(id)!), ...near];
   const submit = (e: FormEvent) => {
     e.preventDefault();
     const items = read.length ? read.map(id => stockItem(id)!) : near.slice(0, 1);
-    if (!items.length) return;
-    addStock(items.map(i => i.id));
+    if (!items.length && !gone.length) return;
+    if (items.length) addStock(items.map(i => i.id));
+    gone.forEach(toggleStock);
     const lost = read.length ? unread(typed) : [];
-    setAdded(`נוספו: ${items.map(i => i.name).join(', ')}${lost.length ? `. לא הכרתי: ${lost.join(', ')}` : ''}`);
+    setAdded([items.length && `נוספו: ${items.map(i => i.name).join(', ')}`, gone.length && `הורדו: ${gone.map(id => stockItem(id)!.name).join(', ')}`, lost.length && `לא הכרתי: ${lost.join(', ')}`].filter(Boolean).join('. '));
     setText('');
   };
   const count = [...have].filter(id => !BASICS.includes(id)).length;
@@ -81,9 +85,9 @@ function Shelves({ have }: { have: ReadonlySet<string> }) {
       <form className="search-field pantry-add" onSubmit={submit}>
         <input ref={input} type="text" enterKeyHint="done" autoComplete="off" aria-label="להוסיף מצרכים" placeholder="עוף, גזר, שתי עגבניות" value={text} onChange={e => { setText(e.target.value); setAdded(''); }} />
         {typed && <button type="button" aria-label="לנקות" onClick={() => { setText(''); input.current?.focus(); }}><Clear /></button>}
-        <button type="submit" className="pantry-plus" aria-label="להוסיף למדפים" disabled={!found.length}><Plus /></button>
+        <button type="submit" className="pantry-plus" aria-label="להוסיף למדפים" disabled={!found.length && !gone.length}><Plus /></button>
       </form>
-      <p className="pantry-said" role="status">{added || (typed && !found.length ? 'אין מדף לזה. אפשר לכתוב שם כללי יותר.' : '')}</p>
+      <p className="pantry-said" role="status">{added || (gone.length ? `יורד מהמדפים: ${gone.map(id => stockItem(id)!.name).join(', ')}` : typed && !found.length ? (goneIn(typed).length ? 'זה כבר לא מסומן בבית.' : 'אין מדף לזה. אפשר לכתוב שם כללי יותר.') : '')}</p>
       {found.length > 0 && <section className="shelf"><h2>הבנתי</h2><ul>{found.map(item)}</ul></section>}
       {!found.length && SHELVES.map(s => <section key={s.id} className="shelf"><h2>{s.name}</h2><ul>{s.items.map(item)}</ul></section>)}
     </>
@@ -93,7 +97,7 @@ function Shelves({ have }: { have: ReadonlySet<string> }) {
 function Ideas({ have }: { have: ReadonlySet<string> }) {
   const { recipes } = useLibrary();
   const stock = useDeferredValue(have), layout = useLayout();
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(showAll);
   const { limits, first } = useWish();
   const ideas = useMemo(() => ideasFrom(recipes, stock, { first, limits }), [recipes, stock, first, limits]);
   const near = ideas.filter(i => i.missing.length <= 3);
@@ -109,7 +113,7 @@ function Ideas({ have }: { have: ReadonlySet<string> }) {
         <h2>מהמתכונים שלך</h2>
         <p role="status">{!hasChosen(stock) ? 'עוד לא סימנת מה יש בבית.' : ready ? (ready === 1 ? 'מתכון אחד מוכן להכנה עכשיו.' : `${ready} מתכונים מוכנים להכנה עכשיו.`) : near.length ? 'אין מתכון עם הכול, אבל אלה קרובים.' : list.length ? 'אין מתכון קרוב. אלה דורשים קנייה, ואפשר גם לאלתר.' : 'שום מתכון לא מתאים. אפשר לאלתר.'}</p>
         <ul className="dishes dishes-row">{(all ? list : list.slice(0, few)).map(i => <DishRow key={i.recipe.id} recipe={i.recipe} note={[ideaNote(i.missing, i.swaps), urgentNote(i.urgent)].filter(Boolean).join('. ')} ready={!i.missing.length} />)}</ul>
-        {!all && list.length > few && <button type="button" className="more" onClick={() => setAll(true)}>עוד {list.length - few}</button>}
+        {!all && list.length > few && <button type="button" className="more" onClick={() => { showAll = true; setAll(true); }}>עוד {list.length - few}</button>}
       </section>
       <section>
         <h2>לאלתר</h2>
@@ -125,11 +129,12 @@ function IdeasToImprovise({ have }: { have: ReadonlySet<string> }) {
   const chosen = hasChosen(have), { wish, first } = useWish();
   const [none, setNone] = useState(false);
   // Turned over every evening, and still while one is looking.
+  const evening = useEvening();
   const { list, second, left } = useMemo(() => {
-    const now = Date.now(), when = { evening: eveningOf(now), past: improvisedBefore(now) };
+    const when = { evening, past: improvisedBefore(Date.now()) };
     const all = suggestions(chosen ? have : ANYTHING, when, wish);
     return couple(chosen ? all : TEMPLATES.flatMap(t => all.find(s => s.template === t) ?? []), have, when, wish);
-  }, [have, chosen, wish]);
+  }, [have, chosen, wish, evening]);
   const surprise = () => {
     const s = surpriseEvening(chosen ? have : ANYTHING, improvised(), wish);
     if (!s) return setNone(true);
@@ -146,12 +151,12 @@ function IdeasToImprovise({ have }: { have: ReadonlySet<string> }) {
       {chosen && first.length > 0 && left.length > 0 && list.length > 0 && <p>לא מצאתי מה לאלתר עם {names(left)}.</p>}
       <ul className="mixes">
         {list.map(({ template, picks, recipe, missing, urgent }) => (
-          <li key={template.id} style={themeStyle(recipe.category)}>
+          <li key={recipe.id} style={themeStyle(recipe.category)}>
             <a href={`#/improvise/${mixId(template, picks)}`} onClick={() => forGuests(null)}>
               <b>{chosen && weight(missing) <= 3 ? recipe.title : template.name}</b>
               <span>{chosen && weight(missing) <= 3 ? `${recipe.kosher} · ${recipe.totalTime}` : template.blurb}</span>
               {chosen && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}
-              {urgent.length > 0 && <small>{urgentNote(urgent)}</small>}
+              {urgent.length > 0 && <small>{urgentNote(urgent, mixScale())}</small>}
             </a>
           </li>
         ))}

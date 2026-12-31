@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { ideaNote } from '../domain/ideas';
 import { nearest, offers, tastesAsked } from '../domain/instead';
 import { understand } from '../domain/ask';
@@ -13,6 +13,7 @@ import { forGuests, useWithout } from '../kitchen/tonight';
 import { tasteName } from '../domain/taste';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
+import { inside } from './Against';
 import { DishRow } from './Dishes';
 
 const quoted = (words: string[]) => words.map(w => `״${w}״`).join(', ');
@@ -20,8 +21,10 @@ const quoted = (words: string[]) => words.map(w => `״${w}״`).join(', ');
 /** What was asked for and is in the dish, although its title does not say so. */
 const unsaid = (recipe: Recipe, uses: string[]) => { const names = uses.map(id => stockItem(id)!).filter(i => !(i.words ?? [i.name]).some(n => n.split(' ').some(w => hasWord(recipe.title, w)))).map(i => i.name); return names.length ? [`עם ${names.join(', ')}`] : []; };
 
+export const PassoverNote = () => <p>האפליקציה לא יודעת מה כשר לפסח. ירד רק מה שנראה חמץ לפי השם. קטניות לפי המנהג שלכם, וכשרות לפי האריזה.</p>;
+
 /** Dishes to improvise with what was asked for. Beside recipes that were found it is shorter. */
-export function Offers({ filter, title }: { filter: Filter; title: string }) {
+export const Offers = memo(function Offers({ filter, title }: { filter: Filter; title: string }) {
   const stock = useStock(), have = hasChosen(stock) ? stock : null, diets = useWithout();
   const mixes = useMemo(() => offers(filter, have, 3, diets), [filter, have, diets]);
   if (!mixes.length) return null;
@@ -31,37 +34,41 @@ export function Offers({ filter, title }: { filter: Filter; title: string }) {
   const uses = (mixes[0]?.uses ?? []).filter(id => mixes.every(m => m.uses.includes(id))).map(id => stockItem(id)!.name);
   const asked = readList(said.text).map(id => stockItem(id)!.name), both = asked.some(isMeat) && asked.some(isDairy) && !said.kosher;
   // "מרק ל-16": the amounts of the dish are already for sixteen.
-  const scaleOf = (r: Recipe) => (said.servings ? said.servings / r.servings.amount : null);
+  // More than one pot takes is cooked in turns, each for a part of the guests.
+  const turns = said.servings ? Math.ceil(said.servings / (Math.min(...mixes.map(m => m.recipe.servings.amount)) * MAX_SCALE) - 1e-9) : 1, each = said.servings ? Math.ceil(said.servings / turns) : 0;
+  const scaleOf = (r: Recipe) => (said.servings ? each / r.servings.amount : null);
   return (
     <section aria-labelledby="mix-title">
       <h2 id="mix-title">{title}{said.servings && mixes.every(m => scaleOf(m.recipe)! >= MIN_SCALE && scaleOf(m.recipe)! <= MAX_SCALE) ? `, ל-${said.servings}` : ''}</h2>
       <p>{(uses.length > 0 || tastes.length > 0) && `${[...(uses.length ? [`עם ${uses.join(', ')}`] : []), ...(tastes.length ? [`בטעם ${tastes.map(tasteName).join(' ו')}`] : [])].join(', ')}. `}לפי תבנית ויחסים מקובלים. עוד לא נוסה.</p>
+      {turns > 1 && <p>יותר מדי לסיר אחד. מכינים {turns} פעמים, כל פעם ל-{each}.</p>}
+      {said.diets.includes('chametz') && <PassoverNote />}
       {both && <p>בשר וחלב לא מתבשלים יחד, אז בכל הצעה יש רק אחד מהם.</p>}
       <ul className="mixes">
         {mixes.map(({ template, picks, recipe, missing, uses: used, by }) => (
           <li key={template.id} style={themeStyle(recipe.category)}>
-            <a href={`#/improvise/${mixId(template, picks)}`} onClick={() => forGuests(scaleOf(recipe))}><b>{recipe.title}</b><span>{[recipe.kosher, recipe.totalTime, ...unsaid(recipe, used), ...by].join(' · ')}</span>{have && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}</a>
+            <a href={`#/improvise/${mixId(template, picks)}`} onClick={() => forGuests(scaleOf(recipe), Boolean(said.servings))}><b>{recipe.title}</b><span>{[recipe.kosher, recipe.totalTime, ...unsaid(recipe, used), ...by].join(' · ')}</span>{have && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}</a>
           </li>
         ))}
       </ul>
     </section>
   );
-}
+});
 
 /** Nothing fits, so two other ways: what is nearly right, and what can be improvised. A way that leads nowhere is not shown. */
-export function Instead({ recipes, filter }: { recipes: Recipe[]; filter: Filter }) {
-  const near = useMemo(() => nearest(recipes, filter), [recipes, filter]);
+export const Instead = memo(function Instead({ recipes, filter }: { recipes: Recipe[]; filter: Filter }) {
+  const near = useMemo(() => nearest(recipes, filter), [recipes, filter]), diets = useWithout();
   return (
     <div className="instead">
       {near.rows.length > 0 && (
         <section aria-labelledby="near-title">
           <h2 id="near-title">הכי קרוב מהמתכונים שלך</h2>
           {near.lost.length > 0 && <p>מתאימים לשאר החיפוש, אבל בלי {quoted(near.lost)}.</p>}
-          <ul className="dishes dishes-row">{near.rows.map(({ recipe: r, differs }) => <DishRow key={r.id} recipe={r} ready={false} note={[CATEGORIES[r.category].name, ...(differs.length ? differs : [r.totalTime])].join(' · ')} />)}</ul>
+          <ul className="dishes dishes-row">{near.rows.map(({ recipe: r, differs }) => <DishRow key={r.id} recipe={r} ready={false} note={[CATEGORIES[r.category].name, ...(differs.length ? differs : [r.totalTime]), inside(r, diets) && `יש בו ${inside(r, diets)}`].filter(Boolean).join(' · ')} />)}</ul>
         </section>
       )}
       <Offers filter={filter} title="לאלתר משהו חדש" />
       <p className="instead-all"><a href="#/pantry/ideas">לכל מה שאפשר לאלתר</a></p>
     </div>
   );
-}
+});

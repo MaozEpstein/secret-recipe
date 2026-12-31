@@ -7,7 +7,7 @@ import { toFraction } from '../domain/amounts';
 import { byDepartment, type DepartmentId, type Row } from '../domain/shopping';
 import { stockItem } from '../domain/stock';
 import { shoppingMessage, whatsAppLink } from '../export/content';
-import { addOwn, dropOwn, dropRecipe, finish, isMissing, tick, usePastLists, useShopping } from '../kitchen/shopping';
+import { addOwn, dropOwn, dropLost, dropRecipe, finish, isMissing, tick, useLost, usePastLists, useShopping } from '../kitchen/shopping';
 import type { CategoryId } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory } from './homeMemory';
@@ -18,7 +18,7 @@ const COLOUR: Record<DepartmentId, CategoryId> = { greens: 'salads', dairy: 'dai
 /** What to buy for the recipes that were chosen, each thing once, by the departments of the shop. */
 export function ShoppingScreen() {
   const { wants, buy, home, done } = useShopping();
-  const hasPast = usePastLists().length > 0;
+  const hasPast = usePastLists().length > 0, lost = useLost();
   const [text, setText] = useState('');
   const [said, setSaid] = useState('');
   const [ending, setEnding] = useState(false);
@@ -38,13 +38,14 @@ export function ShoppingScreen() {
             {!empty && <><a className="shopping-send" href={whatsAppLink(message)} target="_blank" rel="noreferrer" aria-label="לשלוח בוואטסאפ"><WhatsApp /></a><button type="button" className="shopping-copy" aria-label="להעתיק את הרשימה" onClick={() => void copy()}><Copy /></button></>}
           </div>
           <p className="pantry-said" role="status">{said}</p>
+          {lost.length > 0 && <div className="shopping-lost" role="status"><p>{lost.length === 1 ? 'מתכון שהיה ברשימה נמחק, והמצרכים שלו ירדו ממנה.' : `${lost.length} מתכונים שהיו ברשימה נמחקו, והמצרכים שלהם ירדו ממנה.`}</p><button type="button" onClick={() => dropLost(lost)}>הבנתי</button></div>}
           {wants.length > 0 && (
             <section className="shopping-making">
               <h2>מה מכינים</h2>
               <ul className="shopping-recipes">
                 {wants.map(({ recipe, scale }) => (
                   <li key={recipe.id} style={themeStyle(recipe.category)}>
-                  <a href={`#/${recipe.id}`}>{recipe.title}{scale !== 1 && <small>פי <bdi dir="ltr">{toFraction(scale)}</bdi></small>}</a>
+                  <a href={`#/${recipe.id}`}>{recipe.title}{wants.some(w => w.recipe !== recipe && w.recipe.title === recipe.title) && <small>{recipe.kosher}</small>}{scale !== 1 && <small>פי <bdi dir="ltr">{toFraction(scale)}</bdi></small>}</a>
                   <button type="button" aria-label={`להסיר מהרשימה: ${recipe.title}`} onClick={() => dropRecipe(recipe.id)}><Clear /></button>
                 </li>
               ))}

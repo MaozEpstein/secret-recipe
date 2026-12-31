@@ -13,7 +13,7 @@ export const loadKept = (id: string | null): Kept | null => {
   try {
     const kept = JSON.parse(localStorage.getItem(keptKey(id)) ?? 'null') as Kept | null;
     // Something that is not a whole form would break the screen each time it is opened.
-    if (!kept || !Array.isArray(kept.form?.parts) || !Array.isArray(kept.form.steps)) return null;
+    if (!kept || !Array.isArray(kept.form?.parts) || !Array.isArray(kept.form.steps) || typeof kept.form.title !== 'string' || !kept.form.parts.every(p => Array.isArray(p?.ingredients)) || !Array.isArray(kept.form.rules)) return null;
     return { ...kept, from: recipeSchema.safeParse(kept.from).data ?? null };
   } catch { return null; }
 };

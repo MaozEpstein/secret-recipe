@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { DIETS, type DietId } from '../domain/diet';
+import { CHOSEN_DIETS, DIETS, type DietId } from '../domain/diet';
 import { SPOILS, stockItem } from '../domain/stock';
-import { forgetTonight, MOST_FIRST, setLimits, toggleFirst, toggleWithout, useFirst, useLimits, useWithout } from '../kitchen/tonight';
+import { forgetTonight, MOST_FIRST, setLimits, toggleFirst, toggleWithout, answerForgotten, useFirst, useForgotten, useLimits, useWithout } from '../kitchen/tonight';
 import { useStock } from '../kitchen/stock';
 import { Chevron } from './icons';
 
@@ -11,16 +11,23 @@ const nameOf = (id: DietId) => DIETS.find(d => d.id === id)!.name;
 export function Without({ onChange }: { onChange?: (diets: DietId[]) => void }) {
   const now = useWithout();
   return (
+    <>
     <div className="tonight-chips" role="group" aria-label="מה לא אוכלים">
-      {DIETS.map(d => <button key={d.id} type="button" aria-pressed={now.includes(d.id)} onClick={() => { toggleWithout(d.id); onChange?.(now.includes(d.id) ? now.filter(x => x !== d.id) : [...now, d.id]); }}>בלי {d.name}</button>)}
+      {CHOSEN_DIETS.map(d => <button key={d.id} type="button" aria-pressed={now.includes(d.id)} onClick={() => { toggleWithout(d.id); onChange?.(now.includes(d.id) ? now.filter(x => x !== d.id) : [...now, d.id]); }}>בלי {d.name}</button>)}
     </div>
+    <p>נשמר במכשיר הזה עד שמשנים. לפי שמות המצרכים, אז מי שרגיש בודק גם את האריזה.</p>
+    </>
   );
 }
+
+/** Coming back from an idea finds the panel as it was. */
+let isOpen = false;
 
 /** Before the ideas: what has to be used up, how much time there is, and who does not eat what. Closed it takes one line. */
 export function Tonight() {
   const have = useStock(), limits = useLimits(), diets = useWithout(), first = useFirst();
   const [full, setFull] = useState(false);
+  const old = useForgotten();
   const { minutes, oneVessel, noWays, cold } = limits;
   const oven = Boolean(noWays?.includes('oven'));
   const chips: Array<{ name: string; on: boolean; press: () => void }> = [
@@ -32,7 +39,14 @@ export function Tonight() {
   const said = [first.length > 0 && `קודם ${first.map(id => stockItem(id)!.name).join(', ')}`, ...chips.filter(c => c.on).map(c => c.name), ...diets.map(d => `בלי ${nameOf(d)}`)].filter(Boolean);
   const spoils = [...have].filter(id => SPOILS.has(id)).map(id => stockItem(id)!);
   return (
-    <details className="tonight">
+    <>
+    {old.length > 0 && (
+      <div className="tonight-old" role="group" aria-label="מה שסומן לפני כמה ימים">
+        <p>לפני כמה ימים סימנת לגמור: {old.map(id => stockItem(id)!.name).join(', ')}. עוד יש בבית?</p>
+        <div className="tonight-chips"><button type="button" onClick={() => answerForgotten(old, true)}>יש</button><button type="button" onClick={() => answerForgotten(old, false)}>נגמר</button></div>
+      </div>
+    )}
+    <details className="tonight" open={isOpen} onToggle={e => { isOpen = e.currentTarget.open; }}>
       <summary><span><b>מה חשוב היום?</b><small>{said.length ? said.join(' · ') : 'מה לגמור קודם, כמה זמן יש, ומי לא אוכל מה'}</small></span><Chevron up={false} /></summary>
       <div>
         {spoils.length > 0 && (
@@ -43,9 +57,10 @@ export function Tonight() {
           </section>
         )}
         <section aria-label="מה מגביל"><h3>מה מגביל היום?</h3><div className="tonight-chips">{chips.map(c => <button key={c.name} type="button" aria-pressed={c.on} onClick={c.press}>{c.name}</button>)}</div></section>
-        <section aria-label="מה לא אוכלים"><h3>מישהו לא אוכל משהו?</h3><Without /><p>נשמר במכשיר הזה עד שמשנים. לפי שמות המצרכים, אז מי שרגיש בודק גם את האריזה.</p></section>
+        <section aria-label="מה לא אוכלים"><h3>מישהו לא אוכל משהו?</h3><Without /></section>
         {said.length > 0 && <button type="button" className="more" onClick={() => { forgetTonight(); setFull(false); }}>לנקות הכול</button>}
       </div>
     </details>
+    </>
   );
 }

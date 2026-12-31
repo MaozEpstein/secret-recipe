@@ -114,7 +114,7 @@ function lot(t: Template, have: ReadonlySet<string>, kept: Picks, dice: Dice, al
       const now = home.filter(o => o !== start && free(o)), good = now.filter(o => !o.plain && !odd(t, picks, slot.id, o));
       if (now.length ? !take(good.length ? good : now) : true) break;
     }
-    if (start && free(start)) picks[slot.id] = [...picks[slot.id]!, start.id];
+    if (start && picks[slot.id]!.length < slot.max && free(start)) picks[slot.id] = [...picks[slot.id]!, start.id];
     // The nearest to being at home: a sauce that lacks one spice before one that lacks chicken.
     while (picks[slot.id]!.length < slot.min) {
       const all = slot.options.filter(o => !o.left && free(o)), least = Math.min(...all.map(o => cost(needsOf(o), have)));
@@ -171,9 +171,15 @@ export function choose(t: Template, have: ReadonlySet<string>, random?: Dice, wi
 /** Some fillings, the best first, and always the same ones. */
 export const fillings = (t: Template, have: ReadonlySet<string>, wish: Wish, throws: number, seed: number) => throwsOf(t, have, wish, { throws, dice: k => diceOf(t.id, seed, k) });
 
+/** Told without making the whole recipe. */
+const inTime = (t: Template, limits: Partial<Limits> = {}) => (p: Picks) => limits.minutes === undefined || t.build(p).minutes <= limits.minutes;
+/** Only a salad is made without a fire. */
+const COLD = new Set(['salad']);
+
 /** The same choice, changed as little as possible until it fits the limits; null when nothing at home makes it fit. */
 export function within(t: Template, picks: Picks, have: ReadonlySet<string>, fits: (r: Recipe) => boolean, wish: Wish = {}, keep: ReadonlyArray<readonly [string, string]> = []): Picks | null {
   if (fits(mixRecipe(t, picks))) return picks;
+  const soon = inTime(t, wish.limits);
   const diets = wish.limits?.diets ?? [], free = t.slots.filter(s => s.id !== 'hot' && !keep.some(([slot]) => slot === s.id));
   let edge = [picks];
   for (let depth = 0; depth < 2; depth++) {
@@ -181,7 +187,7 @@ export function within(t: Template, picks: Picks, have: ReadonlySet<string>, fit
       ...(!s.min && p[s.id]!.length ? [{ ...p, [s.id]: [] }] : []),
       ...s.options.filter(o => s.max === 1 && !p[s.id]!.includes(o.id) && isHome(o, have) && !breaks(o, diets).length && (wish.allow?.(o) ?? true)).map(o => toggle(t, p, s.id, o.id)),
     ])).map(p => [mixId(t, p), p] as const));
-    const good = [...next.values()].filter(p => fits(mixRecipe(t, p)));
+    const good = [...next.values()].filter(p => soon(p) && fits(mixRecipe(t, p)));
     if (good.length) return good.map(p => [p, worth(t, p, have)] as const).sort((a, b) => b[1] - a[1])[0]![0];
     edge = [...next.values()].slice(0, 40);
   }
@@ -208,10 +214,12 @@ export function swapsFor(id: string, ingredient: string, have: ReadonlySet<strin
     if (!now) continue;
     const rest = { ...picks, [slot.id]: picks[slot.id]!.filter(x => x !== now.id) };
     const all = slot.options.filter(o => o !== now && !needsOf(o).includes(want) && !picks[slot.id]!.includes(o.id) && !breaks(o, diets).length && !clash(t, rest, slot.id, o) && (!o.left || have?.has(needsOf(o)[0]!)))
-      .map(o => { const { good, odd: bad, shy } = fitOf(t, rest, slot.id, o.id); return { o, home: Boolean(have && isHome(o, have)), fit: good.length - 3 * (bad.length + shy.length) - (o.plain ? 2 : 0) }; })
+      .map(o => { const { good, odd: bad, shy } = fitOf(t, rest, slot.id, o.id); return { o, home: Boolean(have && isHome(o, have)), recipe: mixRecipe(t, { ...picks, [slot.id]: picks[slot.id]!.map(x => (x === now.id ? o.id : x)) }), fit: good.length - 3 * (bad.length + shy.length) - (o.plain ? 2 : 0) }; })
+      // The one that is missing may be needed elsewhere in the dish as well.
+      .filter(x => !x.recipe.parts.some(p => p.ingredients.some(i => stockIdOf(i.name) === want)))
       .sort((a, b) => Number(b.home) - Number(a.home) || b.fit - a.fit);
     // When something at home will do, what is not at home is not an answer.
-    return (all.some(x => x.home) ? all.filter(x => x.home) : all).slice(0, most).map(({ o, home }) => ({ name: o.name, home, recipe: mixRecipe(t, { ...picks, [slot.id]: picks[slot.id]!.map(x => (x === now.id ? o.id : x)) }) }));
+    return (all.some(x => x.home) ? all.filter(x => x.home) : all).slice(0, most).map(({ o, home, recipe }) => ({ name: o.name, home, recipe }));
   }
   return [];
 }
@@ -227,10 +235,11 @@ export interface Evening { /** The day, for turning the ideas over. Without it n
 
 function idea(t: Template, have: ReadonlySet<string>, wish: Wish, { evening, past = [] }: Evening): Suggestion | null {
   const limits = wish.limits ?? NO_LIMITS, first = wish.first ?? [];
+  if (limits.cold && !COLD.has(t.id)) return null;
   const all = throwsOf(t, have, wish, { throws: 14, dice: k => (evening === undefined ? diceOf(t.id, k) : diceOf(evening, t.id, k)), past });
   if (!isLimited(limits)) return suggestion(t, all[0]!, have, first);
-  const fits = (r: Recipe) => fitsLimits(r, limits);
-  const found = all.find(p => fits(mixRecipe(t, p))) ?? (all[0] ? within(t, all[0], have, fits, wish) : null);
+  const fits = (r: Recipe) => fitsLimits(r, limits), soon = inTime(t, limits);
+  const found = all.find(p => soon(p) && fits(mixRecipe(t, p))) ?? (all[0] ? within(t, all[0], have, fits, wish) : null);
   return found && suggestion(t, found, have, first);
 }
 
@@ -238,17 +247,26 @@ const UNIT: Record<string, number> = { gram: 1, ml: 1, cup: 240, tbsp: 15, tsp: 
 /** Roughly how much of it is used up, only for telling which dish uses more. */
 const grams = (i: Ingredient) => i.amount * (VEGETABLES[i.id]?.weighs ?? UNIT[i.unit] ?? 60);
 
+const MANY = 3;
 /** Every template that is possible, with a filling for this evening, the most possible first. */
 export function suggestions(have: ReadonlySet<string>, when: Evening = {}, wish: Wish = {}): Suggestion[] {
   const dice = diceOf(when.evening ?? 0), lately = (when.past ?? []).slice(0, 3);
   // What can be made now, then what at least uses something from home, and only then what does not.
   const group = (s: Suggestion) => { const used = uses(s.recipe, have); return !used ? 2 : s.missing.length ? 1 : 0; };
   // Something that has to be used up is worth two things that have to be bought.
-  const price = (s: Suggestion) => weight(s.missing) - 2 * s.urgent.length - Math.min(3, uses(s.recipe, have)) * 0.25;
+  const price = (s: Suggestion) => weight(s.missing) - 2 * s.urgent.length - Math.min(2, uses(s.recipe, have)) * 0.2;
   // Cake is not dinner, a dish without its main thing is a side dish, and what was made lately can wait.
-  const turn = ({ template: t, picks, recipe, urgent }: Suggestion) => (t.id === 'cake' ? 4 : 0) + 1.5 * plainOf(t, picks) + (t.slots.some(s => HEART.has(s.id) && !picks[s.id]!.length) ? 1 : 0) + (lately.some(id => id.startsWith(`mix-${t.id}-`)) ? 1 : 0) + dice(t.id)
+  const limits = wish.limits ?? NO_LIMITS, all = TEMPLATES.flatMap(t => idea(t, have, wish, when) ?? []);
+  // With strict limits only one or two templates are left: then each may give another dish or two.
+  if (isLimited(limits) && all.length && all.length < MANY) for (const { template: t } of [...all]) {
+    const more = throwsOf(t, have, wish, { throws: 24, dice: k => diceOf('more', when.evening ?? 0, t.id, k), past: when.past }).filter(p => inTime(t, limits)(p) && fitsLimits(mixRecipe(t, p), limits));
+    for (const p of more) if (all.length < MANY && all.every(s => s.template !== t || far(t, p, s.picks) >= 3)) all.push(suggestion(t, p, have, wish.first ?? []));
+  }
+  // The other templates pay for a sauce of salt and pepper, and eggs have no sauce to pay for. When they all pay, eggs would win every evening.
+  const poor = when.evening !== undefined && all.every(s => s.template.id === 'eggpan' || s.missing.length > 0 || plainOf(s.template, s.picks) > 0);
+  const turn = ({ template: t, picks, recipe, urgent }: Suggestion) => (t.id === 'cake' ? 4 : 0) + (poor && t.id === 'eggpan' ? 1.5 : 0) + 1.5 * plainOf(t, picks) + (t.slots.some(s => HEART.has(s.id) && !picks[s.id]!.length) ? 1 : 0) + (lately.some(id => id.startsWith(`mix-${t.id}-`)) ? 1 : 0) + dice(t.id)
     - urgent.reduce((n, i) => n + grams(i), 0) / 1000 - recipe.parts.flatMap(p => p.ingredients).filter(i => { const id = stockIdOf(i.name); return id && SPOILS.has(id) && have.has(id) && !isMinor(id); }).length * 0.15;
-  return TEMPLATES.flatMap(t => idea(t, have, wish, when) ?? [])
+  return all
     .map(s => ({ s, group: s.urgent.length ? 0 : group(s), price: price(s), turn: turn(s) }))
     .sort((a, b) => a.group - b.group || Math.round(a.price) - Math.round(b.price) || a.turn - b.turn).map(x => x.s);
 }
@@ -256,10 +274,13 @@ export function suggestions(have: ReadonlySet<string>, when: Evening = {}, wish:
 /** When no dish takes everything that has to be used up: the second dish, that takes the most of what the first one leaves. `left` is what no improvised dish can take. */
 export function couple(list: Suggestion[], have: ReadonlySet<string>, when: Evening, wish: Wish): { list: Suggestion[]; second: Suggestion | null; left: string[] } {
   const first = wish.first ?? [], top = list[0], rest = first.filter(id => !top || !urgentIn(top.recipe, [id]).length);
-  if (!top || !rest.length || !top.urgent.length) return { list, second: null, left: rest };
+  const without = (all: Suggestion[]) => first.filter(id => !all.some(s => urgentIn(s.recipe, [id]).length));
+  if (!top || !rest.length) return { list, second: null, left: rest };
+  // What has to be used up is not left for the end of the screen.
+  if (!top.urgent.length) { const user = list.find(s => s.urgent.length); return { list: user ? [top, user, ...list.filter(s => s !== top && s !== user)] : list, second: null, left: without(list) }; }
   const second = suggestions(have, when, { ...wish, first: rest }).find(s => s.template !== top.template && s.urgent.length > 0 && weight(s.missing) <= 2) ?? null;
-  const left = rest.filter(id => !second || !urgentIn(second.recipe, [id]).length);
-  return { list: second ? [top, second, ...list.slice(1).filter(s => s.template !== second.template)] : list, second, left };
+  const all = second ? [top, second, ...list.slice(1).filter(s => s.template !== second.template)] : list;
+  return { list: all, second, left: without(all) };
 }
 
 /* ---------- surprises ---------- */
@@ -276,14 +297,16 @@ export function surprise(t: Template, now: Picks, have: ReadonlySet<string>, pas
 
 /** "תפתיעו אותי": a whole evening. Of what is nearly all at home, not a template of the last two evenings, and never a cake. Null when the limits leave nothing. */
 export function surpriseEvening(have: ReadonlySet<string>, past: readonly string[], wish: Wish = {}, random: Dice = Math.random): Suggestion | null {
-  const all = TEMPLATES.filter(t => t.id !== 'cake').flatMap(t => {
+  const all = TEMPLATES.filter(t => t.id !== 'cake' && !(wish.limits?.cold && !COLD.has(t.id))).flatMap(t => {
     const list = throwsOf(t, have, wish, { throws: 20, dice: () => random, past }), limits = wish.limits ?? NO_LIMITS;
-    const p = isLimited(limits) ? list.find(x => fitsLimits(mixRecipe(t, x), limits)) ?? (list[0] && within(t, list[0], have, r => fitsLimits(r, limits), wish)) : list[0];
+    const p = isLimited(limits) ? list.find(x => inTime(t, limits)(x) && fitsLimits(mixRecipe(t, x), limits)) ?? (list[0] && within(t, list[0], have, r => fitsLimits(r, limits), wish)) : list[0];
     return p ? [suggestion(t, p, have, wish.first ?? [])] : [];
   });
   if (!all.length) return null;
   const least = Math.min(...all.map(s => weight(s.missing))), near = all.filter(s => weight(s.missing) <= least + 0.4), pool = near.length > 2 ? near : all.filter(s => weight(s.missing) <= least + 1);
-  const fresh = pool.filter(s => !past.slice(0, 2).some(id => id.startsWith(`mix-${s.template.id}-`))), from = fresh.length ? fresh : pool;
+  // What has to be used up comes before a surprise that leaves it in the fridge.
+  const using = all.filter(s => s.urgent.length && weight(s.missing) <= Math.max(least, 1));
+  const fresh = (using.length ? using : pool).filter(s => !past.slice(0, 2).some(id => id.startsWith(`mix-${s.template.id}-`))), from = fresh.length ? fresh : using.length ? using : pool;
   return from[Math.floor(random() * from.length)]!;
 }
 
@@ -291,7 +314,7 @@ export function surpriseEvening(have: ReadonlySet<string>, past: readonly string
 
 /** The groups whose names read well after "עם", the most telling first. */
 const TELLING = ['sauce', 'taste', 'main', 'base', 'add', 'body', 'creamy', 'liquid', 'grain', 'cheese', 'veg'];
-const nameOf = (t: Template, key: string) => { const [slot, id] = key.split('.') as [string, string], o = t.slots.find(s => s.id === slot)?.options.find(x => x.id === id); return TELLING.includes(slot) && o ? o.name : null; };
+const nameOf = (t: Template, key: string) => { const [slot, id] = key.split('.') as [string, string], o = t.slots.find(s => s.id === slot)?.options.find(x => x.id === id); return TELLING.includes(slot) && o ? o.name.split(',')[0]! : null; };
 
 /** With what an option goes especially well among the chosen, for a word beside it. Onion goes with everything, so it says nothing. */
 export function goesWith(t: Template, picks: Picks, slot: Slot, o: Option): string | null {

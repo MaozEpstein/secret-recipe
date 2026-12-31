@@ -69,8 +69,10 @@ export function saveRecipe(id: string, recipe: Recipe | null, opened?: Recipe | 
     void send();
     return stored;
   }
-  const base = published.find(r => r.id === id) ?? null;
+  const base = published.find(r => r.id === id) ?? null, was = library.changes;
   const stored = setChanges(record(library.changes, id, inOrder(recipe), { path, recipe: base, sha: shas[path] ?? null }));
+  // A new recipe that could not be kept: it would look saved until the app is closed.
+  if (!stored && !here) { update({ changes: was }); return false; }
   void send();
   return stored;
 }

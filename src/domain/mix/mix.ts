@@ -113,12 +113,14 @@ export function mixRecipe(t: Template, picks: Picks): Recipe {
   if (recipe) return recipe;
   const b = t.build(picks);
   const names = b.parts.flatMap(p => p.ingredients.map(i => i.name));
-  recipe = recipeSchema.parse({
+  recipe = {
     id, title: b.title, category: b.category, kosher: names.some(isMeat) ? 'בשרי' : names.some(isDairy) ? 'חלבי' : 'פרווה', tags: [], servings: b.servings ?? PORTIONS,
     totalTime: timeText(b.minutes), totalMinutes: b.minutes,
     source: { kind: 'own', label: 'אלתור', story: `אלתור לפי תבנית של ${t.name}, ביחסים מקובלים במטבח. השילוב הזה לא נוסה, אז כדאי לטעום בדרך, אבל לא תערובת עם בשר, דג או ביצים שעוד לא התבשלו.` },
     parts: b.parts, steps: b.steps, scaling: b.scaling,
-  });
+  };
+  // The tests try them all. On a phone hundreds are made for one screen, and this would be most of the work.
+  if (import.meta.env?.MODE === 'test') recipeSchema.parse(recipe);
   if (made.size > 600) made.clear();
   made.set(id, recipe);
   return recipe;
@@ -145,6 +147,9 @@ export function apart(r: Recipe, others: Recipe[]): string {
 
 /* ---------- how close it is ---------- */
 
+/** Whether something was chosen by name, and is not only what the pan is greased with. */
+const asksFor = (id: string, need: string) => { const mix = readMix(id); return Boolean(mix?.template.slots.some(s => s.options.some(o => mix.picks[s.id]!.includes(o.id) && needsOf(o).includes(need)))); };
+
 /** What a recipe needs and is not at home, each thing once. */
 export function lacking(recipe: Recipe, have: ReadonlySet<string>): Ingredient[] {
   const seen = new Set<string>();
@@ -152,7 +157,7 @@ export function lacking(recipe: Recipe, have: ReadonlySet<string>): Ingredient[]
     const id = stockIdOf(i.name) ?? i.name;
     if (id === WATER || have.has(id) || seen.has(id)) return false;
     // To fry an onion any oil will do. Only in a sauce that is made of olive oil it is missed.
-    if (id === 'oliveoil' && have.has('oil') && isMix(recipe.id) && i.id !== 'sauceoil') return false;
+    if (id === 'oliveoil' && have.has('oil') && isMix(recipe.id) && i.id !== 'sauceoil' && !asksFor(recipe.id, id)) return false;
     seen.add(id);
     return true;
   });

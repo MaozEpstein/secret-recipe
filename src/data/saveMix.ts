@@ -14,9 +14,9 @@ export function saveMix(mix: Recipe): string | null {
   const same = recipes.find(r => dishName(r) === mix.title && r.category === mix.category);
   const as = (label: string, dish?: string): Recipe => ({ ...mix, id, ...(same?.topic && { topic: same.topic }), ...(dish && { dish }), source: { ...mix.source, label } });
   // The same mix saved twice becomes another version of the same dish, with a name of its own.
-  // A dairy one beside a meat one says so in its name, because that is what one looks for.
-  const label = same && same.kosher !== mix.kosher ? `אלתור ${mix.kosher}` : 'אלתור';
+  // A dairy one beside a meat one is told apart by its name, because that is what one looks for.
+  const label = `אלתור ${mix.kosher}`, before = bookProblems(recipes).length;
   let recipe = as(label);
-  for (let n = 2; bookProblems([...recipes, recipe]).length && n < 100; n++) recipe = as(`${label} ${n}`, same ? undefined : `${mix.title} (אלתור)`);
+  for (let n = 2; bookProblems([...recipes, recipe]).length > before && n < 100; n++) recipe = as(`${label} ${n}`, same ? undefined : `${mix.title} (אלתור)`);
   return saveRecipe(id, recipe) ? id : null;
 }

@@ -61,6 +61,9 @@ export function setupFor(recipe: Recipe, scale: number): Setup {
   return { setup: fill(rule.setup), time: rule.time, note: fill(rule.note ?? '') };
 }
 
+/** How long it takes, which is written for the usual amount: a large one takes longer, and nobody measured how much. */
+export const timeFor = (recipe: Recipe, scale: number) => (scale > 1.5 ? `${recipe.totalTime} לכמות הרגילה, ובכמות כזאת יותר` : `${recipe.totalTime} סך הכול`);
+
 export function servingsLabel(recipe: Recipe, scale: number): string {
   const n = Math.max(1, Math.round(recipe.servings.amount * scale));
   return n === 1 ? recipe.servings.one : `${n} ${recipe.servings.many}`;

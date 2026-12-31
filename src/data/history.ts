@@ -24,6 +24,14 @@ export function rememberOpened(id: string) {
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* private mode: it lasts until the page is closed */ }
 }
 
+/** An improvised dish that was saved: the same dish, under its new name. */
+export function renameOpened(from: string, to: string) {
+  const old = opened();
+  if (!old.some(o => o.id === from)) return;
+  kept = old.map(o => (o.id === from ? { ...o, id: to } : o)).filter((o, k, all) => all.findIndex(x => x.id === o.id) === k);
+  try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* private mode */ }
+}
+
 const dayOf = (at: number) => { const d = new Date(at); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000; };
 
 /** "היום, 18:05", "אתמול, 9:30", "לפני 3 ימים", and from a week on, the date. */

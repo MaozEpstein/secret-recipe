@@ -6,6 +6,7 @@ import { HomeScreen } from './screens/HomeScreen';
 import { ImportScreen } from './screens/ImportScreen';
 import { RecipeScreen } from './screens/RecipeScreen';
 import { ShoppingScreen } from './screens/ShoppingScreen';
+import { loadKept } from './screens/formMemory';
 import { useHead } from './screens/useHead';
 import { GoneScreen } from './screens/GoneScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
@@ -15,6 +16,7 @@ import { CookScreen } from './screens/CookScreen';
 import { Rescue } from './components/Rescue';
 import { SubstituteSheet } from './components/SubstituteSheet';
 import { TimerDock } from './components/TimerDock';
+import { afterSwap } from './kitchen/swapped';
 import { isMix, recipeOfId } from './domain/mix/mix';
 import { onPalette, palette } from './theme/palette';
 import { fieldOf } from './theme/themeStyle';
@@ -22,7 +24,7 @@ import { CATEGORIES, CATEGORY_IDS, type CategoryId } from './theme/categories';
 
 /** Counts the visits. The address of an improvised dish follows its choices, and only a real visit starts it over. */
 let visit = 0;
-window.addEventListener('hashchange', () => { visit++; });
+window.addEventListener('hashchange', e => { visit++; const to = afterSwap(e.oldURL, e.newURL); if (to) location.replace(`#${to}`); });
 const subscribe = (onChange: () => void) => {
   window.addEventListener('hashchange', onChange);
   return () => window.removeEventListener('hashchange', onChange);
@@ -56,7 +58,7 @@ export function App() {
   const [page, detail] = path.split('/');
   const id = (page === 'edit' || page === 'cook' || page === 'improvise' ? detail : path) ?? '';
   const recipe = recipes.find(r => r.id === id) ?? (page === 'edit' ? undefined : recipeOfId(id));
-  const editing = canEdit && ((page === 'edit' && recipe) || page === 'new');
+  const editing = canEdit && ((page === 'edit' && (recipe || (id && loadKept(id)))) || page === 'new');
   const settings = page === 'settings' || ((page === 'edit' || page === 'new' || page === 'import') && !canEdit);
   const category = page === 'category' ? asCategory(detail) : null;
 
@@ -65,7 +67,7 @@ export function App() {
   useHead(here || null, strip);
 
   const screen = settings ? <SettingsScreen editing={page !== 'settings'} />
-    : editing ? <EditScreen key={path} id={page === 'edit' ? recipe!.id : null} category={asCategory(detail)} />
+    : editing ? <EditScreen key={path} id={page === 'edit' ? recipe?.id ?? id : null} category={asCategory(detail)} />
     : page === 'import' ? <ImportScreen />
     : page === 'pantry' ? <PantryScreen ideas={detail === 'ideas'} />
     : page === 'history' ? <HistoryScreen lists={detail === 'shopping'} />
