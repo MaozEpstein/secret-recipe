@@ -52,7 +52,20 @@ export const plainOf = (t: Template, p: Picks) => t.slots.reduce((n, s) => n + s
 /** Which of the diets an option breaks by itself. */
 export const breaks = (o: Option, diets: readonly DietId[]) => diets.filter(d => needsOf(o).some(n => breaksDiet(stockItem(n)?.name ?? n, [d])));
 /** Whether nobody refused what is in an option. */
-export const allowed = ({ diets = [], foods = [] }: Partial<Limits> = {}) => (o: Option) => (!diets.length || !breaks(o, diets).length) && !(foods.length && foods.some(w => needsOf(o).some(n => isRefused(stockItem(n)?.name ?? n, w))));
+const allows = new WeakMap<object, (o: Option) => boolean>();
+export const allowed = (limits: Partial<Limits> = {}): ((o: Option) => boolean) => {
+  const before = allows.get(limits), { diets = [], foods = [] } = limits;
+  if (before) return before;
+  if (!diets.length && !foods.length) return () => true;
+  const known = new Map<Option, boolean>();
+  const may = (o: Option) => {
+    let ok = known.get(o);
+    if (ok === undefined) known.set(o, ok = !breaks(o, diets).length && !foods.some(w => needsOf(o).some(n => isRefused(stockItem(n)?.name ?? n, w))));
+    return ok;
+  };
+  allows.set(limits, may);
+  return may;
+};
 
 /* ---------- one filling ---------- */
 

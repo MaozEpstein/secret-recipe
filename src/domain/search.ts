@@ -1,6 +1,6 @@
 import { CATEGORIES, CATEGORY_IDS, type CategoryId } from '../theme/categories';
 import { scaleIngredient } from './amounts';
-import { dietName, isFood, isSoft, understand } from './ask';
+import { dietName, isFood, isSoft, understand, unknowable } from './ask';
 import { dishName, groupDishes, type Dish } from './book';
 import { CHOSEN_DIETS, containsOf, kindOf, type DietId } from './diet';
 import type { Recipe } from './recipe';
@@ -205,6 +205,7 @@ export function missesOf(r: Recipe, filter: Filter, said = understand(filter.tex
   if ([...filter.noWays, ...said.noWays].some(w => needsWay(r, w))) miss('never');
   if (said.without.some(w => r.parts.some(p => p.ingredients.some(i => isRefused(i.name, w))) || (/^דג(ים)?$/.test(w) && r.category === 'fish'))) miss('never');
   if (said.oneVessel && !isOneVessel(r)) miss('never');
+  if (said.noAlcohol && r.category === 'drinks' && containsOf(r).has('alcohol')) miss('never');
   if (said.noKinds.some(k => kindOf(r)[k])) miss('never');
   if (said.noTastes.some(t => tastesOf(r).has(t))) miss('never');
   const taste = tasteMiss(r, [...filter.tastes, ...said.tastes]);
@@ -330,6 +331,7 @@ export function summary(f: Filter, recipes: Recipe[] = []): Array<{ label: strin
     ...[...said.diets.map(dietName), ...said.without.filter(isThere)].map(w => ({ label: `בלי ${w}`, without: null })),
     ...said.without.filter(w => !isThere(w)).map(w => ({ label: `לא הכרתי: ״${w}״`, without: null })),
     ...(/אלרג|רגיש(?:ה|ים|ות)? ל|allerg/i.test(f.text) && !said.diets.length && !said.without.length && !said.noKinds.length ? [{ label: 'לא הבנתי למה האלרגיה. אפשר לסמן ב״סינון״', without: null }] : []),
+    ...(unknowable(f.text) ? [{ label: `״${unknowable(f.text)}״: את זה האפליקציה לא יודעת לבדוק`, without: null }] : []),
     ...(said.servings ? [{ label: `ל-${said.servings}`, without: null }] : []),
     ...(said.kosher ? [{ label: said.kosher, without: null }] : []),
     ...(said.oneVessel ? [{ label: 'כלי אחד', without: null }] : []),

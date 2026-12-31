@@ -191,11 +191,11 @@ export function stockIdOf(name: string): string | null {
 
 /** People say less than recipes do: "עוף" is enough for chicken breast. */
 // Without a prototype: somebody may write "constructor".
-const SAID = { __proto__: null, עוף: 'chickenbreast', הודו: 'chickenbreast', גבינה: 'whitecheese', ירק: 'parsley' } as unknown as Record<string, string>;
+const SAID = { __proto__: null, עוף: 'chickenbreast', הודו: 'chickenbreast', גבינה: 'whitecheese', ירק: 'parsley', המבורגר: 'ground', קינוואה: 'quinoa', זנגביל: 'ginger', זנגוויל: 'ginger' } as unknown as Record<string, string>;
 
 /** What is something else than its words say: on no shelf, or on another one. */
 const OTHER: Array<[RegExp, string | null]> = [
-  [/^ו?(אגוז מוסקט|(כבד|כבדי|לבבות|קורקבני) (עוף|הודו)|(חלב|משקה) (סויה|שקדים|אורז|שיבולת שועל)|מלפפו(ן|נים) חמו(ץ|צים)|קמח (תירס|אורז|חומוס|כוסמת|קוקוס)|(אטריות|נודלס|דפי) אורז|שמן שומשום|שניצל תירס|אבקת (מרק|שום|בצל)( עוף)?|כרוב (כבוש|חמוץ)|מיץ תפוחים|עגבניות מיובשות)$/, null],
+  [/^ו?(פלפל לבן|שמנת צמחית|סלמון מעושן|חומוס מוכן|(ממרח|סלט) חומוס|אגוז מוסקט|(כבד|כבדי|לבבות|קורקבני) (עוף|הודו)|(חלב|משקה) (סויה|שקדים|אורז|שיבולת שועל)|מלפפו(ן|נים) חמו(ץ|צים)|קמח (תירס|אורז|חומוס|כוסמת|קוקוס)|(אטריות|נודלס|דפי) אורז|שמן שומשום|שניצל תירס|אבקת (מרק|שום|בצל)( עוף)?|כרוב (כבוש|חמוץ)|מיץ תפוחים|עגבניות מיובשות)$/, null],
   // Said of what is in a box in the fridge. A cooked thing is not raw at home.
   [/^ו?(שאריות (של )?אורז|אורז (מבושל|מוכן|שנשאר|קר))$/, 'leftrice'], [/^ו?(שאריות (של )?פסטה|פסטה (מבושלת|מוכנה|שנשארה|קרה))$/, 'leftpasta'],
   [/^ו?(שאריות (של )?(חזה )?עוף|(חזה )?עוף (מבושל|מוכן|שנשאר|צלוי|קר))$/, 'leftchicken'],
@@ -204,10 +204,11 @@ const OTHER: Array<[RegExp, string | null]> = [
   [/^ו?(בשר|בשר טחון|בקר|צלי|סלמון|דג|דגים|קוסקוס|בורגול|קינואה|פתיתים|עדשים|שעועית|מרק|פרגיות|הודו|אסאדו) מאתמול$/, null],
   // Breaded, and so not what plain chicken is.
   [/^ו?שניצלי?ם? (מוכן|מוכנים|שנשארו?|מאתמול|קרים?)$/, null], [/^ו?תפוחי אדמה (מבושלים|אפויים|שנשארו?)$/, 'leftpotato'], [/^ו?פירה( (מוכן|שנשאר|מאתמול))?$/, null],
+  [/^ו?עוף שלם$/, 'chickenparts'], [/^ו?טחון (בקר|הודו|עוף)$/, 'ground'], [/^ו?עדשים אדומות$/, 'redlentils'], [/^ו?(פרי|פירות) יער$/, 'berries'], [/^ו?צ[׳'’]?ילי$/, 'hotpepper'], [/^ו?(טונה|סרדינים) ב(שמן|מים)( זית)?$/, 'tuna'],
   [/^ו?סוכר וניל$/, 'vanilla'], [/^ו?חומץ תפוחים$/, 'vinegar'], [/^ו?גבינה בולגרית$/, 'feta'],
 ];
 /** "אין לי אורז", "בלי ביצים", "אלרגית לאגוזים": not at home, or not wanted, until the end of this part of the list. */
-const NOT_HERE = /^ו?(אין|חוץ|בלי|ללא|לא|נגמר[הו]?|חסר[הו]?|ש?אלרגי(ת|ים)?|ש?רגיש(ה|ים)?)$/;
+const NOT_HERE = /^ו?(סיימ(תי|נו)|גמר(תי|נו)|אזל[הו]?|אין|חוץ|בלי|ללא|לא|נגמר[הו]?|חסר[הו]?|ש?אלרגי(ת|ים)?|ש?רגיש(ה|ים)?)$/;
 
 /** What a typed or dictated list names: "עוף, שתי עגבניות וסוכר חום". Words that mean nothing are left out. */
 export function readList(text: string): string[] {
@@ -219,6 +220,10 @@ export function readList(text: string): string[] {
       if (NOT_HERE.test(words[at]!)) out = true; else if (/^ו?(יש|עם|אבל)$/.test(words[at]!)) out = false;
       if (out) { at++; continue; }
       let step = 1;
+      // By itself it is meat; after the name of a spice it is not.
+      if (/^[ומ]?טחון$/.test(words[at]!) && (!at || /^(קילו|חצי|רבע|גרם|ג|קג|ק["״]ג|\d+|עם|יש|לי|קצת|חבילת|מכינים|עושים)$/.test(words[at - 1]!)) && !/^(בקר|הודו|עוף)$/.test(words[at + 1] ?? '')) { found.add('ground'); at++; continue; }
+      // On the table they are two shakers, and not a vegetable.
+      if (words[at] === 'מלח' && words[at + 1] === 'ופלפל' && !/^(חריף|אדום|ירוק|צהוב|לבן)$/.test(words[at + 2] ?? '')) { found.add('salt'); found.add('blackpepper'); at += 2; continue; }
       // Longer names first: "סוכר חום" is not sugar and something brown.
       for (const n of [3, 2, 1]) {
         if (at + n > words.length) continue;
@@ -235,7 +240,9 @@ export function readList(text: string): string[] {
 }
 
 /** What a list says is no longer at home: "נגמר החלב", "אין יותר ביצים". What is only not wanted is not gone. */
-export const goneIn = (text: string) => text.split(/[,;.\n]+/).flatMap(p => { const m = p.trim().match(/^ו?(?:כבר )?(?:נגמר[הו]?|אין|חסר[הו]?)\s+(?:לי\s+|לנו\s+|יותר\s+|בבית\s+|כבר\s+)*(.+)$/); return m ? readList(m[1]!) : []; });
+/** Dictation has no commas: "תפוחי אדמה ונגמר השמן". */
+const GONE_NEXT = /[,;.\n]+|\s+(?=(?:ו|אבל )?(?:כבר )?(?:נגמר[הו]?|סיימ(?:תי|נו)|גמר(?:תי|נו)|אזל[הו]?|אין|חסר[הו]?)\s)/;
+export const goneIn = (text: string) => text.split(GONE_NEXT).flatMap(p => { const m = p.trim().match(/^ו?(?:כבר )?(?:נגמר[הו]?|סיימ(?:תי|נו)|גמר(?:תי|נו)|אזל[הו]?|אין|חסר[הו]?)\s+(?:את\s+|לי\s+|לנו\s+|יותר\s+|בבית\s+|כבר\s+)*(.+)$/); return m ? readList(m[1]!.split(/\s+(?:אבל|ו?יש)(?=\s)/)[0]!) : []; });
 
 /** The parts of a list that nothing was understood from, for saying so. */
 export const unread = (text: string) => text.split(/[,;\n]+/).map(p => p.trim()).filter(p => /[א-ת]{2}/.test(p) && !p.split(/\s+/).some(w => NOT_HERE.test(w)) && !readList(p).length);
