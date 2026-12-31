@@ -3,8 +3,10 @@ import { Back } from '../components/icons';
 import { ColourPicker } from '../components/ColourPicker';
 import { EatingPicker } from '../components/EatingPicker';
 import { SoundPicker } from '../components/SoundPicker';
+import { MyDevices } from '../components/MyDevices';
 import { sendingText } from '../components/SendingNote';
 import { connect, disconnect, resolveConflict, send, useLibrary } from '../data/library';
+import { afterKey, useSync } from '../data/sync';
 import type { Change } from '../domain/changes';
 import type { Failure } from '../github/client';
 import { appleTimerLink, isApple, setAppleTimer, SHORTCUT_NAME, usesAppleTimer } from '../kitchen/appleTimer';
@@ -30,14 +32,14 @@ function Connect() {
     if (!key.trim() || state === 'checking') return;
     setState('checking');
     const problem = await connect(key.trim());
-    if (problem) setState(problem);
+    if (problem) setState(problem); else void afterKey();
   };
   return (
     <>
       <p>כדי לשנות מתכונים מהמכשיר הזה צריך מפתח אישי מגיטהאב. עושים את זה פעם אחת.</p>
       <ol className="settings-steps">
         <li><a href={NEW_KEY} target="_blank" rel="noreferrer">פותחים את הטופס בגיטהאב</a>. הוא כבר ממולא.</li>
-        <li>תחת <b dir="ltr">Repository access</b> בוחרים <b dir="ltr">Only select repositories</b>, ואז <b dir="ltr">secret-recipe</b>.</li>
+        <li>תחת <b dir="ltr">Repository access</b> בוחרים <b dir="ltr">Only select repositories</b>, ואז <b dir="ltr">secret-recipe</b>. אם כבר פתחת את המאגר הפרטי של הרשימות, בוחרים גם את <b dir="ltr">secret-recipe-private</b>.</li>
         <li>לוחצים <b dir="ltr">Generate token</b> ומעתיקים את המפתח.</li>
         <li>מדביקים אותו כאן:</li>
       </ol>
@@ -138,20 +140,23 @@ function AppleTimer() {
 
 /** `editing`: somebody came here in order to edit, and has no permission on this device yet. */
 export function SettingsScreen({ editing }: { editing: boolean }) {
-  const { canEdit, changes, problem } = useLibrary();
+  const { canEdit, changes, problem } = useLibrary(), sync = useSync();
   // What brought a person here comes first: a recipe that cannot be saved is more urgent than a sound.
   const [urgent] = useState(editing || changes.some(c => c.state !== 'sent') || problem !== null);
   const edit = <section><h2>עריכת מתכונים</h2>{canEdit ? <Connected /> : <Connect />}</section>;
+  const [astray] = useState(canEdit && sync.on && sync.problem !== null && sync.problem !== 'offline' && sync.problem !== 'server');
   return (
     <main className="settings">
       <a className="settings-back" href={homeMemory.hash}><Back />חזרה למתכונים</a>
       <h1>הגדרות</h1>
       {urgent && edit}
+      {astray && <><MyDevices />{!urgent && edit}</>}
       <EatingPicker />
       <SoundPicker />
       <ColourPicker />
       {isApple() && <AppleTimer />}
-      {!urgent && edit}
+      {!urgent && !astray && edit}
+      {!astray && <MyDevices />}
     </main>
   );
 }

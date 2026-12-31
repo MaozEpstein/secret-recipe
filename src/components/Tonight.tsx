@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSynced } from '../data/sync';
 import { isFood } from '../domain/ask';
 import { CHOSEN_DIETS, DIETS, type DietId } from '../domain/diet';
 import { eatingOf } from '../domain/fit';
@@ -11,6 +12,7 @@ const nameOf = (id: DietId) => DIETS.find(d => d.id === id)!.name;
 
 /** What somebody does not eat, to press on and off. */
 export function Without({ onChange }: { onChange?: (diets: DietId[]) => void }) {
+  const synced = useSynced();
   const now = useWithout(), eating = eatingOf(useEating()), foods = useStandingFoods(), implied: readonly string[] = eating.without;
   return (
     <>
@@ -18,7 +20,7 @@ export function Without({ onChange }: { onChange?: (diets: DietId[]) => void }) 
       {CHOSEN_DIETS.filter(d => !implied.includes(d.id)).map(d => <button key={d.id} type="button" aria-pressed={now.includes(d.id)} onClick={() => { toggleWithout(d.id); onChange?.(now.includes(d.id) ? now.filter(x => x !== d.id) : [...now, d.id]); }}>בלי {d.name}</button>)}
     </div>
     {(eating.id !== 'all' || foods.length > 0) && <p>לפי ההגדרות: {[eating.id !== 'all' && eating.name, ...foods.map(w => `בלי ${w}`)].filter(Boolean).join(', ')}. <a href="#/settings">לשנות</a></p>}
-    <p>נשמר במכשיר הזה עד שמשנים. לפי שמות המצרכים, אז מי שרגיש בודק גם את האריזה.</p>
+    <p>נשמר {synced ? 'בכל המכשירים שלך' : 'במכשיר הזה'} עד שמשנים. לפי שמות המצרכים, אז מי שרגיש בודק גם את האריזה.</p>
     </>
   );
 }

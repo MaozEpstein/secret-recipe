@@ -2,9 +2,10 @@ import { useCallback, useMemo, useSyncExternalStore } from 'react';
 import { useLibrary } from '../data/library';
 import { currentId, findRecipe } from '../domain/adapt/find';
 import { listOf, withPast, withRestored, type Kept, type Past, type Row } from '../domain/shopping';
+import { noteChange } from './changed';
 import { addStock, useStock } from './stock';
 
-/** The shopping list. Kept on this device only, and it works without the internet. */
+/** The shopping list. Kept on the device, and it works without the internet. */
 const KEY = 'secret-recipe:shopping';
 const PAST_KEY = 'secret-recipe:shopping-past';
 const EMPTY: Kept = { recipes: [], own: [], done: {}, need: [] };
@@ -38,6 +39,7 @@ function set(next: Partial<Kept>) {
   kept = { ...kept, ...next };
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* private mode: it lasts until the page is closed */ }
   listeners.forEach(f => f());
+  noteChange(KEY);
 }
 
 const useKept = () => useSyncExternalStore(subscribe, () => kept);

@@ -3,6 +3,7 @@ import { DishRow } from '../components/Dishes';
 import { Back, Cart } from '../components/icons';
 import { opened, SHOWN, whenText } from '../data/history';
 import { useLibrary } from '../data/library';
+import { useSynced } from '../data/sync';
 import { toFraction } from '../domain/amounts';
 import { fitOf, wantedText } from '../domain/adapt/adapt';
 import { findRecipe } from '../domain/adapt/find';
@@ -37,21 +38,21 @@ export function HistoryScreen({ part }: { part: Part }) {
 const besides = (r: Recipe, all: Recipe[]) => { const fit = fitOf(r); if (fit) return `מותאם: ${wantedText(fit.base, fit.wanted.picks)}`; const same = all.filter(x => x !== r && x.title === r.title); if (!same.length) return ''; const kosher = same.some(x => x.kosher !== r.kosher) ? r.kosher : ''; return [kosher, isMix(r.id) ? apart(r, same) : r.source.label].filter(Boolean).join(' · '); };
 
 function Made() {
-  const { recipes } = useLibrary(), log = useCookedLog(), now = Date.now();
+  const { recipes } = useLibrary(), log = useCookedLog(), synced = useSynced(), now = Date.now();
   const rows = [...new Set(log.map(c => c.id))].flatMap(id => { const recipe = findRecipe(recipes, id), times = log.filter(c => c.id === id); return recipe ? [{ recipe, last: times[0]!, count: times.length }] : []; });
   if (!rows.length) return <p>עוד לא סומן כאן תבשיל. בסוף הבישול יש שאלה, ״איך יצא?״, ומה שעונים עליו נשמר כאן.</p>;
   const all = rows.map(o => o.recipe);
-  return <><p>מה שהכנת, לפי מה שסומן במכשיר הזה.</p><ul className="dishes dishes-row">{rows.map(({ recipe, last, count }) => <DishRow key={recipe.id} recipe={recipe} ready={false} note={[saidOf(last), whenText(last.at, now).split(',')[0], count > 1 && (count === 2 ? 'פעמיים' : `${count} פעמים`), besides(recipe, all)].filter(Boolean).join(' · ')} />)}</ul></>;
+  return <><p>מה שהכנת, לפי מה שסומן {synced ? 'במכשירים שלך' : 'במכשיר הזה'}.</p><ul className="dishes dishes-row">{rows.map(({ recipe, last, count }) => <DishRow key={recipe.id} recipe={recipe} ready={false} note={[saidOf(last), whenText(last.at, now).split(',')[0], count > 1 && (count === 2 ? 'פעמיים' : `${count} פעמים`), besides(recipe, all)].filter(Boolean).join(' · ')} />)}</ul></>;
 }
 
 function Dishes() {
-  const { recipes } = useLibrary(), now = Date.now();
+  const { recipes } = useLibrary(), synced = useSynced(), now = Date.now();
   const rows = opened().flatMap(({ id, at }) => { const recipe = findRecipe(recipes, id); return recipe ? [{ recipe, at }] : []; })
     // An old address of an improvised dish may be the same dish as a new one.
     .filter((o, k, all) => all.findIndex(x => x.recipe.id === o.recipe.id) === k).slice(0, SHOWN);
   const all = rows.map(o => o.recipe);
   if (!rows.length) return <p>עוד לא נפתח כאן מתכון. כל מתכון שייפתח יופיע במסך הזה, האחרון ראשון.</p>;
-  return <><p>המתכונים האחרונים שנפתחו במכשיר הזה.</p><ul className="dishes dishes-row">{rows.map(({ recipe, at }) => <DishRow key={recipe.id} recipe={recipe} ready={false} note={[isMix(recipe.id) ? 'אלתור' : CATEGORIES[recipe.category].name, besides(recipe, all), whenText(at, now)].filter(Boolean).join(' · ')} />)}</ul></>;
+  return <><p>המתכונים האחרונים שנפתחו {synced ? 'במכשירים שלך' : 'במכשיר הזה'}.</p><ul className="dishes dishes-row">{rows.map(({ recipe, at }) => <DishRow key={recipe.id} recipe={recipe} ready={false} note={[isMix(recipe.id) ? 'אלתור' : CATEGORIES[recipe.category].name, besides(recipe, all), whenText(at, now)].filter(Boolean).join(' · ')} />)}</ul></>;
 }
 
 function Lists() {

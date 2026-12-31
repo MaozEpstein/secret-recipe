@@ -51,6 +51,9 @@ export const useLibrary = () => useSyncExternalStore(subscribe, () => library);
 export const getLibrary = () => library;
 export const findRecipe = (id: string) => library.recipes.find(r => r.id === id);
 
+/** The permission of this device. It never leaves it, except to GitHub. */
+export const savedKey = () => read(KEY);
+
 const client = (): Client => createClient(read(KEY));
 
 /* ---------- changing ---------- */

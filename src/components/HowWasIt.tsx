@@ -4,7 +4,7 @@ import { useLibrary } from '../data/library';
 import { isFit } from '../domain/adapt/adapt';
 import { isMix } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
-import { answerHow, dropCooked, HOW, markCooked, recentOf, saidOf, useCooked, type Cooked } from '../kitchen/cooked';
+import { answerHow, dropCooked, HOW, markCooked, recentOf, saidOf, samePot, useCooked, type Cooked } from '../kitchen/cooked';
 import { toggleLoved, useLoved } from '../kitchen/loved';
 import { Heart } from './icons';
 import { Notes } from './Notes';
@@ -37,7 +37,7 @@ export function HowWasIt({ recipe, about, atEnd = false }: { recipe: Recipe; /**
 
 /** For whoever cooked without the cooking screen. The press itself says that it was made. */
 export function MadeIt({ recipe }: { recipe: Recipe }) {
-  const times = useCooked(recipe.id), [at, setAt] = useState<number | null>(null), made = times.find(c => c.at === at);
+  const times = useCooked(recipe.id), [at, setAt] = useState<number | null>(null), made = samePot(times, at);
   return <><button type="button" aria-expanded={Boolean(made)} onClick={() => setAt(made ? null : markCooked(recipe.id).at)}>הכנתי את זה</button>{made && <HowWasIt recipe={recipe} about={made} />}</>;
 }
 

@@ -51,7 +51,8 @@ export function MixScreen({ id }: { id: string }) {
 
   // The address follows, so that coming back from the recipe finds the same choice. Safari refuses an address that changes too often.
   const address = `#/improvise/${mixId(t, picks)}`, waiting = useRef('');
-  const settle = () => { if (!waiting.current) return; try { history.replaceState(history.state, '', waiting.current); } catch { /* the choice stays on the screen */ } waiting.current = ''; };
+  // Somebody who has just left for another screen is not brought back to this one.
+  const settle = () => { if (!waiting.current) return; if (location.hash.startsWith('#/improvise/')) try { history.replaceState(history.state, '', waiting.current); } catch { /* the choice stays on the screen */ } waiting.current = ''; };
   const settled = useRef(settle);
   settled.current = settle;
   useEffect(() => {

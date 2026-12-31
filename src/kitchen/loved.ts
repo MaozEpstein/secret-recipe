@@ -4,7 +4,7 @@ import { kept } from './kept';
 
 const MOST = 500;
 const ids = (x: unknown) => (Array.isArray(x) ? [...new Set(x.filter((v): v is string => typeof v === 'string').map(currentId))].slice(0, MOST) : []);
-/** The recipes with a heart, the last one first. On this device only: whoever reads the same book may love other dishes. */
+/** The recipes with a heart, the last one first. Not in the book itself: whoever reads the same book may love other dishes. */
 const loved = kept<string[]>('secret-recipe:loved', ids);
 
 export const lovedIds = loved.get;

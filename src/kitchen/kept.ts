@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { noteChange } from './changed';
 
 /** One small thing that this device remembers. Where storage is blocked it lasts until the page is closed. */
 export function kept<T>(key: string | null, read: (saved: unknown) => T) {
@@ -17,6 +18,7 @@ export function kept<T>(key: string | null, read: (saved: unknown) => T) {
       let stored = key !== null;
       if (key !== null) try { localStorage.setItem(key, JSON.stringify(next)); } catch { stored = false; }
       tell();
+      if (stored) noteChange(key!);
       return stored;
     },
   };

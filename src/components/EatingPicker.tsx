@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLibrary } from '../data/library';
+import { useSynced } from '../data/sync';
 import { CHOSEN_DIETS, DIETS } from '../domain/diet';
 import { EATING, eatingOf, readRefused } from '../domain/fit';
 import { addRefused, dropFood, setEating, setOnlyFit, toggleWithout, useEating, useMarked, useOnlyFit, useStandingFoods } from '../kitchen/tonight';
@@ -9,6 +10,7 @@ import { Leaf, useUnfit } from './Unfit';
 
 /** How this home eats, and what somebody here must not have. Everything that does not suit it gets an X. */
 export function EatingPicker() {
+  const synced = useSynced();
   const eating = useEating(), marked = useMarked(), foods = useStandingFoods(), unfit = useUnfit(), only = useOnlyFit(), { recipes } = useLibrary();
   const [text, setText] = useState(''), [answer, setAnswer] = useState('');
   const implied: readonly string[] = eatingOf(eating).without;
@@ -29,7 +31,7 @@ export function EatingPicker() {
   return (
     <section className="eating">
       <h2>מה אוכלים אצלכם?</h2>
-      <p>כל מה שלא מתאים מקבל איקס: מתכונים, מצרכים ומדפים. באלתור ובתחליפים הוא לא יוצע. הבחירה נשמרת במכשיר הזה. עלה קטן ליד מתכון אומר שהוא טבעוני.</p>
+      <p>כל מה שלא מתאים מקבל איקס: מתכונים, מצרכים ומדפים. באלתור ובתחליפים הוא לא יוצע. הבחירה נשמרת {synced ? 'בכל המכשירים שלך' : 'במכשיר הזה'}. עלה קטן ליד מתכון אומר שהוא טבעוני.</p>
       <div className="sounds-list" role="radiogroup" aria-label="מה אוכלים">
         {EATING.map(e => <button key={e.id} type="button" role="radio" aria-checked={eating === e.id} onClick={() => setEating(e.id)}><b>{e.name}{e.id === 'vegan' && <Leaf />}</b><small>{e.about}</small></button>)}
       </div>

@@ -1,5 +1,6 @@
 import { eveningOf } from '../domain/mix/choose';
 import { isMix } from '../domain/mix/mix';
+import { noteChange } from './changed';
 
 /** The dishes that were improvised on this device, the last one first, so that tonight is not like yesterday. */
 const KEY = 'secret-recipe:improvised';
@@ -21,6 +22,7 @@ export function rememberImprovised(id: string, at = Date.now()) {
   // Once an evening. Yesterday's line stays, or the ideas would move when yesterday's dish is opened again.
   kept = [{ id, at }, ...seen().filter(o => o.id !== id || eveningOf(o.at) !== eveningOf(at))].slice(0, KEPT);
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* private mode: it lasts until the page is closed */ }
+  noteChange(KEY);
 }
 
 /** All of them for a surprise; for the ideas screen only those from before this evening, so that nothing moves under one's finger. */

@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from 'react';
 import { BASICS, stockItem } from '../domain/stock';
+import { noteChange } from './changed';
 
-/** What is at home. Kept on this device only, and remembered until it is changed. */
+/** What is at home. Kept on the device, and remembered until it is changed. */
 const KEY = 'secret-recipe:stock';
 
 function load(): ReadonlySet<string> {
@@ -22,6 +23,7 @@ function set(next: ReadonlySet<string>) {
   have = next;
   try { localStorage.setItem(KEY, JSON.stringify([...next])); } catch { /* private mode: it lasts until the page is closed */ }
   listeners.forEach(f => f());
+  noteChange(KEY);
 }
 
 export const toggleStock = (id: string) => { const next = new Set(have); if (!next.delete(id)) next.add(id); set(next); };

@@ -1,4 +1,6 @@
-/** The recipes that were opened on this device, the last one first. */
+import { noteChange } from '../kitchen/changed';
+
+/** The recipes that were opened, the last one first. */
 const KEY = 'secret-recipe:opened';
 export const SHOWN = 20;
 /** More are kept than are shown, so that a recipe that was deleted leaves no gap. */
@@ -22,6 +24,7 @@ export function opened(): Opened[] {
 export function rememberOpened(id: string) {
   kept = withOpened(opened(), id, Date.now());
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* private mode: it lasts until the page is closed */ }
+  noteChange(KEY);
 }
 
 /** An improvised dish that was saved: the same dish, under its new name. */
@@ -30,6 +33,7 @@ export function renameOpened(from: string, to: string) {
   if (!old.some(o => o.id === from)) return;
   kept = old.map(o => (o.id === from ? { ...o, id: to } : o)).filter((o, k, all) => all.findIndex(x => x.id === o.id) === k);
   try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch { /* private mode */ }
+  noteChange(KEY);
 }
 
 const dayOf = (at: number) => { const d = new Date(at); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000; };

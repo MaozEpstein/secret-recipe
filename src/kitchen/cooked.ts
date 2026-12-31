@@ -25,6 +25,8 @@ const log = kept<Cooked[]>('secret-recipe:cooked', saved => (Array.isArray(saved
 
 /** An answer that is changed later the same evening is about the same pot. */
 const HOURS_12 = 12 * 3_600_000;
+/** The same pot may have been marked on another device some minutes earlier. */
+export const samePot = (times: readonly Cooked[], at: number | null) => (at === null ? undefined : times.find(c => Math.abs(c.at - at) < HOURS_12));
 export const recentOf = (times: readonly Cooked[], now = Date.now()) => times.find(c => now - c.at < HOURS_12);
 
 export const cookedLog = log.get, useCookedLog = log.use;

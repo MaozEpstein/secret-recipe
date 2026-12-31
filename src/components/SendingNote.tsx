@@ -1,4 +1,5 @@
 import { useLibrary, type Library } from '../data/library';
+import { useSync } from '../data/sync';
 
 /** What the owner should know about changes that are not on GitHub yet. Empty when there is nothing to say. */
 export function sendingText({ changes, sending, problem }: Pick<Library, 'changes' | 'sending' | 'problem'>): string {
@@ -13,6 +14,9 @@ export function sendingText({ changes, sending, problem }: Pick<Library, 'change
 }
 
 export function SendingNote() {
-  const text = sendingText(useLibrary());
+  const library = useLibrary(), { on, problem } = useSync();
+  // A missing connection passes by itself. What does not pass would otherwise be found out only when a list is missing.
+  const isStuck = library.canEdit && on && problem !== null && problem !== 'offline' && problem !== 'server';
+  const text = sendingText(library) || (isStuck ? 'הרשימות לא מגיעות לשאר המכשירים' : '');
   return <div role="status" className="sending">{text && <a href="#/settings">{text}</a>}</div>;
 }

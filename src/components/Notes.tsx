@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { addNote, removeNote } from '../data/library';
+import { useSynced } from '../data/sync';
 import type { Recipe } from '../domain/recipe';
 import { addOwnNote, removeOwnNote, useOwnNotes } from '../kitchen/cooked';
 import { AutoTextarea } from './AutoTextarea';
@@ -21,6 +22,7 @@ interface Props {
 
 /** "Less sugar next time": seen before the cooking starts, written without opening the recipe for editing. */
 export function Notes({ recipe, canEdit, own = false, onlyAdd = false, wanted = false }: Props) {
+  const synced = useSynced();
   const [text, setText] = useState<string | null>(null);
   const [failed, setFailed] = useState(false), [saved, setSaved] = useState(false), [byHand, setByHand] = useState(false);
   const notes = recipe.notes ?? [], mine = useOwnNotes(recipe.id), canAdd = canEdit || own;
@@ -49,7 +51,7 @@ export function Notes({ recipe, canEdit, own = false, onlyAdd = false, wanted = 
       {!onlyAdd && <>
         {notes.length + mine.length > 0 && <h2>לפעם הבאה</h2>}
         {notes.map(n => row(n.id, n.text, day(n.date), canEdit ? () => removeNote(recipe, n.id) : null))}
-        {mine.map(n => row(n.id, n.text, `${day(n.date)}, במכשיר הזה`, () => removeOwnNote(n.id)))}
+        {mine.map(n => row(n.id, n.text, synced ? day(n.date) : `${day(n.date)}, במכשיר הזה`, () => removeOwnNote(n.id)))}
       </>}
       {onlyAdd && saved && text === null && <p className="notes-saved" role="status">ההערה נשמרה, ותופיע בראש המתכון.</p>}
       {canAdd && (text === null
