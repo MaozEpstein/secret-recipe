@@ -22,7 +22,7 @@ export function referencedIds(text: string): string[] {
 }
 
 /** An amount that somebody wrote in words does not follow the scale, and is not multiplied for them: it may be for each piece. */
-const WRITTEN = /(\d|[½¼¾⅓⅔]|חצי|רבע|שליש|שתי|שני|שלוש|ארבע|חמש)[ -]*(כוס|כוסות|כף|כפות|כפית|כפיות|גרם|מ״ל|ליטר|ק״ג|ביצים)(?![א-ת])/;
+const WRITTEN = /(\d|[½¼¾⅓⅔]|חצי|רבע|שליש|שתי|שני|שלוש|ארבע|חמש)[ -]*(כוס|כוסות|כף|כפות|כפית|כפיות|גרם|מ״ל|ליטר|ק״ג|ביצים)(?![א-ת])|(?<![א-ת])ו?(כוס|כף|כפית)( וחצי| ורבע)? (?!עץ|גדולה|קטנה|אחרי|בכל|אחת אחרי)[א-ת]/;
 /** What has to be said under a step when the amount is not the usual one. */
 export function stepAsides(recipe: Recipe, step: Recipe['steps'][number], text: string, scale: number): string[] {
   if (scale === 1) return [];
