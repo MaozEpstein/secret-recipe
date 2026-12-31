@@ -135,6 +135,11 @@ describe('as a cook would write it', () => {
     const r = build('mix-patties--base-chickpeas--veg-onion--binder-cornflour--egg-noegg'), order = r.steps.map(s => s.id);
     expect(order.indexOf('slurry')).toBeLessThan(order.indexOf('mix'));
   });
+  it('gives the paste to the rice, and not to lentils that it would keep hard', () => {
+    const r = build('mix-ricepot--main-lentils--veg-carrot-onion--taste-tomato');
+    expect(r.steps.filter(x => x.short.includes('{paste}')).map(x => x.id)).toEqual(['rice']);
+  });
+  it('has a pot that the chicken and the water fit in', () => expect(setupFor(build('mix-soup--veg-carrot-potato-onion--body-chickenparts--taste-lemon'), 2).setup).toContain('10 ליטר'));
   it('puts yesterday’s potatoes and pasta into a salad without cooking them', () => {
     for (const left of ['leftpotato', 'leftpasta']) { const r = build(`mix-salad--veg-tomato--grain-${left}--main-tuna--taste-lemon`); expect(r.steps.some(s => s.id === 'grain')).toBe(false); expect(r.steps.at(-1)!.short).toContain('{grain}'); }
   });

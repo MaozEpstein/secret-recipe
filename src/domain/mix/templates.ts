@@ -112,13 +112,13 @@ const stirFry: Template = {
       parts: only({ name: 'למוקפץ', ingredients: only(main, ...veg.all, rice, oil) }, { name: 'לרוטב', ingredients: sauce }, g && { name: 'לצד', ingredients: g.items }),
       steps: only(
         g?.step,
-        step('sauce', 'מערבבים', '2 דק׳', `${refs(sauce)}, בקערית.`, `בקערית ${refs(sauce)}. הכול מוכן ליד הכיריים, כי ההקפצה מהירה.`, 'הרוטב אחיד.'),
-        id === 'chickenbreast' && step('sear', 'צורבים', '6 דק׳', '{main} ב-{oil}, אש גבוהה. להוציא לצלחת.', '{main} ב-{oil} במחבת רחבה חמה מאוד, בשכבה אחת. לא מזיזים בדקה הראשונה, כדי שיזהיב. מוציאים לצלחת.', `העוף זהוב, ו${NO_PINK}.`, { showsScalingNote: true }),
+        step('sauce', 'מערבבים', '2 דק׳', `${refs(sauce)}, בקערית.`, `בקערית ${refs(sauce)}. הכול מוכן ליד הכיריים, כי ההקפצה מהירה.${fried ? ' האורז מתאים רק אם נכנס למקרר מיד אחרי הבישול, ולא עבר יותר מיום.' : ''}`, 'הרוטב אחיד.'),
+        id === 'chickenbreast' && step('sear', 'צורבים', '6 דק׳', '{main} ב-{oil}, אש גבוהה. להוציא לצלחת.', '{main} ב-{oil} במחבת רחבה חמה מאוד, בשכבה אחת. לא מזיזים בדקה הראשונה, כדי שיזהיב. מוציאים לצלחת נקייה.', `העוף זהוב, ו${NO_PINK}.`, { showsScalingNote: true }),
         id === 'tofu' && step('sear', 'צורבים', '8 דק׳', '{main} ב-{oil}, אש גבוהה. להוציא לצלחת.', '{main} ב-{oil} במחבת רחבה, אחרי שמייבשים אותו היטב במגבת נייר. מסובבים עד שמזהיב, ומוציאים לצלחת.', 'הטופו זהוב ופריך מכל הצדדים.', { showsScalingNote: true }),
         id === 'eggs' && step('sear', 'מקשקשים', '2 דק׳', '{main} ב-{oil}. להוציא לצלחת.', '{main} ב-{oil}, תוך כדי ערבוב. מוציאים לצלחת.', 'הביצים יציבות ולא נוזליות.'),
         step('early', 'מקפיצים', late.length ? '4 דק׳' : '8 דק׳', `${refs(early)}${inOil}, אש גבוהה.`, `${seared ? 'באותה מחבת ' : 'במחבת רחבה וחמה '}${refs(early)}${inOil}, על אש גבוהה, ומערבבים כל הזמן. ${seared ? 'המחבת יבשה? מוסיפים כף שמן.' : 'מחבת צפופה מאדה במקום לצרוב.'}${steam(early)}`, 'הירקות מבריקים, מתחילים להתרכך ועדיין פריכים.', { showsScalingNote: true }),
         late.length > 0 && step('late', 'מוסיפים', '4 דק׳', `${refs(late)}. להמשיך לערבב.`, `למחבת ${refs(late)}, וממשיכים לערבב על אש גבוהה.${steam(late)}`, 'הצבע עז, והירקות רכים-פריכים.'),
-        rice && step('rice', 'מוסיפים', '4 דק׳', '{rice}. אש גבוהה, לפורר גושים.', 'למחבת {rice}. מפוררים את הגושים ומערבבים על אש גבוהה. מתאים רק אורז שנכנס למקרר מיד אחרי הבישול, ולא יותר מיום.', 'האורז לוהט ומהביל כולו, בלי גושים קרים.'),
+        rice && step('rice', 'מוסיפים', '4 דק׳', '{rice}. אש גבוהה, לפורר גושים.', 'למחבת {rice}. מפוררים את הגושים ומערבבים על אש גבוהה.', 'האורז לוהט ומהביל כולו, בלי גושים קרים.'),
         cold && step('main', 'מוסיפים', '3 דק׳', '{main}. לערבב עד שלוהט.', 'למחבת {main}, ומערבבים. העוף כבר מבושל, ולכן הוא רק מתחמם. בחימום ארוך הוא מתייבש.', 'העוף לוהט ומהביל גם באמצע.'),
         step('join', 'מאחדים', '2 דק׳', `${seared ? `להחזיר את ${MAIN[id!]!.the} ו` : ''}לשפוך את הרוטב.`, `${seared ? `מחזירים את ${MAIN[id!]!.the}, ` : ''}שופכים את הרוטב ומערבבים על אש גבוהה. טועמים ומתקנים מלח.`, 'הרוטב מבעבע ומצפה את הכול.'),
       ),
@@ -129,7 +129,7 @@ const stirFry: Template = {
 
 const soup: Template = {
   id: 'soup', name: 'מרק', blurb: 'גם לירקות שצריך כבר לגמור',
-  ahead: 'אפשר להכין יום מראש. מקררים תוך שעתיים, ומחממים עד רתיחה.',
+  ahead: 'אפשר להכין יום מראש. מחלקים לקופסאות נמוכות, מכניסים למקרר תוך שעתיים, ומחממים עד רתיחה. קרם קוקוס מוסיפים רק אחרי החימום.',
   slots: [
     vegetableSlot(['onion', 'carrot', 'pumpkin', 'sweetpotato', 'potato', 'zucchini', 'cauliflower', 'broccoli', 'tomato', 'cabbage', 'mushrooms', 'leek', 'fennel', 'beet', 'spinach', 'peas', 'corn'], 1, 5, 4),
     { id: 'body', title: 'שיהיה משביע', min: 0, max: 1, best: 1, options: [{ id: 'redlentils', name: 'עדשים כתומות' }, { id: 'lentils', name: 'עדשים' }, { id: 'chickpeas', name: 'חומוס' }, { id: 'beans', name: 'שעועית' }, { id: 'rice', name: 'אורז' }, { id: 'ptitim', name: 'פתיתים', except: ['smooth'] }, { ...O.chickenparts!, except: ['smooth'] }] },
@@ -168,14 +168,14 @@ const soup: Template = {
       parts: [{ name: 'למרק', ingredients: only(...veg.all, extra, ing('oil', 'שמן זית', 3, 'tbsp'), ing('water', 'מים', fowl ? 7 : thick ? 6 : 4, 'cup')) }, { name: 'לטעם', ingredients: only(...taste, lemon, coco, ing('salt', 'מלח', 2, 'tsp')) }],
       steps: only(
         onion && step('onion', 'מטגנים', rest.length ? '6 דק׳' : '15 דק׳', `{onion} ב-{oil}, אש בינונית${rest.length ? '' : ', עד שזהוב'}.`, `{onion} ב-{oil} בסיר גדול, על אש בינונית, ומערבבים מדי פעם.${rest.length ? '' : ' במרק בצל כל הטעם מגיע מהטיגון, אז לא ממהרים.'}`, rest.length ? 'הבצל רך ושקוף, ומתחיל להזהיב.' : 'הבצל רך מאוד, זהוב ומתוק.'),
-        [...slow, ...taste].length > 0 && step('veg', 'מוסיפים', slow.length ? '4 דק׳' : '1 דק׳', `${refs([...slow, ...taste])}${onion ? '' : ', יחד עם {oil}'}. לערבב.`, `${onion ? `לסיר ${refs([...slow, ...taste])}` : `לסיר גדול ${refs(['oil', ...slow, ...taste])}`}. מערבבים כמה דקות, כי תבלינים שמתחממים בשמן נותנים יותר טעם.`, slow.length ? 'הירקות מצופים בתבלינים והריח חזק.' : 'הריח חזק.'),
+        [...slow, ...taste].length > 0 && step('veg', 'מוסיפים', slow.length ? '4 דק׳' : '1 דק׳', `${refs([...slow, ...taste])}${onion ? '' : ', יחד עם {oil}'}. לערבב.`, `${onion ? `לסיר ${refs([...slow, ...taste])}` : `לסיר גדול ${refs(['oil', ...slow, ...taste])}`}. מערבבים ${slow.length ? 'כמה דקות' : 'דקה אחת, לא יותר'}, כי תבלינים שמתחממים בשמן נותנים יותר טעם.`, slow.length ? 'הירקות מצופים בתבלינים והריח חזק.' : 'הריח חזק.'),
         step('boil', 'מבשלים', '{time}', `${water}. להביא לרתיחה ולהנמיך. {time}.`, `מוסיפים ${water}. מביאים לרתיחה, ${fowl ? 'מסירים בכף את הקצף שעלה, ' : ''}מנמיכים, מכסים חלקית ומבשלים {time}.`, `הירקות רכים כשנועצים בהם סכין${body === 'redlentils' ? ', והעדשים התפרקו' : body === 'lentils' ? ', והעדשים רכות' : body === 'rice' ? ', והאורז רך' : fowl && !soft.length ? '. העוף נפרד מהעצם בקלות, ואין ורוד לידה' : ''}.`, { showsScalingNote: true }),
         soft.length > 0 && step('soft', 'מוסיפים', '20 דק׳', `${refs(soft)}. להמשיך לבשל.`, `לסיר ${refs(soft)}, וממשיכים לבשל. אלה מתרככים מהר, ובבישול ארוך הם מתפרקים.`, 'הירקות רכים. העוף נפרד מהעצם בקלות, ואין ורוד לידה.'),
         late.length > 0 && step('quick', 'מוסיפים', '8 דק׳', `${refs(late)}. להמשיך לבשל.`, `לסיר ${refs(late)}, וממשיכים לבשל. ${late.length === 1 && body === 'ptitim' ? 'פתיתים שמתבשלים זמן רב מתפרקים.' : 'בבישול ארוך יותר ירקות ירוקים מאבדים צבע וטעם.'}`, body === 'ptitim' ? 'הפתיתים רכים.' : 'הירקות רכים, והצבע עוד עז.'),
         smooth && step('blend', 'טוחנים', '3 דק׳', 'בבלנדר מוט, עד שחלק.', 'מכבים את האש וטוחנים בבלנדר מוט בתוך הסיר. סמיך מדי? מוסיפים מעט מים רותחים. דליל מדי? מבשלים עוד כמה דקות בלי מכסה.', 'המרק חלק, בלי גושים.'),
         coco ? step('taste', 'מסיימים', '3 דק׳', '{coconutmilk}, אש נמוכה, בלי להרתיח. לתקן מלח.', 'מנמיכים את האש, מוסיפים {coconutmilk} ומחממים בלי להרתיח, כי בבישול ארוך קרם קוקוס נפרד. טועמים ומתקנים מלח.', 'המרק חם, חלק וקרמי.') : lemon ? step('taste', 'מסיימים', '2 דק׳', '{lemon}, ולתקן מלח.', 'מכבים את האש, מוסיפים {lemon}, טועמים ומתקנים מלח. לימון שמתבשל זמן רב מאבד מהרעננות, ולכן הוא נכנס רק עכשיו.', 'הטעם חמצמץ ומאוזן.') : step('taste', 'טועמים', '2 דק׳', 'לתקן מלח. מעט לימון מרענן.', 'טועמים ומתקנים מלח. אם הטעם שטוח, מעט מיץ לימון או חומץ מעורר אותו.', 'הטעם מאוזן.'),
       ),
-      scaling: onStove('מבשלים בסיר של 4 ליטר', 'מבשלים בסיר של 7 ליטר', `מבשלים בשני סירים של ${fowl ? 10 : 7} ליטר`, brief ? '10–12 דק׳' : body === 'lentils' ? '35–40 דק׳' : fowl && !soft.length ? '45–50 דק׳' : '25–30 דק׳', 'סיר מלא מגיע לרתיחה לאט. זמן הבישול נספר רק מהרתיחה.', { setup: 'מבשלים בסיר קטן, 2 ליטר', note: 'מעט נוזל מתאדה מהר. אם המרק סמיך מדי, מוסיפים מים רותחים.' }),
+      scaling: onStove(`מבשלים בסיר של ${fowl ? 5 : 4} ליטר`, fowl ? 'מבשלים בסיר של 10 ליטר, או בשני סירים של 5' : 'מבשלים בסיר של 7 ליטר', `מבשלים בשני סירים של ${fowl ? 10 : 7} ליטר`, brief ? '10–12 דק׳' : body === 'lentils' ? '35–40 דק׳' : fowl && !soft.length ? '45–50 דק׳' : '25–30 דק׳', 'סיר מלא מגיע לרתיחה לאט. זמן הבישול נספר רק מהרתיחה.', { setup: `מבשלים בסיר קטן, ${fowl ? 3 : 2} ליטר`, note: 'מעט נוזל מתאדה מהר. אם המרק סמיך מדי, מוסיפים מים רותחים.' }),
     };
   },
 };
@@ -331,7 +331,7 @@ const patties: Template = {
       steps: only(
         way === 'oven' && step('heat', 'מחממים', 'מראש', 'תנור ל-200°. לרפד תבנית.', 'תנור ל-200°. מרפדים תבנית גדולה בנייר אפייה.', 'התנור הגיע לחום.'),
         eggless && step('slurry', 'ממיסים', '1 דק׳', '{slurry} ב-{slurrywater}, עד שחלק.', 'בקערית {slurry} ב-{slurrywater}, ומערבבים עד שאין גושים. זה מחזיק את הקציצות במקום ביצה.', 'הנוזל חלק ולבן.'),
-        step('mix', id === 'chickpeas' ? 'מועכים' : 'מערבבים', '5 דק׳', id === 'chickpeas' ? `{base}, ואז להוסיף ${eggless ? 'את הקורנפלור המומס, ' : ''}${refs(mix.slice(1))}.` : `${refs(mix)}${eggless ? ', עם הקורנפלור המומס' : ''}.`, `בקערה גדולה ${id === 'chickpeas' ? '{base} במזלג, או במעבד מזון, עד שנשארות רק חתיכות קטנות. רק אז מוסיפים ' : ''}${refs(id === 'chickpeas' ? mix.slice(1) : mix)}${eggless ? ', יחד עם הקורנפלור המומס' : ''}${id === 'chickpeas' ? ' ומערבבים' : ''}.${id === 'chickpeas' ? '' : ' מערבבים רק עד שאחיד, כי לישה ארוכה מקשה את הקציצות.'}`, `התערובת אחידה. אם היא נדבקת מאוד, מוסיפים ${b === 'bread' ? 'עוד פרוסת לחם מפוררת' : `כף ${{ flour: 'קמח', breadcrumbs: 'פירורי לחם', matzomeal: 'קמח מצה', oats: 'שיבולת שועל', cornflour: 'קורנפלור' }[b]!}`}.`),
+        step('mix', id === 'chickpeas' ? 'מועכים' : 'מערבבים', '5 דק׳', id === 'chickpeas' ? `{base}, ואז להוסיף ${eggless ? 'את הקורנפלור המומס, ' : ''}${refs(mix.slice(1))}.` : `${refs(mix)}${eggless ? ', עם הקורנפלור המומס' : ''}.`, `בקערה גדולה ${id === 'chickpeas' ? 'מועכים {base}, במזלג או במעבד מזון, עד שנשארות רק חתיכות קטנות. רק אז מוסיפים ' : ''}${refs(id === 'chickpeas' ? mix.slice(1) : mix)}${eggless ? ', יחד עם הקורנפלור המומס' : ''}${id === 'chickpeas' ? ' ומערבבים' : ''}.${id === 'chickpeas' ? '' : ' מערבבים רק עד שאחיד, כי לישה ארוכה מקשה את הקציצות.'}`, `התערובת אחידה. אם היא נדבקת מאוד, מוסיפים ${b === 'bread' ? 'עוד פרוסת לחם מפוררת' : `כף ${{ flour: 'קמח', breadcrumbs: 'פירורי לחם', matzomeal: 'קמח מצה', oats: 'שיבולת שועל', cornflour: 'קורנפלור' }[b]!}`}.`),
         step('rest', 'מצננים', '15 דק׳', 'במקרר, עד שהתערובת מתייצבת.', 'מכסים ומכניסים למקרר, כדי שהתערובת תתייצב ויהיה קל לגלגל.', 'התערובת קרה ומחזיקה צורה.'),
         way === 'sauce' && step('sauce', 'מרתיחים', '8 דק׳', `${refs([oil, ...sauce])}, בסיר רחב.`, `בסיר רחב ${refs([oil, ...sauce])}. מביאים לרתיחה ומנמיכים. טועמים ומתקנים מלח לפני שהקציצות נכנסות.`, 'הרוטב מבעבע בעדינות.'),
         step('shape', 'מגלגלים', '10 דק׳', `קציצות בגודל אגוז גדול${way === 'sauce' ? '. להניח ברוטב' : way === 'oven' ? '. לתבנית, ולהבריש ב-{oil}' : ''}.`, `בידיים לחות מגלגלים קציצות בגודל אגוז גדול${way === 'sauce' ? ' ומניחים ברוטב, בשכבה אחת' : way === 'oven' ? ', מניחים בתבנית עם רווחים ומברישים ב-{oil}' : ' ומשטחים מעט'}.`, 'כל הקציצות באותו גודל, כדי שיהיו מוכנות יחד.'),
@@ -340,7 +340,7 @@ const patties: Template = {
         way === 'pan' && step('cook', 'מטגנים', '{time}', 'ב-{oil}, אש בינונית, {time}. להפוך באמצע.', 'ב-{oil} חם, על אש בינונית, {time}. הופכים באמצע. על אש גבוהה הן משחימות לפני שהמרכז מוכן.', done, { showsScalingNote: true }),
       ),
       scaling: way === 'oven'
-        ? [{ upTo: 1.1, setup: 'אופים בתבנית תנור אחת', time: times }, { upTo: 2.1, setup: 'אופים בשתי תבניות תנור', time: times, note: 'שתי תבניות יחד: מחליפים ביניהן באמצע האפייה.' }, { upTo: 4, setup: 'אופים ב-{n} תבניות', time: times, note: 'אופים בסבבים, עד שתי תבניות בכל פעם.' }]
+        ? [{ upTo: 1.1, setup: 'אופים בתבנית תנור אחת', time: times }, { upTo: 2.1, setup: 'אופים בשתי תבניות תנור', time: times, note: 'שתי תבניות יחד: מחליפים ביניהן באמצע האפייה.' }, { upTo: 4, setup: 'אופים ב-{n} תבניות', time: times, note: 'אופים בסבבים, עד שתי תבניות בכל פעם. מה שמחכה לסבב הבא נשאר במקרר.' }]
         : onStove(way === 'sauce' ? 'מבשלים בסיר רחב, 26 ס״מ' : 'מטגנים בשני סבבים, במחבת 28 ס״מ', way === 'sauce' ? 'מבשלים בסיר רחב מאוד, 32 ס״מ' : 'מטגנים בשתי מחבתות, שני סבבים בכל אחת', way === 'sauce' ? 'מבשלים בשני סירים רחבים, 32 ס״מ' : 'מטגנים בשתי מחבתות, ב-{n} סבבים בכל אחת', times, 'הקציצות צריכות להיות בשכבה אחת, עם מעט רווח.', way === 'sauce' ? undefined : { setup: 'מטגנים במחבת, 28 ס״מ, בסבב אחד' }),
     };
   },
@@ -415,14 +415,15 @@ const ricePot: Template = {
     const id = first(p, 'main'), veg = vegetables(p.veg!, 500, 'בקוביות'), legs = id === 'chickenparts', pulse = id === 'lentils', slow = legs || pulse;
     const main = legs ? ing('main', 'שוקי עוף', 8, 'piece', { singular: 'שוק עוף' }) : id === 'chickenbreast' ? ing('main', 'חזה עוף בקוביות', 500, 'gram', { short: 'חזה עוף' }) : id ? RAW[id]!() : null;
     const taste = { turmeric: [ing('turmeric', 'כורכום', 2, 'tsp'), ing('cumin', 'כמון', 1, 'tsp')], tomato: [ing('paste', 'רסק עגבניות', 3, 'tbsp'), ing('paprika', 'פפריקה מתוקה', 2, 'tsp', { short: 'פפריקה' })], curry: [ing('curry', 'אבקת קארי', 1, 'tbsp')], dill: [ing('dill', 'שמיר קצוץ', 0.5, 'cup'), ing('lemon', 'מיץ לימון', 3, 'tbsp')], soy: [ing('soy', 'רוטב סויה', 3, 'tbsp'), ing('garlic', 'שום כתוש', 4, 'clove', { short: 'שום' })], raisins: [ing('raisins', 'צימוקים', 0.5, 'cup'), ing('cinnamon', 'קינמון', 1, 'tsp')], plain: [pepper(0.5)] }[first(p, 'taste') as 'turmeric' | 'tomato' | 'curry' | 'dill' | 'soy' | 'raisins' | 'plain'];
-    const fresh = first(p, 'taste') === 'dill', hot = heat(p), dried = first(p, 'taste') === 'raisins', early = only(...(fresh ? [] : dried ? taste.slice(1) : taste), hot);
+    // Tomato keeps lentils hard, so it waits for the rice.
+    const fresh = first(p, 'taste') === 'dill', hot = heat(p), dried = first(p, 'taste') === 'raisins', late = dried || (pulse && first(p, 'taste') === 'tomato'), early = only(...(fresh ? [] : late ? taste.slice(1) : taste), hot);
     // Beside legs that cook for almost an hour, these would fall apart: they wait for the rice.
     const wait = legs ? veg.all.filter(v => ['cauliflower', 'pumpkin', 'sweetpotato', 'zucchini', 'peas'].includes(v.id)) : [], start = [...veg.all.filter(v => !wait.includes(v)), ...early];
     // Mushrooms, zucchini and cabbage are mostly water, and it ends up in the rice.
     const juicy = p.veg!.filter(v => ['mushrooms', 'zucchini', 'cabbage'].includes(v)).length * 2 > p.veg!.length ? 0.5 : 0;
     const seared = main && id !== 'chickpeas' && !pulse;
     const oil = ing('oil', 'שמן', 3, 'tbsp'), rice = ing('rice', 'אורז לבן', 2, 'cup', { short: 'אורז' }), water = ing('water', 'מים רותחים', (pulse ? 5 : legs ? 3.5 : 3) - juicy, 'cup'), salt = ing('salt', 'מלח', first(p, 'taste') === 'soy' ? 1 : 2, 'tsp');
-    const withRice = only(!seared && !start.length && oil, rice, ...wait, dried && taste[0], !slow && water, !slow && salt, id === 'chickpeas' && main);
+    const withRice = only(!seared && !start.length && oil, rice, ...wait, late && taste[0], !slow && water, !slow && salt, id === 'chickpeas' && main);
     return {
       title: id || veg.all.length ? titled(`אורז${hot ? ' חריף' : ''}`, taking('ricepot', p), only(id && MAIN[id]!.title, ...veg.titles), Boolean(id)) : `אורז${hot ? ' חריף' : ''}${taking('ricepot', p) || ' לבן'}`, category: seared ? 'meat' : 'sides', minutes: legs ? 80 : pulse ? 65 : 50,
       parts: [{ name: 'לסיר', ingredients: only(main, ...veg.all, rice, water) }, { name: 'לטעם', ingredients: only(oil, ...taste, hot, salt) }],
@@ -471,9 +472,9 @@ const salad: Template = {
         id === 'chickenbreast' && step('main', 'צורבים', '6 דק׳', '{main} ב-{panoil}, אש גבוהה.', '{main} ב-{panoil} במחבת רחבה חמה, בשכבה אחת. הופכים כשמזהיב.', `העוף זהוב, ו${NO_PINK}.`),
         step('cut', 'חותכים', '8 דק׳', `${refs(veg.all)}, לקערה גדולה.`, `לקערה גדולה ${refs(veg.all)}. חותכים או מגררים לפי הרשימה, כדי שיהיה מהכול בכל ביס.`, 'הכול בקערה, באותו גודל.'),
         step('dress', 'מערבבים', '2 דק׳', `${refs(dressing)}, בקערית.`, `בקערית ${refs(dressing)}. ${first(p, 'taste') === 'tahini' ? 'בהתחלה הטחינה מתקשה. ממשיכים לערבב, והיא נעשית חלקה.' : 'טורפים במזלג עד שהרוטב אחיד.'}`, 'הרוטב חלק.'),
-        step('join', 'מאחדים', '2 דק׳', `${and(only(g?.step && 'הבסיס', id === 'chickenbreast' && 'העוף', 'הרוטב'))}${last.length ? `, ועוד ${refs(last)}` : ''}. לערבב${id === 'eggs' ? ', להניח את הביצים מעל,' : ''} ולהגיש מיד.`, `לקערה מוסיפים את ${and(only(g?.step && 'הבסיס', id === 'chickenbreast' && 'העוף', 'הרוטב'))}${last.length ? `, ועוד ${refs(last)}` : ''}. מערבבים${id === 'eggs' ? ', מניחים את חצאי הביצים מעל, כדי שלא יתפוררו,' : ''} טועמים, מתקנים מלח ומגישים מיד, כי ירקות עם מלח מוציאים מים.${g?.step || cooked ? ' מה שבושל צריך להיות פושר, אחרת הירקות נובלים.' : ''}`, 'הכול מצופה ברוטב, והירקות עדיין פריכים.'),
+        step('join', 'מאחדים', '2 דק׳', `${and(only(g?.step && 'הבסיס', id === 'chickenbreast' && 'העוף', 'הרוטב'))}${last.length ? `, ועוד ${refs(last)}` : ''}. לערבב${id === 'eggs' ? ', להניח את הביצים מעל,' : ''} ולהגיש מיד.`, `לקערה מוסיפים את ${and(only(g?.step && 'הבסיס', id === 'chickenbreast' && 'העוף', 'הרוטב'))}${last.length ? `, ועוד ${refs(last)}` : ''}. מערבבים${id === 'eggs' ? ', מניחים את חצאי הביצים מעל, כדי שלא יתפוררו,' : ','} טועמים, מתקנים מלח ומגישים מיד, כי ירקות עם מלח מוציאים מים.${g?.step || cooked ? ' מה שבושל צריך להיות פושר, אחרת הירקות נובלים.' : ''}`, 'הכול מצופה ברוטב, והירקות עדיין פריכים.'),
       ),
-      scaling: [{ upTo: 1.1, setup: 'מכינים בקערה גדולה', time: '2 דק׳' }, { upTo: 4, setup: 'מכינים בקערה גדולה מאוד, או בשתיים', time: '2 דק׳', note: 'מתבלים רק את מה שאוכלים עכשיו. בלי רוטב הסלט נשמר עד מחר.' }],
+      scaling: [{ upTo: 1.1, setup: 'מכינים בקערה גדולה', time: '2 דק׳' }, { upTo: 4, setup: 'מכינים בקערה גדולה מאוד, או בשתיים', time: '2 דק׳', note: `${id === 'chickenbreast' ? 'את העוף צורבים בכמה סבבים, כדי שייצרב ולא יתאדה. ' : ''}מתבלים רק את מה שאוכלים עכשיו. בלי רוטב הסלט נשמר עד מחר.` }],
     };
   },
 };
@@ -524,7 +525,7 @@ const tray: Template = {
       ),
       scaling: [
         { upTo: 0.75, setup: 'צולים בתבנית בינונית, 25×35 ס״מ', time, note: 'בתבנית גדולה מדי הרוטב נשרף בין הירקות.' }, { upTo: 1.1, setup: 'צולים בתבנית הגדולה של התנור', time }, { upTo: 2.1, setup: 'צולים בשתי תבניות גדולות', time: longer, note: 'מחליפים בין התבניות באמצע כל צלייה. שתי תבניות יחד צריכות עוד כמה דקות.' },
-        { upTo: 4, setup: 'צולים ב-{n} תבניות גדולות', time: longer, note: 'צולים בסבבים, עד שתי תבניות בכל פעם, ומחליפים ביניהן באמצע.' },
+        { upTo: 4, setup: 'צולים ב-{n} תבניות גדולות', time: longer, note: `צולים בסבבים, עד שתי תבניות בכל פעם, ומחליפים ביניהן באמצע.${['chickenparts', 'chickenbreast', 'fish', 'salmon'].includes(id ?? '') ? ' מה שמחכה לסבב הבא נשאר במקרר.' : ''}` },
       ],
     };
   },
@@ -532,7 +533,7 @@ const tray: Template = {
 
 const stew: Template = {
   id: 'stew', name: 'קדירה', blurb: 'סיר אחד על אש קטנה, עם הרבה רוטב',
-  ahead: 'אפשר להכין יום מראש, והוא רק משתבח. מקררים תוך שעתיים, ומחממים עד רתיחה.',
+  ahead: 'אפשר להכין יום מראש, והוא רק משתבח. מחלקים לקופסאות נמוכות, מכניסים למקרר תוך שעתיים, ומחממים עד רתיחה. בקדירת דג מכינים מראש רק את הרוטב, ומבשלים בו את הדג ביום ההגשה.',
   slots: [
     { id: 'main', title: 'מה בסיר', min: 1, max: 1, options: [{ id: 'beef', name: 'בשר לבישול', kosher: 'בשרי' }, O.chickenparts!, { id: 'lentils', name: 'עדשים' }, { id: 'beans', name: 'שעועית' }, O.chickpeas!, FISH, SALMON] },
     vegetableSlot(['onion', 'carrot', 'potato', 'sweetpotato', 'pumpkin', 'pepper', 'zucchini', 'eggplant', 'mushrooms', 'tomato', 'cabbage', 'greenbeans', 'leek', 'fennel'], 1, 4, 3),
