@@ -55,7 +55,7 @@ const plain = (text: string) =>
 
 /** A phrase as it was typed, with its spaces. */
 const unquoted = (text: string) => plain(text).trim();
-const SPELLED: Record<string, string> = { תפוא: 'תפוחי אדמה', תפוחיאדמה: 'תפוחי אדמה', תפוחאדמה: 'תפוחי אדמה', תפודימ: 'תפוחי אדמה', תפוד: 'תפוחי אדמה', ברוקלי: 'ברוקולי', שקשוקא: 'שקשוקה', פשתידה: 'פשטידה', פשתידת: 'פשטידת', חביטה: 'חביתה', קשואימ: 'קישואימ', עגבינות: 'עגבניות', תוספת: 'תוספות', פסתה: 'פסטה', פססטה: 'פסטה', פיטריות: 'פטריות', צימחוני: 'צמחוני', בראוניס: 'בראוניז', קישוימ: 'קישואימ', קשוא: 'קישוא', ביצמ: 'ביצימ', בצימ: 'ביצימ', פטרוזליה: 'פטרוזיליה', פטרוסיליה: 'פטרוזיליה', כוסברא: 'כוסברה', טימינ: 'תימינ', קרי: 'קארי', יוגרט: 'יוגורט', מוצארלה: 'מוצרלה', בורגל: 'בורגול', חמוס: 'חומוס', גרגירי: 'גרגרי', פרורי: 'פירורי', בשרטחונ: 'בשר טחונ', חזהעופ: 'חזה עופ', דלורית: 'דלעת', גינגר: 'גינגר', זנגוויל: 'גינגר',
+const SPELLED: Record<string, string> = { תפוא: 'תפוחי אדמה', תפוחיאדמה: 'תפוחי אדמה', תפוחאדמה: 'תפוחי אדמה', תפודימ: 'תפוחי אדמה', תפוד: 'תפוחי אדמה', ברוקלי: 'ברוקולי', שקשוקא: 'שקשוקה', פשתידה: 'פשטידה', פשתידת: 'פשטידת', חביטה: 'חביתה', קשואימ: 'קישואימ', עגבינות: 'עגבניות', תוספת: 'תוספות', פסתה: 'פסטה', פססטה: 'פסטה', פיטריות: 'פטריות', צימחוני: 'צמחוני', בראוניס: 'בראוניז', קישוימ: 'קישואימ', קשוא: 'קישוא', ביצמ: 'ביצימ', בצימ: 'ביצימ', פטרוזליה: 'פטרוזיליה', פטרוסיליה: 'פטרוזיליה', כוסברא: 'כוסברה', טימינ: 'תימינ', קרי: 'קארי', יוגרט: 'יוגורט', מוצארלה: 'מוצרלה', בורגל: 'בורגול', חמוס: 'חומוס', גרגירי: 'גרגרי', פרורי: 'פירורי', בשרטחונ: 'בשר טחונ', חזהעופ: 'חזה עופ', דלורית: 'דלעת', כרפס: 'סלרי', קאשיו: 'קשיו', סילנ: 'סילאנ', קווקר: 'קוואקר', פודינק: 'פודינג', שוקלד: 'שוקולד', כרשות: 'כרישות', מוצרלות: 'מוצרלה', גינגר: 'גינגר', זנגוויל: 'גינגר',
   chicken: 'עופ', pasta: 'פסטה', rice: 'אורז', egg: 'ביצה', eggs: 'ביצימ', tuna: 'טונה', salad: 'סלט', soup: 'מרק', pizza: 'פיצה', cake: 'עוגה', fish: 'דג', salmon: 'סלמונ', tofu: 'טופו', cheese: 'גבינה', chocolate: 'שוקולד', milk: 'חלב', potato: 'תפוחי אדמה', potatoes: 'תפוחי אדמה', onion: 'בצל', garlic: 'שומ', tomato: 'עגבניה', carrot: 'גזר', mushrooms: 'פטריות', bread: 'לחמ', burger: 'המבורגר', shakshuka: 'שקשוקה', hummus: 'חומוס' };
 const spelled = (w: string) => { if (Object.hasOwn(Object.prototype, w)) return [w]; const own = SPELLED[w]; if (own) return own.split(' '); const rest = /^[והבלמשכ]/.test(w) ? SPELLED[w.slice(1)] : undefined; return rest ? `${w[0]}${rest}`.split(' ') : [w]; };
 const wordsOf = once(text => plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean).flatMap(spelled));
@@ -72,7 +72,7 @@ const stem = once((word: string): string => {
 const withoutPrefix = (word: string) => (/^[והבלמשכ]/.test(word) && word.length >= 4 ? word.slice(1) : word);
 
 /** The form that joins the next word: פשטידה in "פשטידת ברוקולי", אגוזים in "אגוזי מלך". */
-const joins = (word: string, asked: string) => !/^(תפוחימ|ביצימ)$/.test(asked) && ((asked.endsWith('ה') && word === `${asked.slice(0, -1)}ת`) || (asked.length > 3 && asked.endsWith('ימ') && word === asked.slice(0, -1)));
+const joins = (word: string, asked: string) => !/^(תפוחימ|ביצימ)$/.test(asked) && ((asked === 'גבינות' && word === 'גבינת') || (asked.endsWith('ה') && word === `${asked.slice(0, -1)}ת`) || (asked.length > 3 && asked.endsWith('ימ') && word === asked.slice(0, -1)));
 const isWord = (word: string, asked: string) => stem(word) === stem(asked) || joins(word, asked);
 const sameWord = (word: string, asked: string) => word.startsWith(asked) || isWord(word, asked);
 /** As it stands, or after a leading letter such as ב or ו. */
@@ -107,7 +107,7 @@ export function isThing(name: string, asked: string): boolean {
 }
 
 /** Whether somebody who refused it by name should not get this. What is left from yesterday is still the same thing. */
-export const isRefused = (name: string, food: string) => { const w = unquoted(food); return isThing(name, w) || (/ מאתמול/.test(name) && isThing(name.replace(/(?: מבושל\S*)? מאתמול.*/, ''), w)) || (w === 'קוקוס' && name.includes(w)) || (w === 'תירס' && /תירס|קורנפלור/.test(name)); };
+export const isRefused = (name: string, food: string) => { const w = wordsOf(food).join(' '); return isThing(name, w) || (/ מאתמול/.test(name) && isThing(name.replace(/(?: מבושל\S*)? מאתמול.*/, ''), w)) || (w === 'קוקוס' && name.includes(w)) || (w === 'בקר' && mentions(name, w) && !/כבש|חלב|גבינ/.test(name)) || (/^בצל(ים)?$/.test(w) && /(?<![א-ת])[הולב]?(שאלוט|בצל(י|צל\S*))(?![א-ת])/.test(name)) || (/^פטרי(ה|ות)$/.test(w) && /שמפיניון|פורטובלו|שימג|שיטאקי/.test(name)) || (w === 'תירס' && /תירס|קורנפלור/.test(name)); };
 
 /** Whether a text has every word of a phrase, in any form of it. Unlike the search, a mere beginning is not enough: שום is not שומשום. */
 export const mentions = (text: string, phrase: string) => {

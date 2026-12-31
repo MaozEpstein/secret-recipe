@@ -29,13 +29,13 @@ const hot: MixRule = d => {
 
 /** Fish in a sauce is not stirred: a part goes into the sauce before it, and the rest is poured over it at the end, where it stays fresh. */
 export function overFish(d: Dish, sauce: string, last: string) {
-  const [, much] = tart(d), n = Math.max(3, Math.round(much)), over = into(d, last, item('lemonend', 'מיץ לימון לסיום', 2, 'tbsp', { short: 'מיץ לימון' }), 'כשהאש כבויה, לזלף @ מעל ולנענע את הסיר.', 'טרי ובסוף, כי בבישול הריח הרענן של הלימון נעלם. לא מערבבים, כדי שהדג לא יתפרק.');
+  const [, much] = tart(d), n = Math.max(3, Math.round(much ?? 3)), over = into(d, last, item('lemonend', 'מיץ לימון לסיום', 2, 'tbsp', { short: 'מיץ לימון' }), 'כשהאש כבויה, לזלף @ מעל ולנענע את הסיר.', 'טרי ובסוף, כי בבישול הריח הרענן של הלימון נעלם. לא מערבבים, כדי שהדג לא יתפרק.');
   return way(plan('חמצמץ בעדינות.', over), plan('חמצמצות ברורה, גם ברוטב וגם מעל הדג.', into(d, sauce, lemon(n - 2), 'לרוטב גם @.', 'ברוטב, לפני הדג, כדי שהחמיצות תהיה בכל המנה.'), over));
 }
 
 const sour: MixRule = d => {
   const acid = d.get('lemon') ?? d.get('vinegar'), little = 'חמצמץ בעדינות.', lot = 'חמצמצות ברורה.';
-  const both = (at: string | undefined, text: string, why: string, a: number, b: number, first?: 'first') => way(plan(little, into(d, at, lemon(a), text, why, first)), plan(lot, into(d, at, lemon(b), text, why, first)));
+  const both = (at: string | undefined, text: string, why: string, a: number, b: number | null, first?: 'first') => way(plan(little, into(d, at, lemon(a), text, why, first)), plan(lot, b && into(d, at, lemon(b), text, why, first)));
   if (d.mix === 'cake') return /לימון/.test(d.byId('zest')?.name ?? '') ? way(plan('ציפוי לימוני חמצמץ מלמעלה. העוגה עצמה לא משתנה.', glaze(d, 'לימון בתוך הבלילה היה מפריע לה לתפוח. בציפוי הוא מורגש, והעוגה נשארת גבוהה.'))) : undefined;
   if (d.mix === 'patties') return inSauce(d) ? both('sauce', 'לרוטב גם @.', 'ברוטב, כדי שהקציצות יישארו יציבות.', 1.5, 3) : undefined;
   if (d.mix === 'pashtida') return undefined;

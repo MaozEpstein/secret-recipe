@@ -27,7 +27,7 @@ const stirFry: Template = {
     // Chicken that was cooked yesterday only has to become hot.
     const cold = id === 'leftchicken', seared = main && !cold, rice = fried && ing('rice', 'אורז מבושל מאתמול', 4, 'cup', { short: 'אורז מאתמול' });
     // Vegetables give off water, and a little starch makes the sauce cling. Yesterday's rice drinks it all, and wants a drier one.
-    const cling = fried ? [] : [ing('cornflour', 'קורנפלור', 2, 'tsp'), ing('water', 'מים', 3, 'tbsp')];
+    const cling = fried ? [] : [ing('cornflour', 'קורנפלור, לא חובה', 2, 'tsp', { short: 'קורנפלור' }), ing('water', 'מים', 3, 'tbsp')];
     const hot = heat(p), sauce = only(...{
       soy: [ing('soy', 'רוטב סויה', 4, 'tbsp'), ing('honey', 'דבש', 2, 'tbsp'), ing('garlic', 'שום כתוש', 3, 'clove', { short: 'שום' }), ...cling],
       chili: [ing('chilisauce', 'רוטב צ׳ילי מתוק', 5, 'tbsp', { short: 'צ׳ילי מתוק' }), ing('soy', 'רוטב סויה', 2, 'tbsp')],
@@ -529,7 +529,7 @@ const stew: Template = {
       rosemary: [[garlicOf(5), ing('rosemary', 'רוזמרין יבש', 1, 'tsp')], []], garlic: [[garlicOf(6), ing('blackpepper', 'פלפל שחור', 1, 'tsp')], []], plain: [[pepper(1)], []],
     } as Record<string, [Ingredient[], Ingredient[]]>)[first(p, 'taste')!]!;
     // Without tomato and without anything starchy the sauce would stay a broth.
-    const cornflour = (meat || swims) && !['tomato', 'paste'].includes(first(p, 'taste')!) && !p.veg!.some(v => ['potato', 'sweetpotato', 'pumpkin'].includes(v)) && ing('cornflour', 'קורנפלור', id === 'beef' ? 1.5 : 1, 'tbsp');
+    const cornflour = (meat || swims) && !['tomato', 'paste'].includes(first(p, 'taste')!) && !p.veg!.some(v => ['potato', 'sweetpotato', 'pumpkin'].includes(v)) && ing('cornflour', 'קורנפלור, לא חובה', id === 'beef' ? 1.5 : 1, 'tbsp', { short: 'קורנפלור' });
     const spices = only(...dry, hot), open = onion ? [onion] : spices, lastly = onion ? spices : [], joins = only(...rest, ...wet, !k.alone && !swims && main, !k.alone && water, !k.alone && salt);
     const ready = { beef: 'הבשר מתפרק במזלג, ואין ורוד במרכז. עדיין קשה? עוד 20 דקות, ובודקים שוב.', chickenparts: 'העוף נפרד מהעצם בקלות, אין ורוד ליד העצם (במדחום: 74°), והירקות רכים.', lentils: 'העדשים והירקות רכים, והרוטב סמיך.', beans: 'הירקות רכים, והרוטב סמיך.', chickpeas: 'הירקות רכים, והרוטב סמיך.', fish: 'הדג לבן ואטום, ומתפרק במזלג גם במקום העבה.', salmon: 'הסלמון ורוד־בהיר ואטום, ומתפרק במזלג גם במקום העבה.' }[id];
     return {

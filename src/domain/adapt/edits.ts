@@ -125,7 +125,7 @@ export const reduce = (after: string | undefined, minutes: number, done: string,
 export const uncovered = (at: string | undefined, minutes: number, why = BOILS, /** Rolls and meatballs break under a spoon. */ whole = false): Edit | null => work('lid', `${minutes} הדקות האחרונות בלי מכסה`, at, `ב-${minutes} הדקות האחרונות בלי מכסה, על אש בינונית. ${whole ? 'לא לערבב, רק לנענע את הסיר' : 'לערבב'} מדי פעם.`, why);
 /** The step that is told first in every baked recipe, for a dish that was fried until now. */
 export const preheat = (before: string, degrees: number): NonNullable<Edit['heat']> => ({ before, step: { id: 'xheat', verb: 'מחממים', time: 'מראש', short: `תנור ל-${degrees}°. לרפד תבנית בנייר אפייה.`, detailed: `תנור ל-${degrees}°. מרפדים תבנית גדולה בנייר אפייה.`, doneWhen: 'התנור הגיע לחום.' } });
-export const list = (...all: Array<Edit | null | undefined | false>): Edit[] => all.filter(Boolean) as Edit[];
+export const list = (...all: Array<Edit | null | undefined | false | 0>): Edit[] => all.filter(Boolean) as Edit[];
 
 const SPOONS: Partial<Record<Ingredient['unit'], number>> = { cup: 48, tbsp: 3, tsp: 1, pinch: 1 / 8 };
 /** Half a cup and eight spoons are the same: they are compared by what is in them. */

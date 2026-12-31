@@ -188,7 +188,7 @@ export function lacking(recipe: Recipe, have: ReadonlySet<string>): Ingredient[]
   const seen = new Set<string>();
   return recipe.parts.flatMap(p => p.ingredients).filter(i => {
     const id = stockIdOf(i.name) ?? i.name;
-    if (id === WATER || have.has(id) || seen.has(id)) return false;
+    if (id === WATER || have.has(id) || seen.has(id) || /לא חובה|אופציונלי|optional/.test(i.name)) return false;
     // To fry an onion any oil will do. Only in a sauce that is made of olive oil it is missed.
     if (id === 'oliveoil' && have.has('oil') && isMix(recipe.id) && i.id !== 'sauceoil' && !asksFor(recipe.id, id)) return false;
     seen.add(id);

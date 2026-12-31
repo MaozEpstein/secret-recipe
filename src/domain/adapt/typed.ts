@@ -148,11 +148,12 @@ const SHARED: Partial<Record<DirectionId, (d: Dish) => Answer>> = {
     if (overnight(d)) return null;
     const acid = d.get('lemon') ?? d.get('vinegar');
     if (acid) return undefined;
-    if (coconut(d) && d.kind === 'stew') return () => way(plan('חמצמץ בעדינות.', atEnd(d, lemon(tart(d)[0]), 'בסוף. חמיצות מאזנת את הקוקוס.', 0)), plan('חמצמצות ברורה.', atEnd(d, lemon(tart(d)[1]), 'בסוף. חמיצות מאזנת את הקוקוס.', 0)));
+    const [some, much] = tart(d);
+    if (coconut(d) && d.kind === 'stew') return () => way(plan('חמצמץ בעדינות.', atEnd(d, lemon(some), 'בסוף. חמיצות מאזנת את הקוקוס.', 0)), plan('חמצמצות ברורה.', much && atEnd(d, lemon(much), 'בסוף. חמיצות מאזנת את הקוקוס.', 0)));
     // Eggs that are not in a sauce have nowhere to be sour in.
     if (d.get('egg') && ['pan', 'eggs'].includes(d.kind) && !d.get('crushed') && !(d.get('tomato') && d.get('tomato')!.amount >= 3)) return null;
-    if (d.kind === 'rice') return () => way(plan('רענן יותר, טוב ליד דג.', atEnd(d, lemon(tart(d)[0]), 'בסוף, כדי שהטעם יישאר רענן.', 0)), plan('חמצמצות ברורה.', atEnd(d, lemon(tart(d)[1]), 'בסוף, כדי שהטעם יישאר רענן.', 0)));
-    if (['stew', 'pan', 'eggs'].includes(d.kind) && delicate(d)) { const put = (n: number) => addBeside(d, lemon(n), ['crushed', 'tomato', 'paste'], 'עם הרוטב ולא בסוף, כדי לא לבשל את השאר יותר מדי.'); return () => way(plan('חמצמץ בעדינות.', put(tart(d)[0])), plan('חמצמצות ברורה.', put(tart(d)[1]))); }
+    if (d.kind === 'rice') return () => way(plan('רענן יותר, טוב ליד דג.', atEnd(d, lemon(some), 'בסוף, כדי שהטעם יישאר רענן.', 0)), plan('חמצמצות ברורה.', much && atEnd(d, lemon(much), 'בסוף, כדי שהטעם יישאר רענן.', 0)));
+    if (['stew', 'pan', 'eggs'].includes(d.kind) && delicate(d)) { const put = (n: number) => addBeside(d, lemon(n), ['crushed', 'tomato', 'paste'], 'עם הרוטב ולא בסוף, כדי לא לבשל את השאר יותר מדי.'); return () => way(plan('חמצמץ בעדינות.', put(some)), plan('חמצמצות ברורה.', much && put(much))); }
     return undefined;
   },
   sweet: d => (d.kind === 'bread' && !/חלה|חלות/.test(d.r.title) ? () => more(d, d.get('sugar'), 1.5, 2, 'יותר מזה היה מאט את השמרים.', 'בצק מתקתק.', 'מתוק ממש. בודקים את הצבע כמה דקות קודם.') : undefined),

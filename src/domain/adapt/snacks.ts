@@ -29,7 +29,7 @@ const toast: Answers = {
   sour: d => {
     const at = d.step('mix') ? 'mix' : /חזה עוף|טופו/.test(d.byId('main')?.name ?? '') ? 'main' : undefined, [a, b] = tart(d);
     const put = (n: number) => into(d, at, lemon(n), at === 'mix' ? 'לתערובת גם @.' : 'בסוף, אחרי שמכבים, לזלף @.', at === 'mix' ? 'בתוך התערובת, כדי שהלחם לא יירטב.' : 'סופג לתוך המילוי, והלחם נשאר יבש.');
-    return at ? way(plan('רענן יותר.', put(a)), plan('חמצמצות ברורה.', put(b))) : null;
+    return at ? way(plan('רענן יותר.', put(a)), plan('חמצמצות ברורה.', b && put(b))) : null;
   },
   strong: d => {
     const g = d.byId('garlic'), m = d.byId('mustard'), o = d.byId('oregano'), at = d.step('mix') ? 'mix' : 'fill', why = 'טעם חזק בשכבה דקה.';
@@ -59,7 +59,7 @@ const ptitim: Answers = {
     const acid = d.get('lemon');
     if (acid) { const [a, b] = tarter(d, acid, 'החמיצות כבר חלק מהמנה, אז רק מחזקים אותה.'); return way(plan('חמצמץ בעדינות.', a), plan('חמצמצות ברורה.', b)); }
     const [a, b] = tart(d), put = (n: number) => into(d, 'rest', lemon(n), 'לזלף מעל @, ולערבב.', 'רק אחרי שהכול מוכן. בבישול הלימון היה מאבד את הטעם.');
-    return way(plan('חמצמץ בעדינות.', put(a)), plan('חמצמצות ברורה.', put(b)));
+    return way(plan('חמצמץ בעדינות.', put(a)), plan('חמצמצות ברורה.', b && put(b)));
   },
   light: d => {
     const grain = d.byId('ptitim'), water = d.byId('water'), salt = d.byId('salt'), oil = d.byId('oil');

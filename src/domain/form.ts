@@ -184,7 +184,7 @@ export interface Target {
   book: Recipe[];
 }
 
-const tidy = (s: string) => s.replace(/[{}|#]/g, ' ').replace(/\s+/g, ' ').trim();
+const tidy = (s: string) => s.replace(/(?<=[א-ת])['’‘`´]/g, '׳').replace(/[{}|#]/g, ' ').replace(/\s+/g, ' ').trim();
 /** Step texts keep their references, which may hold | and #. */
 const tidyStep = (s: string) => s.split(/(\{[^{}]*\})/).map((t, k) => (k % 2 ? t : t.replace(/[|#{}]/g, ' '))).join('').replace(/\s+/g, ' ').trim();
 

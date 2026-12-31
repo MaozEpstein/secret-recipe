@@ -106,7 +106,7 @@ test('choosing changes the dish, and coming back finds the same choice', async (
   await page.goto(MIX);
   const title = page.getByRole('heading', { level: 1 });
   await expect(title).toHaveText('מוקפץ עוף בסויה ודבש');
-  await expect(page.locator('.mix-table > *')).toHaveCount(7); // chicken, peppers, carrots, soy, honey, garlic, rice
+  await expect(page.locator('.mix-table > *')).toHaveCount(8); // chicken, peppers, carrots, soy, honey, garlic, cornflour, rice
   const vegetables = page.getByRole('region', { name: 'ירקות' });
   await vegetables.getByRole('button', { name: /^גזר/ }).click();
   await vegetables.getByRole('button', { name: /^פלפלים/ }).click();

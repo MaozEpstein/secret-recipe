@@ -42,9 +42,16 @@ const BUNCH = count(30, undefined, ['צרור', 'צרורות']);
 const SACHET = count(10, undefined, ['שקית', 'שקיות']);
 
 /** Things that the shelves at home keep together, or do not know, and that are bought apart. The first that fits wins. `stock` only where having it at home answers it. */
-const SPECIAL: Array<{ words: string[]; name: string; one?: string; department: DepartmentId; stock?: string; sold: Sold }> = [
+const SPECIAL: Array<{ words: string[]; /** Where one of the words is also said about other things. */ is?: RegExp; name: string; one?: string; department: DepartmentId; stock?: string; sold: Sold }> = [
   { words: ['לימון כבוש'], name: 'לימון כבוש', department: 'sauces', sold: SPOONS },
   { words: ['ביצי דגים'], name: 'ביצי דגים', department: 'meat', sold: weight() },
+  { words: ['פודינג שוקולד'], name: 'אינסטנט פודינג שוקולד', department: 'baking', sold: count(80, undefined, ['חבילה', 'חבילות']) },
+  { words: ['גלידת', 'גלידה'], name: 'גלידה', department: 'dairy', sold: ANY },
+  { words: ['שאלוט'], name: 'בצלי שאלוט', department: 'greens', stock: 'onion', sold: ANY },
+  { words: ['בצלי פנינה'], name: 'בצלי פנינה', department: 'greens', stock: 'onion', sold: ANY },
+  { words: ['פורטובלו'], name: 'פטריות פורטובלו', department: 'greens', stock: 'mushrooms', sold: ANY },
+  { words: ['מלח לימון'], name: 'מלח לימון', department: 'baking', sold: SPOONS },
+  { words: ['פודינג ריבת'], name: 'אינסטנט פודינג ריבת חלב', department: 'baking', sold: count(80, undefined, ['חבילה', 'חבילות']) },
   { words: ['פודינג'], name: 'אינסטנט פודינג וניל', department: 'baking', sold: count(80, undefined, ['חבילה', 'חבילות']) },
   { words: ['סוכר וניל'], name: 'סוכר וניל', department: 'baking', stock: 'vanilla', sold: SACHET },
   { words: ['תמצית וניל', 'וניל'], name: 'תמצית וניל', department: 'baking', stock: 'vanilla', sold: SPOONS },
@@ -62,11 +69,21 @@ const SPECIAL: Array<{ words: string[]; name: string; one?: string; department: 
   { words: ['כרוב סגול'], name: 'כרוב סגול', department: 'greens', sold: count(1000) },
   { words: ['בצל סגול', 'בצלים סגולים'], name: 'בצלים סגולים', one: 'בצל סגול', department: 'greens', sold: count(110) },
   { words: ['עגבניות שרי'], name: 'עגבניות שרי', department: 'greens', sold: weight(12) },
-  { words: ['פלפלים ירוקים', 'פלפל ירוק'], name: 'פלפלים ירוקים', one: 'פלפל ירוק', department: 'greens', sold: count(150) },
+  { words: ['פלפל ירוק חריף', 'פלפלים ירוקים חריפים'], name: 'פלפלים חריפים', one: 'פלפל חריף', department: 'greens', stock: 'hotpepper', sold: count(20) },
+  { words: ['ג׳ינג׳ר טחון', 'אבקת ג׳ינג׳ר'], name: 'ג׳ינג׳ר טחון', department: 'sauces', sold: SPOONS },
+  { words: ['תימין טרי', 'ענפי תימין', 'עלי תימין'], name: 'תימין טרי', department: 'greens', stock: 'thyme', sold: BUNCH },
+  { words: ['רוזמרין טרי', 'ענף רוזמרין', 'ענפי רוזמרין'], name: 'רוזמרין טרי', department: 'greens', stock: 'rosemary', sold: BUNCH },
+  { words: ['אורגנו טרי'], name: 'אורגנו טרי', department: 'greens', stock: 'oregano', sold: BUNCH },
+  { words: ['שמן אבוקדו'], name: 'שמן אבוקדו', department: 'sauces', sold: VOLUME },
+  { words: ['מלח סלרי'], name: 'מלח סלרי', department: 'sauces', sold: SPOONS },
+  { words: ['קמח חלה'], name: 'קמח לחם', department: 'baking', stock: 'flour', sold: weight() },
+  { words: ['קרם חזרת'], name: 'קרם חזרת', department: 'sauces', sold: SPOONS },
+  { words: ['ליקר קפה'], name: 'ליקר קפה', department: 'drinks', sold: SPOONS },
+  { words: ['פלפלים ירוקים', 'פלפל ירוק'], is: /^פלפל(ים)? ירוק/, name: 'פלפלים ירוקים', one: 'פלפל ירוק', department: 'greens', sold: count(150) },
   { words: ['שורש סלרי', 'ראש סלרי'], name: 'שורש סלרי', department: 'greens', sold: count(500) },
   { words: ['שורש פטרוזיליה', 'שורשי פטרוזיליה'], name: 'שורש פטרוזיליה', department: 'greens', sold: count(80) },
   { words: ['שאלוט'], name: 'בצלי שאלוט', department: 'greens', sold: count(30) },
-  { words: ['לאבנה', 'לבנה'], name: 'לאבנה', department: 'dairy', sold: weight() },
+  { words: ['לאבנה', 'לבנה'], is: /^(גבינת )?לא?בנה(?![א-ת])/, name: 'לאבנה', department: 'dairy', sold: weight() },
   { words: ['סלרי', 'כרפס'], name: 'סלרי', department: 'greens', sold: count(40, undefined, ['גבעול', 'גבעולים']) },
   { words: ['סלק'], name: 'סלק', department: 'greens', sold: weight(170) },
   { words: ['צנון', 'צנונים'], name: 'צנונים', one: 'צנון', department: 'greens', sold: count(115) },
@@ -75,7 +92,7 @@ const SPECIAL: Array<{ words: string[]; name: string; one?: string; department: 
   { words: ['חזרת'], name: 'חזרת', department: 'greens', sold: weight() },
   { words: ['קמח לחם'], name: 'קמח לחם', department: 'baking', stock: 'flour', sold: weight() },
   { words: ['קמח תירס'], name: 'קמח תירס', department: 'baking', sold: weight() },
-  { words: ['קמח מלא'], name: 'קמח מלא', department: 'baking', sold: weight() },
+  { words: ['קמח מלא'], is: /^קמח(?! כוסמין| שיפון)/, name: 'קמח מלא', department: 'baking', sold: weight() },
   { words: ['שמרים טריים'], name: 'שמרים טריים', department: 'baking', sold: weight() },
   { words: ['סוכרזית'], name: 'סוכרזית', department: 'baking', sold: count(1, undefined, ['טבלייה', 'טבליות']) },
   { words: ['מרגרינה'], name: 'מרגרינה', department: 'dairy', sold: weight() },
@@ -86,7 +103,7 @@ const SPECIAL: Array<{ words: string[]; name: string; one?: string; department: 
   { words: ['עלי דפנה'], name: 'עלי דפנה', department: 'sauces', sold: count(1) },
   { words: ['פלפל אנגלי'], name: 'פלפל אנגלי', department: 'sauces', sold: count(1, undefined, ['גרגיר', 'גרגירים']) },
   { words: ['חומוס יבש', 'חומוס יבשים'], name: 'גרגרי חומוס יבשים', department: 'dry', sold: weight() },
-  { words: ['קופסאות טונה', 'קופסת טונה', 'טונה בשמן', 'טונה במים'], name: 'טונה', department: 'dry', stock: 'tuna', sold: count(160, undefined, ['קופסה', 'קופסאות']) },
+  { words: ['קופסאות טונה', 'קופסת טונה', 'טונה בשמן', 'טונה במים', 'טונה מסוננת', 'טונה משומרת'], name: 'טונה', department: 'dry', stock: 'tuna', sold: count(160, undefined, ['קופסה', 'קופסאות']) },
 ];
 
 /** What the shelves keep under one name, and how it is bought. Those that are missing here are told apart by their own names. */
@@ -111,6 +128,7 @@ const BY_STOCK: Record<string, { name?: string; one?: string; sold: Sold }> = {
   ginger: { name: 'שורש ג׳ינג׳ר', sold: count(50) },
   lemon: { name: 'לימונים', one: 'לימון', sold: count(45, 45) },
   parsley: { sold: BUNCH }, coriander: { sold: BUNCH }, dill: { sold: BUNCH }, mint: { sold: BUNCH }, basil: { sold: BUNCH },
+  leek: { name: 'כרישות', one: 'כרישה', sold: count(150) },
   apple: { name: 'תפוחים', one: 'תפוח', sold: count(180) },
   banana: { name: 'בננות', one: 'בננה', sold: count(120) },
   orange: { name: 'תפוזים', one: 'תפוז', sold: count(180) },
@@ -134,16 +152,28 @@ const BY_STOCK: Record<string, { name?: string; one?: string; sold: Sold }> = {
 const WEIGHED = new Set(['fish', 'ground', 'beef', 'chickenbreast', 'chickenparts', 'whitecheese', 'nuts', 'seeds', 'raisins', 'berries', 'chocolate', 'pasta', 'lentils', 'beans', 'crushedtomatoes', 'tofu', 'spinach']);
 
 const SHELF_DEPARTMENT: Record<string, DepartmentId> = { vegetables: 'greens', herbs: 'greens', protein: 'meat', dairy: 'dairy', dry: 'dry', baking: 'baking', sauces: 'sauces' };
-const DEPARTMENT_OF = new Map(SHELVES.flatMap(s => s.items.map(i => [i.id, SHELF_DEPARTMENT[s.id]!] as const)));
+const DEPARTMENT_OF = new Map(SHELVES.flatMap(s => s.items.map(i => [i.id, i.id === 'bread' ? 'bread' : SHELF_DEPARTMENT[s.id]!] as const)));
 /** For names that no shelf has. */
 const GUESS: Array<[DepartmentId, RegExp]> = [
-  ['drinks', /יין|קוניאק|ברנדי|(^|\s)רום($|\s)|ויסקי|כוהל|וודקה|ליקר|בירה|מיץ|סודה|קולה|משקה/],
+  // What is told by its first word, whatever stands after it.
+  ['baking', /^(קמח|עמילן|תמצית|אבקת (ביצים|חלבון|חלב)|מי (ורד|זהר)|שוקולית|קורנסטר)/],
+  ['sauces', /^(שמן|תבלין|גריל עוף|רוטב|חומץ|קטשופ|ציר|סירופ|ריבת|מירין|מחלב|קובי(י)?(ת|ות) מרק|אבקת (מרק|פטריות|שום|בצל)|שומר טחון|ממרח (חרדל|שוקולד|אגוז|נוטלה)|נוטלה|שוקולד השחר|זרעי (שומר|כמון|כוסברה|חרדל)|גרגרי (חרדל|כוסברה|חילבה|פלפל)|פלפל (קאיין|ורוד|סצ׳ואן|לבן|שאטה|צ׳ומה)|מלח)(\s|$)|(פטרוזיליה|כוסברה|שמיר|נענע|בזיליקום|שום|בצל).*(יבש|גבישי|פריך)/],
+  ['drinks', /(?<![א-ת])יין|קוניאק|ברנדי|(^|\s)רום($|\s)|ויסקי|כוהל|וודקה|ליקר|(?<!שמרי )בירה|מיץ|סודה|קולה|(?<!חלב )משקה|^מי קוקוס|ערק|מרסלה|סאקה|אמרטו|ספרייט/],
+  ['meat', /^(נקניק|פסטרמ|שניצל(?!.*תירס)|המבורגר|קבב|כבד|חזה|כתף|לחי|פילה|קציצות|קורקבנ|גרון|גרונות|עצמות|מח עצם)|סינטה|שייטל|ו?וייסבראטן|אוסו|פיקניה|ריב איי|שור($|\s)|עגל|(?<![א-ת])טלה|פולק|אצבעות דגים|דג מלוח|(^|\s)(קוד|פרידה)$|קורנביף|צ׳וריסו|מרגז|קבנוס|בייקון|סלמי|פסטרמ|רוסטביף|המבורגר|שמאלץ|הרינג|מטיאס|לקרדה|איקרה|קוויאר|סורימי|גפילטע|פלמידה|מקרל|נסיכה|ברבוני|גומבר|אינטיאס/],
+  ['dairy', /^(לבנה|לאבנה|קפיר|רוויון|אשל|גיל|קצפת|קרם פרש|מסקרפונה|חלומי|צפתית|בוראטה|גהי|חמאת עי?זים|לבן|קרם לבן|גאודה|אמנטל|קשקבל|עמק|אדם|ברי|דני|פרומעז|פנטה)(\s|׳|$)|^גבינת|פקורינו|פרמי?ג׳|פדנו|גרוייר|פרובולונה|רוקפור|גורגונזולה|קממבר|פילדלפיה|פטיסייר/],
+  ['bread', /^(צ׳יאבטה|ציאבטה|פוקא?צ׳ה|לאפ(ה|ות)|קרואסון|באגל|בייגל)/],
+  ['meat', /^לבבות(?! (ארטישוק|דקל|חסה))/],
+  ['dry', /קשיו|קאשיו|פיסטוק|בוטנים|צנובר|מקדמיה|במבה|פופקורן|סולת|סמולינה|סובין|קוו?אקר|שבולת|דוחן|אמרנט|פריקה|שעורה|(?<!קמח |גלוטן |נבט )חיטה|אפונה יבשה|פצפוצי|(לבבות|לב) (ארטישוק|דקל)|חלווה|אקווה פאבה|פולנטה|טפיוקה|(^|\s)(פול|לוביה|מש|תורמוס)($|\s)|פתי ?בר|בסקוויט|בישקוט|וופל|לוטוס|או?רא?יאו|אוראו|רביולי|ניוקי|טורטליני|קנלוני|סובה|אודון|תמר(?!ינדי|י$)|מיובש|חמוצים|מלפפו(ן|נים) חמו|קימצ׳י|נורי|אצ(ו?ת)|חמאת (בוטנים|קשיו|שקדים|אגוזים)|סרדינים|אנשובי|עלי גפן|רסק תפוחים|פתיתי סויה|קוביות סויה|דולצ׳ה|פריכיות|דפי|ניירות|קרוטונים|ערמונים/],
+  ['baking', /ג׳לטין|אגר|פקטין|קסנטן|סוכרלוז|סטיביה|אריתריטול|ממתיק|קרם טרטר|צבע מאכל|מרציפן|גלוקוזה|מחמצת|שאור|משפר אפי|נבט חיטה|שמרי בירה|תמצית|מי (ורד|זהר)|קדאיף|עלי (פילו|סיגר|אגרול)|גלוטן|פודינ|פשתן|צ׳יה|לציטין|נוגט|פרלינה|קרוקנט|פסיליום/],
+  ['sauces', /קימל|סומק|סומאק|גרא?ם מסאלה|חוואיג|אניס|זעפרן|כרכום|חילבה|דפנה|קצח|(^|\s)פרג($|\s)|חריסה|הריסה|טבסקו|סריראצ|עמבה|צלפים|רכז רימונים|תמרינדי|אגבה|סילן|בלסמי|וואסאבי|מיסו|פסטו|צ׳ימיצ|גומסיו|דוקה|צ׳ילי (יבש|גרוס)/],
+  ['greens', /קייל|(פאק|בוק) צ׳וי|רוקט|ארוגולה|אנדיב|עולש|עירית|מרווה|טרגון|לואיזה|לימונית|מנטה|נעניעה|בזיל($|\s)|(^|\s)לוף|פראסה|כרוב ניצנים|אפונת שלג|במיה|אספרגוס|דייקון|קולרבי|צנוני|עלי בייבי|ליים|קלמנטינ|אשכולית|פומלה|דובדב|קיווי|נקטרינ|שזיפים|משמש|תאנ|רימונ|פסיפלורה|פפאיה|ליצ׳י|אפרסמון|(^|\s)שרי($|\s)|כמהין|פטריות|^שורש/],
+  ['drinks', /יין|קוניאק|ברנדי|ויסקי|כוהל|וודקה|ליקר|בירה|מיץ|סודה|קולה|משקה/],
   ['baking', /קמח|סוכר|חמאת קקאו|אבקת חלב|בצק/],
   ['sauces', /אבקת|תבלין|זרעי|טחונה|בהרט|ראס אל|סחוג|אריסה|רוטב|זעתר|סומאק|הל($|\s)|ציפורן|מוסקט|קטשופ|ריבה|מייפל/],
   ['bread', /לחם|פית(ה|ות)|לחמני|חל(ה|ות)($|\s)|טורטי|בגט/],
   ['dry', /נודלס|אטריות|שקדי|גריסי|מצ(ה|ות)($|\s)|מיובשות|כבוש|דקל|עוגיות|נוטלה|קינואה/],
   ['meat', /סטייק|צלי($|\s)|צלעות|אווז|ברווז|עוף|הודו|בשר|כבד|טחול|לבבות|לשון|נקניק|קבב|כבש|שניצל|אנשובי/],
-  ['dairy', /גבינ|אשל|שמנת|לבן($|\s)|מעדן|יוגורט|חלב/],
+  ['dairy', /גבינ|אשל|שמנת|^לבן($|\s)|מעדן|יוגורט|(?<!מ)חלב(?!ה)/],
   ['dry', /ביסקוויט|פנקו|תמרים|קורנפלקס|גרנולה|קרקר|תה($|\s)|קינואה|כוסמת|חטיף/],
   ['greens', /ירק|פירות|סלט|אגס|ענב|אבטיח|מלון|מנגו|אננס|אפרסק|שזיף|רימון|קולורבי|שומר|לפת|ארטישוק|נבט/],
 ];
@@ -155,7 +185,7 @@ const COOKING = /^(ו?קצוצ?(ים|ות|ה)?|קצוץ|דק(ים|ות|ה)?|מג
 export function shopName(name: string): string {
   const main = name.split(/[,:(]/)[0]!.trim();
   const words = main.split(/\s+/), kept = words.filter(w => !COOKING.test(w));
-  return (kept.length ? kept : words).join(' ');
+  return (kept.length ? kept : words).join(' ').replace(/^של /, '');
 }
 
 /** What is in the usual package, in grams or millilitres, so that "מיכל שמנת" joins the cream of another recipe. */
@@ -175,10 +205,14 @@ export function goodOf(name: string): Good | null {
 
 function find(name: string): Good | null {
   const main = name.split(/[,:]/)[0]!;
-  const special = SPECIAL.find(s => s.words.some(w => mentions(main, w)) || (s.name === 'גרגרי חומוס יבשים' && /חומוס/.test(name) && /יבש/.test(name)));
+  const special = SPECIAL.find(s => (s.words.some(w => mentions(main, w)) && (s.is?.test(main.trim()) ?? true)) || (s.name === 'גרגרי חומוס יבשים' && /חומוס/.test(name) && /יבש/.test(name)));
   if (special) return { key: special.name, name: special.name, one: special.one, department: special.department, stock: special.stock ?? null, sold: special.sold };
-  if (/^(מים|מי ברז|(קוביות )?קרח)(\s|$)/.test(main.trim())) return null;
+  // What is left from yesterday is at home, or there is nothing to cook it from.
+  if (/^(מים|מי ברז|(קוביות )?קרח)(\s|$)/.test(main.trim()) || /מאתמול/.test(name)) return null;
   const plain = shopName(name), alone = (n: string): Good => ({ key: n, name: n, department: 'sauces', stock: null, sold: SPOONS });
+  // Each of these is a package of its own, and a cake does not rise from another.
+  const flour = /^קמח (תופח|כוסמין|שיפון)[^/(]*?(?=$| או | עם |[/(])/.exec(plain)?.[0].trim();
+  if (flour) return { key: flour, name: flour, department: 'baking', stock: null, sold: weight() };
   // A jar of dry herbs is not a bunch, and ground ginger is not a root.
   if (/(^|\s)(יבש|יבשה|מיובש|מיובשת|טחון|טחונה|גבישי|גרוס)(\s|$)/.test(main) && ['parsley', 'dill', 'mint', 'basil', 'coriander', 'garlic', 'ginger'].includes(stockIdOf(plain) ?? '')) return alone(plain);
   if (/(חומצת|מלח) לימון|קאיין|ג׳לטין|פלפל צ׳ומה/.test(main)) return alone(plain.replace(/ (מעורבב|מומס|עם) .*/, ''));
@@ -186,7 +220,7 @@ function find(name: string): Good | null {
   const first = stockIdOf(plain), whole = first === null || first === WATER ? stockIdOf(name) : first, stock = whole === WATER ? null : whole;
   const by = stock ? BY_STOCK[stock] : undefined;
   // A package of something is counted, whatever is inside it.
-  const packed = /^(חביל|קופס|שקי)/.test(name) && by?.sold !== SACHET && !(stock && PACKS[stock]);
+  const packed = /^(חביל|קופס|שקי|פחי|שימור)/.test(name) && by?.sold !== SACHET && !(stock && PACKS[stock]);
   if (stock && by && !packed) {
     const item = by.name ?? SHELVES.flatMap(s => s.items).find(i => i.id === stock)!.name;
     return { key: stock, name: item, one: by.one, department: DEPARTMENT_OF.get(stock)!, stock, sold: by.sold };

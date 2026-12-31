@@ -9,7 +9,7 @@ export interface Plan { edits: Edit[]; out: string }
 export interface Way { levels: Plan[]; /** Better than the usual name, for this dish: "טעם תפוז חזק יותר". */ name?: string; said?: string }
 export type Rule = (d: Dish) => Way | null;
 
-export const plan = (out: string, ...edits: Array<Edit | null | undefined | false>): Plan => ({ out, edits: list(...edits) });
+export const plan = (out: string, ...edits: Array<Edit | null | undefined | false | 0>): Plan => ({ out, edits: list(...edits) });
 /** A level that changes nothing is not there, and a lot that is the same as a little is not there either. */
 export const way = (first: Plan, second?: Plan | null, names: Pick<Way, 'name' | 'said'> = {}): Way | null => {
   const same = (a: Plan, b: Plan) => JSON.stringify(a.edits.map(e => [e.key, e.set, e.items, e.say, e.swap, e.step])) === JSON.stringify(b.edits.map(e => [e.key, e.set, e.items, e.say, e.swap, e.step]));
@@ -152,8 +152,8 @@ const hot: Rule = d => {
 
 /* ---------- sour ---------- */
 
-/** How many spoons of lemon or vinegar for a dish that has none. */
-export const tart = (d: Dish) => goal(d, sourDose(d)) as [little: number, lot: number];
+/** How many spoons of lemon or vinegar for a dish that has none. No second amount where a heavy pot is for few people, and more would be too much for each. */
+export const tart = (d: Dish) => goal(d, sourDose(d)) as [little: number, lot: number | null];
 /** The same for a dish that is sour already. */
 export function tarter(d: Dish, acid: Ingredient, why: string): [Edit | null, Edit | null] {
   const was = spoonsOf(acid) || acid.amount * 3, to = goal(d, sourDose(d), was, was / kilos(d) > 4 ? [1.3, 1.6] : [1.5, 2.2]);
@@ -170,13 +170,13 @@ const sour: Rule = d => {
     const why = d.meat ? 'בסוף, כדי שהחמיצות תישאר מורגשת.' : 'בסוף, כי לימון שמתבשל הרבה מאבד את הטעם הרענן.';
     // Five more minutes take the edge off vinegar. Lemon goes in when the fire is off, and beef in a pan is not cooked again.
     const put = (n: number) => atEnd(d, from(n), why, (soup || !d.meat || d.kind === 'pan') && d.r.id !== 'savta-lecho' ? 0 : 5), [a, b] = tart(d);
-    return way(plan('חמצמץ בעדינות.', put(a)), plan(fatty ? 'חמצמצות ברורה, שחותכת את השומן של הבשר.' : 'חמצמצות ברורה.', put(b)));
+    return way(plan('חמצמץ בעדינות.', put(a)), plan(fatty ? 'חמצמצות ברורה, שחותכת את השומן של הבשר.' : 'חמצמצות ברורה.', b ? put(b) : null));
   }
   if (d.kind === 'salad' || d.kind === 'mash') {
     const fresh = d.kind === 'mash' ? 'מבליט את הטעם המעושן של החציל.' : 'נותן חמיצות ומחזיק את הירקות רעננים.';
     if (acid) { const [a, b] = tarter(d, acid, 'אותה חמיצות של המתכון, רק יותר ממנה.'); return way(plan('חמצמץ יותר ורענן.', a), plan('סלט חמוץ ממש.', b)); }
     const [a, b] = tart(d);
-    return way(plan('רענן יותר.', addBeside(d, lemon(a), ['salt', 'oil', 'onion'], fresh)), plan('חמיצות ברורה.', addBeside(d, lemon(b), ['salt', 'oil', 'onion'], fresh)));
+    return way(plan('רענן יותר.', addBeside(d, lemon(a), ['salt', 'oil', 'onion'], fresh)), plan('חמיצות ברורה.', b ? addBeside(d, lemon(b), ['salt', 'oil', 'onion'], fresh) : null));
   }
   if (d.kind === 'spread' && acid) { const [a, b] = two(acid, 1.25, 1.6, 'אותה חמיצות של המתכון, רק יותר ממנה.'); return way(plan('חמצמץ יותר.', a), plan('חמוץ ממש.', b)); }
   if (d.kind === 'spread') return way(plan('ממרח רענן יותר.', addBeside(d, lemon(d.grams / 500), ['salt', 'pepper'], 'מוסיפים לאט, כדי שהממרח לא ייצא נוזלי.')), plan('חמיצות ברורה.', addBeside(d, lemon(d.grams / 350), ['salt', 'pepper'], 'מוסיפים לאט, כדי שהממרח לא ייצא נוזלי.')));
