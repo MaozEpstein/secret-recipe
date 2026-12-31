@@ -139,7 +139,7 @@ describe('every direction of every recipe', () => {
       for (const i of items(made)) {
         const before = was.get(i.id), at = `${r.id} ${id}${level}: ${i.name} ${i.amount} ${i.unit}`;
         if (i.unit === 'clove' && i.amount > Math.max(20, (before?.amount ?? 0) * 1.6)) wrong.push(at);
-        if (before && before.name === i.name && before.unit === i.unit && i.unit !== 'clove' && (i.amount / before.amount > 3.01 || i.amount / before.amount < 0.24)) wrong.push(`${at}, was ${before.amount}`);
+        if (before && before.name === i.name && before.unit === i.unit && i.unit !== 'clove' && ((i.amount / before.amount > 3.01 && !(/לימון/.test(i.name) && i.unit === 'tbsp' && i.amount <= n * 1.8)) || i.amount / before.amount < 0.24)) wrong.push(`${at}, was ${before.amount}`);
         if (/^(צ׳ילי|פפריקה חריפה)/.test(i.name) && i.unit === 'tsp' && i.amount > Math.max(1, n) && !before) wrong.push(at);
         if (/^מלח/.test(i.name) && before && i.amount > before.amount * 1.61) wrong.push(`${at}, was ${before.amount}`);
         if (!before && i.unit === 'cup' && i.amount > 4) wrong.push(at);
