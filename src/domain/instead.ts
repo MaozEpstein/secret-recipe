@@ -42,15 +42,15 @@ export function nearest(recipes: Recipe[], filter: Filter, most = 4): Nearest {
 
 /** Other names for what a template makes. */
 const CALLED: Record<string, string[]> = {
-  patties: ['לביבות', 'נאגטס', 'המבורגר', 'קבב', 'קציצה', 'כדורי בשר'], eggpan: ['חביתה', 'אומלט', 'ביצת עין', 'שקשוקה', 'פריטטה', 'מקושקשת'], pashtida: ['קיש'], cake: ['מאפינס', 'בראוניז', 'קינוח', 'אחרונה'], stirfry: ['הקפצה', 'תאי', 'ראמן', 'נודלס', 'סיני', 'תאילנדי', 'אסייתי'],
+  patties: ['לביבות', 'המבורגר', 'קבב', 'קציצה', 'כדורי בשר'], eggpan: ['חביתה', 'אומלט', 'ביצת עין', 'שקשוקה', 'פריטטה', 'מקושקשת'], pashtida: ['קיש'], cake: ['מאפינס', 'בראוניז', 'קינוח', 'אחרונה'], almondcake: ['עוגה', 'קינוח', 'אחרונה'], pancake: ['פנקייקים', 'פנקייקס', 'חביתיות'], toast: ['כריך', 'כריכים', 'סנדוויץ׳', 'סנדוויץ', 'סנדביץ׳', 'טוסטים'], schnitzel: ['שניצלים', 'שניצלונים', 'נאגטס', 'בציפוי', 'מצופה'], ptitim: ['תוספת', 'קוסקוס ישראלי'], stirfry: ['הקפצה', 'תאי', 'ראמן', 'נודלס', 'סיני', 'תאילנדי', 'אסייתי'],
   ricepot: ['תוספת', 'פילאף', 'מג׳דרה', 'מגדרה'], tray: ['צלוי', 'אנטיפסטי', 'תוספת'], salad: ['טאבולה', 'תוספת'], stew: ['תבשיל', 'חמין', 'נזיד', 'גולש', 'חריימה', 'צ׳ולנט'], pasta: ['לזניה', 'אלפרדו', 'ספגטי', 'מקרוני', 'בולונז', 'איטלקי'],
 };
 /** What a dish is made of, when only its name was said. */
-const MADE_OF: Record<string, string[]> = { המבורגר: ['ground'], קבב: ['ground'], בולונז: ['ground'], חריימה: ['fish'], חמין: ['beef'], אלפרדו: ['cream'], רוזה: ['cream'], טאבולה: ['bulgur'], יווני: ['feta'], בראוניס: ['chocolate'], בראוניז: ['chocolate'], לביבות: ['potato'], פירה: ['potato'], שניצל: ['chickenbreast'], שווארמה: ['chickenbreast'] };
+const MADE_OF: Record<string, string[]> = { המבורגר: ['ground'], קבב: ['ground'], בולונז: ['ground'], חריימה: ['fish'], חמין: ['beef'], אלפרדו: ['cream'], רוזה: ['cream'], טאבולה: ['bulgur'], יווני: ['feta'], בראוניס: ['chocolate'], בראוניז: ['chocolate'], לביבות: ['potato'], פירה: ['potato'], שניצל: ['chickenbreast'], נאגטס: ['chickenbreast'], שווארמה: ['chickenbreast'] };
 const MAINS = ['tofu', 'chickpeas', 'lentils', 'fish', 'salmon', 'tuna', 'mushrooms', 'eggplant'];
 /** What suits an occasion, when nothing else was said. */
 const MEALS: Array<[RegExp, string[]]> = [
-  [/(^|\s)ל?ה?ילדים(?=\s|$)/, ['pasta', 'patties', 'cake']], [/ארוחת ערב|לערב/, ['eggpan', 'pasta', 'salad']], [/ארוחת צהריים|לצהריים/, ['tray', 'ricepot', 'patties']], [/ארוחת בוקר|לבוקר/, ['eggpan', 'salad']], [/מנה ראשונה/, ['soup', 'salad']], [/לגן|לבית ספר|ארוחת עשר|לעבודה/, ['patties', 'salad', 'pashtida']],
+  [/(^|\s)ל?ה?ילדים(?=\s|$)/, ['pasta', 'schnitzel', 'ptitim', 'patties', 'pancake', 'toast', 'cake']], [/ארוחת ערב|לערב/, ['eggpan', 'pasta', 'toast', 'salad']], [/ארוחת צהריים|לצהריים/, ['tray', 'ricepot', 'schnitzel', 'patties']], [/ארוחת בוקר|לבוקר/, ['eggpan', 'pancake', 'toast', 'salad']], [/מנה ראשונה/, ['soup', 'salad']], [/לגן|לבית ספר|ארוחת עשר|לעבודה/, ['patties', 'salad', 'pashtida']],
   [/(^|\s)(ו?חמ?[םה]|חולה|לחולים|שפעת)(?=\s|$)/, ['soup', 'stew', 'ricepot']], [/בריא|קיצי|קליל/, ['salad', 'soup', 'stirfry']], [/(^|\s)קרה?(?=\s|$)/, ['salad']], [/(^|\s)ל?(שבת|חג)(?=\s|$)/, ['tray', 'stew', 'ricepot']],
 ];
 /** Near relatives, for a template that does not have the thing itself. */

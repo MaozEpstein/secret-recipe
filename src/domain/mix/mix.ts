@@ -46,7 +46,16 @@ export function swapIn(t: Template, picks: Picks, slotId: string, id: string, ha
   // Two of one group may exclude each other as well.
   const next: Picks = { ...picks, [slotId]: [...now.filter(x => !slot.options.find(o => o.id === x)?.except?.includes(id)), id].slice(-slot.max) };
   for (const s of t.slots) if (s !== slot) next[s.id] = (next[s.id] ?? []).filter(x => !clash(t, alone, s.id, s.options.find(o => o.id === x)!));
-  return filled(t, next, have, allow) ?? picks;
+  const whole = filled(t, next, have, allow);
+  if (whole) return whole;
+  // Sweet or savoury: the group that must have something changes sides, and takes what is optional with it.
+  const heart = filled({ ...t, slots: t.slots.filter(s => s.min || s === slot) }, alone, have, allow);
+  if (!heart) return picks;
+  const kept: Picks = {};
+  for (const s of t.slots) kept[s.id] = heart[s.id]?.length ? heart[s.id]! : (next[s.id] ?? []).filter(x => !clash(t, heart, s.id, s.options.find(o => o.id === x)!));
+  // What was chosen stays wherever it can: the flour and the milk have nothing to do with it.
+  for (const s of t.slots) if (s !== slot && s.min && next[s.id]?.length && next[s.id]!.every(x => !clash(t, { ...kept, [s.id]: [] }, s.id, s.options.find(o => o.id === x)!))) kept[s.id] = next[s.id]!;
+  return filled(t, kept, have, allow) ?? picks;
 }
 
 /** The same picks, with something wherever something must be chosen: from home if there is, and not only salt and pepper. Null when nothing goes. */
@@ -87,15 +96,16 @@ export function readMix(id: string): { template: Template; picks: Picks } | null
   const template = templateOf(head!);
   if (!template) return null;
   const said = new Map(rest.map(r => { const [slot, ...ids] = r.split('-'); return [slot!, ids] as const; }));
-  const picks: Picks = {};
+  const picks: Picks = {}, asked: Picks = Object.fromEntries(template.slots.map(s => [s.id, (said.get(s.id) ?? []).filter(x => s.options.some(o => o.id === x))]));
   for (const slot of template.slots) {
     const chosen: string[] = [];
     for (const x of said.get(slot.id) ?? []) {
       const o = slot.options.find(y => y.id === x);
       if (o && !chosen.includes(x) && chosen.length < slot.max && !clash(template, picks, slot.id, o)) chosen.push(x);
     }
-    // What was left out of the address is filled in with something usual.
-    for (const o of [...slot.options].sort((a, b) => Number(Boolean(a.left ?? a.plain)) - Number(Boolean(b.left ?? b.plain)))) if (chosen.length < slot.min && !chosen.includes(o.id) && !clash(template, picks, slot.id, o)) chosen.push(o.id);
+    // What was left out of the address is filled in with something usual, that goes with the rest of it.
+    const late = (o: Option) => Number(Boolean(o.left ?? o.plain)) + 2 * Number(Boolean(clash(template, asked, slot.id, o)));
+    for (const o of [...slot.options].sort((a, b) => late(a) - late(b))) if (chosen.length < slot.min && !chosen.includes(o.id) && !clash(template, picks, slot.id, o)) chosen.push(o.id);
     picks[slot.id] = chosen;
   }
   return { template, picks };

@@ -54,6 +54,8 @@ function mixFat(d: Dish, level: 1 | 2): Array<Edit | null> | null {
     case 'eggpan': return [small('מספיק כדי לרכך את הירקות.'), d.byId('cheese') ? times(d.byId('cheese'), level === 1 ? 0.67 : 0.4, d.byId('water') || d.step('sauce') ? 'שכבה דקה עדיין נותנת טעם.' : 'גם מעט גבינה נותנת טעם.') : null];
     case 'salad': { const t = d.byId('tahini'), feta = d.all.find(i => /^בולגרית/.test(i.name)); return [small('הטעם מגיע מהתיבול, ולא מכמות השמן.'), t ? times(t, level === 1 ? 0.75 : 0.5, 'מדללים במים, והרוטב עדיין קרמי.') : null, feta ? times(feta, level === 1 ? 0.75 : 0.5, 'מפוררים דק, וכל ביס עדיין מלוח.') : null]; }
     case 'stirfry': case 'stew': case 'soup': case 'ricepot': return [small(level === 1 ? 'מספיק כדי לטגן, ולא מרגישים הבדל.' : 'בכלי שלא נדבקים בו. אם מתייבש, מוסיפים כף מים.'), lessCoconut(d, level), level === 2 ? skinless(d) : null];
+    case 'toast': { const top = d.byId('cheese'), main = d.byId('main'), cheesy = /גבינה|מוצרלה|בולגרית/.test(main?.name ?? ''); return [times(d.byId('mayo'), level === 1 ? 0.75 : 0.5, 'שכבה דקה מספיקה כדי לחבר הכול.'), times(top, level === 1 ? 0.75 : 0.5, 'גם מעט גבינה מדביקה את הכריך.'), cheesy ? times(main, level === 1 ? 0.75 : 0.6, 'שכבה דקה עדיין נמסה יפה.') : null, times(d.byId('breadoil'), level === 1 ? 0.75 : 0.5, 'מברישים דק. מספיק כדי שהלחם יזהיב.')]; }
+    case 'pancake': return [times(d.byId('fat'), level === 1 ? 0.67 : 0.34, level === 1 ? 'הפנקייק נשאר רך.' : 'במחבת שלא נדבקת, ועל אש נמוכה יותר.'), times(d.all.find(i => /^(בולגרית|גבינה צהובה|שמנת חמוצה)/.test(i.name)), level === 1 ? 0.75 : 0.5, 'גם מעט ממנה נותן טעם.')];
     default: return null;
   }
 }

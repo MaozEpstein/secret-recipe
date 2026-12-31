@@ -170,7 +170,7 @@ export function understand(sentence: string): Asked {
     .replace(/(^|\s)(?:ו?בלי|ו?ללא) (?:הרבה )?(?:עבודה|בלאגן|בלגן|מאמץ|טרחה|לחץ|פשרות)(?=\s|$|,)/g, '$1').replace(LAST_NO, (all, a: string, one: string, two?: string) => (two?.startsWith('ו') ? all : two && isKnown(`${one} ${two}`) ? `${a}בלי ${one} ${two} ` : isKnown(two ?? one) ? `${a}${two ? `${one} ` : ''}בלי ${two ?? one} ` : all)).replace(/^[^]*$/, firstSaid).replace(PAIR, '$1 ').replace(EVERY, '$1$2 ').replace(AFTER, '$1בלי $2 ').replace(/ן(?=[א-ת])/g, 'ו').replace(/([א-ת])\1{2,}/g, '$1').replace(/\\/g, ' , ').replace(/מוצרי[-־]חלב/g, 'מוצרי חלב').replace(/(^|\s)(ו?בלי|ו?ללא)\s*:/g, '$1$2 ').replace(GLUED, '$1$2 ').replace(/(^|\s)(["״“”'׳])(\S[^"״“”]*?)\2(?=\s|$)/g, '$1$3').replace(/[/+&|•·]|\s-\s/g, ' , ').replace(/(\d)(?=[א-ת]{2})/g, '$1 ').replace(/חצישעה/g, 'חצי שעה')
     .replace(/(^|\s)ל?ה?(?:בן|בת|ילד|ילדה|בעל|חבר|חברה|אח|אחות|אמא|אבא|סבא|סבתא)י? של(?:י|נו|ו|ה)(?=\s|$)/g, '$1')
     // The space between two words is easily missed on a phone: "מרקעוף".
-    .replace(/(^|\s)(מרק|עוגת|עוגה|פסטה|סלט|אורז|מגש|קדירת|קציצות|מוקפץ|פשטידת)([א-ת]{3,})(?=\s|$)/g, (all, a: string, dish: string, of: string) => (isKnown(of) || of === 'ירקות' || of === 'בחושה' ? `${a}${dish} ${of}` : all))
+    .replace(/(^|\s)(מרק|עוגת|עוגה|פסטה|סלט|אורז|מגש|קדירת|קציצות|מוקפץ|פשטידת|טוסט|פנקייק|שניצל|פתיתים)([א-ת]{3,})(?=\s|$)/g, (all, a: string, dish: string, of: string) => (isKnown(of) || of === 'ירקות' || of === 'בחושה' ? `${a}${dish} ${of}` : all))
     .replace(/(^|\s)חם (?:לי|לנו|בחוץ|היום)(?=\s|$)/g, '$1קליל')
     .replace(/(^|\s)(?:קר|גשום) (?:לי|לנו|בחוץ|היום)(?=\s|$)/g, '$1חם')
     .replace(/(^|\s)ה?(תנור|מיקסר|בלנדר|מיקרוגל)( שלי| שלנו)? (התקלקל|מקולקל|שבור|לא עובד|נשרף)(?=\s|$)/g, '$1בלי $2')

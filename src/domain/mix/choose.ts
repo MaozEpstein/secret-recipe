@@ -66,7 +66,10 @@ export interface Wish {
 /** Groups that are never left empty when something for them is at home: a dish without its main thing is a side dish. */
 const HEART = new Set(['main', 'body', 'add']);
 /** What the pot starts with: always in when it is at home, and named last. */
-const START: Record<string, string> = { soup: 'onion', ricepot: 'onion', stew: 'onion', eggpan: 'onion' };
+const START: Record<string, string> = { soup: 'onion', ricepot: 'onion', stew: 'onion', eggpan: 'onion', ptitim: 'onion' };
+
+/** Good to have, and nobody's dinner. A pancake may be either. */
+const isTreat = (t: Template, p: Picks) => t.id === 'cake' || t.id === 'almondcake' || Boolean(p.style?.includes('sweet'));
 
 const cost = (ids: Iterable<string>, have: ReadonlySet<string>) => [...new Set(ids)].filter(n => !have.has(n)).reduce((n, id) => n + (isMinor(id) ? 0.4 : 1), 0);
 const chosenOf = (t: Template, p: Picks): Option[] => t.slots.flatMap(s => s.options.filter(o => p[s.id]?.includes(o.id)));
@@ -141,7 +144,7 @@ function worth(t: Template, p: Picks, have: ReadonlySet<string>): number {
 }
 
 /** How much a group says about the dish. What is not here is a detail: flour or breadcrumbs, nuts or seeds. */
-const SAYS: Record<string, number> = { main: 3, base: 3, style: 3, sauce: 3, taste: 3, body: 3, veg: 3, add: 3, grain: 1, way: 1, creamy: 1, cheese: 1, texture: 1 };
+const SAYS: Record<string, number> = { main: 3, base: 3, style: 3, sauce: 3, taste: 3, body: 3, veg: 3, add: 3, coat: 1, grain: 1, way: 1, creamy: 1, cheese: 1, texture: 1 };
 const DETAIL = 0.3;
 /** How different two fillings are, from 0. From 3 on it is another dish. */
 export const far = (t: Template, a: Picks, b: Picks) => t.slots.reduce((n, s) => {
@@ -271,7 +274,7 @@ export function suggestions(have: ReadonlySet<string>, when: Evening = {}, wish:
   }
   // The other templates pay for a sauce of salt and pepper, and eggs have no sauce to pay for. When they all pay, eggs would win every evening.
   const poor = when.evening !== undefined && all.every(s => s.template.id === 'eggpan' || s.missing.length > 0 || plainOf(s.template, s.picks) > 0);
-  const turn = ({ template: t, picks, recipe, urgent }: Suggestion) => (t.id === 'cake' ? 4 : 0) + (poor && t.id === 'eggpan' ? 1.5 : 0) + 1.5 * plainOf(t, picks) + (t.slots.some(s => HEART.has(s.id) && !picks[s.id]!.length) ? 1 : 0) + (lately.some(id => id.startsWith(`mix-${t.id}-`)) ? 1 : 0) + dice(t.id)
+  const turn = ({ template: t, picks, recipe, urgent }: Suggestion) => (isTreat(t, picks) ? 4 : 0) + (poor && t.id === 'eggpan' ? 1.5 : 0) + 1.5 * plainOf(t, picks) + (t.slots.some(s => HEART.has(s.id) && !picks[s.id]!.length) ? 1 : 0) + (lately.some(id => id.startsWith(`mix-${t.id}-`)) ? 1 : 0) + dice(t.id)
     - urgent.reduce((n, i) => n + grams(i), 0) / 1000 - recipe.parts.flatMap(p => p.ingredients).filter(i => { const id = stockIdOf(i.name); return id && SPOILS.has(id) && have.has(id) && !isMinor(id); }).length * 0.15;
   return all
     .map(s => ({ s, group: s.urgent.length ? 0 : group(s), price: price(s), turn: turn(s) }))
@@ -302,10 +305,10 @@ export function surprise(t: Template, now: Picks, have: ReadonlySet<string>, pas
   return real.slice(0, 8).find(p => mixRecipe(t, p).title !== title) ?? real[0] ?? list[0] ?? null;
 }
 
-/** "תפתיעו אותי": a whole evening. Of what is nearly all at home, not a template of the last two evenings, and never a cake. Null when the limits leave nothing. */
+/** "תפתיעו אותי": a whole evening. Of what is nearly all at home, not a template of the last two evenings, and never a cake or a sweet pancake. Null when the limits leave nothing. */
 export function surpriseEvening(have: ReadonlySet<string>, past: readonly string[], wish: Wish = {}, random: Dice = Math.random): Suggestion | null {
-  const all = TEMPLATES.filter(t => t.id !== 'cake' && !(wish.limits?.cold && !COLD.has(t.id))).flatMap(t => {
-    const list = throwsOf(t, have, wish, { throws: 20, dice: () => random, past }), limits = wish.limits ?? NO_LIMITS;
+  const all = TEMPLATES.filter(t => !isTreat(t, {}) && !(wish.limits?.cold && !COLD.has(t.id))).flatMap(t => {
+    const list = throwsOf(t, have, wish, { throws: 20, dice: () => random, past, fits: p => !isTreat(t, p) }), limits = wish.limits ?? NO_LIMITS;
     const p = isLimited(limits) ? list.find(x => inTime(t, limits)(x) && fitsLimits(mixRecipe(t, x), limits)) ?? (list[0] && within(t, list[0], have, r => fitsLimits(r, limits), wish)) : list[0];
     return p ? [suggestion(t, p, have, wish.first ?? [])] : [];
   });

@@ -27,7 +27,7 @@ const KNOWN: Record<string, Kind> = {
   'savta-cream-roll': 'cream', 'savta-mocha-roll': 'cream', 'savta-mousse-cake': 'cream', 'savta-naftali-cake': 'cream',
   'savta-quince-compote': 'compote', 'savta-chocolate-liqueur': 'liqueur', 'savta-coffee-liqueur': 'liqueur',
 };
-const MIXES: Record<string, Kind> = { stirfry: 'pan', tray: 'tray', pasta: 'pasta', ricepot: 'rice', stew: 'stew', soup: 'soup', patties: 'fried', pashtida: 'pie', eggpan: 'eggs', salad: 'salad', cake: 'batter' };
+const MIXES: Record<string, Kind> = { stirfry: 'pan', tray: 'tray', pasta: 'pasta', ricepot: 'rice', stew: 'stew', soup: 'soup', patties: 'fried', pashtida: 'pie', eggpan: 'eggs', salad: 'salad', cake: 'batter', toast: 'sandwich', ptitim: 'rice', schnitzel: 'breaded', pancake: 'pancake', almondcake: 'batter' };
 
 export const NAMES = {
   onion: /^בצל(ים)?(?! ירוק)( |$|,)/, garlic: /^שום/, oil: /^שמן/, salt: /^מלח/, pepper: /^פלפל שחור/, water: /^מים/, sugar: /^סוכר(?! וניל| חום)|^סוכר חום|^אבקת סוכר|^דבש|^סילאן/,

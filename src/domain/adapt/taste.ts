@@ -31,8 +31,8 @@ export const garlic = (n: number) => item('garlic', 'שום כתוש', n, 'clove
 /** "עם הבצל גם …": said by the thing that is already in the step. */
 const WITH: ReadonlyArray<readonly [role: keyof typeof NAMES, text: string]> = [['onion', 'עם הבצל גם'], ['gamba', 'עם הגמבות גם'], ['garlic', 'עם השום גם'], ['paprika', 'עם התבלינים גם'], ['cumin', 'עם התבלינים גם'], ['pepper', 'עם התבלינים גם'], ['salt', 'עם המלח גם'], ['tomato', 'עם העגבניות גם'], ['crushed', 'עם העגבניות גם'], ['soy', 'לרוטב גם'], ['egg', 'עם הביצים גם'], ['paste', 'לרוטב גם'], ['cabbage', 'עם הכרוב גם']];
 /** In an improvised dish the steps are known: where a taste goes in, so that it is not boiled away with the pasta and does not burn in the oven. */
-const PLACES: Record<string, string[]> = { stirfry: ['early'], tray: ['sauce'], pasta: ['veg', 'sauce'], ricepot: ['veg', 'rice'], stew: ['open', 'veg'], soup: ['veg', 'boil'], eggpan: ['sauce', 'veg', 'beat'], patties: ['mix'], pashtida: ['mix'], salad: ['dress'] };
-const WHERE: Record<string, string> = { early: 'עם הירקות גם', veg: 'עם הירקות גם', onion: 'עם הבצל גם', open: 'עם הבצל גם', sauce: 'לרוטב גם', dress: 'לרוטב גם', mix: 'לתערובת גם', beat: 'עם הביצים גם', boil: 'עם המים גם', rice: 'עם האורז גם', cut: 'לקערה גם', join: 'ובנוסף' };
+const PLACES: Record<string, string[]> = { stirfry: ['early'], tray: ['sauce'], pasta: ['veg', 'sauce'], ricepot: ['veg', 'rice'], stew: ['open', 'veg'], soup: ['veg', 'boil'], eggpan: ['sauce', 'veg', 'beat'], patties: ['mix'], pashtida: ['mix'], salad: ['dress'], toast: ['mix', 'fill'], ptitim: ['roast'], schnitzel: ['dip'], pancake: ['dry'] };
+const WHERE: Record<string, string> = { early: 'עם הירקות גם', veg: 'עם הירקות גם', onion: 'עם הבצל גם', open: 'עם הבצל גם', sauce: 'לרוטב גם', dress: 'לרוטב גם', mix: 'לתערובת גם', beat: 'עם הביצים גם', boil: 'עם המים גם', rice: 'עם האורז גם', roast: 'עם הפתיתים גם', dip: 'לקערה גם', dry: 'לקערה גם', fill: 'על המילוי גם', cut: 'לקערה גם', join: 'ובנוסף' };
 /** The last thing that a step puts in. */
 const lastIn = (d: Dish, step: string) => [...(d.step(step)?.short ?? '').matchAll(/\{([a-z0-9]+)[}:?]/g)].map(m => m[1]!).filter(id => d.byId(id)).at(-1);
 /** "@" stands for the thing itself. */
@@ -73,6 +73,7 @@ export function garlicInto(d: Dish, n: number, why = GARLIC): Edit | null {
   // Where the onion is fried until it is golden, garlic that comes when it is only soft would burn.
   const soft = /מזהיב|זהוב/.test(d.step(at)?.short ?? '') ? 'כשהבצל מזהיב' : 'כשהבצל רך';
   switch (d.mix) {
+    case 'ptitim': return into(d, 'roast', i, 'עם הפתיתים גם @.', 'נקלה רק שלוש דקות, ולכן לא נשרף.');
     case 'stirfry': return into(d, 'sauce', i, 'לרוטב גם @.', 'ברוטב, כי במחבת לוהטת שום נשרף מהר.');
     case 'tray': return into(d, 'sauce', i, 'לרוטב גם @.', 'ברוטב, כדי שלא יישרף בתנור.');
     case 'soup': return into(d, d.step('veg') ? 'veg' : 'boil', i, `${d.step('veg') ? 'עם הירקות' : 'עם המים'} גם @.`, 'מתבשל עם המרק ומתעדן.');

@@ -13,6 +13,9 @@ export const WITHOUT: Partial<Record<DirectionId, readonly DietId[]>> = {
 const same = (i: Ingredient, id: string, name: string, more: Parameters<typeof item>[4] = {}, f = 1) => ({ ...item(id, name, i.amount * f, i.unit, more), ...(f === 1 && { amount: i.amount }) });
 const BAKED = ['batter', 'dough', 'cookies', 'cream', 'cheesecake'];
 
+/** Almonds or nuts that are ground stand in for flour, and are not something that crunches. */
+const isFlour = (d: Dish, i: Ingredient) => BAKED.includes(d.kind) && /טחונים|^קמח/.test(i.name) && i.amount >= (i.unit === 'gram' ? 80 : 0.75) && i.unit !== 'tbsp' && i.unit !== 'tsp';
+
 /** What takes the place of one ingredient, by what it does in this dish. Undefined when nothing does the same work: then the dish is not offered that way. */
 function instead(d: Dish, i: Ingredient, diet: DietId): Edit | null | undefined {
   const n = i.name, title = d.r.title;
@@ -24,7 +27,9 @@ function instead(d: Dish, i: Ingredient, diet: DietId): Edit | null | undefined 
       if (/^חלב( |$)/.test(n)) { const e = swap(i, same(i, 'oat', n.replace('חלב', 'משקה שיבולת שועל')), 'משקה צמחי בטעם ניטרלי. לבחור לא ממותק.')!; return { ...e, swap: { ...e.swap!, or: { ...same(i, 'rice', n.replace('חלב', 'משקה אורז')), id: i.id } } }; }
       if (/^שמנת מתוקה/.test(n) && d.kind === 'cream') return swap(i, same(i, 'whip', 'שמנת צמחית להקצפה', { short: 'שמנת צמחית' }), 'מוקצפת אותו דבר, ויציבה אפילו יותר. לרוב היא כבר מתוקה, אז טועמים.');
       // On eggs or on pasta the cheese is only on top. When the dish is named for it, there is nothing left of it.
-      if (['eggpan', 'pasta', 'pashtida'].includes(d.mix ?? '') && i.id === 'cheese' && !/בולגרית|גבינה|מוצרלה|פרמזן/.test(title)) return drop(i, 'הגבינה כאן היא תוספת. טועמים, ואם צריך מוסיפים קורט מלח.');
+      if (d.mix === 'toast' && i.id === 'cheese' && !/פיצה/.test(title)) return { ...drop(i, 'הגבינה כאן היא תוספת. לוחצים מעט יותר, כדי שהכריך יחזיק.')!, retell: s => ({ ...s, ...(s.detailed && { detailed: s.detailed.replace(' הגבינה צריכה לגעת בלחם, כי היא מדביקה את הכריך.', '') }), ...(s.doneWhen && { doneWhen: s.doneWhen.replace(/, והגבינה (נמסה|מבעבעת)/, ', והפנים חם') }) }) };
+      if (/^יוגורט/.test(n) && d.mix === 'pancake') return swap(i, same(i, 'coco', 'קרם קוקוס'), 'סמיך כמו יוגורט, ונותן רכות.');
+      if (['eggpan', 'pasta', 'pashtida', 'ptitim'].includes(d.mix ?? '') && i.id === 'cheese' && !/בולגרית|גבינה|מוצרלה|פרמזן/.test(title)) return drop(i, 'הגבינה כאן היא תוספת. טועמים, ואם צריך מוסיפים קורט מלח.');
       if (/^שמנת(?! מתוקה לקצפת)/.test(n) && ['soup', 'pasta', 'stew', 'rice'].includes(d.kind) && !/שמנת/.test(title)) return swap(i, same(i, 'coco', 'קרם קוקוס'), 'קרמי כמו שמנת, עם ריח קל של קוקוס.');
       return undefined;
     case 'eggs': {
@@ -39,7 +44,11 @@ function instead(d: Dish, i: Ingredient, diet: DietId): Edit | null | undefined 
       return undefined;
     }
     case 'gluten':
-      if (d.typed && /^קמח/.test(n) && !/מצה/.test(n)) {
+      if (/^קורנפלקס/.test(n)) return swap(i, same(i, 'gfflakes', n.replace('קורנפלקס', 'קורנפלקס ללא גלוטן'), { short: 'קורנפלקס ללא גלוטן' }), 'ברוב סוגי הקורנפלקס יש לתת שעורה. לבחור אחד עם סימון על האריזה.');
+      if (/^שיבולת שועל/.test(n) && d.mix === 'pancake') return swap(i, same(i, 'gfoats', 'שיבולת שועל דקה ללא גלוטן', { short: 'שיבולת שועל' }), 'רק עם סימון על האריזה. שיבולת שועל רגילה נארזת ליד חיטה.');
+      // The flour under the crumbs is named in the words of the step as well, and a batter of cornflour takes less water.
+      if (d.mix === 'schnitzel' && i.id === 'flour' && !/מצה/.test(n)) return { ...swap(i, { ...item('starch', 'קורנפלור', i.amount, i.unit), amount: i.amount }, 'אותה כמות, והציפוי יוצא אפילו פריך יותר.')!, ...(d.byId('batterwater') && { set: { id: 'batterwater', to: 1 / 3 } }), retell: s => (s.id !== 'coat' ? s : { ...s, short: s.short.replace('בקמח', 'בקורנפלור'), detailed: s.detailed?.replace('בקמח', 'בקורנפלור') }) };
+      if ((d.typed || d.mix === 'pancake') && /^קמח/.test(n) && !/מצה/.test(n)) {
         const s = d.step(d.at(i)), dusts = d.kind === 'breaded' || Boolean(s && /טובלים|מקמחים|מצפים|לקמח/.test(`${s.verb} ${s.short}`));
         // Dry on something that is fried, or a few spoons that hold a mixture: the same amount, and no water.
         if (dusts || (d.kind === 'fried' && i.unit === 'tbsp' && i.amount <= 6)) return swap(i, { ...item('starch', 'קורנפלור', i.amount, i.unit), amount: i.amount }, dusts ? 'ציפוי יבש, באותה כמות. יוצא אפילו פריך יותר.' : 'מחזיק את התערובת כמו קמח, באותה כמות.');
@@ -64,13 +73,15 @@ function instead(d: Dish, i: Ingredient, diet: DietId): Edit | null | undefined 
       if (/סויה/.test(n)) return swap(i, same(i, 'tamari', 'רוטב תמרי ללא גלוטן', { short: 'רוטב תמרי' }), 'סויה בלי חיטה, באותו טעם.');
       return undefined;
     case 'soy': return /^רוטב סויה/.test(n) ? swap(i, same(i, 'aminos', 'רוטב קוקוס אמינוס'), 'נראה וטעים כמעט כמו סויה, רק מתוק יותר ומלוח פחות. נמצא בחנויות טבע. טועמים ומוסיפים מלח.') : undefined;
-    case 'nuts': return drop(i, 'האגוזים כאן הם תוספת. המרקם והטעם מחזיקים גם בלעדיהם.');
+    // Ground, they are the flour of the cake. Without them there is no cake.
+    case 'nuts': return /שקדים/.test(title) || isFlour(d, i) ? undefined : drop(i, 'האגוזים כאן הם תוספת. המרקם והטעם מחזיקים גם בלעדיהם.');
     case 'cocoa': return /שוקולד|מוקה|שחור|קקאו/.test(title) || d.kind === 'liqueur' || d.r.steps.some(s => /שוקולד/.test(s.short.replace(/\{[^}]*\}/g, ''))) ? undefined : d.mix === 'cake' ? swap(i, item('starch', 'קורנפלור', 4, 'tbsp'), 'ממלא את המקום של הקקאו, כדי שהבלילה לא תצא דלילה.') : drop(i, `${/^שוקולד/.test(n) ? 'השוקולד' : 'הקקאו'} כאן הוא תוספת. הטעם העיקרי נשאר.`);
     case 'fish': case 'meat':
       if (d.r.id === 'savta-stuffed-cabbage' && /טחון/.test(n)) return swap(i, item('lentils', 'עדשים ירוקות מבושלות', 1.5, 'cup'), 'עדשים מחזיקות את המילוי ונותנות חלבון. עם אורז זה מילוי ותיק.', [item('mushrooms', 'פטריות קצוצות ומטוגנות', 2, 'cup', { short: 'פטריות' })]);
       if (d.r.id === 'savta-fricassee') return drop(i, 'הביצים, החציל ותפוחי האדמה ממלאים יפה גם בלי טונה.');
       if (/^אבקת מרק/.test(n)) return swap(i, same(i, 'vegpowder', 'אבקת מרק ירקות', { short: 'אבקת מרק' }), 'אותו תפקיד, בלי בשר.');
       return undefined;
+    case 'honey': return /דבש/.test(title) ? undefined : swap(i, same(i, 'silan', 'סילאן'), 'סילאן נותן אותה מתיקות, מתמרים.');
     default: return undefined;
   }
 }
@@ -96,7 +107,7 @@ export const notRule = (id: DirectionId): Rule => d => {
     // One thing may break two of them: bread with eggs in it.
     const why = out.find(x => breaksDiet(i.name, [x]));
     if (!why) continue;
-    const listed = why === 'nuts' && ['salad', 'cookies'].includes(d.kind) ? seeds(i) : instead(d, i, why);
+    const listed = why === 'nuts' && ['salad', 'cookies'].includes(d.kind) && !isFlour(d, i) ? seeds(i) : instead(d, i, why);
     if (!listed) return null;
     edits.push(listed);
   }

@@ -4,6 +4,7 @@ import type { Dish } from './dish';
 import { item, LITTLE, newStep, reduce, set, slower, times, two, uncovered, work, type Edit } from './edits';
 import { glaze, into, lemon, plan, TASTE, way, type Rule, tart, tarter, heatInto } from './taste';
 import { goal, heatDose } from './dose';
+import { snackRule } from './snacks';
 
 /** What the improvised dishes do in their own way. Their steps are known by name, so each thing goes exactly where it belongs. Undefined: the rule for the kind of dish is good enough. */
 type MixRule = (d: Dish) => ReturnType<Rule> | undefined;
@@ -176,6 +177,6 @@ const crisp: MixRule = d => {
 
 const RULES: Partial<Record<DirectionId, MixRule>> = { hot, sour, strong, mild, thick, sauce, creamy, crisp };
 export const mixRule = (d: Dish, id: DirectionId): Rule | null | undefined => {
-  const found = d.mix ? RULES[id]?.(d) : undefined;
+  const own = snackRule(d, id), found = own !== undefined ? own : d.mix ? RULES[id]?.(d) : undefined;
   return found === undefined ? undefined : () => found;
 };

@@ -154,7 +154,7 @@ export function MixScreen({ id }: { id: string }) {
                   {slot.options.filter(o => !o.left || isHome(o, stock) || picks[slot.id]!.includes(o.id) || start.picks[slot.id]?.includes(o.id)).map(o => {
                     const on = picks[slot.id]!.includes(o.id), item = stockItem(needsOf(o)[0] ?? ''), home = isHome(o, stock), needs = needsOf(o);
                     const bad = [...breaks(o, diets).map(dietName), ...foods.filter(w => !allowed({ foods: [w] })(o))], out = on ? [] : pushedOut(t, picks, slot.id, o), lacks = needs.filter(n => !stock.has(n)).map(n => stockItem(n)?.name ?? n);
-                    const small = bad.length ? [`יש בו ${and(bad)}`] : out.length ? [`במקום ${and(out)}`, known && !home && 'אין בבית'] : [slot !== HEAT && o.tastes?.map(tasteName).join(' ו'), known && !home && (needs.length > 1 && lacks.length < needs.length ? `חסר ${and(lacks)}` : 'אין בבית')];
+                    const small = bad.length ? [`יש בו ${and(bad)}`] : out.length ? [`במקום ${and(out)}`, known && !home && 'אין בבית'] : [slot !== HEAT && o.tastes?.map(tasteName).filter(t => t !== o.name).join(' ו'), known && !home && (needs.length > 1 && lacks.length < needs.length ? `חסר ${and(lacks)}` : 'אין בבית')];
                     return (
                       <button key={o.id} id={`${slot.id}.${o.id}`} type="button" className={`${known && !home ? 'mix-away' : ''} ${out.length ? 'mix-other' : ''}`} aria-pressed={on} disabled={bad.length > 0 && !on} onClick={() => press(slot, o)}>
                         {item && <Pic item={item} size={32} />}

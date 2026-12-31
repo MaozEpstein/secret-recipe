@@ -81,6 +81,33 @@ export const PAIRS: Record<string, Pairs> = {
       feta: lemon seeds nuts; lettuce: seeds; parsley: bulgur lemon; mint: bulgur cucumber feta; dill: cucumber yogurt eggs; basil: veg.tomato pasta feta; coriander: chickpeas tahini cabbage; springonion: cabbage corn eggs; fennel: lettuce cucumber taste.lemon feta; beet: feta nuts lettuce`,
     odd: 'tahini: feta corn pasta; yogurt: tuna corn; nuts: tuna corn; almonds: tuna corn; mint: tuna mustard; basil: tahini; beet: tuna corn',
   },
+  // Tuna melt, pizza toast, sabich in a sandwich, feta with tomato, chicken with mustard.
+  toast: {
+    good: `main.yellowcheese: tomato mushrooms olives corn onion pizza mustard; main.mozzarella: tomato spinach mushrooms olives pizza garlic; feta: tomato olives spinach pepper cucumber garlic; eggs: tomato spinach mushrooms onion cheese.yellowcheese whitecheese tahini
+      tuna: corn onion pepper olives cucumber mayo; chickpeas: tahini cucumber tomato onion; tofu: mustard mushrooms pepper tahini; chickenbreast: mustard mayo onion pepper mushrooms
+      pizza: olives mushrooms corn onion cheese.mozzarella cheese.yellowcheese; whitecheese: cucumber spinach tomato; garlic: mushrooms spinach tomato cheese.mozzarella; mayo: tomato; cheese.yellowcheese: mushrooms onion tomato corn; cheese.mozzarella: tomato spinach`,
+    odd: 'pizza: eggs tuna chickpeas tofu cucumber chickenbreast; tahini: main.yellowcheese main.mozzarella feta cheese.yellowcheese cheese.mozzarella corn; mayo: feta main.mozzarella; whitecheese: chickpeas tofu main.yellowcheese main.mozzarella; chickpeas: cheese.yellowcheese cheese.mozzarella corn; cucumber: mushrooms; feta: corn mustard',
+  },
+  // Ptitim with fried onion, in tomato, with mushrooms, yellow with chickpeas, with peas and carrot.
+  ptitim: {
+    good: `tomato: onion ground pepper zucchini chickpeas parmesan feta; garlic: mushrooms broccoli spinach zucchini parmesan; turmeric: onion carrot peas chickpeas chickenbreast; curry: carrot peas chickpeas chickenbreast
+      lemon: zucchini peas spinach broccoli feta; soy: mushrooms carrot broccoli chickenbreast; onion: mushrooms carrot ground chickenbreast; carrot: peas; ground: pepper; feta: spinach zucchini pepper; parmesan: mushrooms broccoli`,
+    odd: 'soy: ground chickpeas feta parmesan; curry: feta parmesan; turmeric: parmesan; lemon: mushrooms corn ground; feta: mushrooms',
+  },
+  // Chicken schnitzel, fish in lemon, sesame chicken, aubergine in breadcrumbs, crisp tofu.
+  schnitzel: {
+    good: `chickenbreast: breadcrumbs cornflakes sesame matzomeal taste.mustard paprika; fish: breadcrumbs cornflour groundalmonds lemon; tofu: sesame cornflour cornflakes paprika; eggplant: breadcrumbs sesame matzomeal paprika
+      groundalmonds: lemon paprika; cornflakes: paprika; sesame: taste.mustard`,
+    odd: 'eggplant: cornflakes taste.mustard; tofu: matzomeal',
+  },
+  // Banana pancakes, apple and cinnamon, blueberries and lemon, corn fritters, zucchini and feta, spinach and feta.
+  pancake: {
+    good: `banana: cinnamon vanilla chocolate oats silan; apple: cinnamon oats honey yogurt; berries: vanilla lemon yogurt honey; chocolate: vanilla orange milk; corn: springonion yellowcheese paprika sourcream; zucchini: feta oregano springonion yogurt; spinach: feta oregano
+      feta: oregano; yellowcheese: paprika springonion; coconutmilk: banana; lemon: honey; groundalmonds: berries banana vanilla; sourcream: springonion zucchini`,
+    odd: 'chocolate: apple lemon honey silan; berries: cinnamon silan; coconutmilk: feta yellowcheese spinach oregano sourcream; orange: apple cinnamon; corn: spinach; banana: lemon orange; lemon: silan; groundalmonds: corn sourcream',
+  },
+  // Spanish almond cake, almonds with orange, with chocolate, with apple and cinnamon.
+  almondcake: { good: 'orange: chocolate coconut raisins oil; lemon: berries coconut oil; vanilla: chocolate berries apple butter; cinnamon: apple raisins', odd: 'lemon: chocolate raisins; cinnamon: berries coconut; orange: apple' },
   // Apple and cinnamon, carrot cake, banana bread, chocolate and orange, lemon and berries, lemon and yogurt.
   cake: {
     good: `chocolate: cocoa vanilla banana nuts orange; apple: cinnamon nuts raisins; banana: vanilla cinnamon nuts chocolate; carrot: cinnamon nuts raisins orange; berries: lemon vanilla yogurt; nuts: cinnamon cocoa

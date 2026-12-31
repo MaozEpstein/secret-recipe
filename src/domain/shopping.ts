@@ -117,7 +117,7 @@ const BY_STOCK: Record<string, { name?: string; one?: string; sold: Sold }> = {
   ricotta: { sold: weight() }, yogurt: { sold: weight() }, sourcream: { sold: weight() },
   rice: { sold: weight() }, lasagna: { sold: weight() }, couscous: { sold: weight() }, bulgur: { sold: weight() }, ptitim: { sold: weight() }, quinoa: { sold: weight() }, greenbeans: { sold: weight() }, redlentils: { sold: weight() },
   chickpeas: { name: 'גרגרי חומוס מבושלים או מקופסה', sold: weight() },
-  tomatopaste: { sold: weight() }, breadcrumbs: { sold: weight() }, matzomeal: { sold: weight() }, oats: { sold: weight() }, almonds: { sold: weight() }, sesame: { sold: weight() },
+  tomatopaste: { sold: weight() }, breadcrumbs: { sold: weight() }, matzomeal: { sold: weight() }, cornflakes: { sold: weight() }, groundalmonds: { sold: weight() }, oats: { sold: weight() }, almonds: { sold: weight() }, sesame: { sold: weight() },
   flour: { sold: weight() }, sugar: { sold: weight() }, brownsugar: { sold: weight() }, icingsugar: { sold: weight() },
   bakingpowder: { sold: SACHET }, yeast: { name: 'שמרים יבשים', sold: weight() }, cocoa: { sold: weight() }, cornflour: { sold: weight() }, coconut: { sold: weight() },
   oil: { sold: VOLUME }, oliveoil: { sold: VOLUME },
@@ -140,7 +140,7 @@ const GUESS: Array<[DepartmentId, RegExp]> = [
   ['dry', /נודלס|אטריות|שקדי|גריסי|מצ(ה|ות)($|\s)|מיובשות|כבוש|דקל|עוגיות|נוטלה|קינואה/],
   ['meat', /סטייק|צלי($|\s)|צלעות|אווז|ברווז|עוף|הודו|בשר|כבד|טחול|לבבות|לשון|נקניק|קבב|כבש|שניצל|אנשובי/],
   ['dairy', /גבינ|אשל|שמנת|לבן($|\s)|מעדן|יוגורט|חלב/],
-  ['dry', /ביסקוויט|תמרים|קורנפלקס|גרנולה|קרקר|תה($|\s)|קינואה|כוסמת|חטיף/],
+  ['dry', /ביסקוויט|פנקו|תמרים|קורנפלקס|גרנולה|קרקר|תה($|\s)|קינואה|כוסמת|חטיף/],
   ['greens', /ירק|פירות|סלט|אגס|ענב|אבטיח|מלון|מנגו|אננס|אפרסק|שזיף|רימון|קולורבי|שומר|לפת|ארטישוק|נבט/],
 ];
 
