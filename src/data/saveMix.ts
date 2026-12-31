@@ -1,9 +1,10 @@
 import { bookProblems, dishName } from '../domain/book';
-import { newId } from '../domain/changes';
+import { inOrder, newId } from '../domain/changes';
 import type { Recipe } from '../domain/recipe';
 import { getLibrary, saveRecipe } from './library';
 
-const contents = (r: Recipe) => JSON.stringify([r.parts, r.steps]);
+/** In one order, because what was saved was put in order. */
+const contents = (r: Recipe) => { const { parts, steps } = inOrder(r); return JSON.stringify([parts, steps]); };
 
 /** Keeps an improvised recipe among the others. Returns its new id, or the id it already has here; null when this device has no room for it. */
 export function saveMix(mix: Recipe): string | null {

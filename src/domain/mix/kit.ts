@@ -42,6 +42,8 @@ export interface Template {
   name: string;
   /** What it is good for, in a few words. */
   blurb: string;
+  /** What can be done before the guests come, and what cannot. */
+  ahead: string;
   slots: Slot[];
   build: (p: Picks) => Built;
 }

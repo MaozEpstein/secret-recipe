@@ -672,7 +672,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 .mix-options button { display: flex; align-items: center; gap: 9px; min-width: 60px; min-height: 52px; padding: 6px 14px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 2px var(--hero-soft); color: var(--deep2); font-size: 17px; font-weight: 500; line-height: 1.15; text-align: start; }
 .mix-options small { display: block; color: var(--line); font-size: 14px; font-weight: 400; }
 .mix-options button[aria-pressed='true'] { background: var(--hero-soft); box-shadow: inset 0 0 0 3px var(--deep); }
-.mix-options button:disabled .pic { opacity: .4; } .mix-options button:disabled { background: none; box-shadow: inset 0 0 0 1.5px var(--hero-soft); color: var(--line); }
+.mix-options button:disabled .pic { opacity: .4; } .mix-options button:disabled { opacity: 1; background: none; box-shadow: inset 0 0 0 1.5px var(--hero-soft); color: var(--line); }
 .mix-options .mix-away { background: none; }
 .mix-options .mix-other { background: none; box-shadow: inset 0 0 0 1.5px var(--line); }
 .mix-against { margin-block-start: 10px; padding: 10px 14px; border-radius: 16px; background: var(--hero-soft); font-weight: 500; }
@@ -683,7 +683,8 @@ textarea { display: block; resize: none; overflow: hidden; }
 .mix-odd { margin-block-start: 22px; font-size: 16px; font-weight: 500; }
 .mix-diet { margin-block-start: 24px; } .mix-diet summary { min-height: 46px; padding-block: 10px; font-weight: 500; cursor: pointer; } .mix-diet summary small { margin-inline-start: 10px; color: var(--line); font-size: 15px; }
 .mix-why { margin-block-start: 7px; color: var(--line); font-size: 15px; }
-.mix-honest { margin-block-start: 24px; color: var(--line); font-size: 16px; }
+.mix-ahead { margin-block-start: 22px; font-size: 17px; } .mix-ahead b { color: var(--deep); font-weight: 600; }
+.mix-honest { margin-block-start: 12px; color: var(--line); font-size: 16px; }
 .mix-foot { flex-wrap: wrap; justify-content: center; padding-block-start: 4px; }
 .mix-foot > * { flex: 1 1 120px; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 420px; padding-inline: 12px; text-decoration: none; }
 .mix-foot .mix-said { flex: 1 0 100%; justify-content: center; max-width: none; min-height: 44px; padding: 0; font-size: 16px; line-height: 1.25; }
@@ -870,3 +871,4 @@ textarea { display: block; resize: none; overflow: hidden; }
 .instead-all { margin-block-start: 18px; text-align: center; } .instead-all a { display: inline-block; padding: 11px 14px; font-size: 17px; font-weight: 500; text-underline-offset: 4px; }
 .tonight-old { margin-block: 12px; padding: 12px 16px 14px; border-radius: 18px; background: #fff; } .tonight-old .tonight-chips { margin-block-start: 8px; }
 .shopping-lost { display: flex; align-items: center; gap: 10px; margin-block: 10px; padding: 10px 14px; border-radius: 16px; background: #fff; } .shopping-lost p { flex: 1; } .shopping-lost button { min-height: 44px; padding-inline: 12px; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 600px) { .mix-table { min-height: 46px; } }

@@ -156,6 +156,7 @@ export function MixScreen({ id }: { id: string }) {
           })}
           <details className="mix-diet" open={diet} onToggle={e => setDiet(e.currentTarget.open)}><summary>מישהו לא אוכל משהו?{diets.length > 0 && <small>בלי {and(diets.map(dietName))}</small>}</summary><Without onChange={without} /></details>
           {odd && <p className="mix-odd">{odd}</p>}
+          <p className="mix-ahead"><b>להכין מראש?</b> {t.ahead}</p>
           <p className="mix-honest">הכמויות לפי יחסים מקובלים במטבח. השילוב הזה לא נוסה, אז כדאי לטעום בדרך.</p>
         </div>
       </main>

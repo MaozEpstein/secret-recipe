@@ -77,6 +77,7 @@ const garlicOf = (n: number) => ing('garlic', 'שום כתוש', n, 'clove', { s
 
 const stirFry: Template = {
   id: 'stirfry', name: 'מוקפץ', blurb: 'ירקות פריכים ורוטב, במחבת אחת',
+  ahead: 'לא מחכה. חותכים הכול ומכינים רוטב מראש, ומקפיצים סמוך להגשה.',
   slots: [
     { id: 'main', title: 'העיקר, אם רוצים', min: 0, max: 1, best: 1, options: [O.leftchicken!, O.chickenbreast!, O.tofu!, O.eggs!] },
     vegetableSlot(['pepper', 'carrot', 'cabbage', 'broccoli', 'zucchini', 'mushrooms', 'greenbeans', 'onion', 'cauliflower', 'peas'], 1, 4, 3),
@@ -128,6 +129,7 @@ const stirFry: Template = {
 
 const soup: Template = {
   id: 'soup', name: 'מרק', blurb: 'גם לירקות שצריך כבר לגמור',
+  ahead: 'אפשר להכין יום מראש. מקררים תוך שעתיים, ומחממים עד רתיחה.',
   slots: [
     vegetableSlot(['onion', 'carrot', 'pumpkin', 'sweetpotato', 'potato', 'zucchini', 'cauliflower', 'broccoli', 'tomato', 'cabbage', 'mushrooms', 'leek', 'fennel', 'beet', 'spinach', 'peas', 'corn'], 1, 5, 4),
     { id: 'body', title: 'שיהיה משביע', min: 0, max: 1, best: 1, options: [{ id: 'redlentils', name: 'עדשים כתומות' }, { id: 'lentils', name: 'עדשים' }, { id: 'chickpeas', name: 'חומוס' }, { id: 'beans', name: 'שעועית' }, { id: 'rice', name: 'אורז' }, { id: 'ptitim', name: 'פתיתים', except: ['smooth'] }, { ...O.chickenparts!, except: ['smooth'] }] },
@@ -180,6 +182,7 @@ const soup: Template = {
 
 const pasta: Template = {
   id: 'pasta', name: 'פסטה', blurb: 'ארוחה ברבע שעה של עבודה',
+  ahead: 'את הפסטה מבשלים סמוך להגשה. את הירקות אפשר לחתוך מראש.',
   slots: [
     { id: 'sauce', title: 'הרוטב', min: 1, max: 1, options: [
       { id: 'tomato', name: 'עגבניות', needs: ['crushedtomatoes', 'garlic'] }, { id: 'cream', name: 'שמנת', needs: ['cream', 'garlic'], kosher: 'חלבי', shy: FISHES, tastes: ['creamy'] },
@@ -227,6 +230,7 @@ const pasta: Template = {
 
 const pashtida: Template = {
   id: 'pashtida', name: 'פשטידה', blurb: 'ביצים, משהו קרמי וירקות, לתנור',
+  ahead: 'אפשר לאפות יום מראש. מחממים מכוסה ב-160°, עד שהיא חמה גם באמצע.',
   slots: [
     vegetableSlot(['zucchini', 'broccoli', 'mushrooms', 'onion', 'leek', 'cauliflower', 'spinach', 'sweetpotato', 'potato', 'corn', 'cabbage', 'pumpkin', 'carrot'], 1, 3, 2),
     { id: 'creamy', title: 'משהו קרמי', min: 1, max: 1, options: [...[dairy('cottage', 'קוטג׳'), dairy('whitecheese', 'גבינה לבנה'), dairy('ricotta', 'ריקוטה'), dairy('sourcream', 'שמנת חמוצה'), dairy('yogurt', 'יוגורט')].map((o): Option => ({ ...o, tastes: ['creamy'] })), { id: 'mayo', name: 'מיונז, בלי חלב' }] },
@@ -262,6 +266,7 @@ const pashtida: Template = {
 
 const eggPan: Template = {
   id: 'eggpan', name: 'ביצים במחבת', blurb: 'שקשוקה או פריטטה, מכל ירק',
+  ahead: 'לא מחכה. ביצים טעימות רק ישר מהמחבת.',
   slots: [
     { id: 'style', title: 'באיזה סגנון', min: 1, max: 1, options: [{ id: 'shakshuka', name: 'שקשוקה', needs: ['crushedtomatoes'] }, { id: 'frittata', name: 'פריטטה או חביתה', needs: [] }, { id: 'scramble', name: 'מקושקשת', needs: [], except: ['potato', 'eggplant'] }] },
     vegetableSlot(['leftpotato', 'leftpasta', 'pepper', 'onion', 'tomato', 'mushrooms', 'spinach', 'zucchini', 'leek', 'eggplant', 'potato', 'corn'], 0, 3, 2),
@@ -294,6 +299,7 @@ const eggPan: Template = {
 
 const patties: Template = {
   id: 'patties', name: 'קציצות', blurb: 'מבשר, מדג או מקטניות',
+  ahead: 'אפשר לעצב כמה שעות מראש ולשמור במקרר, מכוסה.',
   slots: [
     { id: 'base', title: 'ממה', min: 1, max: 1, options: [O.ground!, O.tuna!, FISH, SALMON, O.chickpeas!] },
     { id: 'veg', title: 'ירק בפנים, אם רוצים', min: 0, max: 2, best: 1, options: ['onion', 'carrot', 'zucchini', 'potato', 'sweetpotato', 'spinach'].map(id => ({ id, name: { onion: 'בצל', carrot: 'גזר', zucchini: 'קישוא', potato: 'תפוח אדמה', sweetpotato: 'בטטה', spinach: 'תרד' }[id]! })) },
@@ -342,6 +348,7 @@ const patties: Template = {
 
 const cake: Template = {
   id: 'cake', name: 'עוגה בחושה', blurb: 'קערה אחת, בלי מיקסר',
+  ahead: 'אפשר לאפות יום מראש. שומרים מכוסה, ועם פרי טרי במקרר.',
   slots: [
     { id: 'add', title: 'מה בפנים', min: 0, max: 2, best: 1, options: [{ id: 'chocolate', name: 'שוקולד' }, { id: 'apple', name: 'תפוחים' }, { id: 'banana', name: 'בננות' }, { id: 'carrot', name: 'גזר' }, { id: 'berries', name: 'פירות יער' }, { id: 'nuts', name: 'אגוזים' }, { id: 'raisins', name: 'צימוקים' }, { id: 'coconut', name: 'קוקוס' }] },
     { id: 'taste', title: 'הטעם', min: 1, max: 1, options: [{ id: 'vanilla', name: 'וניל' }, { id: 'lemon', name: 'לימון' }, { id: 'cinnamon', name: 'קינמון' }, { id: 'cocoa', name: 'קקאו' }, { id: 'plain', name: 'בלי תוספת', needs: [], plain: true }] },
@@ -395,6 +402,7 @@ const cake: Template = {
 
 const ricePot: Template = {
   id: 'ricepot', name: 'סיר אורז', blurb: 'ארוחה שלמה בסיר אחד',
+  ahead: 'הכי טוב טרי. מה שנשאר מקררים תוך שעתיים, ומחממים עם מעט מים עד שלוהט.',
   slots: [
     { id: 'main', title: 'העיקר, אם רוצים', min: 0, max: 1, best: 1, options: [O.chickenparts!, O.chickenbreast!, O.ground!, { id: 'lentils', name: 'עדשים, כמו מג׳דרה' }, O.chickpeas!] },
     vegetableSlot(['onion', 'carrot', 'mushrooms', 'cauliflower', 'sweetpotato', 'pepper', 'cabbage', 'pumpkin', 'peas', 'zucchini'], 0, 3, 2),
@@ -433,6 +441,7 @@ const ricePot: Template = {
 
 const salad: Template = {
   id: 'salad', name: 'סלט שהוא ארוחה', blurb: 'משביע, כמעט בלי לבשל',
+  ahead: 'חותכים ומכינים רוטב מראש, כל אחד לבד. מערבבים רק לפני ההגשה.',
   slots: [
     vegetableSlot(['tomato', 'cucumber', 'pepper', 'cabbage', 'carrot', 'lettuce', 'corn', 'fennel', 'beet'], 1, 4, 3),
     { id: 'grain', title: 'בסיס, אם רוצים', min: 0, max: 1, best: 1, options: [GRAINS[3]!, GRAINS[2]!, GRAINS[4]!, GRAINS[1]!, { id: 'leftpasta', name: 'פסטה מאתמול', left: true }, { id: 'leftpotato', name: 'תפוחי אדמה מאתמול', left: true }] },
@@ -471,6 +480,7 @@ const salad: Template = {
 
 const tray: Template = {
   id: 'tray', name: 'מגש בתנור', blurb: 'הכול במגש אחד, והתנור עובד',
+  ahead: 'חותכים ומכינים רוטב מראש, כל אחד לבד, ושומרים במקרר. צולים סמוך להגשה.',
   slots: [
     { id: 'main', title: 'העיקר, אם רוצים', min: 0, max: 1, best: 1, options: [SALMON, FISH, O.chickenparts!, O.chickenbreast!, O.tofu!, O.chickpeas!, { ...dairy('feta', 'בולגרית'), tastes: ['salty'] }] },
     vegetableSlot(['potato', 'sweetpotato', 'carrot', 'onion', 'pumpkin', 'cauliflower', 'eggplant', 'pepper', 'zucchini', 'broccoli', 'mushrooms', 'tomato', 'greenbeans', 'fennel', 'beet', 'leek'], 1, 4, 3),
@@ -522,6 +532,7 @@ const tray: Template = {
 
 const stew: Template = {
   id: 'stew', name: 'קדירה', blurb: 'סיר אחד על אש קטנה, עם הרבה רוטב',
+  ahead: 'אפשר להכין יום מראש, והוא רק משתבח. מקררים תוך שעתיים, ומחממים עד רתיחה.',
   slots: [
     { id: 'main', title: 'מה בסיר', min: 1, max: 1, options: [{ id: 'beef', name: 'בשר לבישול', kosher: 'בשרי' }, O.chickenparts!, { id: 'lentils', name: 'עדשים' }, { id: 'beans', name: 'שעועית' }, O.chickpeas!, FISH, SALMON] },
     vegetableSlot(['onion', 'carrot', 'potato', 'sweetpotato', 'pumpkin', 'pepper', 'zucchini', 'eggplant', 'mushrooms', 'tomato', 'cabbage', 'greenbeans', 'leek', 'fennel'], 1, 4, 3),

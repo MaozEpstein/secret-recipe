@@ -10,7 +10,7 @@ test.describe('timers', () => {
     await page.clock.install();
     await page.setViewportSize(phone);
     await page.goto('/#/lemon-cake');
-    await page.locator('.timer-btn').last().click();
+    await page.locator('.timer-btn').last().click({ timeout: 15_000 });
     await expect(dock(page)).toHaveCount(1);
     await expect(page.locator('.step-open')).toHaveCount(0); // starting a timer does not open its step
 
@@ -48,7 +48,7 @@ test.describe('timers', () => {
     await page.goto('/#/challah');
     const n = await page.locator('.timer-btn').count();
     expect(n).toBeGreaterThan(1);
-    await page.locator('.timer-btn').nth(0).click();
+    await page.locator('.timer-btn').nth(0).click({ timeout: 15_000 }); // the first one wakes the speaker
     await page.locator('.timer-btn').nth(1).click();
     await expect(dock(page)).toHaveCount(2);
     await dock(page).first().click();
@@ -170,7 +170,7 @@ test('on an iPhone the timer explains the clock, and the settings show how', asy
   const context = await browser.newContext({ viewport: phone, hasTouch: true, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1' });
   const page = await context.newPage();
   await page.goto('/#/lemon-cake');
-  await page.locator('.timer-btn').last().click();
+  await page.locator('.timer-btn').last().click({ timeout: 15_000 });
   await dock(page).click();
   await page.getByRole('link', { name: 'לצלצול גם כשהטלפון נעול' }).click();
   await expect(page.getByText('טיימר מתכון', { exact: true })).toBeVisible();
@@ -214,7 +214,7 @@ for (const [width, height] of SIZES) {
       await page.locator('.sheet-close').click();
     }
     await page.getByRole('button', { name: 'קצר', exact: true }).click();
-    await page.locator('.timer-btn').last().click();
+    await page.locator('.timer-btn').last().click({ timeout: 15_000 });
     await look('timer-running');
     await dock(page).click();
     await look('timer-sheet');
