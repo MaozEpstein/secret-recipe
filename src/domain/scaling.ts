@@ -52,14 +52,31 @@ export interface Setup {
   note: string;
 }
 
+/** What a recipe that says nothing about other amounts needs to be told. Only what is true for every dish that is made so. */
+function kindNote(recipe: Recipe, scale: number): string {
+  if (scale > 0.75 + 1e-6 && scale < 1.25 - 1e-6) return '';
+  const told = recipe.steps.map(s => `${s.verb} ${s.detailed ?? s.short}`).join(' '), much = scale >= 1.5 - 1e-6, little = scale <= 0.75 + 1e-6;
+  if (recipe.parts.some(p => p.ingredients.some(i => /^שמן.*טיגון עמוק/.test(i.name)))) return much ? 'אותו גובה של שמן, ויותר סבבים.' : '';
+  if (/אופים|לאפות|אפיי?ה|לתנור|בתנור|לאפיה/.test(told)) {
+    if (/עוגי|לחמני|פית(ה|ות)|קציצ|בורקס|כדורים|מאפינס|פיצה|סופגני/.test(recipe.title)) return much ? 'שכבה אחת בכל תבנית. הזמן הוא לכל תבנית, ולא מוכפל.' : '';
+    if (/עוגה|עוגת|פשטיד|קיש( |$)|לזניה|קוגל|קיגל|בראוני|לחם/.test(recipe.title)) return little ? 'בתבנית קטנה יותר, כדי שהגובה יישאר אותו דבר. בודקים מוקדם.' : 'כל כמות של המתכון נאפית בתבנית משלה, ואז הזמן לא משתנה. בתבנית אחת עמוקה צריך יותר זמן, ובודקים במרכז.';
+    return much ? 'שכבה אחת בכל תבנית, ולא מצופפים. בתבנית מלאה צריך יותר זמן.' : '';
+  }
+  if (/לסיר|בסיר|הסיר|רתיחה|מרתיחים/.test(told)) return much ? 'סיר גדול יותר. הרתיחה מגיעה לאט, וסופרים את הזמן ממנה.' : little ? 'מעט נוזל מתאדה מהר. בודקים באמצע, ומוסיפים מים אם צריך.' : '';
+  return much && /מחבת|מטגנים/.test(told) ? 'בכמה סבבים. מחבת צפופה מתקררת.' : '';
+}
+
 /** The pan, time and warning that fit this scale. Cooking time never grows with the amount by itself. */
 export function setupFor(recipe: Recipe, scale: number): Setup {
   const rule = recipe.scaling.find(r => scale <= r.upTo + 1e-6) ?? recipe.scaling.at(-1)!;
   // "{n}" is written only where the work is divided, so it is never fewer than two.
   // A tin holds a tenth more than its amount, and not a quarter: what is left over needs a tin of its own.
-  const n = String(Math.max(2, /תבניות/.test(rule.setup) ? Math.ceil(scale / 1.1 - 1e-6) : Math.round(scale)));
-  const fill = (t: string) => t.replaceAll('{n}', n);
-  return { setup: fill(rule.setup), time: rule.time, note: fill(rule.note ?? '') };
+  const tins = /תבניות/.test(rule.setup), many = Math.max(2, tins ? Math.ceil(scale / 1.1 - 1e-6) : Math.round(scale));
+  const fill = (t: string) => t.replaceAll('{n}', String(many));
+  // On an oven tray there are pieces, and fewer of them are not lower.
+  const low = tins && /\{n\}/.test(rule.setup) && !/תבניות תנור/.test(rule.setup) && scale / many < 0.85 ? 'כל תבנית מלאה פחות מהרגיל, ולכן בודקים כמה דקות קודם.' : '';
+  const note = [fill(rule.note ?? ''), low].filter(Boolean).join(' ') || (recipe.scaling.length === 1 ? kindNote(recipe, scale) : '');
+  return { setup: fill(rule.setup), time: rule.time, note };
 }
 
 /** How long it takes, which is written for the usual amount: a large one takes longer, and nobody measured how much. */

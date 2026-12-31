@@ -41,7 +41,7 @@ export function IngredientList({ recipe, scale, pulse, ticked, onToggle, size }:
               return (
                 <button key={i.id} type="button" className={`item ${unfit(i.name) ? 'item-unfit' : ''} ${was ? 'item-fit' : ''}`} aria-pressed={on} {...press(() => onToggle(i.id), () => openSubstitutes({ recipe, ingredient: i, scale }))}>
                   <Tick on={on} />
-                  <span className="item-amount"><Flash pulse={pulse}><bdi dir="ltr">{s.amount}</bdi>{s.unit && ` ${s.unit}`}</Flash></span>
+                  <span className="item-amount"><Flash pulse={pulse}><bdi dir="ltr">{s.amount}</bdi>{s.unit && ` ${s.unit.split(' ועוד ')[0]}`}{s.unit.includes(' ועוד ') && <small className="item-more"> ועוד {s.unit.split(' ועוד ')[1]}</small>}</Flash></span>
                   <span className="item-name">{unfit(i.name) && <SmallX />}{s.name}{was && <> <small className="item-was">{was}</small></>}</span>
                   {(s.metric || s.roundedFrom) && <span className="item-metric">{s.roundedFrom ? isolate(`עיגלנו מ-${s.roundedFrom}`) : s.metric}</span>}
                   <Vessels ingredient={i} scaled={s} empty={on} {...VESSEL[size]} />

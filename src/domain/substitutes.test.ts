@@ -26,7 +26,7 @@ describe('substitutes', () => {
   it('know what an egg does: it lifts a cake and binds a meatball', () => {
     const cake = recipe('lemon-cake');
     expect(say(find(cake, 'eggs'), cake)[1]).toBe('¾ כוס רסק תפוחים');
-    expect(say(item('ביצים', 2, 'piece'), recipe('meatballs'))[0]).toBe('⅓ כוס קמח חומוס + ⅓ כוס מים');
+    expect(say(item('ביצים', 2, 'piece'), recipe('meatballs'))[0]).toBe('6 כפות קמח חומוס + 6 כפות מים');
   });
   it('follow the scale, and count whole eggs as the recipe does', () => {
     const cake = recipe('lemon-cake');

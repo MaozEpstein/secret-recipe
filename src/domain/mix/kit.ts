@@ -15,12 +15,14 @@ export interface Option {
   kosher?: 'בשרי' | 'חלבי';
   /** Options of other slots that it does not work with. */
   except?: string[];
+  /** Options of other slots that it does not work with when they are all there together. */
+  never?: string[][];
   /** Options that it is not put with by itself, though a person may: fish and milk, or two things that do not suit each other. */
   shy?: string[];
   /** What it makes the whole dish taste of. */
   tastes?: TasteId[];
-  /** Always possible and not exciting: it is chosen only when nothing else is at home. */
-  plain?: true;
+  /** Always possible and not exciting: it is chosen only when nothing else is at home. `fine`: and the dish is not a lesser one for it. */
+  plain?: true | 'fine';
   /** What remained from yesterday. It is never chosen, nor asked to be bought, when it is not marked as being at home. */
   left?: true;
 }

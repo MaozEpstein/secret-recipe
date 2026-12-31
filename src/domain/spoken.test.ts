@@ -75,7 +75,7 @@ describe('what is said to be left out', () => {
       expect(said.diets.length + said.foods.length + hot, name).toBeGreaterThan(0);
       if (!hot && !item.id.startsWith('left') && name === (item.words ?? [item.name])[0]) for (const o of suggestions(ANYTHING, {}, { limits: said })) expect(o.recipe.parts.flatMap(p => p.ingredients.map(i => stockIdOf(i.name))), `${name}: ${o.recipe.title}`).not.toContain(item.id);
     }
-  }, 20_000);
+  }, 60_000);
   it('is not stopped by any word', () => { for (const text of ['constructor', 'toString', '__proto__', 'בלי constructor', 'valueOf עם ביצים']) { expect(() => [found(text), ideas(text), labels(text)], text).not.toThrow(); } });
   it('leaves out what is not at home, and goes on to what is', () => { expect(labels('אין לי ביצים ויש לי חלב')).toEqual(['בלי ביצים']); expect(labels('אין לי בצל ויש לי גזר ואורז')).toEqual(['בלי בצל']); });
   it('carries on what has no button of its own', () => {

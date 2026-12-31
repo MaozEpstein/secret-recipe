@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { recipes } from '../data';
 import { PALETTES } from '../theme/categories';
-import { isolate, scaleIngredient, toFraction } from './amounts';
+import { exactEgg, isolate, scaleIngredient, toFraction } from './amounts';
 import { QUARTERS as quarters, readingProblems } from './reading';
 import { recipeSchema } from './recipe';
 import { markPosition, nudge, parseScale, SCALE_MARKS, servingsLabel, setupFor } from './scaling';
@@ -24,13 +24,26 @@ describe('amounts', () => {
   it('tells many spoons in cups, and leaves alone what has no mark on a cup', () => {
     const of = (amount: number, unit: 'tbsp' | 'tsp' | 'cup') => { const s = scaleIngredient({ ...ing('sugar'), amount, unit }, 1); return `${s.amount} ${s.unit}`; };
     expect([of(8, 'tbsp'), of(12, 'tbsp'), of(16, 'tbsp'), of(10, 'tbsp'), of(7, 'tbsp'), of(6, 'tsp'), of(4, 'tsp')]).toEqual(['½ כוס', '¾ כוס', '1 כוס', '10 כפות', '7 כפות', '2 כפות', '4 כפיות']);
-    expect([of(3.1, 'cup'), of(1.125, 'cup')]).toEqual(['3 כוסות', '1⅛ כוסות']);
+    expect([of(3.1, 'cup'), of(1.125, 'cup')]).toEqual(['3 כוסות', '1 כוס ועוד 2 כפות']);
   });
   it('halves an onion, but never an egg', () => {
     const onions = { ...ing('eggs'), name: 'בצלים קצוצים', singular: 'בצל קצוץ', vessel: 'onion' as const };
     const said = (n: number) => { const s = scaleIngredient({ ...onions, amount: n }, 1); return `${s.amount} ${s.name}`; };
-    expect([0.5, 1, 1.5, 3.5].map(said)).toEqual(['½ בצל קצוץ', '1 בצל קצוץ', '1½ בצלים קצוצים', '4 בצלים קצוצים']);
-    expect(scaleIngredient({ ...ing('eggs'), amount: 0.5 }, 1).amount).toBe('1');
+    expect([0.5, 1, 1.5, 3.5].map(said)).toEqual(['½ בצל קצוץ', '1 בצל קצוץ', '1½ בצלים קצוצים', '3½ בצלים קצוצים']);
+    expect(scaleIngredient({ ...ing('eggs'), amount: 1 }, 0.5).amount).toBe('1');
+    // Whoever wrote half an egg meant it.
+    expect(scaleIngredient({ ...ing('eggs'), amount: 0.5 }, 1).amount).toBe('½');
+  });
+  it('divides what is sold in a package, and keeps to the marks of a cup', () => {
+    const of = (name: string, amount: number, unit: 'piece' | 'cup' | 'gram', scale: number) => { const s = scaleIngredient({ ...ing('eggs'), name, singular: undefined, amount, unit, metric: undefined }, scale); return [s.amount, s.unit].filter(Boolean).join(' '); };
+    expect([of('מיכל שמנת מתוקה', 0.5, 'piece', 1), of('שקית אבקת אפייה', 1, 'piece', 0.5), of('כרוב', 1 / 3, 'piece', 2)]).toEqual(['½', '½', '⅔']);
+    expect([of('סוכר', 1 / 3, 'cup', 1.25), of('סוכר', 0.25, 'cup', 1.5), of('סוכר', 0.75, 'cup', 1.5), of('סוכר', 1 / 3, 'cup', 2)]).toEqual(['⅓ כוס ועוד כף', '6 כפות', '1 כוס ועוד 2 כפות', '⅔ כוס']);
+    expect([of('ג׳לטין', 10, 'gram', 1.25), of('קמח', 12, 'gram', 1.25), of('שמרים יבשים', 2.5, 'gram', 1)]).toEqual(['13 גרם', '15 גרם', '2½ גרם']);
+    expect([1, 1.25, 2, 4].map(n => of('שמן לטיגון עמוק', 4, 'cup', n))).toEqual(['4 כוסות', '4 כוסות', '6 כוסות', '6 כוסות']);
+  });
+  it('says how to take a part of an egg, where it matters', () => {
+    const egg = (amount: number, scale: number) => exactEgg({ ...ing('eggs'), amount }, scale);
+    expect([egg(1, 0.5), egg(1, 1.25), egg(3, 1.25), egg(2, 2)]).toEqual(['לדיוק: טורפים את הביצה, ולוקחים ממנה רק 2 כפות.', 'לדיוק: טורפים עוד ביצה, ומוסיפים ממנה כף.', '', '']);
   });
   it('never writes zero', () => expect(toFraction(0.01)).toBe('⅛'));
   it('chooses one or many', () => {

@@ -9,7 +9,7 @@ const roll = (n: number) => { seed = (seed * 1103515245 + 12345) % 2147483648; r
 const any = (t: Template): Recipe | null => {
   const picks: Picks = {};
   for (const s of t.slots) { const left = [...s.options], n = s.min + roll(s.max - s.min + 1); picks[s.id] = Array.from({ length: n }, () => left.splice(roll(left.length), 1)[0]!.id); }
-  return recipeOfId(mixId(t, picks));
+  return recipeOfId(mixId(t, picks)) ?? null;
 };
 const dishes = TEMPLATES.map(t => [t.id, Array.from({ length: 150 }, () => any(t)).filter(r => r !== null)] as const);
 const items = (r: Recipe) => r.parts.flatMap(p => p.ingredients);

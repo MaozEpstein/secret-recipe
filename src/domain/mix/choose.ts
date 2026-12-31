@@ -15,9 +15,12 @@ import { TEMPLATES } from './templates';
 export type Dice = (...what: string[]) => number;
 
 /** The same seed, the same number. Adding a carrot at home moves only what the carrot takes the place of. */
-export const diceOf = (...seed: Array<string | number>): Dice => (...what) => {
-  let h = 2166136261;
-  for (const c of [...seed, ...what].join('/')) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+export const diceOf = (...seed: Array<string | number>): Dice => {
+  const start = mixed(2166136261, seed.join('/'));
+  return (...what) => rolled(what.length ? mixed(start, `/${what.join('/')}`) : start);
+};
+const mixed = (h: number, text: string) => { for (const c of text) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h; };
+const rolled = (h: number) => {
   h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 };
@@ -45,7 +48,7 @@ export const foodsIn = (r: Recipe, foods: readonly string[] = []) => foods.filte
 export const fitsLimits = (r: Recipe, l: Limits) => !l.diets.some(d => containsOf(r).has(d)) && !foodsIn(r, l.foods).length && r.totalMinutes <= (l.minutes ?? Infinity)
   && !l.noWays?.some(w => needsWay(r, w)) && !(l.oneVessel && !isOneVessel(r)) && !(l.cold && !waysOf(r).has('cold'));
 /** How much of it is only salt and pepper. */
-export const plainOf = (t: Template, p: Picks) => t.slots.reduce((n, s) => n + s.options.filter(o => o.plain && p[s.id]?.includes(o.id)).length, 0);
+export const plainOf = (t: Template, p: Picks) => t.slots.reduce((n, s) => n + s.options.filter(o => o.plain === true && p[s.id]?.includes(o.id)).length, 0);
 /** Which of the diets an option breaks by itself. */
 export const breaks = (o: Option, diets: readonly DietId[]) => diets.filter(d => needsOf(o).some(n => breaksDiet(stockItem(n)?.name ?? n, [d])));
 /** Whether nobody refused what is in an option. */
@@ -257,6 +260,15 @@ const UNIT: Record<string, number> = { gram: 1, ml: 1, cup: 240, tbsp: 15, tsp: 
 /** Roughly how much of it is used up, only for telling which dish uses more. */
 const grams = (i: Ingredient) => i.amount * (VEGETABLES[i.id]?.weighs ?? UNIT[i.unit] ?? 60);
 
+/** Eggs with salt and pepper in a wok are scrambled eggs, which the egg pan offers anyway, and an onion by itself is hardly a dish. Last among its equals. */
+const isDull = (t: Template, p: Picks) => plainOf(t, p) > 0 && ((t.id === 'stirfry' && p.main?.[0] === 'eggs' && p.grain?.[0] !== 'leftrice') || (['tray', 'stirfry', 'soup'].includes(t.id) && p.veg?.join() === 'onion' && !p.main?.length && !p.body?.length));
+/** What a dish tastes of and what it is made of, for not offering chicken in lemon four times in one evening. */
+const ALIKE: Record<string, string> = { chickenparts: 'chicken', chickenbreast: 'chicken', leftchicken: 'chicken' };
+function heartOf({ template: t, picks: p }: Suggestion): [taste: string | undefined, main: string | undefined] {
+  const id = p.taste?.[0] ?? p.sauce?.[0], o = t.slots.find(s => s.id === (p.taste ? 'taste' : 'sauce'))?.options.find(x => x.id === id), main = p.main?.[0] ?? p.base?.[0] ?? p.body?.[0];
+  return [o && !o.plain ? needsOf(o)[0] : undefined, main && (ALIKE[main] ?? main)];
+}
+
 const MANY = 3;
 /** Every template that is possible, with a filling for this evening, the most possible first. */
 export function suggestions(have: ReadonlySet<string>, when: Evening = {}, wish: Wish = {}): Suggestion[] {
@@ -274,11 +286,17 @@ export function suggestions(have: ReadonlySet<string>, when: Evening = {}, wish:
   }
   // The other templates pay for a sauce of salt and pepper, and eggs have no sauce to pay for. When they all pay, eggs would win every evening.
   const poor = when.evening !== undefined && all.every(s => s.template.id === 'eggpan' || s.missing.length > 0 || plainOf(s.template, s.picks) > 0);
-  const turn = ({ template: t, picks, recipe, urgent }: Suggestion) => (isTreat(t, picks) ? 4 : 0) + (poor && t.id === 'eggpan' ? 1.5 : 0) + 1.5 * plainOf(t, picks) + (t.slots.some(s => HEART.has(s.id) && !picks[s.id]!.length) ? 1 : 0) + (lately.some(id => id.startsWith(`mix-${t.id}-`)) ? 1 : 0) + dice(t.id)
+  const turn = ({ template: t, picks, recipe, urgent }: Suggestion) => (isTreat(t, picks) ? 4 : 0) + (isDull(t, picks) ? 3 : 0) + (poor && t.id === 'eggpan' ? 1.5 : 0) + 1.5 * plainOf(t, picks) + (t.slots.some(s => HEART.has(s.id) && !picks[s.id]!.length) ? 1 : 0) + (lately.some(id => id.startsWith(`mix-${t.id}-`)) ? 1 : 0) + dice(t.id)
     - urgent.reduce((n, i) => n + grams(i), 0) / 1000 - recipe.parts.flatMap(p => p.ingredients).filter(i => { const id = stockIdOf(i.name); return id && SPOILS.has(id) && have.has(id) && !isMinor(id); }).length * 0.15;
-  return all
-    .map(s => ({ s, group: s.urgent.length ? 0 : group(s), price: price(s), turn: turn(s) }))
-    .sort((a, b) => a.group - b.group || Math.round(a.price) - Math.round(b.price) || a.turn - b.turn).map(x => x.s);
+  const rest = all.map(s => ({ s, group: s.urgent.length ? 0 : group(s), price: Math.round(price(s)), turn: turn(s), heart: heartOf(s) })).sort((a, b) => a.group - b.group || a.price - b.price || a.turn - b.turn), out: typeof rest = [];
+  // Among equals, the next one is not another of what was just offered.
+  while (rest.length) {
+    const equal = rest.filter(x => x.group === rest[0]!.group && x.price === rest[0]!.price), top = out.slice(0, 5);
+    const cost = (x: (typeof rest)[number]) => x.turn + 0.6 * top.filter(y => x.heart[0] && y.heart[0] === x.heart[0]).length + 0.4 * top.filter(y => x.heart[1] && y.heart[1] === x.heart[1]).length;
+    const next = equal.reduce((a, b) => (cost(b) < cost(a) ? b : a));
+    out.push(next); rest.splice(rest.indexOf(next), 1);
+  }
+  return out.map(x => x.s);
 }
 
 /** When no dish takes everything that has to be used up: the second dish, that takes the most of what the first one leaves. `left` is what no improvised dish can take. */

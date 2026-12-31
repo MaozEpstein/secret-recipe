@@ -104,6 +104,7 @@ h1, h2, h3, .step-verb, .views, .stepper, .jug, .bar, .topbar a { font-family: '
 .item { display: grid; align-items: center; width: 100%; border-block-end: 1px solid var(--hair); line-height: 1.25; }
 .item-amount { color: var(--deep); font-weight: 700; white-space: nowrap; }
 .item-metric { color: var(--line); white-space: nowrap; }
+.item-more { display: block; font-size: 14px; line-height: 1.2; }
 .item[aria-pressed='true'] .item-name { text-decoration: line-through; text-decoration-thickness: 2px; }
 .tick { grid-area: tick; display: block; width: 26px; height: 26px; }
 .item-amount { grid-area: amount; } .item-name { grid-area: name; } .item-metric { grid-area: metric; } .vessels { grid-area: vessels; }
@@ -145,6 +146,7 @@ h1, h2, h3, .step-verb, .views, .stepper, .jug, .bar, .topbar a { font-family: '
 .live { border-radius: 3px; background-image: linear-gradient(transparent 62%, var(--hero-soft) 62%); -webkit-box-decoration-break: clone; box-decoration-break: clone; color: var(--deep); font-weight: 600; }
 .step-done b { color: var(--deep); font-weight: 700; }
 .step-note { color: var(--deep); font-weight: 500; }
+.step-aside { display: block; margin-block-start: 4px; font-size: 15px; line-height: 1.4; color: var(--line); }
 
 .steps-short .step { position: relative; display: grid; grid-template: 'verb text chevron' auto 'time text chevron' 1fr / max(92px, var(--verb) * 12.5px) minmax(0, 1fr) 20px; column-gap: 10px; align-items: start; min-height: 72px; padding-block: 10px 11px; }
 .steps-short .step-open { grid-template: 'verb time chevron' auto 'text text text' auto 'note note note' auto 'done done done' auto / minmax(0, 1fr) auto 20px; align-items: center; }

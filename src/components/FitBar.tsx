@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { fitOf, sameUnit, wantedText } from '../domain/adapt/adapt';
 import { isolate, scaleIngredient } from '../domain/amounts';
 import type { Ingredient, Recipe } from '../domain/recipe';
-import { renderStepText } from '../domain/stepText';
+import { renderStepText, stepAsides } from '../domain/stepText';
 import { useCooked } from '../kitchen/cooked';
 import { goToFit, keepFit } from '../kitchen/fitting';
 import { StepText } from './Live';
@@ -54,7 +54,12 @@ export function Gone({ recipe }: { recipe: Recipe }) {
 }
 
 /** The text of a step, with what was added to it set apart. */
-export function StepBody({ recipe, step, text, scale, pulse }: { recipe: Recipe; step: string; text: string; scale: number; pulse: number }) {
+export function StepBody(props: { recipe: Recipe; step: string; text: string; scale: number; pulse: number }) {
+  const { recipe, step, text, scale } = props;
+  return <><StepWords {...props} />{stepAsides(recipe, recipe.steps.find(s => s.id === step)!, text, scale).map(t => <small key={t} className="step-aside">{t}</small>)}</>;
+}
+
+function StepWords({ recipe, step, text, scale, pulse }: { recipe: Recipe; step: string; text: string; scale: number; pulse: number }) {
   const mark = fitOf(recipe)?.marks.steps.get(step), say = (t: string) => <StepText segments={renderStepText(t, recipe, scale)} pulse={pulse} />;
   const added = mark && 'added' in mark ? mark.added.join(' ') : '', at = added ? text.lastIndexOf(added) : -1;
   if (mark && 'whole' in mark) { return <span className="step-added">{say(text)}</span>; }

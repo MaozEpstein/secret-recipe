@@ -4,7 +4,9 @@ import { ing, step, type Option, type Picks } from './kit';
 /* What several templates have in common: the main thing, cheeses, grains and herbs. */
 
 export const first = (p: Picks, slot: string) => p[slot]?.[0];
-export const NO_PINK = 'אין ורוד במרכז';
+export const NO_PINK = 'אין ורוד במרכז (במדחום: 74°)';
+/** Whoever opens the fridge does not always know since when it is there. */
+export const KEPT = ' משתמשים רק במה שנכנס למקרר תוך שעתיים, ונשמר שם יומיים לכל היותר.';
 
 export const RAW: Record<string, () => Ingredient> = {
   chickenbreast: () => ing('main', 'חזה עוף ברצועות', 500, 'gram', { short: 'חזה עוף' }),

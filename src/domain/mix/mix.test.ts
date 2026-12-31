@@ -9,7 +9,7 @@ import type { Recipe } from '../recipe';
 import { renderStepText } from '../stepText';
 import { BASICS, STOCK, stockIdOf } from '../stock';
 import { choose, suggestions } from './choose';
-import { clash, lacking, mixId, mixRecipe, needsOf, readMix, recipeOfId, TEMPLATES, templateOf, toggle, type Picks, type Template } from './mix';
+import { clash, lacking, mixId, mixRecipe, needsOf, pushedOut, readMix, recipeOfId, swapIn, TEMPLATES, templateOf, toggle, type Picks, type Template } from './mix';
 
 /** The same "random" numbers every time. */
 const dice = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
@@ -97,6 +97,15 @@ describe('choosing', () => {
     expect(toggle(t, { ...p, veg: ['carrot'] }, 'veg', 'carrot').veg).toEqual(['carrot']);
     expect(toggle(t, p, 'taste', 'lemon').taste).toEqual(['lemon']);
     expect(toggle(t, { ...p, veg: ['pepper', 'carrot', 'cabbage', 'onion'] }, 'veg', 'peas').veg).toEqual(['carrot', 'cabbage', 'onion', 'peas']);
+  });
+  it('knows three that do not work together, though each two of them do', () => {
+    const t = templateOf('patties')!, p = readMix('mix-patties--base-ground--veg-onion--binder-bread--egg-noegg--taste-plain--way-sauce')!.picks, tuna = t.slots[0]!.options.find(o => o.id === 'tuna')!;
+    expect(clash(t, p, 'base', tuna)).toContain('לא מתאים יחד');
+    const next = swapIn(t, p, 'base', 'tuna', new Set(['tuna', 'cornflour', 'crushedtomatoes']));
+    expect(next.base).toEqual(['tuna']);
+    expect(next.way![0] === 'sauce' && next.egg![0] === 'noegg').toBe(false);
+    expect(pushedOut(t, p, 'base', tuna)).toHaveLength(1);
+    for (const egg of ['egg', 'noegg']) for (const binder of ['cornflour', 'bread']) { const r = readMix(`mix-patties--base-chickpeas--binder-${binder}--egg-${egg}--taste-plain--way-pan`)!.picks; expect(r.egg![0] === 'noegg' && r.binder![0] === 'cornflour').toBe(false); }
   });
   it('survives a damaged address', () => {
     expect(readMix('mix-nothing')).toBeNull();

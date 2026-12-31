@@ -35,6 +35,15 @@ describe('from recipes to a shopping list', () => {
         for (const r of rows) { expect(bare(r.amount), `${recipe.id} ${r.name}`).toMatch(/^[\d½¼¾⅓⅔⅛.]+|^קורט/); expect(r.amount).not.toMatch(/NaN|undefined/); expect(r.total).toBeGreaterThan(0); }
       }
   });
+  it('reads what stands before the comma, and not what is said about it', () => {
+    const names = (...n: string[]) => n.map(x => goodOf(x)?.name ?? null);
+    expect(names('סוכר, להפעלת השמרים', 'ביצה גדולה, אפשר במקומה 2 כפות שמן זית', 'מלח לטחינה', 'מלח לבשר', 'קוביות קרח')).toEqual(['סוכר', 'ביצים', 'מלח', 'מלח', null]);
+    expect(names('ג׳לטין מעורבב עם 60 מ״ל מים', 'שמיר יבש', 'ג׳ינג׳ר טחון', 'שורש פטרוזיליה')).toEqual(['ג׳לטין', 'שמיר יבש', 'ג׳ינג׳ר טחון', 'שורש פטרוזיליה']);
+  });
+  it('joins a package to the same thing by weight, and oil to fry in does not grow with the food', () => {
+    expect(amounts({ recipe: of('א', { name: 'מיכל שמנת מתוקה', amount: 1 }, { name: 'חבילת חמאה', amount: 1 }), scale: 1 }, { recipe: of('ב', { name: 'שמנת מתוקה', unit: 'ml', amount: 150 }, { name: 'חמאה', unit: 'gram', amount: 100 }), scale: 1 })).toEqual({ 'שמנת מתוקה': '400 מ״ל', חמאה: '300 גרם' });
+    expect(rowsOf([want('savta-kichlach', 4)]).find(r => r.key === 'oil')!.total).toBeLessThan(rowsOf([want('savta-kichlach')]).find(r => r.key === 'oil')!.total * 2);
+  });
   it('leaves water out', () => expect(rowsOf([{ recipe: of('א', { name: 'מים רותחים', unit: 'cup' }, { name: 'גזר' }), scale: 1 }]).map(r => r.name)).toEqual(['גזר']));
   it('writes one line for one thing, and tells who needs how much', () => {
     const eggs = rowsOf([want('savta-challah'), want('savta-orange-cake'), want('savta-kneidlach')]).find(r => r.key === 'eggs')!;

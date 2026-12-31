@@ -11,7 +11,12 @@ export const templateOf = (id: string) => TEMPLATES.find(t => t.id === id);
 
 /* ---------- what goes together ---------- */
 
-const optionOf = (t: Template, slot: string, id: string) => t.slots.find(s => s.id === slot)?.options.find(o => o.id === id);
+const optionsOf = new WeakMap<Template, Map<string, Map<string, Option>>>();
+const optionOf = (t: Template, slot: string, id: string) => {
+  let all = optionsOf.get(t);
+  if (!all) optionsOf.set(t, all = new Map(t.slots.map(s => [s.id, new Map(s.options.map(o => [o.id, o]))])));
+  return all.get(slot)?.get(id);
+};
 
 /** Why an option cannot be added to the rest; null when it can. */
 export function clash(t: Template, picks: Picks, slot: string, o: Option): string | null {
@@ -20,6 +25,22 @@ export function clash(t: Template, picks: Picks, slot: string, o: Option): strin
     if (why) return why;
     if (o.kosher && x.kosher && o.kosher !== x.kosher) return `${o.kosher}, ולא הולך עם ${x.name}`;
     if (o.except?.includes(x.id) || x.except?.includes(o.id)) return `לא מתאים עם ${x.name}`;
+  }
+  const three = threes.get(t) === false ? null : trio(t, { ...picks, [slot]: [o.id] }, slot);
+  return three && `לא מתאים יחד עם ${three.map(([s, id]) => optionOf(t, s, id)!.name).join(' ועם ')}`;
+}
+
+/** Three that do not work together, though each two of them do. Told are those that are not in the group that was asked about, the easiest to change first. */
+const threes = new WeakMap<Template, boolean>();
+function trio(t: Template, picks: Picks, but: string): Array<readonly [slot: string, id: string]> | null {
+  let any = threes.get(t);
+  if (any === undefined) threes.set(t, any = t.slots.some(s => s.options.some(o => o.never)));
+  if (!any) return null;
+  const all = t.slots.flatMap(s => (picks[s.id] ?? []).map(id => [s.id, id] as const));
+  for (const [s, id] of all) for (const set of optionOf(t, s, id)?.never ?? []) {
+    const there = set.map(x => all.find(([, y]) => y === x));
+    const found = [[s, id] as const, ...there];
+    if (there.every(Boolean) && found.some(x => x![0] === but)) return found.filter(x => x![0] !== but) as Array<readonly [string, string]>;
   }
   return null;
 }
@@ -46,6 +67,8 @@ export function swapIn(t: Template, picks: Picks, slotId: string, id: string, ha
   // Two of one group may exclude each other as well.
   const next: Picks = { ...picks, [slotId]: [...now.filter(x => !slot.options.find(o => o.id === x)?.except?.includes(id)), id].slice(-slot.max) };
   for (const s of t.slots) if (s !== slot) next[s.id] = (next[s.id] ?? []).filter(x => !clash(t, alone, s.id, s.options.find(o => o.id === x)!));
+  const three = trio(t, next, slotId);
+  if (three) next[three[0]![0]] = [];
   const whole = filled(t, next, have, allow);
   if (whole) return whole;
   // Sweet or savoury: the group that must have something changes sides, and takes what is optional with it.
@@ -73,7 +96,8 @@ export function filled(t: Template, picks: Picks, have: ReadonlySet<string>, all
 /** The names of what an option would push out, for saying so before it is pressed. */
 export function pushedOut(t: Template, picks: Picks, slotId: string, o: Option): string[] {
   const alone: Picks = { [slotId]: [o.id] };
-  return t.slots.filter(s => s.id !== slotId).flatMap(s => s.options.filter(x => picks[s.id]?.includes(x.id) && clash(t, alone, s.id, x)).map(x => x.name));
+  const out = t.slots.filter(s => s.id !== slotId).flatMap(s => s.options.filter(x => picks[s.id]?.includes(x.id) && clash(t, alone, s.id, x)).map(x => x.name)), three = out.length ? null : trio(t, { ...picks, [slotId]: [o.id] }, slotId);
+  return three ? [optionOf(t, ...three[0]!)!.name] : out;
 }
 export const namesOf = (t: Template, picks: Picks) => new Map(t.slots.flatMap(s => s.options.filter(o => picks[s.id]?.includes(o.id)).map(o => [`${s.id}.${o.id}`, o.name] as const)));
 /** What changed between two choices: "יצא: שמנת. נכנס: בשר טחון." */
@@ -125,7 +149,7 @@ export function mixRecipe(t: Template, picks: Picks): Recipe {
   recipe = {
     id, title: b.title, category: b.category, kosher: names.some(isMeat) ? 'בשרי' : names.some(isDairy) ? 'חלבי' : 'פרווה', tags: [], servings: b.servings ?? PORTIONS,
     totalTime: timeText(b.minutes), totalMinutes: b.minutes,
-    source: { kind: 'own', label: 'אלתור', story: `אלתור לפי תבנית של ${t.name}, ביחסים מקובלים במטבח. השילוב הזה לא נוסה, אז כדאי לטעום בדרך, אבל לא תערובת עם בשר, דג או ביצים שעוד לא התבשלו.` },
+    source: { kind: 'own', label: 'אלתור', story: `אלתור לפי תבנית של ${t.name}, ביחסים מקובלים במטבח. השילוב הזה לא נוסה, אז כדאי לטעום בדרך, אבל לא תערובת עם בשר, דג, ביצים או קמח שעוד לא התבשלו.` },
     parts: b.parts, steps: b.steps, scaling: b.scaling,
   };
   // The tests try them all. On a phone hundreds are made for one screen, and this would be most of the work.

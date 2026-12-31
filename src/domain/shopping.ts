@@ -1,4 +1,4 @@
-import { isolate, scaleIngredient, toFraction } from './amounts';
+import { grown, isolate, scaleIngredient, toFraction } from './amounts';
 import { cupWeight } from './pantry';
 import type { Ingredient, Recipe } from './recipe';
 import { mentions } from './search';
@@ -63,6 +63,10 @@ const SPECIAL: Array<{ words: string[]; name: string; one?: string; department: 
   { words: ['בצל סגול', 'בצלים סגולים'], name: 'בצלים סגולים', one: 'בצל סגול', department: 'greens', sold: count(110) },
   { words: ['עגבניות שרי'], name: 'עגבניות שרי', department: 'greens', sold: weight(12) },
   { words: ['פלפלים ירוקים', 'פלפל ירוק'], name: 'פלפלים ירוקים', one: 'פלפל ירוק', department: 'greens', sold: count(150) },
+  { words: ['שורש סלרי', 'ראש סלרי'], name: 'שורש סלרי', department: 'greens', sold: count(500) },
+  { words: ['שורש פטרוזיליה', 'שורשי פטרוזיליה'], name: 'שורש פטרוזיליה', department: 'greens', sold: count(80) },
+  { words: ['שאלוט'], name: 'בצלי שאלוט', department: 'greens', sold: count(30) },
+  { words: ['לאבנה', 'לבנה'], name: 'לאבנה', department: 'dairy', sold: weight() },
   { words: ['סלרי', 'כרפס'], name: 'סלרי', department: 'greens', sold: count(40, undefined, ['גבעול', 'גבעולים']) },
   { words: ['סלק'], name: 'סלק', department: 'greens', sold: weight(170) },
   { words: ['צנון', 'צנונים'], name: 'צנונים', one: 'צנון', department: 'greens', sold: count(115) },
@@ -145,7 +149,7 @@ const GUESS: Array<[DepartmentId, RegExp]> = [
 ];
 
 /** Words that say what the cook does with it, or which of its uses this is. They are left at home. */
-const COOKING = /^(ו?קצוצ?(ים|ות|ה)?|קצוץ|דק(ים|ות|ה)?|מגור[דר](ים|ות|ת)?|כתוש(ים|ות|ה)?|קלופ(ים|ות|ה)|קלוף|חתוכ(ים|ות|ה)|חתוך|פרוס(ים|ות|ה)?|מומסת?|רכ(ה|ים|ות)|רך|פושר(ים|ת)?|קר(ים|ה|ות)?|חמים?|רותחים|טרופ(ים|ות|ה)|קשות|גדול(ים|ות|ה)?|בינוני(ים|ות|ת)?|קטנ(ים|ות|ה)|קטן|בשל(ים|ות|ה)?|שטוף|מטוגנ(ים|ות|ת)|מפורר(ת|ים|ות)?|מופשר(ת|ים)?|סחוט|צלוי(ים|ה)?|חצוי(ים|ות)?|נקיים|שלמ(ים|ות|ה)|שלם|עמוק|ב?קוביות|ברצועות|בפרוסות|בטבעות|ברבעים|בחתיכות|בעיגולים|בחצאי|ירח|מספר|ל(מילוי|קרם|ציפוי|קצף|קצפת|סירופ|רוטב|ציר|תערובת|בישול|טיגון|תבלינים|אפייה|תיבול|סיום|גירוד|המשך)|ל(הגשה|המלחה|הברשה)|\d+%?|\d+%)$/;
+const COOKING = /^(ו?קצוצ?(ים|ות|ה)?|קצוץ|דק(ים|ות|ה)?|מגור[דר](ים|ות|ת)?|כתוש(ים|ות|ה)?|קלופ(ים|ות|ה)|קלוף|חתוכ(ים|ות|ה)|חתוך|פרוס(ים|ות|ה)?|מומסת?|רכ(ה|ים|ות)|רך|פושר(ים|ת)?|קר(ים|ה|ות)?|חמים?|רותחים|טרופ(ים|ות|ה)|קשות|גדול(ים|ות|ה)?|בינוני(ים|ות|ת)?|קטנ(ים|ות|ה)|קטן|בשל(ים|ות|ה)?|שטוף|מטוגנ(ים|ות|ת)|מפורר(ת|ים|ות)?|מופשר(ת|ים)?|סחוט|צלוי(ים|ה)?|חצוי(ים|ות)?|נקיים|שלמ(ים|ות|ה)|שלם|עמוק|ב?קוביות|ברצועות|בפרוסות|בטבעות|ברבעים|בחתיכות|בעיגולים|בחצאי|ירח|מספר|ל(מילוי|קרם|ציפוי|קצף|קצפת|סירופ|רוטב|ציר|תערובת|בישול|טיגון|תבלינים|אפייה|תיבול|סיום|גירוד|המשך)|ל(הגשה|המלחה|הברשה|בשר|עוף|דג|טחינה|שימון|הפעלת|עיטור|קישוט)|השמרים|התבנית|\d+%?|\d+%)$/;
 
 /** The name as it is on the shelf of a shop: "דגי דניס שלמים, נקיים" is "דגי דניס". */
 export function shopName(name: string): string {
@@ -153,6 +157,10 @@ export function shopName(name: string): string {
   const words = main.split(/\s+/), kept = words.filter(w => !COOKING.test(w));
   return (kept.length ? kept : words).join(' ');
 }
+
+/** What is in the usual package, in grams or millilitres, so that "מיכל שמנת" joins the cream of another recipe. */
+const PACKS: Record<string, number> = { cream: 250, coconutmilk: 400, sourcream: 200, yogurt: 200, cottage: 250, ricotta: 250, butter: 200, yeast: 11, flour: 1000, sugar: 1000, cornflour: 200, tomatopaste: 100 };
+const PACKED = /^(מיכל|גביע|חביל|חפיס|שקי|קופס|פחית)/;
 
 const known = new Map<string, Good | null>();
 
@@ -169,16 +177,21 @@ function find(name: string): Good | null {
   const main = name.split(/[,:]/)[0]!;
   const special = SPECIAL.find(s => s.words.some(w => mentions(main, w)) || (s.name === 'גרגרי חומוס יבשים' && /חומוס/.test(name) && /יבש/.test(name)));
   if (special) return { key: special.name, name: special.name, one: special.one, department: special.department, stock: special.stock ?? null, sold: special.sold };
-  const stock = stockIdOf(name);
-  if (stock === WATER) return null;
+  if (/^(מים|מי ברז|(קוביות )?קרח)(\s|$)/.test(main.trim())) return null;
+  const plain = shopName(name), alone = (n: string): Good => ({ key: n, name: n, department: 'sauces', stock: null, sold: SPOONS });
+  // A jar of dry herbs is not a bunch, and ground ginger is not a root.
+  if (/(^|\s)(יבש|יבשה|מיובש|מיובשת|טחון|טחונה|גבישי|גרוס)(\s|$)/.test(main) && ['parsley', 'dill', 'mint', 'basil', 'coriander', 'garlic', 'ginger'].includes(stockIdOf(plain) ?? '')) return alone(plain);
+  if (/(חומצת|מלח) לימון|קאיין|ג׳לטין|פלפל צ׳ומה/.test(main)) return alone(plain.replace(/ (מעורבב|מומס|עם) .*/, ''));
+  // What is written after a comma is about it, and is not it: "סוכר, להפעלת השמרים".
+  const first = stockIdOf(plain), whole = first === null || first === WATER ? stockIdOf(name) : first, stock = whole === WATER ? null : whole;
   const by = stock ? BY_STOCK[stock] : undefined;
   // A package of something is counted, whatever is inside it.
-  const packed = /^(חביל|קופס|שקי)/.test(name);
+  const packed = /^(חביל|קופס|שקי)/.test(name) && by?.sold !== SACHET && !(stock && PACKS[stock]);
   if (stock && by && !packed) {
     const item = by.name ?? SHELVES.flatMap(s => s.items).find(i => i.id === stock)!.name;
     return { key: stock, name: item, one: by.one, department: DEPARTMENT_OF.get(stock)!, stock, sold: by.sold };
   }
-  const own = shopName(name);
+  const own = plain;
   const department = (stock && DEPARTMENT_OF.get(stock)) || GUESS.find(([, words]) => words.test(own))?.[0] || 'other';
   return { key: own, name: own, department, stock, sold: stock && WEIGHED.has(stock) && !packed ? weight() : ANY };
 }
@@ -193,13 +206,15 @@ const size = (s: Sum) => s.n + s.g + s.ml + s.tsp;
 const TSP = { cup: 48, tbsp: 3, tsp: 1, pinch: 1 / 16 } as const;
 const CLOVE = 5;
 
-function measure(i: Ingredient, scale: number, sold: Sold): Sum {
-  const raw = i.amount * scale;
+function measure(i: Ingredient, scale: number, { sold, key }: Good): Sum {
+  const raw = grown(i, scale);
   const spoons = i.unit === 'cup' || i.unit === 'tbsp' || i.unit === 'tsp' || i.unit === 'pinch' ? raw * TSP[i.unit] : 0;
   // A cup of something unknown weighs about as much as a cup of flour.
   const grams = i.unit === 'gram' || i.unit === 'ml' ? raw : i.unit === 'clove' ? raw * CLOVE : i.metric ? raw * i.metric.per : spoons * ((cupWeight(i.name) ?? 120) / 48);
   // The recipe asks for whole ones, so there are never fewer to take than its steps say.
   const pieces = i.unit === 'piece' ? Math.max(raw, scaleIngredient(i, scale).value) : 0;
+  const pack = i.unit === 'piece' && PACKED.test(i.name) ? PACKS[key] : undefined;
+  if (pack) return sold.as === 'volume' ? { ...NONE, ml: raw * pack } : { ...NONE, g: raw * pack };
   switch (sold.as) {
     case 'count': return { ...NONE, n: pieces ? pieces * ((sold.piece ?? sold.each) / sold.each) : grams / sold.each };
     case 'weight': return pieces && !i.metric ? (sold.piece ? { ...NONE, g: pieces * sold.piece } : { ...NONE, n: pieces }) : { ...NONE, g: grams };
@@ -218,7 +233,7 @@ function inRecipe(recipe: Recipe, scale: number): Map<Good, Sum> {
     if (!found) continue;
     const good = goods.get(found.key) ?? found;
     goods.set(found.key, good);
-    const sum = measure(i, scale, good.sold), half = HALVES[good.key]?.findIndex(h => h.test(i.name)) ?? -1;
+    const sum = measure(i, scale, good), half = HALVES[good.key]?.findIndex(h => h.test(i.name)) ?? -1;
     if (half < 0) whole.set(good, add(whole.get(good) ?? NONE, sum));
     else { const both = halves.get(good) ?? [NONE, NONE]; both[half] = add(both[half]!, sum); halves.set(good, both); }
   }

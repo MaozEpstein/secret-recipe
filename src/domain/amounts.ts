@@ -47,11 +47,54 @@ export function isolate(text: string): string {
   return text.replace(/\d+[½¼¾⅓⅔⅛⅞]|\d+–\d+/g, m => `\u2066${m}\u2069`);
 }
 
+/**
+ * From a quarter of a cup on: the nearest mark, and where it is too far, the mark below it and spoons.
+ * "½ כוס" for a third and a quarter more is a fifth too much, and no cup has a mark of ⅜.
+ */
+const MARKS = [0, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1];
+function cups(n: number): [string, string] {
+  const whole = Math.floor(n + 1e-6), at = MARKS.map(m => whole + m), near = at.reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) - 1e-9 ? b : a));
+  const said = (m: number): [string, string] => [fraction(m, false), UNIT_NAMES.cup[m > 1.06 ? 1 : 0]];
+  if (Math.abs(near - n) / n <= 0.055) return said(near);
+  let best = near, spoons = 0, off = Math.abs(near - n);
+  for (const m of at) for (let k = 1; k <= 3; k++) {
+    const d = Math.abs(m + k / 16 - n) + k * 0.004;
+    if (m >= 0.24 && m < n && d < off) [best, spoons, off] = [m, k, d];
+  }
+  // Three eighths are six spoons, and that is shorter to say.
+  if (best === 1 / 4 && spoons === 2) return ['6', 'כפות'];
+  const [amount, unit] = said(best);
+  return [amount, spoons ? `${unit} ועוד ${spoons === 1 ? 'כף' : `${spoons} כפות`}` : unit];
+}
+
 /** Things that are counted, not measured: nobody adds 3¾ eggs. */
 const isCounted = (unit: Unit) => unit === 'piece' || unit === 'clove';
-/** What a knife divides, and the other half is kept: half an onion is half an onion, and half an egg is a mess. */
-const HALVED = /^(בצל|גזר|קישוא|חציל|פלפל|גמב|בטט|תפוח|עגבני(ות|ה|יה)(?! שרי)|מלפפו|לימו|תפוז|חבוש|סלק|קולורבי|כרוב|כרובי|אבוקדו|אגס|בננ)/;
-const canHalve = (i: Ingredient) => i.unit === 'piece' && HALVED.test(i.name);
+/** What is whole in the kitchen. All the rest a knife or a scale divides, and the other half is kept: an onion, a package of pasta, a bunch of dill. */
+const WHOLE = /^(ביצ|חלמונ|חלבונ|על(י|ה|ים)( |$)|מקל|פרוס|פיל[הט]|שוק(?!ול)|כרע|כנפ|ירכ|שניצל|נקניק|לשון|דג(י|ים)?( |$)|דניס|לברק|פורל|סלמון|נתח|טבלי|גרגיר|שיני|שן|סטייק|צלע|בורי|אמנון|קרפיון|גבעול|ענפ|כוכב|ציפורנ|תמר|זית|אגוז|ביסקוויט)/;
+export const canHalve = (i: Pick<Ingredient, 'unit' | 'name'>) => i.unit === 'piece' && !WHOLE.test(i.name);
+
+/** How many whole ones, or which part of one, a cook takes. */
+export function countOf(i: Pick<Ingredient, 'unit' | 'name'>, n: number, /** As the recipe itself says it. */ written = false): number {
+  const part = n - Math.floor(n + 1e-6);
+  if (written && MARKS.some(m => Math.abs(m - part) < 0.011)) return n;
+  if (!canHalve(i)) return Math.max(1, Math.round(n));
+  if (n < 1) return MARKS.slice(1).reduce((a, b) => (Math.abs(b - n) < Math.abs(a - n) - 1e-9 ? b : a));
+  // From three on, a half no longer matters.
+  return n < 2.75 ? Math.round(n * 2) / 2 : Math.round(n);
+}
+
+/** Oil to fry in is as deep as it has to be, and the rest is fried after it: twice the food is not two pots of oil. */
+const DEEP = /^שמן.*(טיגון|לאפייה)/;
+const isDeep = (i: Ingredient) => DEEP.test(i.name) && (/עמוק/.test(i.name) || (i.unit === 'cup' ? i.amount >= 2 : i.unit === 'ml' && i.amount >= 480));
+/** How much of it there is at this scale. All the rest grows with the recipe. */
+export const grown = (i: Ingredient, scale: number) => i.amount * (!isDeep(i) ? scale : scale <= 1.3 || /לאפייה/.test(i.name) ? 1 : 1.5);
+
+/** A little of these is a lot: five grams more of gelatin are half as much again. */
+const EXACT = /שמרים|ג׳לטין|ג'לטין|אבקת אפ|סודה לשתי|^מלח|אגר|פקטין|מלח לימון|חומצת לימון/;
+const grams = (i: Ingredient, n: number) => {
+  if (!EXACT.test(i.name)) return n < 10 ? Math.max(1, Math.round(n)) : Math.round(n / 5) * 5;
+  return n < 10 ? Math.max(0.5, Math.round(n * 2) / 2) : n < 50 ? Math.round(n) : Math.round(n / 5) * 5;
+};
 
 export interface ScaledAmount {
   /** The exact scaled quantity, in the ingredient's unit. */
@@ -70,23 +113,20 @@ export interface ScaledAmount {
 const kilos = (n: number) => (Math.abs(n * 4 - Math.round(n * 4)) < 0.02 ? toFraction(n) : String(+n.toFixed(2)));
 
 export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAmount {
-  const raw = ingredient.amount * scale;
+  const raw = grown(ingredient, scale);
   const counted = isCounted(ingredient.unit);
-  // From three on, a half no longer matters.
-  const halves = canHalve(ingredient) && raw < 2.75;
-  const value = !counted ? raw : halves ? Math.max(0.5, Math.round(raw * 2) / 2) : Math.max(1, Math.round(raw));
+  const value = counted ? countOf(ingredient, raw, scale === 1) : raw;
 
   let amount: string;
   let unit: string;
   if (ingredient.unit === 'gram' || ingredient.unit === 'ml') {
     const [small, large] = ingredient.unit === 'gram' ? ['גרם', 'ק״ג'] : ['מ״ל', 'ליטר'];
-    const n = raw < 10 ? Math.max(1, Math.round(raw)) : Math.round(raw / 5) * 5;
-    [amount, unit] = n >= 1000 ? [kilos(n / 1000), large] : [String(n), small];
+    const n = grams(ingredient, raw);
+    [amount, unit] = n >= 1000 ? [kilos(n / 1000), large] : [n % 1 ? toFraction(n) : String(n), small];
   } else {
     const [n, measure] = readable(raw, ingredient.unit);
-    amount = counted ? toFraction(value) : fraction(n, n < (measure === 'cup' ? 2 : 1));
     // "1 כוס" but "1¼ כוסות"
-    unit = UNIT_NAMES[measure][(counted ? value : n) > 1.06 ? 1 : 0];
+    [amount, unit] = !counted && measure === 'cup' && n < 4 ? cups(n) : [counted ? toFraction(value) : fraction(n, n < 1 && measure !== 'cup'), UNIT_NAMES[measure][(counted ? value : n) > 1.06 ? 1 : 0]];
   }
 
   const metric = ingredient.metric;
@@ -99,6 +139,15 @@ export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAm
     metric: metric ? `${Math.max(metric.per < 10 ? 1 : 5, roundMetric(raw * metric.per))} ${metric.unit}` : '',
     roundedFrom: counted && Math.abs(raw - value) > 0.01 ? toFraction(raw) : '',
   };
+}
+
+/** An egg that was rounded far, and how to take exactly what is needed. Empty where it does not matter. */
+export function exactEgg(i: Ingredient, scale: number): string {
+  if (i.unit !== 'piece' || !/^ביצ(ה|ים)/.test(i.name) || /הברש|קש(ה|ות)|דגים|מבושל/.test(i.name)) return '';
+  const { raw, value, roundedFrom } = scaleIngredient(i, scale), part = Math.round((raw % 1) * 4);
+  if (!roundedFrom || Math.abs(value - raw) / raw < 0.15 || part < 1 || part > 3) return '';
+  const spoons = part === 1 ? 'כף' : `${part} כפות`;
+  return value > raw ? `לדיוק: ${value === 1 ? 'טורפים את הביצה' : 'ביצה אחת טורפים לבד'}, ולוקחים ממנה רק ${spoons}.` : `לדיוק: טורפים עוד ביצה, ומוסיפים ממנה ${spoons}.`;
 }
 
 const roundMetric = (n: number) => (n < 20 ? Math.round(n) : Math.round(n / 5) * 5);

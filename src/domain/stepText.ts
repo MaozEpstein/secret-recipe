@@ -1,4 +1,4 @@
-import { inStep, isolate } from './amounts';
+import { exactEgg, inStep, isolate } from './amounts';
 import type { Ingredient, Recipe } from './recipe';
 import { setupFor } from './scaling';
 
@@ -21,6 +21,19 @@ export function referencedIds(text: string): string[] {
   return [...text.matchAll(TOKEN)].map(m => m[1]!).filter(id => id !== 'time');
 }
 
+/** An amount that somebody wrote in words does not follow the scale, and is not multiplied for them: it may be for each piece. */
+const WRITTEN = /(\d|[½¼¾⅓⅔]|חצי|רבע|שליש|שתי|שני|שלוש|ארבע|חמש)[ -]*(כוס|כוסות|כף|כפות|כפית|כפיות|גרם|מ״ל|ליטר|ק״ג|ביצים)(?![א-ת])/;
+/** What has to be said under a step when the amount is not the usual one. */
+export function stepAsides(recipe: Recipe, step: Recipe['steps'][number], text: string, scale: number): string[] {
+  if (scale === 1) return [];
+  const all = recipe.parts.flatMap(p => p.ingredients), at = (id: string) => recipe.steps.find(s => referencedIds(s.short + (s.detailed ?? '')).includes(id))?.id;
+  const eggs = referencedIds(text).flatMap(id => { const i = all.find(x => x.id === id); return i && at(id) === step.id ? [exactEgg(i, scale)] : []; }).filter(Boolean);
+  // The app's own recipes are written with references, and what is written in words there is meant to stay.
+  const own = recipe.id.startsWith('own-') && !/^(אלתור|גרסה)/.test(recipe.source.story ?? '');
+  const written = own && text.replace(TOKEN, '').split(/[.?!]/).some(s => WRITTEN.test(s) && !/לכל |כל אח|של כ?-?\d|בגובה/.test(s));
+  return [...new Set(eggs), ...(written ? ['הכמות שכתובה בשלב הזה היא למתכון הרגיל.'] : [])];
+}
+
 export function renderStepText(text: string, recipe: Recipe, scale: number): Segment[] {
   const byId = new Map<string, Ingredient>(recipe.parts.flatMap(p => p.ingredients.map(i => [i.id, i] as const)));
   const out: Segment[] = [];
@@ -32,7 +45,7 @@ export function renderStepText(text: string, recipe: Recipe, scale: number): Seg
     const [, id, amountOnly, one, many] = m;
     if (id === 'time') { push(setupFor(recipe, scale).time, false); continue; }
     const said = inStep(byId.get(id!)!, scale);
-    if (one !== undefined) push(said.value <= 1 ? one : many!.replace('#', said.amount), true);
+    if (one !== undefined) push(said.value <= 1 ? (said.value < 0.99 ? one.replace(/^מ(\S+) אחד$/, `מ-${said.amount} $1`) : one) : many!.replace('#', said.amount), true);
     else push(amountOnly ? said.amount : said.full, true);
   }
   push(text.slice(at), false);

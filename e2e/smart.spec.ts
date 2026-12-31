@@ -148,7 +148,7 @@ test('an improvised dish is cooked, and has help on the way', async ({ page }) =
   await page.getByRole('link', { name: /מתחילים לבשל/ }).click();
   await page.locator('.cook-nav .main-btn').last().click();
   await page.getByRole('button', { name: 'משהו השתבש?' }).click();
-  await page.getByText('חריף מדי').click();
+  await page.getByText('יצא מלוח מדי').click();
   const fixes = page.locator('.rescue-sheet details[open]');
   await expect(fixes).toHaveCount(1);
   await expect(fixes).not.toContainText('יוגורט'); // there is chicken in it
