@@ -3,7 +3,7 @@ import { ideaNote } from '../domain/ideas';
 import { nearest, nearOffers, offers, tastesAsked } from '../domain/instead';
 import { understand } from '../domain/ask';
 import { isDairy, isMeat } from '../domain/diet';
-import { mixId } from '../domain/mix/mix';
+import { mixId, timeText } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
 import { hasWord, type Filter } from '../domain/search';
 import { MAX_SCALE, MIN_SCALE } from '../domain/scaling';
@@ -43,7 +43,7 @@ export const Offers = memo(function Offers({ filter, title, none = false }: { fi
       <h2 id="mix-title">{title}{said.servings && mixes.every(m => scaleOf(m.recipe)! >= MIN_SCALE && scaleOf(m.recipe)! <= MAX_SCALE) ? `, ל-${said.servings}` : ''}</h2>
       <p>{(uses.length > 0 || tastes.length > 0) && `${[...(uses.length ? [`עם ${uses.join(', ')}`] : []), ...(tastes.length ? [`בטעם ${tastes.map(tasteName).join(' ו')}`] : [])].join(', ')}. `}לפי תבנית ויחסים מקובלים. עוד לא נוסה.</p>
       {strange.length > 0 && <p>לא הכרתי {quoted(strange)}, אז אלה לפי שאר החיפוש.</p>}
-      {fastest && <p>מהר יותר אין לי. הכי מהר: {fastest} דקות.</p>}
+      {fastest && <p>מהר יותר אין לי. הכי מהר: {timeText(fastest)}.</p>}
       {turns > 1 && <p>יותר מדי לסיר אחד. מכינים {turns} פעמים, כל פעם ל-{each}.</p>}
       {said.diets.includes('chametz') && <PassoverNote />}
       {both && <p>בשר וחלב לא מתבשלים יחד, אז בכל הצעה יש רק אחד מהם.</p>}

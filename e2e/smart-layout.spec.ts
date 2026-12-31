@@ -27,7 +27,9 @@ for (const [width, height] of SIZES)
     await expect(page.locator('.instead section')).toHaveCount(2);
     await look('nothing');
     await page.locator('.search-field input').fill('מרק דלעת עד 20 דקות');
-    await expect(page.locator('.instead section')).toHaveCount(1);
+    // Too little time for any soup: the quickest one comes, and it says so.
+    await expect(page.locator('.instead section')).toHaveCount(2);
+    await expect(page.locator('.instead')).toContainText('הכי מהר');
     await look('nothing-near');
     await page.goto('/#/shopping');
     await look('shopping-empty');

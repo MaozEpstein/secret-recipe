@@ -322,16 +322,16 @@ export function refusedIn(f: Filter): { diets: DietId[]; foods: string[] } {
 export const doubts = (f: Filter): Array<{ name: string; without: Filter }> => understand(f.text).doubts.map(({ word, name }) => ({ name, without: { ...f, text: f.text.includes(word) ? f.text.replace(word, `בלי ${name}`) : `בלי ${name}` } }));
 
 /** What was understood and chosen, in words, each with the filter that is left without it; null when it is a part of the text. */
-export function summary(f: Filter, recipes: Recipe[] = []): Array<{ label: string; without: Filter | null }> {
+export function summary(f: Filter, recipes: Recipe[] = []): Array<{ label: string; without: Filter | null; /** It was not understood, and is said for that reason. */ isLost?: true }> {
   const said = understand(f.text);
   /** Some things have no shelf and are still in a recipe. */
   const isThere = (w: string) => isFood(w) || recipes.some(r => r.parts.some(p => p.ingredients.some(i => isThing(i.name, unquoted(w)))));
   return [
     ...(said.maxMinutes ? [{ label: timeLabel(said.maxMinutes), without: null }] : []),
     ...[...said.diets.map(dietName), ...said.without.filter(isThere)].map(w => ({ label: `בלי ${w}`, without: null })),
-    ...said.without.filter(w => !isThere(w)).map(w => ({ label: `לא הכרתי: ״${w}״`, without: null })),
-    ...(/אלרג|רגיש(?:ה|ים|ות)? ל|allerg/i.test(f.text) && !said.diets.length && !said.without.length && !said.noKinds.length ? [{ label: 'לא הבנתי למה האלרגיה. אפשר לסמן ב״סינון״', without: null }] : []),
-    ...(unknowable(f.text) ? [{ label: `״${unknowable(f.text)}״: את זה האפליקציה לא יודעת לבדוק`, without: null }] : []),
+    ...said.without.filter(w => !isThere(w)).map(w => ({ label: `לא הכרתי: ״${w}״`, without: null, isLost: true as const })),
+    ...(/אלרג|רגיש(?:ה|ים|ות)? ל|allerg/i.test(f.text) && !said.diets.length && !said.without.length && !said.noKinds.length ? [{ label: 'לא הבנתי למה האלרגיה. אפשר לסמן ב״סינון״', without: null, isLost: true as const }] : []),
+    ...(unknowable(f.text) ? [{ label: `״${unknowable(f.text)}״: את זה האפליקציה לא יודעת לבדוק`, without: null, isLost: true as const }] : []),
     ...(said.servings ? [{ label: `ל-${said.servings}`, without: null }] : []),
     ...(said.kosher ? [{ label: said.kosher, without: null }] : []),
     ...(said.oneVessel ? [{ label: 'כלי אחד', without: null }] : []),

@@ -102,9 +102,9 @@ function Asked({ recipes, filter, onFilter }: { recipes: Recipe[]; filter: Filte
       </p>
     )}
     {said.length > 0 && <p className="asked">
-      {said.map(({ label, without }) => (without
+      {said.map(({ label, without, isLost }) => (without
         ? <button key={label} type="button" onClick={() => onFilter(without)} aria-label={`להסיר: ${label}`}>{label}<Clear /></button>
-        : <span key={label}>{label}</span>))}
+        : <span key={label} className={isLost && 'asked-lost'}>{label}</span>))}
     </p>}
     </>
   );
