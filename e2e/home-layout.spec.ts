@@ -44,7 +44,7 @@ for (const [width, height] of SIZES)
     for (const more of await page.locator('.past-list summary').all()) await more.click();
     await check('history-lists');
     // Whoever may edit has one more button beside the name.
-    await page.evaluate(() => localStorage.setItem('secret-recipe:key', 'none'));
+    await page.evaluate(() => { localStorage.setItem('secret-recipe:key', 'none'); localStorage.setItem('secret-recipe:sync', '{"left":true}'); });
     await page.goto('/#/');
     await page.reload();
     await expect(page.locator('.home-new')).toBeVisible();

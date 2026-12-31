@@ -873,6 +873,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 .home-wide .instead .dish-row { border-color: #cfd4e6; }
 .instead-all { margin-block-start: 18px; text-align: center; } .instead-all a { display: inline-block; padding: 11px 14px; font-size: 17px; font-weight: 500; text-underline-offset: 4px; }
 .tonight-old { margin-block: 12px; padding: 12px 16px 14px; border-radius: 18px; background: #fff; } .tonight-old .tonight-chips { margin-block-start: 8px; }
+.shopping-alone { margin-block: 4px 8px; font-size: 16px; } .shopping-alone a { display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 .shopping-lost { display: flex; align-items: center; gap: 10px; margin-block: 10px; padding: 10px 14px; border-radius: 16px; background: #fff; } .shopping-lost p { flex: 1; } .shopping-lost button { min-height: 44px; padding-inline: 12px; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 600px) { .mix-table { min-height: 46px; } }
 

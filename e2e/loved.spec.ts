@@ -146,7 +146,7 @@ test('without the cooking screen there is a small button on the recipe', async (
 
 test('an adapted dish that came out well: once it was made it is not "untried", and saving takes everything with it', async ({ page, context }) => {
   const github = await fakeGitHub(context);
-  await allowEditing(context, github.key);
+  await allowEditing(context, { key: github.key });
   await page.goto(`/#/${GOULASH}--fit-hot2`);
   await expect(page.locator('.fit-bar')).toContainText('עוד לא נוסה');
   await cook(page, `${GOULASH}--fit-hot2`);
@@ -169,7 +169,7 @@ test('an adapted dish that came out well: once it was made it is not "untried", 
 
 test('an improvised dish can have a heart, and keeps it when it is saved', async ({ page, context }) => {
   const github = await fakeGitHub(context);
-  await allowEditing(context, github.key);
+  await allowEditing(context, { key: github.key });
   await page.goto('/#/pantry/ideas');
   await page.locator('.mixes a').first().click();
   await page.locator('.mix-foot a').click();
@@ -191,7 +191,7 @@ test('an improvised dish can have a heart, and keeps it when it is saved', async
 
 test('whoever may edit writes the note into the recipe, also without pressing save', async ({ page, context }) => {
   const github = await fakeGitHub(context);
-  await allowEditing(context, github.key);
+  await allowEditing(context, { key: github.key });
   await cook(page, GOULASH);
   await answer(page, 'יש מה לשנות').click();
   await how(page).getByLabel('הערה לפעם הבאה').fill('פחות פפריקה');

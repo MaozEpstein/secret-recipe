@@ -3,7 +3,8 @@ import { Back, Bin, Cart, Clear, Copy, Plus, Tick, WhatsApp } from '../component
 import { Pic } from '../components/Pic';
 import { useSheet } from '../components/useSheet';
 import { VesselDefs } from '../components/Vessel';
-import { useSynced } from '../data/sync';
+import { useSync, useSynced } from '../data/sync';
+import { useLibrary } from '../data/library';
 import { toFraction } from '../domain/amounts';
 import { byDepartment, type DepartmentId, type Row } from '../domain/shopping';
 import { stockItem } from '../domain/stock';
@@ -19,7 +20,7 @@ const COLOUR: Record<DepartmentId, CategoryId> = { greens: 'salads', dairy: 'dai
 /** What to buy for the recipes that were chosen, each thing once, by the departments of the shop. */
 export function ShoppingScreen() {
   const { wants, buy, home, done } = useShopping();
-  const hasPast = usePastLists().length > 0, lost = useLost(), synced = useSynced();
+  const hasPast = usePastLists().length > 0, lost = useLost(), synced = useSynced(), sync = useSync(), { canEdit } = useLibrary();
   const [text, setText] = useState('');
   const [said, setSaid] = useState('');
   const [ending, setEnding] = useState(false);
@@ -39,6 +40,8 @@ export function ShoppingScreen() {
             {!empty && <><a className="shopping-send" href={whatsAppLink(message)} target="_blank" rel="noreferrer" aria-label="לשלוח בוואטסאפ"><WhatsApp /></a><button type="button" className="shopping-copy" aria-label="להעתיק את הרשימה" onClick={() => void copy()}><Copy /></button></>}
           </div>
           <p className="pantry-said" role="status">{said}</p>
+          {canEdit && !sync.on && !sync.left && !sync.busy && sync.outside && <p className="shopping-alone">הרשימה הזו רק במכשיר הזה. <a href="#/settings">למה?</a></p>}
+          {canEdit && sync.on && sync.problem && sync.problem !== 'server' && sync.problem !== 'changed' && <p className="shopping-alone">{sync.problem === 'offline' ? 'אין חיבור. הרשימה תגיע לשאר המכשירים כשהוא יחזור.' : <>הרשימה לא מגיעה לשאר המכשירים. <a href="#/settings">למה?</a></>}</p>}
           {lost.length > 0 && <div className="shopping-lost" role="status"><p>{synced ? (lost.length === 1 ? 'מתכון שברשימה לא נמצא כאן. אולי הוא נמחק, ואולי נוסף במכשיר אחר ויגיע בעוד כמה דקות.' : `${lost.length} מתכונים שברשימה לא נמצאים כאן. אולי הם נמחקו, ואולי נוספו במכשיר אחר ויגיעו בעוד כמה דקות.`) : lost.length === 1 ? 'מתכון שהיה ברשימה נמחק, והמצרכים שלו ירדו ממנה.' : `${lost.length} מתכונים שהיו ברשימה נמחקו, והמצרכים שלהם ירדו ממנה.`}</p><button type="button" onClick={() => dropLost(lost)}>{synced ? 'להוריד מהרשימה' : 'הבנתי'}</button></div>}
           {wants.length > 0 && (
             <section className="shopping-making">

@@ -23,6 +23,7 @@ const PROBLEMS: Record<SyncFailure, string> = {
 
 function Joining() {
   const [state, setState] = useState<SyncFailure | 'busy' | null>(null);
+  const { outside } = useSync(), problem = state ?? outside;
   const go = async () => { setState('busy'); setState(await join()); };
   return (
     <>
@@ -33,7 +34,7 @@ function Joining() {
         <li>בכל מכשיר: לוחצים כאן.</li>
       </ol>
       <p><button type="button" className="main-btn" disabled={state === 'busy'} onClick={() => void go()}>{state === 'busy' ? 'מחבר…' : 'לסנכרן את המכשיר הזה'}</button></p>
-      {state && state !== 'busy' && <p role="alert" className="settings-problem">{PROBLEMS[state]}</p>}
+      {problem && problem !== 'busy' && <p role="alert" className="settings-problem">{PROBLEMS[problem]}</p>}
       <p className="settings-small">מה שכבר מסומן כאן לא נמחק. הוא מצטרף למה שיש במכשירים האחרים.</p>
     </>
   );

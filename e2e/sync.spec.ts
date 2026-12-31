@@ -9,14 +9,14 @@ const press = (page: Page) => page.getByRole('button', { name: 'לסנכרן א�
 const isJoined = (page: Page) => expect(page.getByText('המכשיר הזה מסונכרן עם האחרים')).toBeVisible();
 /** The app is put away, or taken out again. */
 const turn = (page: Page, to: 'hidden' | 'visible') => page.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, to);
-/** A device that has a key, and by default takes part already. */
+/** A device that has a key, and by default takes part already. With `joined: false` it was asked to stay out. */
 async function device(browser: Browser, home: Home, { joined = true, viewport = { width: 390, height: 844 } } = {}) {
   const context = await browser.newContext({ viewport, locale: 'he-IL', serviceWorkers: 'block' });
   const gh = await fakeGitHub(context, { home });
-  await allowEditing(context);
+  await allowEditing(context, { joins: joined });
   const page = await context.newPage();
   await page.goto('/#/settings');
-  if (joined) { await press(page); await isJoined(page); }
+  if (joined) await isJoined(page);
   return { page, gh, context };
 }
 const write = async (page: Page, text: string) => { await page.goto('/#/shopping'); await page.getByRole('textbox').fill(text); await page.getByRole('textbox').press('Enter'); await expect(page.getByText(text, { exact: true })).toBeVisible(); };
@@ -60,6 +60,31 @@ test('a heart and a shopping list go from one device to the other, and off again
   await expect(heart(phone.page)).toHaveAttribute('aria-pressed', 'false');
   await phone.page.reload(); await expect(heart(phone.page)).toHaveAttribute('aria-pressed', 'false');
   await phone.context.close(); await computer.context.close();
+});
+
+test('a key from before there was anything to share is enough: what is written on the phone is on the computer', async ({ browser }) => {
+  const home = privateRepository(), phone = await device(browser, home), computer = await device(browser, home, { viewport: { width: 1440, height: 900 } });
+  await computer.page.goto('/#/shopping');
+  await write(phone.page, 'בננה');
+  await expect.poll(() => sharedStores(home).shopping?.own.length).toBe(1);
+  await computer.page.reload(); await expect(computer.page.getByText('בננה', { exact: true })).toBeVisible();
+  await phone.context.close(); await computer.context.close();
+});
+
+test('a key that may not see the private repository: the list says that it is only here', async ({ browser }) => {
+  const home = { ...privateRepository(), is: 'missing' as Home['is'] }, context = await browser.newContext({ viewport: { width: 320, height: 568 }, locale: 'he-IL', serviceWorkers: 'block' }), page = await context.newPage();
+  await fakeGitHub(context, { home }); await allowEditing(context, { joins: true });
+  await write(page, 'בננה');
+  await expect(page.getByText('הרשימה הזו רק במכשיר הזה.')).toBeVisible();
+  expect(await problems(page)).toEqual([]);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/shopping-alone.png` });
+  await page.getByRole('link', { name: 'למה?' }).click();
+  await expect(page.getByRole('alert')).toContainText('לא מצאתי את המאגר הפרטי');
+  // It was allowed in the meantime, and the app is opened again.
+  home.is = 'private'; await page.reload(); await isJoined(page);
+  await expect.poll(() => sharedStores(home).shopping?.own.length).toBe(1);
+  await page.goto('/#/shopping'); await expect(page.getByText('הרשימה הזו רק במכשיר הזה.')).toHaveCount(0);
+  await context.close();
 });
 
 test('what was marked before joining is kept, and allergies reach every device', async ({ browser }) => {

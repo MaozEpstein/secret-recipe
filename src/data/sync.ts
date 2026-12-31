@@ -14,6 +14,8 @@ const STATE = 'secret-recipe:sync';
 interface Memory {
   /** Whether this device takes part. */
   on: boolean;
+  /** It was asked to stop, so it does not join again by itself. */
+  left?: true;
   base: Stores | null;
   sha: string | null;
   rev: number;
@@ -41,7 +43,7 @@ function readMine(disk: Disk, base: Stores | null): Stores {
 }
 
 /** Whether it takes part may have been changed in the settings while an answer was on its way. */
-const remember = (disk: Disk, memory: Memory) => put(disk, STATE, { ...memory, on: remembered(disk).on });
+const remember = (disk: Disk, memory: Memory) => { const { on, left } = remembered(disk); put(disk, STATE, { ...memory, on, ...(left && { left }) }); };
 
 const MINUTE = 60_000;
 const MARKS = 20;
@@ -95,10 +97,10 @@ export async function syncOnce(disk: Disk, cloud: Cloud, tell: (key: string) => 
 
 /* ---------- when ---------- */
 
-export interface Sync { on: boolean; busy: boolean; problem: SyncFailure | null; /** When it last worked; 0 is never. */ at: number }
+export interface Sync { on: boolean; busy: boolean; problem: SyncFailure | null; /** When it last worked; 0 is never. */ at: number; /** It was asked to stop. */ left: boolean; /** Why it could not join by itself. */ outside: SyncFailure | null }
 const disk: Disk = { getItem: k => { try { return localStorage.getItem(k); } catch { return null; } }, setItem: (k, v) => localStorage.setItem(k, v) };
-let status: Sync = { ...pick(), busy: false, problem: null };
-function pick() { const { on, at } = remembered(disk); return { on, at }; }
+let status: Sync = { ...pick(), busy: false, problem: null, outside: null };
+function pick() { const { on, at, left } = remembered(disk); return { on, at, left: Boolean(left) }; }
 const listeners = new Set<() => void>();
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
 const update = (patch: Partial<Sync>) => { status = { ...status, ...patch }; listeners.forEach(f => f()); };
@@ -149,7 +151,7 @@ async function run(justSend = false, isJoining = false): Promise<SyncFailure | n
   }
   // The first time did not work: this device does not take part yet.
   if (isJoining && problem) { waiting = false; try { put(disk, STATE, NOTHING); } catch { /* it was not kept in the first place */ } }
-  update({ ...pick(), busy: false, problem: isJoining ? null : problem });
+  update({ ...pick(), busy: false, problem: isJoining ? null : problem, outside: isJoining ? problem : null });
   return problem;
 }
 
@@ -164,25 +166,36 @@ export async function join(): Promise<SyncFailure | null> {
 /** What is on this device stays on it. */
 export function leave() {
   clearTimeout(timer); due = Infinity; waiting = false;
-  try { put(disk, STATE, NOTHING); } catch { /* it was not kept in the first place */ }
-  update({ on: false, at: 0, problem: null });
+  try { put(disk, STATE, { ...NOTHING, left: true }); } catch { /* it was not kept in the first place */ }
+  update({ on: false, at: 0, problem: null, left: true, outside: null });
 }
 /** A device that has just got its key goes on where it was, or joins if there is anything to join. */
 export const afterKey = async () => { checked = false; if (status.on) await run(); else await join(); };
 export const syncNow = () => void run();
+/**
+ * A key that was put in before there was anything to share is enough as well: whoever put it in on two devices expects the same list on
+ * both. Only a device that was asked to stop stays out. What stood in the way may be gone by the next time that the app is opened.
+ */
+let entered = 0;
+function enter() {
+  if (status.on) { void run(); return; }
+  if (status.left || !savedKey() || Date.now() - entered < MINUTE) return;
+  entered = Date.now();
+  void join();
+}
 
 /** Whoever returns to the app sees what the others did, and what is marked here goes out within seconds. */
 export function startSync() {
   const quiet = new Map(Object.values(SHARED).map(kind => [kind.key, Boolean(kind.quiet)]));
   const isSeen = () => document.visibilityState === 'visible';
-  void run();
+  enter();
   onChange(key => {
     if (!status.on || !quiet.has(key)) return;
     waiting = true;
     soon(quiet.get(key) ? MINUTE : 2000);
   });
-  window.addEventListener('online', () => void run());
-  document.addEventListener('visibilitychange', () => { if (isSeen()) void run(); else if (waiting) void run(true); });
+  window.addEventListener('online', () => { entered = 0; enter(); });
+  document.addEventListener('visibilitychange', () => { if (isSeen()) enter(); else if (waiting) void run(true); });
   // On a computer the window stays in sight behind another one.
   window.addEventListener('focus', () => { if (Date.now() - status.at > 15_000) void run(); });
   // The list is open in the shop, and somebody at home adds to it.

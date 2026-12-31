@@ -69,4 +69,8 @@ export async function fakeGitHub(context: BrowserContext, { key = 'good-key', ho
 }
 
 /** Starts the app as on a device that was already allowed to edit. */
-export const allowEditing = (context: BrowserContext, key = 'good-key') => context.addInitScript(k => { if (!localStorage.getItem('secret-recipe:key')) localStorage.setItem('secret-recipe:key', k); }, key);
+/** A device with a key joins the others by itself. Where a test is about something else it stays out, so that nothing else is sent meanwhile. */
+export const allowEditing = (context: BrowserContext, { joins = false, key = 'good-key' } = {}) => context.addInitScript(({ joins, key }) => {
+  if (!localStorage.getItem('secret-recipe:key')) localStorage.setItem('secret-recipe:key', key);
+  if (!joins && !localStorage.getItem('secret-recipe:sync')) localStorage.setItem('secret-recipe:sync', '{"left":true}');
+}, { joins, key });
