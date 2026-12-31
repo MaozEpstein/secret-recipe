@@ -196,10 +196,12 @@ test('what matters today changes the ideas, and what somebody does not eat is re
   await expect(cards.first()).toContainText('מתוך מה שדחוף');
   await today.getByRole('button', { name: 'עד חצי שעה' }).click();
   await expect(page.getByText(/^לא מתאים להיום: .*עוגה/)).toBeVisible();
-  for (const text of await cards.allInnerTexts()) expect(text).not.toContain('שעה');
+  await expect(cards.filter({ hasText: 'שעה' })).toHaveCount(0);
+  expect(await cards.count()).toBeGreaterThan(0);
   await today.getByRole('button', { name: 'בלי ביצים' }).click();
   await expect(today.locator('summary')).toContainText('קודם קישוא · עד חצי שעה · בלי ביצים');
-  for (const text of await cards.allInnerTexts()) expect(text).not.toContain('ביצים');
+  await expect(cards.filter({ hasText: 'ביצים' })).toHaveCount(0);
+  expect(await cards.count()).toBeGreaterThan(0);
   await page.reload();
   await expect(today.locator('summary')).toContainText('בלי ביצים');
   await expect(today.locator('summary')).not.toContainText('חצי שעה');
