@@ -105,7 +105,7 @@ export function isThing(name: string, asked: string): boolean {
 }
 
 /** Whether somebody who refused it by name should not get this. What is left from yesterday is still the same thing. */
-export const isRefused = (name: string, food: string) => { const w = unquoted(food); return isThing(name, w) || (name.endsWith(' מאתמול') && isThing(name.slice(0, -7), w)); };
+export const isRefused = (name: string, food: string) => { const w = unquoted(food); return isThing(name, w) || (/ מאתמול/.test(name) && isThing(name.replace(/(?: מבושל\S*)? מאתמול.*/, ''), w)) || (w === 'קוקוס' && name.includes(w)) || (w === 'תירס' && /תירס|קורנפלור/.test(name)); };
 
 /** Whether a text has every word of a phrase, in any form of it. Unlike the search, a mere beginning is not enough: שום is not שומשום. */
 export const mentions = (text: string, phrase: string) => {
@@ -314,6 +314,9 @@ export function refusedIn(f: Filter): { diets: DietId[]; foods: string[] } {
     ...(kosher === 'פרווה' || kosher === 'חלבי' ? ['meat' as const] : []), ...(kosher === 'פרווה' || kosher === 'בשרי' ? ['milk' as const] : [])];
   return { diets: [...new Set<DietId>(diets)], foods: [...said.without, ...(said.noTastes.includes('spicy') ? ['פלפל חריף'] : [])] };
 }
+
+/** What is looked for although it sounds like a refusal, each with the search that leaves it out. */
+export const doubts = (f: Filter): Array<{ name: string; without: Filter }> => understand(f.text).doubts.map(({ word, name }) => ({ name, without: { ...f, text: f.text.includes(word) ? f.text.replace(word, `בלי ${name}`) : `בלי ${name}` } }));
 
 /** What was understood and chosen, in words, each with the filter that is left without it; null when it is a part of the text. */
 export function summary(f: Filter, recipes: Recipe[] = []): Array<{ label: string; without: Filter | null }> {

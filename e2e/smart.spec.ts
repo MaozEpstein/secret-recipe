@@ -306,6 +306,16 @@ test('an allergy to something that has no button goes on to the dish as well', a
   await expect(page.locator('.tonight summary')).toContainText('בלי ביצים');
 });
 
+test('a sentence that may be a refusal is asked about, and one press leaves the food out', async ({ page }) => {
+  await search(page, 'קציצות, יש לו תגובה לביצים');
+  await expect(page.locator('.asked-doubt')).toContainText('חיפשתי עם ביצים. התכוונת בלי?');
+  await page.locator('.asked-doubt').getByRole('button', { name: 'בלי ביצים' }).click();
+  await expect(page.locator('.asked-doubt')).toHaveCount(0);
+  await expect(page.locator('.asked')).toContainText('בלי ביצים');
+  await page.locator('.mixes a').first().click();
+  await expect(page.locator('.mix-spoken')).toContainText('בלי ביצים');
+});
+
 test('another search forgets what the last one refused', async ({ page }) => {
   await search(page, 'קציצות אלרגי לדגים');
   await page.locator('.mixes a').first().click();

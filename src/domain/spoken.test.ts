@@ -6,7 +6,7 @@ import { offers } from './instead';
 import { choose, diceOf, hints, mended, suggestions, surpriseEvening } from './mix/choose';
 import { mixRecipe, TEMPLATES } from './mix/mix';
 import type { Recipe } from './recipe';
-import { NO_FILTER, refusedIn, search, summary } from './search';
+import { doubts, NO_FILTER, refusedIn, search, summary } from './search';
 import { ANYTHING, STOCK, stockIdOf } from './stock';
 
 const by = (text: string) => ({ ...NO_FILTER, text });
@@ -44,6 +44,22 @@ describe('what is said to be left out', () => {
     expect(understand('אין לי שום רעיון')).toMatchObject({ text: '', without: [] });
     expect(understand('בלי לחמם תנור')).toMatchObject({ ways: [], noWays: ['oven'] });
     expect(understand('בלי הרבה כלים').oneVessel).toBe(true);
+  });
+  it('hears every food, in every order, and for every person', () => {
+    for (const text of ['הילד לא סובל עגבניות', 'אל תשימו עגבניות', 'פסטה לילד שלא אוהב עגבניות', 'הרופא אסר עלי עגבניות', 'עגבניות אסור לי', 'עגבניות הוא לא אוכל', '🚫🍅']) expect(refusedIn(by(text)).foods, text).toEqual(['עגבניות']);
+    for (const text of ['אחד אלרגי לחלב השני לביצים', 'משהו שאין בו חלב ואין בו ביצים', 'ביצים וחלב אסור לו', 'אמא אלרגית לחלב אבא לביצים']) expect(understand(text).diets.sort(), text).toEqual(['eggs', 'milk']);
+    expect(understand('הבן אלרגי לביצים והבת לשום')).toMatchObject({ diets: ['eggs'], without: ['שום'] });
+    for (const text of ['עוגה לילדה שחולה בצליאק', 'סובל מצליאק']) expect(understand(text).diets, text).toEqual(['gluten']);
+    for (const text of ['עוגה שלא צריך ביצים', 'הביצים נגמרו לי', 'ביצים זה בעיה', 'ביצים? לא תודה', 'נגעל מביצים', 'תחליף ביצים לעוגה', 'אלרגיה ל🥚', 'ביצים בשום אופן לא', 'ארגי לביצים']) expect(understand(text).diets, text).toEqual(['eggs']);
+    expect(understand('אלרגיה לחלבון של חלב').diets).toEqual(['milk']);
+    // Said about somebody else's cooking, or about how it should come out.
+    for (const text of ['לא יכולה לוותר על ביצים', 'לא רק ביצים', 'ביצים לא קשות', 'עוף במקום דג', 'אין בעיה עם ביצים']) expect(refusedIn(by(text)), text).toEqual({ diets: [], foods: [] });
+  });
+  it('asks when it is not sure, and one press is enough', () => {
+    const [d] = doubts(by('יש לו תגובה לביצים'));
+    expect(d?.name).toBe('ביצים');
+    expect(refusedIn(d!.without).diets).toEqual(['eggs']);
+    for (const text of ['עוף בלי גלוטן', 'פסטה לא חריפה', 'קציצות, אלרגי לביצים', 'עוף עד חצי שעה', 'אין לי זמן עם ביצים', 'פרגיות על האש', 'מוקפץ עוף']) expect(doubts(by(text)), text).toEqual([]);
   });
   it('leaves out every thing that has a shelf, by every name of it', () => {
     for (const item of STOCK) for (const name of item.words ?? [item.name]) {

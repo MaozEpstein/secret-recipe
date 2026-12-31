@@ -2,7 +2,7 @@ import { useDeferredValue, useState, type MouseEvent } from 'react';
 import type { Dish, TopicGroup } from '../domain/book';
 import type { Recipe } from '../domain/recipe';
 import { understand } from '../domain/ask';
-import { isFiltering, markMatches, refusedIn, summary, type Filter, type Hit } from '../domain/search';
+import { doubts, isFiltering, markMatches, refusedIn, summary, type Filter, type Hit } from '../domain/search';
 import { homeMemory, lastVersion } from '../screens/homeMemory';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
@@ -88,14 +88,21 @@ export function DishGroups({ groups, look }: { groups: TopicGroup[]; look: 'row'
 
 /** What was understood and chosen. What came from the text is only shown; the rest can be taken off. */
 function Asked({ recipes, filter, onFilter }: { recipes: Recipe[]; filter: Filter; onFilter: (f: Filter) => void }) {
-  const said = summary(filter, recipes);
-  if (!said.length) return null;
+  const said = summary(filter, recipes), unsure = doubts(filter);
+  if (!said.length && !unsure.length) return null;
   return (
-    <p className="asked">
+    <>
+    {unsure.length > 0 && (
+      <p className="asked-doubt">חיפשתי עם {unsure.map(d => d.name).join(', ')}. התכוונת בלי?
+        {unsure.map(d => <button key={d.name} type="button" onClick={() => onFilter(d.without)}>בלי {d.name}</button>)}
+      </p>
+    )}
+    {said.length > 0 && <p className="asked">
       {said.map(({ label, without }) => (without
         ? <button key={label} type="button" onClick={() => onFilter(without)} aria-label={`להסיר: ${label}`}>{label}<Clear /></button>
         : <span key={label}>{label}</span>))}
-    </p>
+    </p>}
+    </>
   );
 }
 

@@ -54,7 +54,7 @@ describe('a sentence', () => {
     ['עם', { text: 'עם', diets: [], without: [] }],
     ['בלי', { text: '', diets: [], without: [] }],
     ['', { text: '', diets: [], without: [] }],
-  ])('"%s"', (sentence, asked) => expect(understand(sentence)).toEqual({ ways: [], noWays: [], noKinds: [], tastes: [], noTastes: [], tasteWords: [], ...asked }));
+  ])('"%s"', (sentence, asked) => expect(understand(sentence)).toEqual({ doubts: [], ways: [], noWays: [], noKinds: [], tastes: [], noTastes: [], tasteWords: [], ...asked }));
 
   it('finds what it asks for', () => {
     expect(ids('עוף עד חצי שעה')).toEqual(['lemon-chicken', 'sweet-chicken-crispy', 'sweet-chicken-orange']);
