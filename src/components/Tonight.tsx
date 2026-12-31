@@ -58,7 +58,7 @@ export function Tonight() {
         )}
         <section aria-label="מה מגביל"><h3>מה מגביל היום?</h3><div className="tonight-chips">{chips.map(c => <button key={c.name} type="button" aria-pressed={c.on} onClick={c.press}>{c.name}</button>)}</div></section>
         <section aria-label="מה לא אוכלים"><h3>מישהו לא אוכל משהו?</h3><Without /></section>
-        {said.length > 0 && <button type="button" className="more" onClick={() => { forgetTonight(); setFull(false); }}>לנקות הכול</button>}
+        {said.length > 0 && <button type="button" className="more" onClick={e => { e.currentTarget.closest('details')?.querySelector('summary')?.focus(); forgetTonight(); setFull(false); }}>לנקות הכול</button>}
       </div>
     </details>
     </>

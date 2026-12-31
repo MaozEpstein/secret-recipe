@@ -27,6 +27,9 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const isWide = layout === 'wide' || layout === 'low';
   const [filter, setFilterState] = useState<Filter>(homeMemory.filter);
   const [more, setMore] = useState(false);
+  // What is offered instead waits until the typing stops: it takes longer to work out than one letter takes to type.
+  const [asked, setAsked] = useState(filter);
+  useEffect(() => { if (asked === filter) return; const wait = setTimeout(() => setAsked(filter), 300); return () => clearTimeout(wait); }, [asked, filter]);
   const page = useRef<HTMLDivElement>(null);
   const openCard = useRef<HTMLElement>(null);
 
@@ -97,7 +100,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
       })}
     </div>
   );
-  const results = <Results recipes={recipes} hits={hits} filter={filter} onFilter={setFilter} look={isWide ? 'tile' : 'row'} onClear={() => setFilter(NO_FILTER)} />;
+  const results = <Results recipes={recipes} hits={hits} filter={filter} later={asked} onFilter={setFilter} look={isWide ? 'tile' : 'row'} onClear={() => setFilter(NO_FILTER)} />;
   const remember = () => { homeMemory.scroll = page.current?.scrollTop ?? 0; };
 
   if (isWide)

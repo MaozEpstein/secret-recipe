@@ -1,8 +1,7 @@
-import { useDeferredValue } from 'react';
 import type { Dish, TopicGroup } from '../domain/book';
 import type { Recipe } from '../domain/recipe';
 import { understand } from '../domain/ask';
-import { markMatches, summary, type Filter, type Hit } from '../domain/search';
+import { isFiltering, markMatches, summary, type Filter, type Hit } from '../domain/search';
 import { lastVersion } from '../screens/homeMemory';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
@@ -99,10 +98,10 @@ function Asked({ filter, onFilter }: { filter: Filter; onFilter: (f: Filter) => 
   );
 }
 
-export function Results({ recipes, hits, filter, look, onFilter, onClear }: { recipes: Recipe[]; hits: Hit[]; filter: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void }) {
+export function Results({ recipes, hits, filter, later, look, onFilter, onClear }: { recipes: Recipe[]; hits: Hit[]; filter: Filter; later: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void }) {
   const said = understand(filter.text), query = [said.text, ...said.tasteWords].join(' '), asks = <Asked filter={filter} onFilter={onFilter} />;
   // Typing comes first, and the ideas follow it.
-  const later = useDeferredValue(filter), diets = useWithout();
+  const diets = useWithout();
   const count = hits.reduce((n, h) => n + h.versions.length, 0);
   const asked = query.trim();
   const against = (h: Hit) => { const all = h.versions.map(v => inside(v, diets)); return all.every(Boolean) ? [`יש בו ${all[0]}`] : []; };
@@ -111,7 +110,7 @@ export function Results({ recipes, hits, filter, look, onFilter, onClear }: { re
       <section className="results results-none">
         <p role="status">{asked ? <>לא מצאתי מתכון שמתאים ל<b>״{asked}״</b>.</> : 'אין מתכון שמתאים לסינון הזה.'}</p>
         {asks}
-        <Instead recipes={recipes} filter={later} />
+        {isFiltering(later) && <Instead recipes={recipes} filter={later} />}
         <button type="button" className="results-clear" onClick={onClear}>לנקות ולחזור לכל המתכונים</button>
       </section>
     );
@@ -124,7 +123,7 @@ export function Results({ recipes, hits, filter, look, onFilter, onClear }: { re
         {hits.map(h => <DishCard key={`${h.category}/${h.name}`} dish={h} look={look} query={query} servings={said.servings} note={[CATEGORIES[h.category].name, h.reason || (h.versions.length > 1 ? `${h.versions.length} גרסאות` : h.versions[0]!.totalTime), ...against(h)].join(' · ')} />)}
       </ul>
       {/* With only a few to choose from, there is also what can be improvised. */}
-      {asked && count <= 3 && <div className="instead"><Offers filter={later} title="אפשר גם לאלתר" /></div>}
+      {asked && count <= 3 && <div className="instead">{isFiltering(later) && <Offers filter={later} title="אפשר גם לאלתר" />}</div>}
     </section>
   );
 }

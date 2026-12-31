@@ -4,6 +4,7 @@ import { dietName, isSoft, understand } from './ask';
 import { dishName, groupDishes, type Dish } from './book';
 import { CHOSEN_DIETS, containsOf, kindOf, type DietId } from './diet';
 import type { Recipe } from './recipe';
+import { once } from './once';
 import { AVOIDED, avoidedName, isOneVessel, needsWay, wayName, WAYS, waysOf, type WayId } from './ways';
 import { tasteMiss, tasteName, TASTES, tastesOf, type TasteId } from './taste';
 import { isMinor, stockIdOf, stockItem, WATER } from './stock';
@@ -55,15 +56,15 @@ const unquoted = (text: string) => plain(text).trim();
 const SPELLED: Record<string, string> = { תפוא: 'תפוחי אדמה', תפודימ: 'תפוחי אדמה', תפוד: 'תפוחי אדמה', ברוקלי: 'ברוקולי', שקשוקא: 'שקשוקה', פשתידה: 'פשטידה', פשתידת: 'פשטידת', חביטה: 'חביתה', קשואימ: 'קישואימ', קישוימ: 'קישואימ', קשוא: 'קישוא', ביצמ: 'ביצימ', בצימ: 'ביצימ', פטרוזליה: 'פטרוזיליה', פטרוסיליה: 'פטרוזיליה', כוסברא: 'כוסברה', טימינ: 'תימינ', קרי: 'קארי', יוגרט: 'יוגורט', מוצארלה: 'מוצרלה', בורגל: 'בורגול', חמוס: 'חומוס', גרגירי: 'גרגרי', פרורי: 'פירורי', בשרטחונ: 'בשר טחונ', חזהעופ: 'חזה עופ', דלורית: 'דלעת', גינגר: 'גינגר', זנגוויל: 'גינגר',
   chicken: 'עופ', pasta: 'פסטה', rice: 'אורז', egg: 'ביצה', eggs: 'ביצימ', tuna: 'טונה', salad: 'סלט', soup: 'מרק', pizza: 'פיצה', cake: 'עוגה', fish: 'דג', salmon: 'סלמונ', tofu: 'טופו', cheese: 'גבינה', chocolate: 'שוקולד', milk: 'חלב', potato: 'תפוחי אדמה', potatoes: 'תפוחי אדמה', onion: 'בצל', garlic: 'שומ', tomato: 'עגבניה', carrot: 'גזר', mushrooms: 'פטריות', bread: 'לחמ', burger: 'המבורגר', shakshuka: 'שקשוקה', hummus: 'חומוס' };
 const spelled = (w: string) => { const own = SPELLED[w]; if (own) return own.split(' '); const rest = /^[והבלמשכ]/.test(w) ? SPELLED[w.slice(1)] : undefined; return rest ? `${w[0]}${rest}`.split(' ') : [w]; };
-const wordsOf = (text: string) => plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean).flatMap(spelled);
+const wordsOf = once(text => plain(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean).flatMap(spelled));
 
 /** The word without its plural or feminine ending: עגבניה and עגבניות are both עגבני. */
-function stem(word: string): string {
+const stem = once((word: string): string => {
   // Halva is not milk.
   if (word === 'חלבה') return word;
   const cut = word.replace(/(ימ|ות|ה)$/, '');
   return cut.length >= 2 ? cut : word;
-}
+});
 
 /** The word without a leading ו, ה, ב, ל, מ, ש or כ, when enough of it remains to be a word. */
 const withoutPrefix = (word: string) => (/^[והבלמשכ]/.test(word) && word.length >= 4 ? word.slice(1) : word);
@@ -86,12 +87,12 @@ const FAMILY: Array<[word: string, ids: string[]]> = [
   ['סוכר', ['sugar', 'brownsugar', 'icingsugar']], ['בשר', ['beef', 'ground']], ['אגוז', ['nuts']], ['לחמ', ['bread', 'breadcrumbs']],
 ];
 /** The things on the shelves that a word stands for; null when none is known. */
-function meantBy(asked: string): string[] | null {
+const meantBy = once((asked: string): string[] | null => {
   const family = FAMILY.find(([w]) => stem(w) === stem(asked));
   if (family) return family[1];
   const id = stockIdOf(asked.replace(/[כמנפצ]$/, c => 'ךםןףץ'['כמנפצ'.indexOf(c)]!));
   return id && id !== WATER ? [id] : null;
-}
+});
 const isWhole = (asked: string) => WHOLE.test(asked) || meantBy(asked) !== null;
 const names = (text: string, asked: string) => (isWhole(asked) ? wordsOf(text).some(w => isTheWord(w, asked)) : contains(text, asked));
 /** Whether an ingredient is what the word asks for: black pepper is not a pepper, and potatoes are not apples. */
@@ -107,15 +108,6 @@ export function isThing(name: string, asked: string): boolean {
 export const mentions = (text: string, phrase: string) => {
   const words = formsOf(text);
   return stemsOf(phrase).every(p => words.includes(p));
-};
-/** The same few hundred names are compared over and over, so each is taken apart once. */
-const once = (work: (text: string) => string[]) => {
-  const done = new Map<string, string[]>();
-  return (text: string) => {
-    let found = done.get(text);
-    if (!found) { if (done.size > 3000) done.clear(); done.set(text, found = work(text)); }
-    return found;
-  };
 };
 const formsOf = once(text => wordsOf(text).flatMap(w => [stem(w), stem(withoutPrefix(w))]));
 const stemsOf = once(text => wordsOf(text).map(stem));

@@ -1,4 +1,5 @@
-import { useDeferredValue, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Divider } from '../components/Divider';
 import { DishRow } from '../components/Dishes';
 import { Back, Clear, Dice, Plus } from '../components/icons';
@@ -94,11 +95,19 @@ function Shelves({ have }: { have: ReadonlySet<string> }) {
   );
 }
 
+/** The first time takes long on an old phone, so the screen comes first and the ideas after it. Later they are there at once, and the place on the screen is kept. */
+let worked = false;
 function Ideas({ have }: { have: ReadonlySet<string> }) {
+  const ready = useDeferredValue(true, worked);
+  useEffect(() => { if (ready) worked = true; }, [ready]);
+  return <><h1>מה אפשר להכין</h1><Tonight />{ready ? <IdeaLists have={have} /> : <p role="status">רגע, בודקים מה יוצא ממה שיש…</p>}</>;
+}
+
+function IdeaLists({ have }: { have: ReadonlySet<string> }) {
   const { recipes } = useLibrary();
   const stock = useDeferredValue(have), layout = useLayout();
   const [all, setAll] = useState(showAll);
-  const { limits, first } = useWish();
+  const { limits, first } = useDeferredValue(useWish());
   const ideas = useMemo(() => ideasFrom(recipes, stock, { first, limits }), [recipes, stock, first, limits]);
   const near = ideas.filter(i => i.missing.length <= 3);
   const list = near.length ? near : ideas.slice(0, 3);
@@ -107,13 +116,11 @@ function Ideas({ have }: { have: ReadonlySet<string> }) {
   const few = (layout === 'phone' || layout === 'compact') && ready < 3 ? 2 : 4;
   return (
     <>
-      <h1>מה אפשר להכין</h1>
-      <Tonight />
       <section className="ideas-own">
         <h2>מהמתכונים שלך</h2>
         <p role="status">{!hasChosen(stock) ? 'עוד לא סימנת מה יש בבית.' : ready ? (ready === 1 ? 'מתכון אחד מוכן להכנה עכשיו.' : `${ready} מתכונים מוכנים להכנה עכשיו.`) : near.length ? 'אין מתכון עם הכול, אבל אלה קרובים.' : list.length ? 'אין מתכון קרוב. אלה דורשים קנייה, ואפשר גם לאלתר.' : 'שום מתכון לא מתאים. אפשר לאלתר.'}</p>
         <ul className="dishes dishes-row">{(all ? list : list.slice(0, few)).map(i => <DishRow key={i.recipe.id} recipe={i.recipe} note={[ideaNote(i.missing, i.swaps), urgentNote(i.urgent)].filter(Boolean).join('. ')} ready={!i.missing.length} />)}</ul>
-        {!all && list.length > few && <button type="button" className="more" onClick={() => { showAll = true; setAll(true); }}>עוד {list.length - few}</button>}
+        {!all && list.length > few && <button type="button" className="more" onClick={e => { const rows = e.currentTarget.previousElementSibling; showAll = true; flushSync(() => setAll(true)); rows?.children[few]?.querySelector('a')?.focus({ preventScroll: true }); }}>עוד {list.length - few}</button>}
       </section>
       <section>
         <h2>לאלתר</h2>
@@ -126,7 +133,7 @@ function Ideas({ have }: { have: ReadonlySet<string> }) {
 const and = (names: string[]) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} ו${names.at(-1)}`);
 
 function IdeasToImprovise({ have }: { have: ReadonlySet<string> }) {
-  const chosen = hasChosen(have), { wish, first } = useWish();
+  const chosen = hasChosen(have), now = useWish(), { wish, first } = useDeferredValue(now);
   const [none, setNone] = useState(false);
   // Turned over every evening, and still while one is looking.
   const evening = useEvening();
@@ -136,7 +143,7 @@ function IdeasToImprovise({ have }: { have: ReadonlySet<string> }) {
     return couple(chosen ? all : TEMPLATES.flatMap(t => all.find(s => s.template === t) ?? []), have, when, wish);
   }, [have, chosen, wish, evening]);
   const surprise = () => {
-    const s = surpriseEvening(chosen ? have : ANYTHING, improvised(), wish);
+    const s = surpriseEvening(chosen ? have : ANYTHING, improvised(), now.wish);
     if (!s) return setNone(true);
     rememberImprovised(s.recipe.id);
     forGuests(null);

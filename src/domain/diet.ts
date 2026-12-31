@@ -1,4 +1,5 @@
 import type { Recipe } from './recipe';
+import { once } from './once';
 import { mentions } from './search';
 
 /** What people leave out, each with the ingredients that contain it. Read from names only: a label on a package may say more. */
@@ -29,10 +30,10 @@ const has = (name: string, d: (typeof DIETS)[number]) => (d.id === 'milk' ? isDa
 const GLUTEN = DIETS.find(d => d.id === 'gluten')!;
 const MILK = DIETS.find(d => d.id === 'milk')!;
 /** Told from the name, so that it does not depend on anybody remembering to mark it. */
-export const isDairy = (name: string) => names(name, MILK.has, MILK.not) || LEBEN.test(name);
-export const isMeat = (name: string) => names(name,
+export const isDairy = once(name => names(name, MILK.has, MILK.not) || LEBEN.test(name));
+export const isMeat = once(name => names(name,
   ['עוף', 'הודו', 'פרגית', 'פרגיות', 'בשר', 'בקר', 'כבש', 'טלה', 'עגל', 'שוקיים', 'כרעיים', 'כנפיים', 'ירכיים', 'אסאדו', 'אנטריקוט', 'אנטרקוט', 'נקניקיות', 'נקניק', 'סלמי', 'פסטרמה', 'כבד', 'טחול', 'לבבות', 'לשון', 'קבב', 'המבורגר', 'מח עצם', 'אווז', 'ברווז', 'סטייק', 'שניצל', 'שווארמה', 'קורקבנים', 'צלעות', 'צלי', 'רוסטביף', 'מרגז'],
-  ['צמחי', 'טבעוני', 'פרווה', 'תחליף', 'סויה', 'טופו', 'שמנת', 'ארטישוק', 'דקל', 'דג', 'דגים', 'טונה', 'סלמון', 'תירס', 'חציל', 'כרובית']);
+  ['צמחי', 'טבעוני', 'פרווה', 'תחליף', 'סויה', 'טופו', 'שמנת', 'ארטישוק', 'דקל', 'דג', 'דגים', 'טונה', 'סלמון', 'תירס', 'חציל', 'כרובית']));
 
 /** What a dish is by its ingredients or by what is written on it, whichever is stricter. */
 export function kindOf(recipe: Pick<Recipe, 'kosher'> & Partial<Pick<Recipe, 'parts'>>): { meat: boolean; dairy: boolean } {

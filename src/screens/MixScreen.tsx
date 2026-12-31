@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Back, Dice, Minus, Plus } from '../components/icons';
 import { Pic } from '../components/Pic';
 import { Without } from '../components/Tonight';
@@ -77,6 +78,8 @@ export function MixScreen({ id }: { id: string }) {
     last.current = { at: e.timeStamp, x: e.clientX, y: e.clientY, button };
     held.current = { button, top: button.getBoundingClientRect().top };
   };
+  /** The button that was pressed goes away, so the next key press must not start from the top of the page. */
+  const land = (id: string, act: () => void) => { flushSync(act); document.getElementById(id)?.focus({ preventScroll: true }); };
   const press = (slot: Slot, o: Option) => {
     const out = pushedOut(t, picks, slot.id, o);
     if (out.length) { const next = swapIn(t, picks, slot.id, o.id, have); return go(next, next === picks ? `אי אפשר להכניס כאן ${o.name}.` : changeText(t, picks, next), next !== picks); }
@@ -113,7 +116,7 @@ export function MixScreen({ id }: { id: string }) {
       <main className="mix-main" ref={main} onClickCapture={guard}>
         <header className="mix-hero">
           <a href="#/pantry/ideas"><Back /><span>כל הרעיונות</span></a>
-          <h1 aria-live="polite">{recipe.title}</h1>
+          <h1 id="mix-name" tabIndex={-1} aria-live="polite">{recipe.title}</h1>
           <p>{[recipe.kosher, scale > 1.5 ? timeFor(recipe, scale) : recipe.totalTime, ...[...tastesOf(recipe)].map(tasteName)].join(' · ')}</p>
           <div className="mix-people" role="group" aria-label="לכמה אנשים">
             <button type="button" aria-label="פחות" disabled={scale <= MIN_SCALE} onClick={() => people(-1)}><Minus /></button>
@@ -127,7 +130,7 @@ export function MixScreen({ id }: { id: string }) {
           {against.length > 0 && <p className="mix-against" role="alert">יש כאן {and(against)}, וסומן שמישהו לא אוכל. {mended(t, picks, have, diets) ? <button type="button" className="more" onClick={() => without(diets)}>להתאים את המנה</button> : <a href="#/pantry/ideas">לבחור מנה אחרת</a>}</p>}
           {more.length > 0 && (
             <section className="mix-hints" aria-label="רעיונות להוספה">
-              {more.map(h => { const slot = t.slots.find(s => s.id === h.slot)!, o = slot.options.find(x => x.id === h.id)!; const was = slot.max === 1 ? slot.options.find(x => picks[slot.id]!.includes(x.id)) : undefined; return <button key={`${h.slot}.${h.id}`} type="button" onClick={() => take(slot, o)}>{!was && <Plus />}<span><b>{h.name}</b><small>{was ? `במקום ${was.name}. ` : ''}{h.text}</small></span></button>; })}
+              {more.map(h => { const slot = t.slots.find(s => s.id === h.slot)!, o = slot.options.find(x => x.id === h.id)!; const was = slot.max === 1 ? slot.options.find(x => picks[slot.id]!.includes(x.id)) : undefined; return <button key={`${h.slot}.${h.id}`} type="button" onClick={() => land(`${slot.id}.${o.id}`, () => take(slot, o))}>{!was && <Plus />}<span><b>{h.name}</b><small>{was ? `במקום ${was.name}. ` : ''}{h.text}</small></span></button>; })}
             </section>
           )}
           {t.slots.map(slot => {
@@ -142,7 +145,7 @@ export function MixScreen({ id }: { id: string }) {
                     const bad = breaks(o, diets), out = on ? [] : pushedOut(t, picks, slot.id, o), lacks = needs.filter(n => !stock.has(n)).map(n => stockItem(n)?.name ?? n);
                     const small = bad.length ? [`יש בו ${and(bad.map(dietName))}`] : out.length ? [`במקום ${and(out)}`, known && !home && 'אין בבית'] : [slot !== HEAT && o.tastes?.map(tasteName).join(' ו'), known && !home && (needs.length > 1 && lacks.length < needs.length ? `חסר ${and(lacks)}` : 'אין בבית')];
                     return (
-                      <button key={o.id} type="button" className={`${known && !home ? 'mix-away' : ''} ${out.length ? 'mix-other' : ''}`} aria-pressed={on} disabled={bad.length > 0 && !on} onClick={() => press(slot, o)}>
+                      <button key={o.id} id={`${slot.id}.${o.id}`} type="button" className={`${known && !home ? 'mix-away' : ''} ${out.length ? 'mix-other' : ''}`} aria-pressed={on} disabled={bad.length > 0 && !on} onClick={() => press(slot, o)}>
                         {item && <Pic item={item} size={32} />}
                         <span>{o.name}{small.some(Boolean) && <small>{small.filter(Boolean).join(' · ')}</small>}</span>
                       </button>
@@ -165,7 +168,7 @@ export function MixScreen({ id }: { id: string }) {
           <span role="status">{said?.text ?? ''}</span>
           {!said && <span className="mix-now" aria-hidden="true">{recipe.title}</span>}
           {said?.elsewhere && <button type="button" onClick={elsewhere}>להפתיע במנה אחרת</button>}
-          {!said?.elsewhere && before.length > 0 && <button type="button" onClick={back}>לחזור אחורה</button>}
+          {!said?.elsewhere && before.length > 0 && <button type="button" onClick={() => (before.length === 1 ? land('mix-name', back) : back())}>לחזור אחורה</button>}
         </p>
         <button type="button" className="main-btn main-btn-soft" onClick={surprise}><Dice />הפתעה</button>
         <a className="main-btn" href={`#/${recipe.id}`} onClick={() => { settle(); carryScale(recipe.id, scale); }}>למתכון</a>

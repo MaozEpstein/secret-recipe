@@ -12,12 +12,11 @@ export const templateOf = (id: string) => TEMPLATES.find(t => t.id === id);
 /* ---------- what goes together ---------- */
 
 const optionOf = (t: Template, slot: string, id: string) => t.slots.find(s => s.id === slot)?.options.find(o => o.id === id);
-const others = (t: Template, picks: Picks, slot: string) => Object.entries(picks).filter(([s]) => s !== slot).flatMap(([s, ids]) => ids.map(id => [s, optionOf(t, s, id)!] as const));
 
 /** Why an option cannot be added to the rest; null when it can. */
 export function clash(t: Template, picks: Picks, slot: string, o: Option): string | null {
-  for (const [at, x] of others(t, picks, slot)) {
-    const why = whyNot(t, slot, o.id, at, x.id);
+  for (const at in picks) if (at !== slot) for (const other of picks[at]!) {
+    const x = optionOf(t, at, other)!, why = whyNot(t, slot, o.id, at, other);
     if (why) return why;
     if (o.kosher && x.kosher && o.kosher !== x.kosher) return `${o.kosher}, ולא הולך עם ${x.name}`;
     if (o.except?.includes(x.id) || x.except?.includes(o.id)) return `לא מתאים עם ${x.name}`;
@@ -121,7 +120,7 @@ export function mixRecipe(t: Template, picks: Picks): Recipe {
   };
   // The tests try them all. On a phone hundreds are made for one screen, and this would be most of the work.
   if (import.meta.env?.MODE === 'test') recipeSchema.parse(recipe);
-  if (made.size > 600) made.clear();
+  if (made.size > 3000) made.clear();
   made.set(id, recipe);
   return recipe;
 }

@@ -872,3 +872,5 @@ textarea { display: block; resize: none; overflow: hidden; }
 .tonight-old { margin-block: 12px; padding: 12px 16px 14px; border-radius: 18px; background: #fff; } .tonight-old .tonight-chips { margin-block-start: 8px; }
 .shopping-lost { display: flex; align-items: center; gap: 10px; margin-block: 10px; padding: 10px 14px; border-radius: 16px; background: #fff; } .shopping-lost p { flex: 1; } .shopping-lost button { min-height: 44px; padding-inline: 12px; color: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 @media (min-width: 600px) { .mix-table { min-height: 46px; } }
+
+.mix-foot .mix-said { flex-wrap: wrap; column-gap: 8px; }
