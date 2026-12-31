@@ -13,6 +13,7 @@ import { notRule, WITHOUT } from './not';
 import { portionOf } from './nutrition';
 import { OWN } from './own';
 import { into, TASTE, type Rule, type Way } from './taste';
+import { typedRule } from './typed';
 
 export interface Offer extends Way { id: DirectionId }
 const ruleOf = (id: DirectionId): Rule | undefined => (WITHOUT[id] ? notRule(id) : TASTE[id] ?? FOOD[id] ?? FEEL[id]);
@@ -24,6 +25,14 @@ function kosherOf(after: Recipe, before: Recipe, told: boolean): Recipe['kosher'
   return names.some(isMeat) ? 'בשרי' : names.some(isDairy) ? 'חלבי' : 'פרווה';
 }
 
+/** In a typed recipe a thing may be spoken of only in plain words, and those would stay when the thing itself is gone. */
+function speaks(r: Recipe, e: Edit): boolean {
+  const id = e.swap?.id ?? e.drop, i = id && r.parts.flatMap(p => p.ingredients).find(x => x.id === id);
+  if (!i) return true;
+  const word = i.name.split(/[ ,]/)[0]!.slice(0, 4), told = r.steps.map(s => `${s.short} ${s.detailed ?? ''}`).join(' ');
+  return told.includes(`{${id}`) && !(e.drop && told.replace(/\{[^}]*\}/g, '').includes(word));
+}
+
 const offered = new WeakMap<Recipe, Map<DirectionId, Offer>>();
 /** Where this dish can be taken and still be the dish its name says. */
 export function offersOf(r: Recipe): Map<DirectionId, Offer> {
@@ -31,12 +40,12 @@ export function offersOf(r: Recipe): Map<DirectionId, Offer> {
   if (all) return all;
   all = new Map();
   const now = kosherOf(r, r, true) === r.kosher;
-  if (!r.draft) for (const { id } of DIRECTIONS) {
-    const d = dishOf(r), own = r.id in OWN ? OWN[r.id]![id] : mixRule(d, id), rule = own === undefined ? ruleOf(id) : own;
+  for (const { id } of DIRECTIONS) {
+    const d = dishOf(r), own = r.id in OWN ? OWN[r.id]![id] : d.typed ? typedRule(d, id) : mixRule(d, id), rule = own === undefined ? ruleOf(id) : own;
     const found = rule?.(d);
     if (!found) continue;
     // What cannot be told properly in the steps is not offered at all.
-    const levels = found.levels.map(l => ({ ...l, edits: l.edits.map(e => ({ ...e, from: [id] })) })).filter(l => put(r, l.edits));
+    const levels = found.levels.map(l => ({ ...l, edits: l.edits.map(e => ({ ...e, from: [id] })) })).map(l => (d.typed ? { ...l, edits: l.edits.filter(e => !e.set || d.at(e.set.id)) } : l)).filter(l => l.edits.length && put(r, l.edits) && (!d.typed || l.edits.every(e => speaks(r, e))));
     const without = WITHOUT[id];
     if (without && levels[0]) { const made = put(r, levels[0].edits)!.recipe, inside = containsOf({ ...made, kosher: kosherOf(made, r, now) }); if (without.some(x => inside.has(x))) continue; }
     if (levels.length) all.set(id, { ...found, id, levels });

@@ -1,3 +1,4 @@
+import { manyOf } from './plural';
 import type { Ingredient, Unit } from './recipe';
 
 const FRACTIONS: ReadonlyArray<readonly [number, string]> = [
@@ -94,7 +95,7 @@ export function scaleIngredient(ingredient: Ingredient, scale: number): ScaledAm
     value,
     amount,
     unit,
-    name: value <= 1 && counted ? (ingredient.singular ?? ingredient.name) : ingredient.name,
+    name: value <= 1 && counted ? (ingredient.singular ?? ingredient.name) : counted && !ingredient.singular && value > 1 ? manyOf(ingredient.name) : ingredient.name,
     metric: metric ? `${Math.max(metric.per < 10 ? 1 : 5, roundMetric(raw * metric.per))} ${metric.unit}` : '',
     roundedFrom: counted && Math.abs(raw - value) > 0.01 ? toFraction(raw) : '',
   };
@@ -107,7 +108,7 @@ export function inStep(ingredient: Ingredient, scale: number): { full: string; a
   const s = scaleIngredient(ingredient, scale);
   const name = s.value <= 1 && isCounted(ingredient.unit)
     ? (ingredient.shortSingular ?? ingredient.singular ?? ingredient.short ?? ingredient.name)
-    : (ingredient.short ?? ingredient.name);
+    : isCounted(ingredient.unit) && s.value > 1 && !ingredient.singular && !ingredient.shortSingular ? manyOf(ingredient.short ?? ingredient.name) : (ingredient.short ?? ingredient.name);
   const amount = [s.amount, s.unit].filter(Boolean).join(' ');
   return { full: `${amount} ${name}`, amount, value: s.value };
 }

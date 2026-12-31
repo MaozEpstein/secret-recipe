@@ -136,3 +136,32 @@ for (const [width, height] of SIZES)
     await look('import-new');
     expect(found).toEqual([]);
   });
+
+test('a recipe that was brought from a text can be adapted, although nobody explained its steps', async ({ page, context }) => {
+  const errors = watchErrors(page);
+  await start(page, context);
+  await go(page, `שניצל עוף של הבית
+מצרכים (ל-4 מנות):
+4 חזה עוף פרוס דק
+2 ביצים
+2 כוסות פירורי לחם
+חצי כוס קמח
+1 כפית מלח
+1 כוס שמן לטיגון
+אופן ההכנה:
+1. טורפים את הביצים עם המלח.
+2. טובלים את חזה העוף בקמח, בביצים ובפירורי הלחם.
+3. מחממים את השמן לטיגון במחבת ומטגנים 3 דקות מכל צד.`);
+  await page.getByLabel('קטגוריה').selectOption({ label: 'בשר ועוף' }).catch(() => {});
+  if (!(await page.getByLabel(/זמן|דקות/).first().inputValue())) await page.getByLabel(/זמן|דקות/).first().fill('30');
+  await page.getByRole('button', { name: 'לשמור', exact: true }).click();
+  await expect(page).toHaveURL(/#\/own-/);
+  await page.getByRole('button', { name: 'להתאים אלי' }).first().click();
+  const sheet = page.locator('.fit-sheet');
+  await sheet.getByRole('button', { name: /^טעם/ }).click();
+  await expect(sheet.getByRole('button', { name: 'חריף יותר, הרבה', exact: true })).toBeVisible();
+  await sheet.getByRole('button', { name: /^תזונה/ }).click();
+  await expect(sheet.getByRole('button', { name: 'פחות שומן, הרבה', exact: true })).toBeVisible();
+  await expect(sheet.getByRole('button', { name: /^יותר ירקות/ })).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

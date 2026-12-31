@@ -36,6 +36,7 @@ const sauce: Rule = d => {
     if (water) return way(plan('נשאר רוטב לאורז או ללחם.', times(water, few ? 1.5 : 1.25, 'יותר נוזל, ואותו זמן בישול.'), base, more(p / 6)),
       plan('המנה שוחה ברוטב. כדאי להגיש בצלחת עמוקה.', times(water, few ? 2 : 1.5, 'הרבה רוטב. כדאי לבחור כלי גדול יותר.'), paste && times(paste, 1.5, 'כדי שהרוטב לא ייצא מימי.'), more(p / 3), times(spice, 1.4, 'שומרת על הטעם כשיש יותר נוזלים.'), times(d.get('salt'), 1.25, 'לפי כמות הנוזלים. טועמים לפני הסוף.')));
     const tomato = crushed ?? d.get('tomato');
+    if (!tomato) return null;
     return way(plan('יותר רוטב לנגב עם לחם.', times(tomato, 1.25, 'הרוטב כאן הוא העגבניות עצמן.')), plan('הרבה רוטב.', times(tomato, 1.5, 'הרוטב כאן הוא העגבניות עצמן.'), times(d.get('salt'), 1.25, 'לפי כמות העגבניות. טועמים לפני הסוף.')));
   }
   const dressing = d.r.parts.find(x => /רוטב/.test(x.name))?.ingredients ?? [];

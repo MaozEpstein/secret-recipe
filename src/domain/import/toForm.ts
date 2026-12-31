@@ -92,6 +92,9 @@ function placeOf(text: string, call: string, item: FormIngredient, taken: Array<
       if (same) { from = at; back = k - n - 1; } else differs = `${said} ${words[k]!.text}`;
       break;
     }
+    // "כפית מלח" in the step, where the list has two of them: the rest of it goes somewhere else.
+    const one = /^([ובלה]*)(כוס|כף|כפית|קורט)$/.exec(before());
+    if (!differs && one && !joint && item.original) { const said = `${one[2]} ${words[k]!.text}`, q = takeQuantity(one[2]!); if (q && q.quantity.unit === item.unit && item.original.amount === 1) { from = words[back]!.at + one[1]!.length; back = -1; } else differs = said; }
     if (differs) return { from, to, joint, differs };
     while (AROUND.test(before())) { from = words[back]!.at; back--; }
     return { from, to, joint: joint.replace('ה', ''), differs };
@@ -221,6 +224,8 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
       const item = items.find(i => i.id === iid)!;
       const place = placeOf(rest, call, item, taken);
       if (!place) continue;
+      // "הביצה" for the dough and "הביצים למילוי": with two of a kind, one word is enough only when it is the same word.
+      if (!call.includes(' ') && firsts.filter(f => f === stem(call)).length > 1 && !rest.slice(place.from, place.to).endsWith(call)) continue;
       taken.push([place.from, place.to]);
       if (!item.original) continue;
       if (place.differs) { checks.push({ field: `short:${id}`, text: `שלב ${form.steps.length + 1}: ״${place.differs}״ כתוב כמילים, ולא ישתנה עם הכמות` }); waiting.delete(iid); continue; }

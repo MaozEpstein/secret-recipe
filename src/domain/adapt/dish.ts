@@ -1,6 +1,7 @@
 import { kindOf } from '../diet';
 import { isMix } from '../mix/mix';
 import type { Ingredient, Recipe, Step } from '../recipe';
+import { durationsIn } from '../import/text';
 import { waysOf } from '../ways';
 import { isFrying, weightOf } from './nutrition';
 
@@ -8,7 +9,8 @@ import { isFrying, weightOf } from './nutrition';
 export type Kind =
   | 'stew' | 'soup' | 'pan' | 'tray' | 'rice' | 'pasta' | 'eggs' | 'fried' | 'poached' | 'pie' | 'dumpling' | 'porridge'
   | 'salad' | 'mash' | 'spread' | 'bread' | 'pizza' | 'sandwich' | 'filled'
-  | 'batter' | 'dough' | 'cookies' | 'cheesecake' | 'cream' | 'compote' | 'liqueur' | 'other';
+  | 'batter' | 'dough' | 'cookies' | 'cheesecake' | 'cream' | 'compote' | 'liqueur' | 'other'
+  | 'breaded' | 'burger' | 'pancake' | 'quiche' | 'baked' | 'puree' | 'drink';
 
 /** The recipes of the booklet, where I know what they are. Whatever is added later is told from its ingredients. */
 const KNOWN: Record<string, Kind> = {
@@ -31,7 +33,7 @@ export const NAMES = {
   onion: /^בצל(ים)?(?! ירוק)( |$|,)/, garlic: /^שום/, oil: /^שמן/, salt: /^מלח/, pepper: /^פלפל שחור/, water: /^מים/, sugar: /^סוכר(?! וניל| חום)|^סוכר חום|^אבקת סוכר|^דבש|^סילאן/,
   paste: /^רסק עגבניות/, crushed: /^(עגבניות מרוסקות|רוטב עגבניות)/, tomato: /^עגבני(ות|ה|יה)/, potato: /^תפוח(י)? אדמה/, carrot: /^גזר/, gamba: /^(גמב|פלפלים (ירוק|אדומ|ב|קצוצ)|פלפלים$|פלפל$)/, zucchini: /^קישוא/, celery: /סלרי|כרפס/, mushroom: /^פטריות/, cabbage: /^כרוב(?!ית)/, eggplant: /^חציל/, cucumber: /^מלפפו/,
   hot: /חריף|חריפ|צ׳ילי|סחוג|אריסה|חריסה|שאטה/, paprika: /^פפריקה(?! חריפה)/, cumin: /^כמון/, lemon: /^מיץ לימון/, vinegar: /^חומץ/, soy: /סויה/, mayo: /^מיונז/, egg: /^ביצ(ה|ים)(?!.*(להברשה|קשות|קשה| דגים))/, yolk: /^חלמונ/, white: /^חלבונ/, flour: /^קמח(?! מצה| תירס| חומוס| שקדים)/, butter: /^(חמאה|מרגרינה)(?! ל)/,
-  herb: /^(פטרוזיליה|כוסברה|שמיר|נענע|בזיליקום|עירית)/, sourcream: /^שמנת חמוצה/, cheese: /^(גבינ|קוטג|ריקוטה|מוצרלה)/, cocoa: /^אבקת קקאו/, chocolate: /^שוקולד/, coffee: /נס קפה/, vanilla: /וניל(?!.*פודינג)/, meat: /^(בשר|פרגיות|חזה|לשון|כבד|טחול|שוק|כרע|כנפ|עוף|הודו|צלי|שריר|כבש|אסאדו|נתח|לבבות|קציצות)/, fish: /^(דג(?!י )|פילה|פילט|קרפיון|סלמון|דניס|אמנון|נסיכת|בקלה)/, tuna: /^קופס(ת|אות) (טונה|סרדינים)/,
+  herb: /^(פטרוזיליה|כוסברה|שמיר|נענע|בזיליקום|עירית)/, sourcream: /^שמנת חמוצה/, cheese: /^(גבינ|קוטג|ריקוטה|מוצרלה)/, cocoa: /^אבקת קקאו/, chocolate: /^שוקולד/, coffee: /נס קפה/, vanilla: /וניל(?!.*פודינג)/, meat: /^(בשר|פרגיות|חזה|לשון|כבד|טחול|שוק|כרע|כנפ|עוף|הודו|צלי|שריר|כבש|אסאדו|נתח|לבבות|קציצות|רצועות (בקר|עוף|הודו|בשר)|נתחי (בקר|עוף|בשר)|אנטריקוט|סינטה|קבב|טלה|פילה (בקר|עוף|הודו))/, fish: /^(פרוסות (דג|סלמון)|נתחי (דג|סלמון)|לברק|בורי|מוסר|דג(?!י )|פילה(?! (בקר|עוף|הודו))|פילט|קרפיון|סלמון|דניס|אמנון|נסיכת|בקלה)/, tuna: /^קופס(ת|אות) (טונה|סרדינים)/,
 } as const;
 export type Role = keyof typeof NAMES;
 
@@ -41,6 +43,8 @@ export interface Dish {
   all: Ingredient[];
   meat: boolean;
   dairy: boolean;
+  /** Typed by somebody or brought from a link: nobody read it for this, and more care is needed. */
+  typed: boolean;
   /** How many portions, also when it is counted in pieces. */
   portions: number;
   grams: number;
@@ -71,7 +75,17 @@ function kindFrom(r: Recipe): Kind {
   if (mix && MIXES[mix]) return MIXES[mix]!;
   const all = r.parts.flatMap(p => p.ingredients), ways = waysOf(r), has = (role: Role) => all.some(i => NAMES[role].test(i.name)), text = r.steps.map(s => `${s.verb} ${s.short}`).join(' ');
   const water = all.filter(i => NAMES.water.test(i.name) && i.unit === 'cup').reduce((n, i) => n + i.amount, 0);
-  const shaped = /כדורים|קציצות|לביבות|כדור/.test(text), oven = ways.has('oven');
+  const shaped = /כדורים|קציצות|לביבות|כדור/.test(text), oven = ways.has('oven'), named = (re: RegExp) => all.some(i => re.test(i.name));
+  if (r.category === 'drinks' && !/ליקר/.test(r.title)) return 'drink';
+  if (/המבורגר/.test(r.title) || (named(/^(בשר|הודו).*טחון/) && named(/^לחמני/))) return 'burger';
+  if (/שניצל/.test(r.title) || (named(/^(פירורי|פנקו|קורנפלקס)/) && /טובלים|מצפים|לטבול|לצפות/.test(text) && !shaped)) return 'breaded';
+  // A batter in a pan, and nothing in it that is savoury.
+  if (/פנקייק|קרפ|וופל/.test(r.title) || (!oven && has('flour') && has('egg') && named(/^(חלב|יוגורט|לבן|גבינ)/) && has('sugar') && /מטגנים|מחבת/.test(text) && !has('onion') && !has('garlic') && !has('meat') && !has('fish'))) return 'pancake';
+  if (/לזני/.test(r.title) || named(/לזניה/) || (oven && named(/^(פסטה|פנה|ספגטי|מקרוני|קנלוני)/) && !has('egg'))) return 'baked';
+  if (/מקפיצים|להקפיץ/.test(text) && !named(/^(פסטה|ספגטי|אטריות|נודלס)/) && !oven) return 'pan';
+  if (/פירה/.test(r.title) || (/מועכים|למעוך/.test(text) && has('potato') && !oven && !has('meat') && !has('egg'))) return 'puree';
+  if (/קיש/.test(r.title) && oven && has('egg')) return 'quiche';
+  if (r.category === 'fish' && !oven && !ways.has('pot') && !ways.has('pan') && !ways.has('grill')) return 'salad';
   switch (r.category) {
     case 'cakes':
       if (/קומפוט|לפתן/.test(r.title)) return 'compote';
@@ -88,7 +102,7 @@ function kindFrom(r: Recipe): Kind {
   }
   if (all.some(i => /^(פסטה|ספגטי|אטריות|פנה|לזניה)/.test(i.name)) && !oven) return 'pasta';
   if (shaped && (ways.has('pan') || all.some(isFrying)) && !has('paste') && !has('crushed')) return 'fried';
-  if (oven) return has('egg') && !has('meat') && !has('fish') ? 'pie' : 'tray';
+  if (oven) return has('egg') && !has('meat') && !has('fish') ? (all.some(i => NAMES.flour.test(i.name) && i.unit === 'cup' && i.amount >= 1) && /מרדדים|בצק/.test(text) ? 'quiche' : 'pie') : 'tray';
   if (all.some(i => /^אורז/.test(i.name)) && r.category === 'sides') return 'rice';
   if (ways.has('pot') || has('paste') || has('crushed') || water >= 0.5) return 'stew';
   if (ways.has('pan')) return 'pan';
@@ -96,6 +110,12 @@ function kindFrom(r: Recipe): Kind {
 }
 
 const made = new WeakMap<Recipe, Dish>();
+/** A step that says how long in its own words, where no step has the time that follows the amount: the longest of the cooking. */
+function longest(r: Recipe): string | undefined {
+  const all = r.steps.filter(s => /מבשל|אופ|צול|מטגנ|מקפיצ|לבשל|לאפות/.test(`${s.verb} ${s.short}`)).map(s => ({ id: s.id, to: Math.max(0, ...durationsIn(`${s.time ?? ''} ${s.short}`).map(x => x.to)) }));
+  return all.reduce<{ id: string; to: number } | undefined>((a, b) => (!a || b.to > a.to ? b : a), undefined)?.id;
+}
+
 export function dishOf(r: Recipe): Dish {
   let d = made.get(r);
   if (d) return d;
@@ -103,15 +123,15 @@ export function dishOf(r: Recipe): Dish {
   // What the meat is boiled with is poured away, and says nothing of how the dish tastes.
   const every = (role: Role) => all.filter(i => NAMES[role].test(i.name) && !(role === 'oil' && isFrying(i)) && !/לבישול|לציר|להמלחה|לתבלינים/.test(i.name));
   const at = (i: Ingredient | string | undefined) => { const id = typeof i === 'string' ? i : i?.id; return id && r.steps.find(s => new RegExp(`\\{${id}[}:?]`).test(s.short))?.id; };
-  const grams = weightOf(mix === 'patties' ? { ...r, parts: r.parts.slice(0, 1) } : r), cook = r.steps.filter(s => s.time === '{time}' || s.short.includes('{time}')).at(-1)?.id;
+  const grams = weightOf(mix === 'patties' ? { ...r, parts: r.parts.slice(0, 1) } : r), cook = r.steps.filter(s => s.time === '{time}' || s.short.includes('{time}')).at(-1)?.id ?? longest(r), typed = !mix && !(r.id in KNOWN);
   const lastHot = r.steps.filter((s, k) => HOT.test(s.verb) && !COLD.test(s.verb) && k >= r.steps.findIndex(x => x.id === cook)).at(-1)?.id ?? cook;
   const water = all.find(i => NAMES.water.test(i.name) && i.unit === 'cup'), fish = all.find(i => NAMES.fish.test(i.name) || NAMES.tuna.test(i.name));
   made.set(r, d = {
-    r, kind: KNOWN[r.id] ?? kindFrom(r), all, meat, dairy, mix, grams,
+    r, kind: KNOWN[r.id] ?? kindFrom(r), all, meat, dairy, mix, grams, typed,
     portions: /מנ(ות|ה)/.test(r.servings.many) ? r.servings.amount : Math.max(1, grams / 350),
     get: role => every(role)[0], every, byId: id => all.find(i => i.id === id), at,
     step: id => r.steps.find(s => s.id === id), cook, lastHot,
-    bake: r.steps.filter(s => s.verb === 'אופים').at(-1)?.id, last: r.steps.at(-1)!.id,
+    bake: r.steps.filter(s => s.verb === 'אופים' || (typed && /(?<![א-ת])ו?אופים/.test(s.short))).at(-1)?.id, last: r.steps.at(-1)!.id,
     sauce: SAUCE[r.id] ?? (r.steps.some(s => s.id === 'sauce') && mix === 'eggpan' ? 'sauce' : undefined) ?? ((fish && at(water)) || cook),
   });
   return d;

@@ -177,12 +177,14 @@ function append(t: string, more: string): string {
 /** The recipe with the changes in it. Null when one of them cannot be told properly in its steps. */
 export function put(r: Recipe, edits: Edit[]): { recipe: Recipe; marks: Marks } | null {
   const marks: Marks = { items: new Map(), steps: new Map() };
-  let parts = r.parts.map(p => ({ ...p, ingredients: p.ingredients.map(i => ({ ...i })) })), steps = r.steps.map(s => ({ ...s })), scaling = r.scaling, minutes = r.totalMinutes;
+  let parts = r.parts.map(p => ({ ...p, ingredients: p.ingredients.map(i => ({ ...i })) })), steps = r.steps.map(s => ({ ...s })), scaling = r.scaling, minutes = r.totalMinutes, twice = false;
   const was = new Map(r.parts.flatMap(p => p.ingredients.map(i => [i.id, i] as const)));
   const mapItem = (id: string, f: (i: Ingredient) => Ingredient[]) => { parts = parts.map(p => ({ ...p, ingredients: p.ingredients.flatMap(i => (i.id === id ? f(i) : [i])) })); };
   const there = (id: string) => parts.some(p => p.ingredients.some(i => i.id === id));
   const insert = (items: Ingredient[], beside: string | undefined) => {
     const fresh = items.filter(i => !there(i.id));
+    // A kept version was adapted once already, and what came then is not added again under the same name.
+    if (fresh.some(i => was.has(i.id)) || items.some(i => was.has(i.id))) twice = true;
     if (!fresh.length) return;
     fresh.forEach(i => marks.items.set(i.id, { was: null }));
     const at = beside && parts.some(p => p.ingredients.some(i => i.id === beside)) ? beside : parts.at(-1)!.ingredients.at(-1)!.id;
@@ -218,7 +220,7 @@ export function put(r: Recipe, edits: Edit[]): { recipe: Recipe; marks: Marks } 
     if (e.items) insert(e.items, e.near);
     if (e.step) {
       const at = steps.findIndex(s => s.id === e.step!.after);
-      if (at < 0) return null;
+      if (at < 0 || r.steps.some(s => s.id === e.step!.step.id)) return null;
       // Two that follow the same step stay in the order they came.
       let k = at + 1;
       while (steps[k]?.id.startsWith('x')) k++;
@@ -226,6 +228,7 @@ export function put(r: Recipe, edits: Edit[]): { recipe: Recipe; marks: Marks } 
       marks.steps.set(e.step.step.id, { whole: true });
     }
   }
+  if (twice) return null;
   const says = edits.flatMap(e => [...(e.say ? [e.say] : []), ...(e.more ?? [])].map(s => ({ ...s, puts: Boolean(e.items) })));
   for (const id of new Set(says.map(s => s.step))) {
     const at = steps.findIndex(x => x.id === id), s = steps[at];
@@ -237,7 +240,7 @@ export function put(r: Recipe, edits: Edit[]): { recipe: Recipe; marks: Marks } 
       if (!marks.steps.has(id)) marks.steps.set(id, { added });
     }
     // What the step begins with is its command, so what is done before it cannot be written into it.
-    if (first.length) { const text = first.join(' '); steps.splice(at, 0, { id: `xbefore${keyOf(id)}`, verb: 'קודם', short: text, detailed: text, doneWhen: 'אפשר להמשיך לשלב הבא.' }); marks.steps.set(`xbefore${keyOf(id)}`, { whole: true }); }
+    if (first.length) { let before = `xbefore${keyOf(id)}`; while (steps.some(x => x.id === before)) before += 'b'; const text = first.join(' '); steps.splice(at, 0, { id: before, verb: 'קודם', short: text, detailed: text, doneWhen: 'אפשר להמשיך לשלב הבא.' }); marks.steps.set(before, { whole: true }); }
   }
   return { recipe: { ...r, parts, steps, scaling, totalMinutes: minutes }, marks };
 }

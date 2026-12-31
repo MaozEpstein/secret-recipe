@@ -151,11 +151,11 @@ const light: Rule = d => {
 /* ---------- protein ---------- */
 
 const protein: Rule = d => {
-  const meat = d.get('meat') && d.all.filter(i => /^(בשר|פרגיות|חזה|שוק|כרע|כנפ|עוף|הודו|שריר|כבד|טחול|לבבות)/.test(i.name)), fish = d.get('fish'), tuna = d.get('tuna'), eggs = d.get('egg'), p = d.portions, potato = d.get('potato');
+  const meat = d.get('meat') && d.all.filter(i => /^(בשר|פרגיות|חזה|שוק|כרע|כנפ|עוף|הודו|שריר|כבד|טחול|לבבות|רצועות|נתחי|אנטריקוט|סינטה|קבב|טלה|כבש|פילה)/.test(i.name)), fish = d.get('fish'), tuna = d.get('tuna'), eggs = d.get('egg'), p = d.portions, potato = d.get('potato');
   if (['stew', 'pan', 'rice', 'pasta', 'tray', 'soup'].includes(d.kind)) {
     const main = d.mix ? d.byId('main') ?? d.byId('body') : undefined, beans = main && /טופו|שעועית לבנה|חומוס|עדשים/.test(main.name) ? main : undefined;
     if (meat?.length) {
-      const what = meat.every(i => /^(עוף|שוק|חזה|פרגיות|הודו|כרע|כנפ)/.test(i.name)) ? 'עוף' : 'בשר', done = meat.some(i => /מבושל/.test(i.name));
+      const what = meat.every(i => /^(עוף|שוק|חזה|פרגיות|הודו|כרע|כנפ|רצועות (עוף|הודו)|נתחי עוף|פילה (עוף|הודו))/.test(i.name)) ? 'עוף' : 'בשר', done = meat.some(i => /מבושל/.test(i.name));
       const legs = meat.every(i => /^שוק/.test(i.name)) && d.kind !== 'soup', sear = d.step('sear')?.verb === 'צורבים' ? 'sear' : undefined;
       const why = done ? 'כבר מבושל, אז הוא רק מתחמם.' : d.kind === 'tray' ? 'בשכבה אחת. אם צפוף, מחלקים לשתי תבניות.' : d.kind === 'soup' ? 'צריך סיר גדול יותר. זמן הבישול לא משתנה.' : 'אותו כלי ואותו זמן בישול.', why2 = done || d.kind === 'tray' || d.kind === 'soup' ? why : 'בשני סבבים, כדי שישחים ולא יתבשל במיץ של עצמו.';
       const two = (e: Edit | null): Edit | null => (e && sear && !done ? { ...e, say: { step: sear, text: 'בשני סבבים.' } } : e);
