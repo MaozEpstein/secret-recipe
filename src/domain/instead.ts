@@ -42,13 +42,16 @@ export function nearest(recipes: Recipe[], filter: Filter, most = 4): Nearest {
 
 /** Other names for what a template makes. */
 const CALLED: Record<string, string[]> = {
-  patties: ['המבורגר', 'קבב', 'קציצה', 'כדורי בשר'], eggpan: ['חביתה', 'אומלט', 'ביצת עין', 'שקשוקה', 'פריטטה', 'מקושקשת'], pashtida: ['קיש'], cake: ['מאפינס', 'קינוח'], stirfry: ['הקפצה', 'נודלס', 'סיני', 'תאילנדי', 'אסייתי'],
-  ricepot: ['פילאף', 'מג׳דרה', 'מגדרה'], tray: ['צלוי'], stew: ['תבשיל', 'נזיד', 'גולש', 'חריימה', 'צ׳ולנט'], pasta: ['ספגטי', 'מקרוני', 'בולונז', 'איטלקי'],
+  patties: ['לביבות', 'נאגטס', 'המבורגר', 'קבב', 'קציצה', 'כדורי בשר'], eggpan: ['חביתה', 'אומלט', 'ביצת עין', 'שקשוקה', 'פריטטה', 'מקושקשת'], pashtida: ['קיש'], cake: ['מאפינס', 'בראוניז', 'קינוח', 'אחרונה'], stirfry: ['הקפצה', 'תאי', 'ראמן', 'נודלס', 'סיני', 'תאילנדי', 'אסייתי'],
+  ricepot: ['תוספת', 'פילאף', 'מג׳דרה', 'מגדרה'], tray: ['צלוי', 'אנטיפסטי', 'תוספת'], salad: ['טאבולה', 'תוספת'], stew: ['תבשיל', 'חמין', 'נזיד', 'גולש', 'חריימה', 'צ׳ולנט'], pasta: ['לזניה', 'אלפרדו', 'ספגטי', 'מקרוני', 'בולונז', 'איטלקי'],
 };
+/** What a dish is made of, when only its name was said. */
+const MADE_OF: Record<string, string[]> = { המבורגר: ['ground'], קבב: ['ground'], בולונז: ['ground'], חריימה: ['fish'], חמין: ['beef'], אלפרדו: ['cream'], רוזה: ['cream'], טאבולה: ['bulgur'], יווני: ['feta'], בראוניס: ['chocolate'], בראוניז: ['chocolate'], לביבות: ['potato'], פירה: ['potato'], שניצל: ['chickenbreast'], שווארמה: ['chickenbreast'] };
+const MAINS = ['tofu', 'chickpeas', 'lentils', 'fish', 'salmon', 'tuna', 'mushrooms', 'eggplant'];
 /** What suits an occasion, when nothing else was said. */
 const MEALS: Array<[RegExp, string[]]> = [
-  [/(^|\s)ל?ה?ילדים(?=\s|$)/, ['pasta', 'patties', 'cake']], [/ארוחת ערב|לערב/, ['eggpan', 'pasta', 'salad']], [/ארוחת צהריים|לצהריים/, ['tray', 'ricepot', 'patties']], [/ארוחת בוקר|לבוקר/, ['eggpan', 'salad']],
-  [/(^|\s)ו?חמ?[םה](?=\s|$)/, ['soup', 'stew', 'ricepot']], [/בריא|קיצי/, ['salad', 'soup', 'stirfry']],
+  [/(^|\s)ל?ה?ילדים(?=\s|$)/, ['pasta', 'patties', 'cake']], [/ארוחת ערב|לערב/, ['eggpan', 'pasta', 'salad']], [/ארוחת צהריים|לצהריים/, ['tray', 'ricepot', 'patties']], [/ארוחת בוקר|לבוקר/, ['eggpan', 'salad']], [/מנה ראשונה/, ['soup', 'salad']], [/לגן|לבית ספר|ארוחת עשר|לעבודה/, ['patties', 'salad', 'pashtida']],
+  [/(^|\s)(ו?חמ?[םה]|חולה|לחולים|שפעת)(?=\s|$)/, ['soup', 'stew', 'ricepot']], [/בריא|קיצי|קליל/, ['salad', 'soup', 'stirfry']], [/(^|\s)קרה?(?=\s|$)/, ['salad']], [/(^|\s)ל?(שבת|חג)(?=\s|$)/, ['tray', 'stew', 'ricepot']],
 ];
 /** Near relatives, for a template that does not have the thing itself. */
 const LIKE: Record<string, string[]> = { lentils: ['redlentils'], beef: ['ground'], tomato: ['crushedtomatoes'], chickenbreast: ['chickenparts'], whitecheese: ['yellowcheese', 'feta', 'mozzarella', 'parmesan'] };
@@ -85,22 +88,25 @@ export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 
     ...((filter.maxMinutes ?? said.maxMinutes) && { minutes: Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity) }), noWays: [...filter.noWays, ...said.noWays], oneVessel: said.oneVessel,
   };
   // Somebody who does not eat meat and asks for a schnitzel gets the same idea without it.
-  const wanted = [...new Set([...filter.with, ...readList(said.text)])].filter(id => !BASICS.includes(id)).flatMap(id => (noMeat && isMeat(stockItem(id)!.name) ? ['tofu', 'chickpeas'] : [id]));
-  const spoken = said.text.split(/\s+/).filter(w => w.length > 1 && /\p{L}/u.test(w) && !isSoft(w));
+  const typed = readList(said.text), dish = said.text.split(/\s+/);
+  const named = dish.flatMap(w => (Object.hasOwn(MADE_OF, w) && !(w === 'לביבות' && typed.length) && !(MADE_OF[w]![0] === 'chickenbreast' && typed.some(id => isMeat(stockItem(id)!.name) || MAINS.includes(id))) ? MADE_OF[w]! : []));
+  const isPatty = dish.some(w => /^(קציצ|המבורגר|קבב)/.test(w));
+  const wanted = [...new Set([...filter.with, ...named, ...typed.map(id => (isPatty && /^chicken/.test(id) ? 'ground' : id))])].filter(id => !BASICS.includes(id)).flatMap(id => (noMeat && isMeat(stockItem(id)!.name) ? ['tofu', 'chickpeas'] : [id]));
+  const spoken = said.text.split(/\s+/).filter(w => w.length > 1 && /\p{L}/u.test(w) && !isSoft(w) && !/^ל?(שבת|חג)$/.test(w));
   const meal = MEALS.filter(([say]) => say.test(said.text)).flatMap(([, ids]) => ids);
   const tastes = tastesAsked(filter);
   const nothing = !spoken.length && !filter.with.length;
   // "משהו חריף", "עד 20 דקות": any dish will do, as long as it is so.
   const anything = nothing && !meal.length;
-  const words = spoken.filter(w => !wanted.some(id => (stockItem(id)!.words ?? [stockItem(id)!.name]).some(n => hasWord(n, w))));
+  const words = spoken.filter(w => w !== 'תוספת' && !wanted.some(id => (stockItem(id)!.words ?? [stockItem(id)!.name]).some(n => hasWord(n, w))));
   const wish: Wish = { limits, allow: o => !said.without.some(w => needsOf(o).some(n => isThing(stockItem(n)?.name ?? n, w))) };
   const home = new Set([...(have ?? ANYTHING), ...wanted]);
   // Tags are given by hand, so no improvised dish has one.
   const rest: Filter = { ...filter, with: [], tags: [] };
-  const vegetables = spoken.some(w => hasWord('ירקות', w));
+  const vegetables = spoken.some(w => hasWord('ירקות', w) || w === 'תוספת');
 
   return TEMPLATES.flatMap((template): Array<Offer & { score: number }> => {
-    const isNamed = (nothing && meal.includes(template.id)) || spoken.some(w => [w, w.replace(/ת$/, 'ה')].some(x => [template.name, ...(CALLED[template.id] ?? [])].some(n => hasWord(n, x))));
+    const isNamed = (nothing && meal.includes(template.id)) || spoken.filter(w => !wanted.some(id => id.startsWith('left') && hasWord(stockItem(id)!.name, w))).some(w => [w, w.replace(/ת$/, 'ה')].some(x => [template.name, ...(CALLED[template.id] ?? [])].some(n => hasWord(n, x))));
     const asked = template.slots.flatMap(s => s.options.filter(o => !breaks(o, limits.diets).length && (needsOf(o).some(n => wanted.includes(n) || wanted.some(w => LIKE[w]?.includes(n) && !s.options.some(x => needsOf(x).includes(w)))) || words.some(w => hasWord(o.name, w)))).map(o => [s.id, o.id] as const));
     if (!isNamed && !asked.length && !anything) return [];
     let best: (Offer & { score: number }) | undefined;
@@ -121,7 +127,7 @@ export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 
       if (!best || score > best.score + 0.01) best = { template, picks, recipe, missing, urgent: [], uses, score, by: template.slots.flatMap(s => s.options.filter(o => picks[s.id]?.includes(o.id) && brings(o.tastes, tastes)).map(o => o.name)) };
       return true;
     };
-    for (const [k, from] of [home, ANYTHING].entries()) {
+    for (const [k, from] of (have ? [home, ANYTHING] : [home]).entries()) {
       let first: Picks | undefined, fitted = false;
       for (let turn = 0; turn < 4; turn++) for (const p of fillings(template, from, { ...wish, keep: placed(template, asked, turn) }, 4, turn)) { first ??= p; fitted = consider(p, turn) || fitted; }
       // Nothing fits as it is: the same dish with less, or with another sauce.

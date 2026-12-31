@@ -120,7 +120,7 @@ export function mixRecipe(t: Template, picks: Picks): Recipe {
   };
   // The tests try them all. On a phone hundreds are made for one screen, and this would be most of the work.
   if (import.meta.env?.MODE === 'test') recipeSchema.parse(recipe);
-  if (made.size > 3000) made.clear();
+  if (made.size > 4000) made.clear();
   made.set(id, recipe);
   return recipe;
 }

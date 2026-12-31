@@ -1,8 +1,9 @@
+import { useDeferredValue, useState } from 'react';
 import type { Dish, TopicGroup } from '../domain/book';
 import type { Recipe } from '../domain/recipe';
 import { understand } from '../domain/ask';
 import { isFiltering, markMatches, summary, type Filter, type Hit } from '../domain/search';
-import { lastVersion } from '../screens/homeMemory';
+import { homeMemory, lastVersion } from '../screens/homeMemory';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { Clear } from './icons';
@@ -86,8 +87,8 @@ export function DishGroups({ groups, look }: { groups: TopicGroup[]; look: 'row'
 }
 
 /** What was understood and chosen. What came from the text is only shown; the rest can be taken off. */
-function Asked({ filter, onFilter }: { filter: Filter; onFilter: (f: Filter) => void }) {
-  const said = summary(filter);
+function Asked({ recipes, filter, onFilter }: { recipes: Recipe[]; filter: Filter; onFilter: (f: Filter) => void }) {
+  const said = summary(filter, recipes);
   if (!said.length) return null;
   return (
     <p className="asked">
@@ -98,19 +99,28 @@ function Asked({ filter, onFilter }: { filter: Filter; onFilter: (f: Filter) => 
   );
 }
 
+const NONE: Hit[] = [];
+/** Ideas come only when the typing stops, and then stay while more is typed. */
+function useOnceStill(wanted: boolean, still: boolean) {
+  const [on, setOn] = useState(false), next = wanted && (on || still);
+  if (next !== on) setOn(next);
+  return next;
+}
 export function Results({ recipes, hits, filter, later, look, onFilter, onClear }: { recipes: Recipe[]; hits: Hit[]; filter: Filter; later: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void }) {
-  const said = understand(filter.text), query = [said.text, ...said.tasteWords].join(' '), asks = <Asked filter={filter} onFilter={onFilter} />;
+  const said = understand(filter.text), query = [said.text, ...said.tasteWords].join(' '), asks = <Asked recipes={recipes} filter={filter} onFilter={onFilter} />;
   // Typing comes first, and the ideas follow it.
   const diets = useWithout();
+  // The first letter finds nearly everything. What is on the screen comes first, and the next letter does not wait for the rest.
+  const whole = useDeferredValue(hits, homeMemory.scroll ? hits : NONE), shown = whole === hits ? hits : hits.slice(0, 10);
   const count = hits.reduce((n, h) => n + h.versions.length, 0);
-  const asked = query.trim();
+  const asked = query.trim(), still = later === filter && isFiltering(later), instead = useOnceStill(!count, still), also = useOnceStill(count > 0 && count <= 3 && Boolean(asked), still);
   const against = (h: Hit) => { const all = h.versions.map(v => inside(v, diets)); return all.every(Boolean) ? [`יש בו ${all[0]}`] : []; };
   if (!count)
     return (
       <section className="results results-none">
         <p role="status">{asked ? <>לא מצאתי מתכון שמתאים ל<b>״{asked}״</b>.</> : 'אין מתכון שמתאים לסינון הזה.'}</p>
         {asks}
-        {isFiltering(later) && <Instead recipes={recipes} filter={later} />}
+        {instead && <Instead recipes={recipes} filter={later} />}
         <button type="button" className="results-clear" onClick={onClear}>לנקות ולחזור לכל המתכונים</button>
       </section>
     );
@@ -120,10 +130,10 @@ export function Results({ recipes, hits, filter, later, look, onFilter, onClear 
       <p role="status">{recipeCount(count)}</p>
       {said.diets.includes('chametz') && <PassoverNote />}
       <ul className={`dishes dishes-${look}`}>
-        {hits.map(h => <DishCard key={`${h.category}/${h.name}`} dish={h} look={look} query={query} servings={said.servings} note={[CATEGORIES[h.category].name, h.reason || (h.versions.length > 1 ? `${h.versions.length} גרסאות` : h.versions[0]!.totalTime), ...against(h)].join(' · ')} />)}
+        {shown.map(h => <DishCard key={`${h.category}/${h.name}`} dish={h} look={look} query={query} servings={said.servings} note={[CATEGORIES[h.category].name, h.reason || (h.versions.length > 1 ? `${h.versions.length} גרסאות` : h.versions[0]!.totalTime), ...against(h)].join(' · ')} />)}
       </ul>
       {/* With only a few to choose from, there is also what can be improvised. */}
-      {asked && count <= 3 && <div className="instead">{isFiltering(later) && <Offers filter={later} title="אפשר גם לאלתר" />}</div>}
+      {also && <div className="instead"><Offers filter={later} title="אפשר גם לאלתר" /></div>}
     </section>
   );
 }

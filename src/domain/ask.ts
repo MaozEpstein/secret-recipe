@@ -32,20 +32,25 @@ export interface Asked {
 }
 
 const NUMBERS: Record<string, string> = { שתי: '2', שלוש: '3', ארבע: '4', חמש: '5', עשר: '10', עשרים: '20', שלושים: '30', ארבעים: '40', חמישים: '50' };
-const DIET_WORDS: Record<string, DietId> = { גלוטן: 'gluten', חלב: 'milk', לקטוז: 'milk', 'מוצרי חלב': 'milk', ביצים: 'eggs', ביצה: 'eggs', אגוזים: 'nuts', בוטנים: 'nuts', סוכר: 'sugar', חיטה: 'gluten', סויה: 'soy', שומשום: 'sesame', דגים: 'fish', דג: 'fish', חמץ: 'chametz', קטניות: 'legumes', קיטניות: 'legumes', קטנית: 'legumes' };
+const DIET_WORDS: Record<string, DietId> = { גלוטן: 'gluten', חלב: 'milk', לקטוז: 'milk', 'מוצרי חלב': 'milk', ביצים: 'eggs', ביצה: 'eggs', אגוזים: 'nuts', בוטנים: 'nuts', סוכר: 'sugar', חיטה: 'gluten', סויה: 'soy', שומשום: 'sesame', דגים: 'fish', דג: 'fish', גלוטין: 'gluten', לקטוזה: 'milk', אגוז: 'nuts', בוטן: 'nuts', חמץ: 'chametz', קטניות: 'legumes', קיטניות: 'legumes', קטנית: 'legumes' };
 const KIND_WORDS: Record<string, KindId> = { בשר: 'meat', בשרי: 'meat', בשרית: 'meat', בשריים: 'meat', חלבי: 'dairy', חלבית: 'dairy', חלביים: 'dairy' };
 /** They join the words of a request and ask for nothing themselves. */
-const FILLER = /^(עם|מתכון|מתכונים|למתכון|משהו|אני|רוצה|רוצים|צריך|צריכה|צריכים|בא|לי|לנו|של|יש|שיש|בו|גם|זה|קצת|לא|ולא|יותר|להכין|שלוקח|לוקח|בערך|טעם|בטעם|מדי|ממש|מאוד|מוכן|מוכנה|או)$/;
+const FILLER = /^(עם|מתכון|מתכונים|למתכון|משהו|אני|רוצה|רוצים|צריך|צריכה|צריכים|בא|לי|לנו|של|יש|שיש|בו|גם|זה|קצת|לא|ולא|יותר|להכין|שלוקח|לוקח|בערך|טעם|בטעם|מדי|ממש|מאוד|מוכן|מוכנה|או|כמו|הבן|הבת|הילד|הילדה|בעלי|אשתי|שלי|שלו|שלה|שלנו|אנחנו|הוא|היא|זוגי|בבית)$/;
 
 /** Written without final letters, as the search compares. */
-const SOFT = /^(ו?מה|איכ|אפשר|לעשות|עושימ|עושה|מכינימ|לבשל|מבשלימ|לאכול|אוכל|נשאר[הו]?|ו?נשארו|שאריות|מלא|רק|אבל|כי|אז|היומ|עכשיו|מחר|טעימ|טעימה|טוב|נחמד|פשוט|פשוטה|ארוחה|ארוחת|לארוחת|מנה|מנת|ערב|צהרימ|בוקר|לילדימ|הילדימ|ילדימ|לאורחימ|אורחימ|חמ|חמה|וחמ|קל|קלה|קילו|קג|גרמ|ליטר|חצי|רבע|חבילת|חבילה|קופסת|קופסה|קופסאת|כמה|וקצת|שני|ושני|שתי|ושתי|אחד|אחת|שלושה|שלוש|ארבעה|ובא|ויש|במקרר|בבקשה|תודה|רבה|מקסימומ|רעב|רעבה|רעבימ|בשביל|אנשימ|סועדימ|לשנימ|ביתי|ביתית|בריא|בריאה|\d+)$/;
+const SOFT = /^(ו?מה|איכ|אפשר|לעשות|עושימ|עושה|מכינימ|לבשל|מבשלימ|לאכול|אוכל|נשאר[הו]?|ו?נשארו|שאריות|מלא|רק|אבל|כי|אז|היומ|עכשיו|מחר|טעימ|טעימה|טוב|נחמד|פשוט|פשוטה|ארוחה|ארוחת|לארוחת|מנה|מנת|ערב|צהרימ|בוקר|לילדימ|הילדימ|ילדימ|לאורחימ|אורחימ|חמ|חמה|וחמ|קל|קלה|קילו|קג|גרמ|ליטר|חצי|רבע|חבילת|חבילה|קופסת|קופסה|קופסאת|כמה|וקצת|שני|ושני|שתי|ושתי|אחד|אחת|שלושה|שלוש|ארבעה|ובא|ויש|במקרר|בבקשה|תודה|רבה|מקסימומ|רעב|רעבה|רעבימ|בשביל|אנשימ|סועדימ|לשנימ|ביתי|ביתית|על|את|ליד|אחרי|מתחשק|לאפות|מתאימ|מתאימה|עיפ|עיפה|תנ|תני|חולה|לחולימ|שפעת|לילדה|לילד|בנ|בת|בני|שלא|אוכלימ|כלומ|שהילדימ|יאהבו|הכל|הכול|קר|קרה|בררנימ|בררנ|בררנית|לגנ|לבית|ספר|לעבודה|לקחת|עשר|באימ|אלי|ראשונה|עיקרית|קטנ|קטנה|מנחמ|אש|מפנק|מפנקת|משעממ|תפתיע|תפתיעו|אותי|אותנו|קליל|קלילה|בחוצ|עד|דחופ|פשוטימ|אחר|אחרת|חדש|חדשה|מיוחד|מיוחדת|חוזרימ|בעוד|הערב|בריא|בריאה|\d+)$/;
 /** Words of a request that no recipe has to have: they help when they are there, and do not spoil it when they are not. */
-export const isSoft = (word: string) => SOFT.test(word.replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]!));
-const LACKS = /(^|\s)(?:ו?אין (?:לי|לנו|בבית)(?: (?:בבית|יותר|כרגע))?|ו?נגמר[הו]?(?: לי| לנו)?|ו?(?:אני )?(?:שונא|לא אוהב|לא אוכל)(?:ת|ים|ות)?(?: את)?)(?=\s+(?!כוח|כח|זמן|מושג|חשק|רעיון|סבלנות|מה|הרבה)[א-ת])/g;
-const ALLERGIC = /(^|\s)(?:(?:יש (?:לו|לה|לי|לנו|להם) )?[שלהו]{0,2}אלרג(?:י|ית|יים|יות|יה)|[שלהו]{0,2}רגיש(?:ה|ים|ות)?)\s+ל(?=[א-ת]{3})/g;
+export const isSoft = (word: string) => SOFT.test(word.replace(/יי+/g, 'י').replace(/[ךםןףץ]/g, c => 'כמנפצ'['ךםןףץ'.indexOf(c)]!));
+const LACKS = /(^|\s)(?:ו?אין (?:לי|לנו|בבית)(?: (?:בבית|יותר|כרגע))?|ו?נגמר[הו]?(?: לי| לנו)?|ו?(?:אני )?(?:שונא|לא אוהב|לא אוכל)(?:ת|ים|ות)?(?: את)?|ו?לא יכול(?:ה|ים|ות)? לאכול|ו?אסור(?: (?:לי|לו|לה|לנו|להם))?(?: לאכול)?)(?=\s+(?!כוח|כח|זמן|מושג|חשק|רעיון|סבלנות|מה|הרבה)[א-ת])/g;
+const FOODS = '(?:גלוטן|גלוטין|חלב|לקטוז|ביצים|ביצה|אגוזים|בוטנים|שומשום|סויה|דגים|חיטה|סוכר|בשר)(?=\\s|$|,)';
+const ALLERGIC = new RegExp(`(^|\\s)(?:(?:יש (?:לו|לה|לי|לנו|להם) )?[שלהו]{0,2}אלרג(?:י|ית|יים|יות|יה)|[שלהו]{0,2}רגיש(?:ה|ים|ות)?)(?:\\s+(?:מאוד|קשה|ממש|קצת))?\\s+(?:ל-?(?=[א-ת]{3})|(?=${FOODS}))`, 'g');
+/** "gluten free", "without eggs", "vegan". */
+const ENGLISH: Record<string, string> = { gluten: 'גלוטן', dairy: 'חלב', milk: 'חלב', lactose: 'חלב', egg: 'ביצים', eggs: 'ביצים', nut: 'אגוזים', nuts: 'אגוזים', peanuts: 'בוטנים', sugar: 'סוכר', soy: 'סויה', sesame: 'שומשום', fish: 'דגים', meat: 'בשר' };
+const english = (text: string) => text.replace(/\b([a-z]+)[ -]free\b/gi, (all, w: string) => (ENGLISH[w.toLowerCase()] ? `בלי ${ENGLISH[w.toLowerCase()]}` : all)).replace(/\b(?:without|no) ([a-z]+)\b/gi, (all, w: string) => (ENGLISH[w.toLowerCase()] ? `בלי ${ENGLISH[w.toLowerCase()]}` : all)).replace(/\bvegan\b/gi, 'טבעוני').replace(/\bvegetarian\b/gi, 'צמחוני');
+const GLUED = new RegExp(`(^|\\s)(ו?בלי|ו?ללא)(?:[-־](?=[א-ת])|(?=${FOODS}))`, 'g');
 /** "נטול גלוטן", "חופשי מגלוטן" and "ללא". */
-const FREE = /(^|\s)(?:נטול(?:ת|י|ות)?\s+|חופשי(?:ת|ים)?\s+מ-?|ללא\s+|ש?אין ב(?:ה|ו|הם|הן)\s+|שלא (?:מכיל(?:ה|ים|ות)?|כולל(?:ת|ים|ות)?)\s+)(?=[א-ת]{2})/g;
-const QUICK = /(^|\s)(ו?מהיר(ה|ים|ות)?|מהר|זריז(ה|ים|ות)?|בזריזות|אין (לי |לנו )?(הרבה )?זמן)(?=\s|$)/g;
+const FREE = /(^|\s)(?:נטול(?:ת|י|ות)?\s+|חופשי(?:ת|ים)?\s+מ-?|ללא\s+|ש?אין ב(?:ה|ו|הם|הן)\s+|שלא (?:מכיל(?:ה|ים|ות)?|כולל(?:ת|ים|ות)?)\s+|(?:חוץ|נמנע(?:ת|ים|ות)?)\s+מ-?|פרט\s+ל-?|למעט\s+)(?!זה)(?=[א-ת]{2})/g;
+const QUICK = /(^|\s)(ו?מהיר(ה|ים|ות)?|מהר|זריז(ה|ים|ות)?|בזריזות|אין (לי |לנו )?((הרבה )?זמן|(כוח|כח|חשק|סבלנות)( לבשל| לכלום)?))(?=\s|$)/g;
 /** Another request joined to the one before: "בלי גלוטן וצמחוני". It is not one more thing to leave out. */
 const JOINED = /(^|\s)ו-?(?=(?:ל-?)?(?:צליאק|צמחוני|טבעוני|פרווה|פרוה|כשר לפסח|לפסח)(?:ת|ית|ים|ות)?(?=\s|$|,))/g;
 const PASSOVER = /(^|\s)(?:ו?כשר(?:ה|ים|ות)?\s+)?(?:(?:ל|ב|ל?ליל\s+ה?|ל?חג\s+ה?)?פסח|ל?ליל ה?סדר)(?=\s|$)/g;
@@ -69,7 +74,16 @@ const TIMES = [
 const BEGINS = /^(אגוזי|מיץ|רסק|רוטב|אבקת|גבינת|תפוחי|פירורי|פירות|חמאת|קרם|דפי|גרגרי|גרעיני)$/;
 const STOP = /^(ו?בלי|ו?ללא|ו?עם|עד|אבל|ו?לא)$/;
 const bare = (word: string) => word.replace(/^ו?ה(?=[א-ת]{3})/, '');
+/** "ולחלב", "הביצים", "מגלוטן": the thing itself, so that a whole list is left out and not only its first. */
+const core = (word: string, next?: string) => {
+  if (DIET_WORDS[word] ?? KIND_WORDS[word]) return word;
+  const rest = word.replace(/^[הלמ]-?(?=[א-ת]{2})/, '');
+  return rest !== word && (DIET_WORDS[rest] ?? KIND_WORDS[rest] ?? (next ? DIET_WORDS[`${rest} ${next}`] : undefined) ?? (stockIdOf(rest) !== null && stockIdOf(rest) === stockIdOf(word))) ? rest : word;
+};
 const isKnown = (name: string) => Boolean(DIET_WORDS[name] ?? KIND_WORDS[name] ?? stockIdOf(name)) || /^(עוף|הודו|דגים|גבינה|שמנת|יין)$/.test(name);
+
+/** Whether anything at all is known by this name; "בלי פחמימות" leaves nothing out, and that has to be said. */
+export const isFood = (name: string) => isKnown(name) || isKnown(name.split(' ')[0]!);
 
 /** What is named at a place in the sentence, in as many words as it takes: "שמן זית" is not oil and something else. */
 function nameAt(words: string[], k: number): { name: string; length: number } {
@@ -83,8 +97,14 @@ function nameAt(words: string[], k: number): { name: string; length: number } {
 
 export function understand(sentence: string): Asked {
   const found: Asked = { text: '', without: [], diets: [], ways: [], noWays: [], noKinds: [], tastes: [], noTastes: [], tasteWords: [] };
-  let rest = sentence.replace(/<[^>]*>/g, ' ').replace(/(^|\s)(ו?בלי|ו?ללא)\s*:/g, '$1$2 ').replace(/(^|\s)(["״“”'׳])(\S[^"״“”]*?)\2(?=\s|$)/g, '$1$3').replace(/[/+&|•·]|\s-\s/g, ' , ').replace(/(\d)(?=[א-ת]{2})/g, '$1 ').replace(/חצישעה/g, 'חצי שעה')
-    .replace(LACKS, '$1בלי').replace(ALLERGIC, '$1בלי ').replace(FREE, '$1בלי ').replace(JOINED, '$1, ').replace(PASSOVER, '$1 , בלי חמץ , ').replace(/(^|\s)(ל?צליאק(ית|ים)?)(?=\s|$)/g, ' בלי גלוטן ').replace(/[!?]+|\.(?!\d)/g, ' ').replace(/,(?!\d)/g, ' , ').replace(/\s+/g, ' ');
+  let rest = english(sentence).replace(/<[^>]*>/g, ' ').replace(/ן(?=[א-ת])/g, 'ו').replace(/([א-ת])\1{2,}/g, '$1').replace(/\\/g, ' , ').replace(/מוצרי[-־]חלב/g, 'מוצרי חלב').replace(/(^|\s)(ו?בלי|ו?ללא)\s*:/g, '$1$2 ').replace(GLUED, '$1$2 ').replace(/(^|\s)(["״“”'׳])(\S[^"״“”]*?)\2(?=\s|$)/g, '$1$3').replace(/[/+&|•·]|\s-\s/g, ' , ').replace(/(\d)(?=[א-ת]{2})/g, '$1 ').replace(/חצישעה/g, 'חצי שעה')
+    .replace(/(^|\s)ל?ה?(?:בן|בת|ילד|ילדה|בעל|חבר|חברה|אח|אחות|אמא|אבא|סבא|סבתא)י? של(?:י|נו|ו|ה)(?=\s|$)/g, '$1')
+    // The space between two words is easily missed on a phone: "מרקעוף".
+    .replace(/(^|\s)(מרק|עוגת|עוגה|פסטה|סלט|אורז|מגש|קדירת|קציצות|מוקפץ|פשטידת)([א-ת]{3,})(?=\s|$)/g, (all, a: string, dish: string, of: string) => (isKnown(of) || of === 'ירקות' || of === 'בחושה' ? `${a}${dish} ${of}` : all))
+    .replace(/(^|\s)חם (?:לי|לנו|בחוץ|היום)(?=\s|$)/g, '$1קליל')
+    .replace(/(^|\s)(?:קר|גשום) (?:לי|לנו|בחוץ|היום)(?=\s|$)/g, '$1חם')
+    .replace(/(^|\s)ה?(תנור|מיקסר|בלנדר|מיקרוגל)( שלי| שלנו)? (התקלקל|מקולקל|שבור|לא עובד|נשרף)(?=\s|$)/g, '$1בלי $2')
+    .replace(/(^|\s)ל?ה?(?:חולי |חולה )?סו?כרת(?:י(?:ת|ים|ות)?)?(?=\s|$)/g, ' בלי סוכר ').replace(LACKS, '$1בלי').replace(ALLERGIC, '$1בלי ').replace(FREE, '$1בלי ').replace(JOINED, '$1, ').replace(PASSOVER, '$1 , בלי חמץ , ').replace(/(^|\s)(ל?צליאק(ית|ים)?)(?=\s|$)/g, ' בלי גלוטן ').replace(/(^|\s)(ו?בלי|ו?ללא) (?:שום )?(?:דבר|דברים|טיפת|סוג של) (?=[א-ת])/g, '$1$2 ').replace(/[!?]+|\.(?!\d)/g, ' ').replace(/,(?!\d)/g, ' , ').replace(/\s+/g, ' ');
 
   const time = rest.match(TIMES[0]!) ?? rest.match(TIMES[1]!);
   if (time) {
@@ -103,12 +123,18 @@ export function understand(sentence: string): Asked {
   rest = rest.replace(/(^|\s)ב?(סיר|מחבת|תבנית|קערה) אח[דת](?=\s|$)/g, (_, a: string, b: string) => { found.oneVessel = true; if (b === 'מחבת') found.noWays.push('pot'); return b === 'קערה' ? a : `${a}ב${b === 'תבנית' ? 'תנור' : b}`; });
   // Without a stove an oven is still possible.
   rest = rest.replace(/(^|\s)בלי (כיריים|גז)(?=\s|$)/g, () => { found.noWays.push('pot', 'pan'); return ' '; });
-  const kind = /(^|[^א-ת])(גבינ[הת]|שמנת|חלב|חמאה|מיונז|יוגורט) (טבעוני|צמחי)/.test(rest) ? null : rest.match(/(?:^|\s)(טבעוני|צמחוני)(?:ת|ים|ות)?(?=\s|$)/);
+  const kind = /(^|[^א-ת])(גבינ[הת]|שמנת|חלב|חמאה|מיונז|יוגורט) (טבעוני|צמחי)/.test(rest) ? null : rest.match(/(?:^|\s)ל?ה?(טבעוני|צמחוני)(?:ת|ים|ות|ם)?(?=\s|$)/);
   if (kind) {
     found.noKinds.push('meat'); found.diets.push('fish');
     if (kind[1] === 'טבעוני') { found.noKinds.push('dairy'); found.diets.push('eggs'); found.without.push('דבש'); }
     rest = rest.replace(kind[0], ' ');
   }
+  // Honey is dangerous before the age of one.
+  if (/(^|\s)[לה]?תינוק(ת|ות)?(?=\s|$)|תינוקות|(בן|בת) \S+ חודשים/.test(rest)) found.without.push('דבש');
+  // "תוספת לעוף", "משהו ליד הבשר": what stands beside the meat, and not the meat.
+  rest = rest.replace(/(^|\s)(?:(?:תוספת|תוספות)(?: \S+)? (?:ל|ליד ?|עם ?)ה?|(?:משהו|מה)(?: \S+)? ליד ה?)(בשר|עוף|פרגיות|סטייק|שניצל|צלי|קציצות|דגים|דג|סלמון)(?=\s|$)/g, (_, a: string, main: string) => { found.noKinds.push('meat'); found.diets.push('fish'); if (!/^(דג|סלמון)/.test(main)) found.noKinds.push('dairy'); return `${a}תוספת`; });
+  // What is eaten after meat is not dairy.
+  rest = rest.replace(/(^|\s)(?:(?:אחרי|לאחר) (?:ה?ארוחה |ארוחת )?ה?(?:בשר(?:ית)?|עוף)|(?<=(?:קינוח|מתוק|עוג[הת]|עוגיות).*)לארוחה בשרית)(?=\s|$)/g, () => { found.noKinds.push('dairy'); return ' '; });
   const kosher = rest.match(/(?:^|\s)(?<!לא |בלי )(פרווה|פרוה|חלבי(?:ת|ים|ות)?|בשרי(?:ת|ים|ות)?)(?=\s|$)/);
   if (kosher && !/(לא|בלי|ללא)\s*$/.test(rest.slice(0, kosher.index))) { found.kosher = kosher[1]!.startsWith('פר') ? 'פרווה' : kosher[1]!.startsWith('חלבי') ? 'חלבי' : 'בשרי'; rest = rest.replace(kosher[0], ' '); }
 
@@ -123,6 +149,7 @@ export function understand(sentence: string): Asked {
   const left: string[] = [];
   /** Leaves out what is named at a place, and returns how many words that took. */
   const leaveOut = (at: string[], k: number): number => {
+    at = [...at]; at[k] = core(at[k]!, at[k + 1]);
     let { name, length } = nameAt(at, k);
     if (!isKnown(name) && isKnown(bare(name))) name = bare(name);
     const diet = DIET_WORDS[name], kind = KIND_WORDS[name], way = wayFrom(name), taste = tasteFrom(name);
@@ -143,7 +170,7 @@ export function understand(sentence: string): Asked {
     }
     const taste = tasteOf(word);
     if (taste && !(k && isNameWithTaste(words[k - 1]!, word))) { found.tastes.push(taste); found.tasteWords.push(word); continue; }
-    if (!/^(ו?בלי|ו?ללא)$/.test(word)) { const way = wayFrom(word); if (way) found.ways.push(way); else left.push(word); continue; }
+    if (!/^(ו?בלי|ו?ללא)$/.test(word) && !(/^ו?אין$/.test(word) && words[k + 1] && isKnown(core(words[k + 1]!, words[k + 2])))) { const way = wayFrom(word); if (way) found.ways.push(way); else left.push(word); continue; }
     // A list goes on after a comma, "או" or ו: "בלי חלב, ביצים ואגוזים".
     for (let first = true; k + 1 < words.length; first = false) {
       let at = k + 1;
@@ -152,8 +179,8 @@ export function understand(sentence: string): Asked {
       let next = words[at];
       if (!next || next === ',' || STOP.test(next)) break;
       const list = [...words];
-      if (!first && /^ו[א-ת]{2}/.test(next) && (isKnown(next.slice(1)) || !isKnown(next))) list[at] = next = next.slice(1);
-      else if (!first && !(joined ? isKnown(nameAt(words, at).name) || wayFrom(next) || tasteFrom(next) : DIET_WORDS[next])) break;
+      if (!first && /^ו[א-ת]{2}/.test(next) && (isKnown(core(next.slice(1), words[at + 1])) || !isKnown(next))) list[at] = next = next.slice(1);
+      else if (!first && !(joined ? isKnown(core(nameAt(words, at).name)) || wayFrom(next) || tasteFrom(next) : DIET_WORDS[next])) break;
       k = at + leaveOut(list, at) - 1;
     }
   }

@@ -29,7 +29,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const [more, setMore] = useState(false);
   // What is offered instead waits until the typing stops: it takes longer to work out than one letter takes to type.
   const [asked, setAsked] = useState(filter);
-  useEffect(() => { if (asked === filter) return; const wait = setTimeout(() => setAsked(filter), 300); return () => clearTimeout(wait); }, [asked, filter]);
+  useEffect(() => { if (asked === filter) return; const wait = setTimeout(() => setAsked(filter), 350); return () => clearTimeout(wait); }, [asked, filter]);
   const page = useRef<HTMLDivElement>(null);
   const openCard = useRef<HTMLElement>(null);
 

@@ -24,10 +24,10 @@ const unsaid = (recipe: Recipe, uses: string[]) => { const names = uses.map(id =
 export const PassoverNote = () => <p>האפליקציה לא יודעת מה כשר לפסח. ירד רק מה שנראה חמץ לפי השם. קטניות לפי המנהג שלכם, וכשרות לפי האריזה.</p>;
 
 /** Dishes to improvise with what was asked for. Beside recipes that were found it is shorter. */
-export const Offers = memo(function Offers({ filter, title }: { filter: Filter; title: string }) {
+export const Offers = memo(function Offers({ filter, title, none = false }: { filter: Filter; title: string; /** Whether to say that there is nothing. */ none?: boolean }) {
   const stock = useStock(), have = hasChosen(stock) ? stock : null, diets = useWithout();
   const mixes = useMemo(() => offers(filter, have, 3, diets), [filter, have, diets]);
-  if (!mixes.length) return null;
+  if (!mixes.length) return none ? <p>לזה עוד אין לי תבנית לאלתור.</p> : null;
   const said = understand(filter.text);
   // Only what is in every one of them: otherwise the line would promise a dish that has it all.
   const tastes = tastesAsked(filter);
@@ -67,7 +67,7 @@ export const Instead = memo(function Instead({ recipes, filter }: { recipes: Rec
           <ul className="dishes dishes-row">{near.rows.map(({ recipe: r, differs }) => <DishRow key={r.id} recipe={r} ready={false} note={[CATEGORIES[r.category].name, ...(differs.length ? differs : [r.totalTime]), inside(r, diets) && `יש בו ${inside(r, diets)}`].filter(Boolean).join(' · ')} />)}</ul>
         </section>
       )}
-      <Offers filter={filter} title="לאלתר משהו חדש" />
+      <Offers filter={filter} title="לאלתר משהו חדש" none />
       <p className="instead-all"><a href="#/pantry/ideas">לכל מה שאפשר לאלתר</a></p>
     </div>
   );
