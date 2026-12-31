@@ -46,8 +46,10 @@ test('a heart and a shopping list go from one device to the other, and off again
   await turn(computer.page, 'visible');
   await expect(heart(computer.page)).toHaveAttribute('aria-pressed', 'true');
 
-  // Two people write on the same list at the same time.
+  // Two people write on the same list at the same time, to the millisecond.
+  for (const { page } of [phone, computer]) await page.evaluate(() => { const real = Date.now, now = 1_800_000_000_000; Date.now = () => now; Object.assign(window, { realTime: () => { Date.now = real; } }); });
   await Promise.all([write(phone.page, 'נרות'), write(computer.page, 'מפיות')]);
+  for (const { page } of [phone, computer]) await page.evaluate(() => (window as unknown as { realTime(): void }).realTime());
   await expect.poll(() => sharedStores(home).shopping?.own.length).toBe(2);
   for (const { page } of [phone, computer]) { await turn(page, 'visible'); for (const text of ['נרות', 'מפיות']) await expect(page.getByText(text, { exact: true })).toBeVisible(); }
 

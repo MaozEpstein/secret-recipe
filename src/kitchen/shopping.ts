@@ -79,10 +79,13 @@ export const renameRecipe = (from: string, to: string) => { const old = kept.rec
 export const dropLost = (ids: string[]) => set({ recipes: kept.recipes.filter(r => !ids.includes(r.id)) });
 export const dropRecipe = (id: string) => set({ recipes: kept.recipes.filter(r => r.id !== id && currentId(r.id) !== id) });
 
+/** The time alone is not enough: two devices that add in the same moment would look like one line, and one of them would be lost. */
+const stamp = (at: number) => `${at.toString(36)}${Math.random().toString(36).slice(2, 8)}-`;
+
 /** Several things may be written at once, with commas between them. */
 export function addOwn(text: string) {
   const texts = text.split(/,(?!\d)|\n/).map(t => t.trim()).filter(Boolean);
-  const at = Date.now().toString(36);
+  const at = stamp(Date.now());
   set({ own: [...kept.own, ...texts.map((t, i) => ({ id: `${at}${i}`, text: t }))] });
 }
 export const dropOwn = (key: string) => set({ own: kept.own.filter(o => `own:${o.id}` !== key) });
@@ -98,7 +101,7 @@ export const isMissing = (key: string) => set({ need: [...kept.need, key] });
 /** The shopping is over: what was taken is at home now. What is left may stay for the next time. The whole list goes to the history. */
 export function finish(done: Row[], left: Row[], keep: boolean) {
   addStock([...new Set(done.map(r => r.stock).filter(s => s !== null))]);
-  const now = Date.now(), at = now.toString(36);
+  const now = Date.now(), at = stamp(now);
   pasts = withPast(pasts, kept, [...done, ...left], now);
   try { localStorage.setItem(PAST_KEY, JSON.stringify(pasts)); } catch { /* private mode: it lasts until the page is closed */ }
   set({ ...EMPTY, own: keep ? left.map((r, i) => ({ id: `${at}${i}`, text: r.name, past: now, ...(r.amount && { amount: r.amount }) })) : [] });
