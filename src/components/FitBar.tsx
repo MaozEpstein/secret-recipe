@@ -3,6 +3,7 @@ import { fitOf, sameUnit, wantedText } from '../domain/adapt/adapt';
 import { isolate, scaleIngredient } from '../domain/amounts';
 import type { Ingredient, Recipe } from '../domain/recipe';
 import { renderStepText } from '../domain/stepText';
+import { useCooked } from '../kitchen/cooked';
 import { goToFit, keepFit } from '../kitchen/fitting';
 import { StepText } from './Live';
 
@@ -21,11 +22,11 @@ export function KeepFit({ recipe, scale, className = '' }: { recipe: Recipe; sca
 
 /** Says all the time that this is not the recipe as it was written, and leads back to it. */
 export function FitBar({ recipe, scale, canEdit, onOpen }: { recipe: Recipe; scale: number; canEdit: boolean; onOpen: () => void }) {
-  const fit = fitOf(recipe)!;
+  const fit = fitOf(recipe)!, wasMade = useCooked(recipe.id).length > 0;
   return (
     <section className="fit-bar" aria-label="מותאם אליך">
       <p><b>מותאם אליך:</b> {wantedText(fit.base, fit.wanted.picks)}</p>
-      <p><small>לפי יחסים מקובלים. עוד לא נוסה.</small></p>
+      <p><small>לפי יחסים מקובלים.{!wasMade && ' עוד לא נוסה.'}</small></p>
       <div>
         <button type="button" aria-haspopup="dialog" onClick={onOpen}>לשנות</button>
         <button type="button" onClick={() => goToFit(recipe, fit.base.id, scale)}>לחזור למקור</button>

@@ -4,6 +4,7 @@ import { Against } from '../components/Against';
 import { Divider } from '../components/Divider';
 import { FitBar, FitLink } from '../components/FitBar';
 import { FitSheet } from '../components/FitSheet';
+import { CookedLine } from '../components/HowWasIt';
 import { ExportSheet } from '../components/ExportSheet';
 import { Notes } from '../components/Notes';
 import { IngredientList, type ListSize } from '../components/IngredientList';
@@ -23,6 +24,7 @@ import { fitOf, offersFor } from '../domain/adapt/adapt';
 import type { DirectionId } from '../domain/adapt/directions';
 import { isMix } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
+import { useCooked } from '../kitchen/cooked';
 import { rememberImprovised } from '../kitchen/improvised';
 import { forGuests } from '../kitchen/tonight';
 import { themeStyle } from '../theme/themeStyle';
@@ -45,7 +47,7 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const hasPanel = layout === 'wide' || layout === 'low';
   const isPhone = layout === 'phone' || layout === 'compact';
 
-  const mix = isMix(recipe.id);
+  const mix = isMix(recipe.id), wasMade = useCooked(recipe.id).length > 0;
   useEffect(atRecipe, []);
   useEffect(() => { rememberOpened(recipe.id); if (isMix(recipe.id)) rememberImprovised(base.id); }, [recipe.id, base.id]);
   useEffect(() => { if (!mix) rememberVersion(dishName(base), base.id); }, [base, mix]);
@@ -73,18 +75,18 @@ export function RecipeScreen({ recipe }: { recipe: Recipe }) {
   const versions = fit
     ? <FitBar recipe={recipe} scale={scale} canEdit={canEdit} onOpen={() => setFitting({})} />
     : mix
-    ? <div className="mix-bar"><p><b>אלתור.</b> יחסים מקובלים, ועוד לא נוסה.</p><a href={`#/improvise/${recipe.id}`}>לשנות מצרכים</a>{canEdit && <SaveMix recipe={recipe} scale={scale} />}</div>
+    ? <div className="mix-bar"><p><b>אלתור.</b> יחסים מקובלים{!wasMade && ', ועוד לא נוסה'}.</p><a href={`#/improvise/${recipe.id}`}>לשנות מצרכים</a>{canEdit && <SaveMix recipe={recipe} scale={scale} />}</div>
     : <VersionPicker recipe={recipe} versions={versionsOf(recipe, recipes)} scale={scale} />;
 
   const hero = (
     <header className="hero">
-      <TopBar back={mix ? { href: `#/improvise/${base.id}`, name: 'לאלתור' } : undefined} onExport={() => setExporting(true)} label={recipe.isSample ? 'מתכון לדוגמה' : recipe.draft ? 'חסר פירוט' : undefined} />
+      <TopBar id={recipe.id} back={mix ? { href: `#/improvise/${base.id}`, name: 'לאלתור' } : undefined} onExport={() => setExporting(true)} label={recipe.isSample ? 'מתכון לדוגמה' : recipe.draft ? 'חסר פירוט' : undefined} />
       <Title recipe={recipe} scale={scale} pulse={pulse} />
       <Illustration recipe={recipe} />
       {layout === 'compact' ? <ScaleBar {...scaleProps} /> : <ScaleJug {...scaleProps} size={layout === 'phone' || layout === 'low' ? 'phone' : 'large'} />}
     </header>
   );
-  const notes = <><Against recipe={recipe} onFit={start => setFitting({ start })} /><Notes recipe={recipe} canEdit={canEdit && !recipe.isSample && !mix && !fit} /></>;
+  const notes = <><CookedLine recipe={recipe} /><Against recipe={recipe} onFit={start => setFitting({ start })} /><Notes recipe={recipe} canEdit={canEdit && !recipe.isSample && !mix && !fit} /></>;
   const footer = <Footer recipe={recipe} canEdit={canEdit && !mix && !fit} canReset={state.isChanged} onReset={state.reset} />;
 
   const content = view === 'items'

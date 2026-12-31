@@ -1,4 +1,5 @@
 import { bookProblems, dishName } from '../domain/book';
+import { wasCooked } from '../kitchen/cooked';
 import { inOrder, newId } from '../domain/changes';
 import type { Recipe } from '../domain/recipe';
 import { getLibrary, saveRecipe } from './library';
@@ -13,7 +14,7 @@ export function saveMix(mix: Recipe): string | null {
   if (kept) return kept.id;
   const id = newId('own');
   const same = recipes.find(r => dishName(r) === mix.title && r.category === mix.category);
-  const as = (label: string, dish?: string): Recipe => ({ ...mix, id, ...(same?.topic && { topic: same.topic }), ...(dish && { dish }), source: { ...mix.source, label } });
+  const as = (label: string, dish?: string): Recipe => ({ ...mix, id, ...(same?.topic && { topic: same.topic }), ...(dish && { dish }), source: { ...mix.source, label, ...(mix.source.story && wasCooked(mix.id) && { story: mix.source.story.replace('השילוב הזה לא נוסה, אז כדאי', 'השילוב הזה כבר הוכן במטבח. כדאי') }) } });
   // The same mix saved twice becomes another version of the same dish, with a name of its own.
   // A dairy one beside a meat one is told apart by its name, because that is what one looks for.
   const label = `אלתור ${mix.kosher}`, before = bookProblems(recipes).length;

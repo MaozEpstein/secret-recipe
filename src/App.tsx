@@ -48,7 +48,7 @@ const asCategory = (id: string | undefined) => (CATEGORY_IDS.includes(id as Cate
  * #/pantry           what is at home; #/pantry/ideas is what can be made of it
  * #/improvise/mix-…   choosing what goes into an improvised dish; #/mix-… is its recipe
  * #/shopping         what to buy for the chosen recipes
- * #/history          the last recipes that were opened; #/history/shopping is the last shopping lists
+ * #/history          the last recipes that were opened; #/history/cooked what was made, #/history/shopping the last shopping lists
  * #/settings          the timer's sound, this device's permission to edit, and what waits to be sent
  * #/ and #/category   the book; anything else is a recipe that is not here
  */
@@ -74,7 +74,7 @@ export function App() {
     : editing ? <EditScreen key={path} id={page === 'edit' ? recipe?.id ?? id : null} category={asCategory(detail)} />
     : page === 'import' ? <ImportScreen />
     : page === 'pantry' ? <PantryScreen ideas={detail === 'ideas'} />
-    : page === 'history' ? <HistoryScreen lists={detail === 'shopping'} />
+    : page === 'history' ? <HistoryScreen part={detail === 'shopping' || detail === 'cooked' ? detail : 'opened'} />
     : page === 'shopping' ? <ShoppingScreen />
     : !recipe ? (path && page !== 'category' ? <GoneScreen draft={canEdit && page !== 'cook' && loadKept(id) ? id : null} /> : <HomeScreen category={category} />)
     : page === 'improvise' && isMix(recipe.id) ? <MixScreen key={visit} id={recipe.id} />

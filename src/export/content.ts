@@ -1,5 +1,6 @@
 import { isolate, scaleIngredient, toFraction } from '../domain/amounts';
 import { fitOf, wantedText } from '../domain/adapt/adapt';
+import { wasCooked } from '../kitchen/cooked';
 import { isMix } from '../domain/mix/mix';
 import type { Ingredient, Recipe } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
@@ -49,7 +50,7 @@ export function contentOf(recipe: Recipe, scale: number, view: ExportView, withN
       ...(detailed && s.doneWhen && { done: s.doneWhen }),
       ...(s.showsScalingNote && note && { note }),
     })),
-    notes: [...(fit ? [`מותאם: ${wantedText(fit.base, fit.wanted.picks)}. לפי יחסים מקובלים, ועוד לא נוסה.`] : []), ...(isMix(recipe.id) ? ['אלתור לפי יחסים מקובלים. השילוב לא נוסה, אז כדאי לטעום בדרך.'] : []), ...(withNotes ? (recipe.notes ?? []).map(n => n.text) : [])],
+    notes: [...(fit ? [`מותאם: ${wantedText(fit.base, fit.wanted.picks)}. לפי יחסים מקובלים${wasCooked(recipe.id) ? '' : ', ועוד לא נוסה'}.`] : []), ...(isMix(recipe.id) ? [`אלתור לפי יחסים מקובלים. ${wasCooked(recipe.id) ? 'כ' : 'השילוב לא נוסה, אז כ'}דאי לטעום בדרך.`] : []), ...(withNotes ? (recipe.notes ?? []).map(n => n.text) : [])],
   };
 }
 

@@ -4,7 +4,9 @@ import type { Recipe } from '../domain/recipe';
 import { servingsLabel, setupFor } from '../domain/scaling';
 import { VIEWS, type View } from '../screens/useRecipeState';
 import { homeMemory } from '../screens/homeMemory';
-import { Back, Magnifier, Share } from './icons';
+import { toggleLoved, useLoved } from '../kitchen/loved';
+import { MadeIt } from './HowWasIt';
+import { Back, Heart, Magnifier, Share } from './icons';
 import { pictureOf } from './illustrations';
 import { Flash } from './Live';
 import { Leaf } from './Unfit';
@@ -22,11 +24,13 @@ export function titleLines(title: string): string[] {
   return best;
 }
 
-export function TopBar({ label, back, onExport }: { label?: string; back?: { href: string; name: string }; onExport: () => void }) {
+export function TopBar({ id, label, back, onExport }: { id: string; label?: string; back?: { href: string; name: string }; onExport: () => void }) {
+  const isLoved = useLoved().has(id);
   return (
     <div className="topbar">
       {!back && homeMemory.fromHistory ? <a href={homeMemory.fromHistory} aria-label="חזרה להיסטוריה"><Back /><span>היסטוריה</span></a> : back ? <a href={back.href}><Back /><span>{back.name}</span></a> : <a href={homeMemory.hash} aria-label="המתכון הסודי, חזרה לכל המתכונים"><Back /><span>המתכון הסודי</span></a>}
       {label && <span className="sample">{label}</span>}
+      <button type="button" className="topbar-heart" aria-label="במועדפים" aria-pressed={isLoved} onClick={() => toggleLoved(id)}><Heart on={isLoved} /></button>
       <button type="button" className="topbar-export" aria-haspopup="dialog" aria-label="ייצוא" onClick={onExport}><Share /><span>ייצוא</span></button>
       <button type="button" aria-label="חיפוש מתכון אחר" onClick={() => { homeMemory.focusSearch = true; homeMemory.scroll = 0; location.hash = homeMemory.hash; }}><Magnifier /></button>
     </div>
@@ -71,6 +75,7 @@ export function Footer({ recipe, canEdit, canReset, onReset }: { recipe: Recipe;
   return (
     <footer className="foot">
       {canEdit && <a href={`#/edit/${recipe.id}`} onClick={() => enterFrom(recipe.id)}>{recipe.isSample ? 'לערוך ולשמור כמתכון שלי' : 'עריכת המתכון'}</a>}
+      <MadeIt recipe={recipe} />
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}>מקור המתכון</button>
       {canReset && <button type="button" onClick={onReset}>להתחיל מחדש</button>}
       {open && <p><b>{recipe.source.label}.</b> {recipe.source.story}{recipe.source.url && <a href={recipe.source.url} target="_blank" rel="noreferrer">למתכון המקורי</a>}</p>}

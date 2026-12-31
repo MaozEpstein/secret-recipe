@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react';
 import { saveMix } from '../data/saveMix';
 import type { Recipe } from '../domain/recipe';
-import { renameRecipe } from '../kitchen/shopping';
-import { renameOpened } from '../data/history';
+import { renameDish } from '../kitchen/rename';
 import { carryPlace, carryState } from '../screens/useRecipeState';
 
 export function SaveMix({ recipe, scale }: { recipe: Recipe; scale: number }) {
@@ -16,8 +15,7 @@ export function SaveMix({ recipe, scale }: { recipe: Recipe; scale: number }) {
     done.current = true;
     carryState(recipe.id, id, scale);
     carryPlace(recipe.id, id);
-    renameOpened(recipe.id, id);
-    renameRecipe(recipe.id, id);
+    renameDish(recipe.id, id);
     location.replace(`#/${id}`);
   };
   return <><button type="button" className="main-btn" onClick={save}>לשמור במתכונים שלי</button>{failed && <p role="alert">אין במכשיר מקום לשמור. המתכון יישאר רק עד שהאפליקציה תיסגר.</p>}</>;

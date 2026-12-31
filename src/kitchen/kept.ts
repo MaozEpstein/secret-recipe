@@ -11,10 +11,13 @@ export function kept<T>(key: string | null, read: (saved: unknown) => T) {
   return {
     get: () => now,
     use: () => useSyncExternalStore(subscribe, () => now),
-    set(next: T) {
+    /** Returns whether it will be there the next time. */
+    set(next: T): boolean {
       now = next;
-      if (key !== null) try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* private mode */ }
+      let stored = key !== null;
+      if (key !== null) try { localStorage.setItem(key, JSON.stringify(next)); } catch { stored = false; }
       tell();
+      return stored;
     },
   };
 }

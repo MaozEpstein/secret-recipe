@@ -3,6 +3,7 @@ import { Back } from '../components/icons';
 import { pictureOf } from '../components/illustrations';
 import { IngredientList } from '../components/IngredientList';
 import { KeepFit, StepBody } from '../components/FitBar';
+import { HowWasIt } from '../components/HowWasIt';
 import { Notes } from '../components/Notes';
 import { SetupNote } from '../components/RecipeParts';
 import { RescueSheet } from '../components/RescueSheet';
@@ -15,7 +16,7 @@ import { usePress } from '../components/usePress';
 import { Vessels, VesselDefs } from '../components/Vessel';
 import { useLibrary } from '../data/library';
 import { isolate, scaleIngredient } from '../domain/amounts';
-import { fitOf, isFit, wantedText } from '../domain/adapt/adapt';
+import { fitOf, wantedText } from '../domain/adapt/adapt';
 import { isMix } from '../domain/mix/mix';
 import type { Recipe, Step } from '../domain/recipe';
 import { servingsLabel, setupFor, timeFor } from '../domain/scaling';
@@ -110,10 +111,10 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
               <h1>בתיאבון!</h1>
               <p className="cook-text">{recipe.title} מוכן להגשה.</p>
               <img className="cook-art" src={pictureOf(recipe).url} alt="" />
-              {fit && canEdit && <><p className="cook-servings">יצא טוב? אפשר לשמור את ההתאמה ליד המתכון המקורי.</p><KeepFit recipe={recipe} scale={scale} className="main-btn" /></>}
-              {isMix(recipe.id) && !fit && canEdit && <><p className="cook-servings">יצא טוב? אפשר לשמור את האלתור, ולשנות אחר כך מה שרוצים.</p><SaveMix recipe={recipe} scale={scale} /></>}
+              <HowWasIt recipe={recipe} atEnd />
+              {fit && canEdit && <><p className="cook-servings">אפשר לשמור את ההתאמה ליד המתכון המקורי.</p><KeepFit recipe={recipe} scale={scale} className="main-btn" /></>}
+              {isMix(recipe.id) && !fit && canEdit && <><p className="cook-servings">אפשר לשמור את האלתור, ולשנות אחר כך מה שרוצים.</p><SaveMix recipe={recipe} scale={scale} /></>}
               <UsedUp recipe={recipe} />
-              {!recipe.isSample && !isMix(recipe.id) && !isFit(recipe.id) && canEdit && <><p className="cook-servings">איך יצא? אפשר לכתוב עכשיו מה לשנות.</p><Notes recipe={recipe} canEdit /></>}
               <p className="cook-end"><a href={`#/${recipe.id}`} onClick={e => { e.preventDefault(); returnTo(recipe.id); }}>חזרה למתכון</a><a href={homeMemory.hash}>לכל המתכונים</a></p>
             </>
           )}

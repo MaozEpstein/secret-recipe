@@ -26,6 +26,8 @@ export interface Filter {
   ways: WayId[];
   noWays: WayId[];
   tastes: TasteId[];
+  /** Only those with a heart. The device knows them, and gives only them to search in. */
+  loved?: boolean;
 }
 
 export const SPANS = [
@@ -40,7 +42,7 @@ const inSpan = (minutes: number, id: SpanId) => { const s = SPANS.find(x => x.id
 
 export const NO_FILTER: Filter = { text: '', spans: [], tags: [], with: [], diets: [], ways: [], noWays: [], tastes: [] };
 /** How many things were chosen, apart from the text. */
-export const chosenCount = (f: Filter) => Number(Boolean(f.maxMinutes)) + Number(Boolean(f.kosher)) + Number(Boolean(f.category)) + f.tags.length + f.with.length + f.diets.length + f.spans.length + f.ways.length + f.noWays.length + f.tastes.length;
+export const chosenCount = (f: Filter) => Number(Boolean(f.maxMinutes)) + Number(Boolean(f.kosher)) + Number(Boolean(f.category)) + f.tags.length + f.with.length + f.diets.length + f.spans.length + f.ways.length + f.noWays.length + f.tastes.length + Number(Boolean(f.loved));
 export const isFiltering = (f: Filter) => Boolean(f.text.trim() || chosenCount(f));
 
 /* ---------- Hebrew words ---------- */
@@ -336,6 +338,7 @@ export function summary(f: Filter, recipes: Recipe[] = []): Array<{ label: strin
     ...said.noTastes.map(t => ({ label: `לא ${tasteName(t)}`, without: null })),
     ...said.ways.map(w => ({ label: wayName(w), without: null })),
     ...said.noWays.map(w => ({ label: `בלי ${avoidedName(w)}`, without: null })),
+    ...(f.loved ? [{ label: 'מועדפים', without: { ...f, loved: undefined } }] : []),
     ...(f.maxMinutes ? [{ label: timeLabel(f.maxMinutes), without: { ...f, maxMinutes: undefined } }] : []),
     ...f.spans.map(id => ({ label: SPANS.find(s => s.id === id)!.name, without: { ...f, spans: f.spans.filter(x => x !== id) } })),
     ...f.tastes.map(t => ({ label: `טעם ${tasteName(t)}`, without: { ...f, tastes: f.tastes.filter(x => x !== t) } })),

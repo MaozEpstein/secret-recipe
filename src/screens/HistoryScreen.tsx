@@ -8,25 +8,40 @@ import { fitOf, wantedText } from '../domain/adapt/adapt';
 import { findRecipe } from '../domain/adapt/find';
 import { apart, isMix } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
+import { saidOf, useCookedLog } from '../kitchen/cooked';
 import { restore, usePastLists, useShopping } from '../kitchen/shopping';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory } from './homeMemory';
 
-/** What was done here before, in two parts: the recipes that were opened, and the shopping lists that are over. */
-export function HistoryScreen({ lists }: { lists: boolean }) {
-  useEffect(() => { homeMemory.fromHistory = lists ? '#/history/shopping' : '#/history'; }, [lists]);
+type Part = 'opened' | 'cooked' | 'shopping';
+const PARTS: Array<[part: Part, name: string, href: string]> = [['opened', 'תבשילים', '#/history'], ['cooked', 'הכנתי', '#/history/cooked'], ['shopping', 'רשימת קניות', '#/history/shopping']];
+
+/** What was done here before: the recipes that were opened, those that were made, and the shopping lists that are over. */
+export function HistoryScreen({ part }: { part: Part }) {
+  const hasCooked = useCookedLog().length > 0;
+  useEffect(() => { homeMemory.fromHistory = PARTS.find(([p]) => p === part)![2]; }, [part]);
   return (
     <main className="settings history">
       <a className="settings-back" href={homeMemory.hash}><Back />חזרה למתכונים</a>
       <h1>היסטוריה</h1>
       <nav className="history-tabs" aria-label="חלקי ההיסטוריה">
-        <a href="#/history" aria-current={lists ? undefined : 'page'}>תבשילים</a>
-        <a href="#/history/shopping" aria-current={lists ? 'page' : undefined}>רשימת קניות</a>
+        {PARTS.filter(([p]) => p !== 'cooked' || hasCooked || part === p).map(([p, name, href]) => <a key={p} href={href} aria-current={p === part ? 'page' : undefined}>{name}</a>)}
       </nav>
-      {lists ? <Lists /> : <Dishes />}
+      {part === 'shopping' ? <Lists /> : part === 'cooked' ? <Made /> : <Dishes />}
     </main>
   );
+}
+
+/** What sets a dish apart from another one with the same name in the list. */
+const besides = (r: Recipe, all: Recipe[]) => { const fit = fitOf(r); if (fit) return `מותאם: ${wantedText(fit.base, fit.wanted.picks)}`; const same = all.filter(x => x !== r && x.title === r.title); if (!same.length) return ''; const kosher = same.some(x => x.kosher !== r.kosher) ? r.kosher : ''; return [kosher, isMix(r.id) ? apart(r, same) : r.source.label].filter(Boolean).join(' · '); };
+
+function Made() {
+  const { recipes } = useLibrary(), log = useCookedLog(), now = Date.now();
+  const rows = [...new Set(log.map(c => c.id))].flatMap(id => { const recipe = findRecipe(recipes, id), times = log.filter(c => c.id === id); return recipe ? [{ recipe, last: times[0]!, count: times.length }] : []; });
+  if (!rows.length) return <p>עוד לא סומן כאן תבשיל. בסוף הבישול יש שאלה, ״איך יצא?״, ומה שעונים עליו נשמר כאן.</p>;
+  const all = rows.map(o => o.recipe);
+  return <><p>מה שהכנת, לפי מה שסומן במכשיר הזה.</p><ul className="dishes dishes-row">{rows.map(({ recipe, last, count }) => <DishRow key={recipe.id} recipe={recipe} ready={false} note={[saidOf(last), whenText(last.at, now).split(',')[0], count > 1 && (count === 2 ? 'פעמיים' : `${count} פעמים`), besides(recipe, all)].filter(Boolean).join(' · ')} />)}</ul></>;
 }
 
 function Dishes() {
@@ -34,9 +49,9 @@ function Dishes() {
   const rows = opened().flatMap(({ id, at }) => { const recipe = findRecipe(recipes, id); return recipe ? [{ recipe, at }] : []; })
     // An old address of an improvised dish may be the same dish as a new one.
     .filter((o, k, all) => all.findIndex(x => x.recipe.id === o.recipe.id) === k).slice(0, SHOWN);
-  const beside = (r: Recipe) => { const fit = fitOf(r); if (fit) return `מותאם: ${wantedText(fit.base, fit.wanted.picks)}`; const same = rows.map(o => o.recipe).filter(x => x !== r && x.title === r.title); if (!same.length) return ''; const kosher = same.some(x => x.kosher !== r.kosher) ? r.kosher : ''; return [kosher, isMix(r.id) ? apart(r, same) : r.source.label].filter(Boolean).join(' · '); };
+  const all = rows.map(o => o.recipe);
   if (!rows.length) return <p>עוד לא נפתח כאן מתכון. כל מתכון שייפתח יופיע במסך הזה, האחרון ראשון.</p>;
-  return <><p>המתכונים האחרונים שנפתחו במכשיר הזה.</p><ul className="dishes dishes-row">{rows.map(({ recipe, at }) => <DishRow key={recipe.id} recipe={recipe} ready={false} note={[isMix(recipe.id) ? 'אלתור' : CATEGORIES[recipe.category].name, beside(recipe), whenText(at, now)].filter(Boolean).join(' · ')} />)}</ul></>;
+  return <><p>המתכונים האחרונים שנפתחו במכשיר הזה.</p><ul className="dishes dishes-row">{rows.map(({ recipe, at }) => <DishRow key={recipe.id} recipe={recipe} ready={false} note={[isMix(recipe.id) ? 'אלתור' : CATEGORIES[recipe.category].name, besides(recipe, all), whenText(at, now)].filter(Boolean).join(' · ')} />)}</ul></>;
 }
 
 function Lists() {

@@ -13,6 +13,8 @@ import { useLibrary } from '../data/library';
 import { buildBook, type CategoryPage } from '../domain/book';
 import { countOf, isFiltering, NO_FILTER, quickFilters, refusedIn, search, type Filter } from '../domain/search';
 import { stockItem } from '../domain/stock';
+import { useLoved } from '../kitchen/loved';
+import { lovedRecipes } from './lovedRecipes';
 import { sayWithout, setOnlyFit, useOnlyFit } from '../kitchen/tonight';
 import { useShopping } from '../kitchen/shopping';
 import { CATEGORIES, type CategoryId } from '../theme/categories';
@@ -30,7 +32,11 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const book = useMemo(() => buildBook(recipes), [recipes]);
   const quick = useMemo(() => quickFilters(all), [all]);
   const isWide = layout === 'wide' || layout === 'low';
-  const [filter, setFilterState] = useState<Filter>(homeMemory.filter);
+  const [chosen, setFilterState] = useState<Filter>(homeMemory.filter);
+  // The hearts, also of dishes that are not in the book: improvised ones, and those that were adapted.
+  const hearts = useLoved(), loved = useMemo(() => lovedRecipes(all, hearts), [all, hearts]), isLoved = Boolean(chosen.loved) && loved.recipes.length > 0;
+  const filter = useMemo(() => (chosen.loved && !isLoved ? { ...chosen, loved: undefined } : chosen), [chosen, isLoved]);
+  const everyone = isLoved ? loved.recipes : all, pool = useMemo(() => (isLoved ? (isHiding ? loved.recipes.filter(r => !unfit(r)) : loved.recipes) : recipes), [isLoved, isHiding, loved, recipes, unfit]);
   const [more, setMore] = useState(false);
   // What is offered instead waits until the typing stops: it takes longer to work out than one letter takes to type.
   const [asked, setAsked] = useState(filter);
@@ -41,10 +47,10 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const setFilter = (f: Filter) => { if (f.text !== filter.text || f.diets.join() !== filter.diets.join() || f.kosher !== filter.kosher) sayWithout(); homeMemory.filter = f; setFilterState(f); if (page.current) page.current.scrollTop = 0; };
   const filtering = isFiltering(filter);
   const left = useShopping().buy.length;
-  const hits = useMemo(() => (filtering ? search(recipes, filter) : []), [recipes, filter, filtering]);
+  const hits = useMemo(() => (filtering ? search(pool, filter).map(h => { const about = loved.about.get(h.versions[0]!.id); return isLoved && about ? { ...h, reason: [about, h.reason].filter(Boolean).join(' · ') } : h; }) : []), [pool, filter, filtering, loved, isLoved]);
 
   /** What the search would have found among those that are left out: it is there, and that has to be said. */
-  const leftOut = useMemo(() => (filtering && isHiding ? countOf(all, filter) - hits.reduce((n, h) => n + h.versions.length, 0) : 0), [filtering, isHiding, all, filter, hits]);
+  const leftOut = useMemo(() => (filtering && isHiding ? countOf(everyone, filter) - hits.reduce((n, h) => n + h.versions.length, 0) : 0), [filtering, isHiding, everyone, filter, hits]);
   const filled = book.filter(c => c.count);
   const shown: CategoryPage | undefined = book.find(c => c.id === category && (c.count || !isHiding))
     ?? (isWide ? filled.find(c => c.id === lastCategory()) ?? filled[0] : undefined);
@@ -80,12 +86,12 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
         <a href="#/settings" aria-label="הגדרות"><Gear /></a>
       </nav>
       <SendingNote />
-      <SearchBar filter={filter} quick={quick} onFilter={setFilter} onMore={() => setMore(true)} fit={crossed ? { isOn: isHiding, toggle: () => setOnlyFit(!isHiding) } : undefined} />
+      <SearchBar filter={filter} quick={quick} onFilter={setFilter} onMore={() => setMore(true)} hearts={loved.recipes.length > 0} fit={crossed ? { isOn: isHiding, toggle: () => setOnlyFit(!isHiding) } : undefined} />
       <div className="home-ways">
       <a className="home-pantry" href="#/pantry" onClick={() => { if (filtering) sayWithout(refusedIn(filter)); }}><VesselDefs /><span className="home-pantry-pics" aria-hidden="true">{['carrot', 'eggs', 'flour'].map(id => <Pic key={id} item={stockItem(id)!} size={30} />)}</span><b>מה מכינים ממה שיש?</b><Back /></a>
       <a className="home-shopping" href="#/shopping" aria-label={left ? `רשימת קניות, נשארו ${left}` : 'רשימת קניות'}><Cart />{left > 0 && <span aria-hidden="true">{left}</span>}</a>
       </div>
-      {more && <FilterSheet recipes={recipes} filter={filter} onFilter={setFilter} onClose={() => setMore(false)} />}
+      {more && <FilterSheet recipes={pool} filter={filter} onFilter={setFilter} onClose={() => setMore(false)} />}
     </header>
   );
   const cards = (

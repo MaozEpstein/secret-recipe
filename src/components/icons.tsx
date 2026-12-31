@@ -28,4 +28,7 @@ export const Gear = () => <svg {...stroke} width="26" height="26" viewBox="0 0 2
 /** A clock with an arrow going back. The same size and weight as the gear beside it. */
 export const History = () => <svg {...stroke} width="26" height="26" viewBox="0 0 24 24" strokeWidth="2"><path d="M3.6 9.200A9 9 0 1 1 3 12.800" /><path d="M3 4.200v5.200h5.200" /><path d="M12 7.200v5.200l3.500 2.200" /></svg>;
 export const Cart = () => <svg {...stroke} width="26" height="26" viewBox="0 0 24 24" strokeWidth="2.1"><path d="M21.500 4h-2.600L16.600 15.500H6.300L4.200 7.500h14" /><circle cx="8" cy="19.600" r="1.500" fill="currentColor" /><circle cx="15" cy="19.600" r="1.500" fill="currentColor" /></svg>;
+export const Heart = ({ on }: { on: boolean }) => <svg {...stroke} className="heart" width="24" height="24" viewBox="0 0 24 24" strokeWidth="2.4" style={on ? { fill: 'currentColor' } : undefined}><path d="M12 20.200C6.500 16 3 12.700 3 8.900A4.700 4.700 0 0 1 12 6.900 4.700 4.700 0 0 1 21 8.900C21 12.700 17.500 16 12 20.200Z" /></svg>;
+/** Beside the name of a dish. */
+export const Loved = () => <svg className="loved" viewBox="0 0 24 24" role="img" aria-label="במועדפים"><path d="M12 20.600C6 16 2.500 12.700 2.500 8.500A5 5 0 0 1 12 6.100 5 5 0 0 1 21.500 8.500C21.500 12.700 18 16 12 20.600Z" /></svg>;
 export const Clear = () => <svg {...stroke} width="20" height="20" viewBox="0 0 24 24" strokeWidth="3"><path d="M5 5l14 14M19 5L5 19" /></svg>;
