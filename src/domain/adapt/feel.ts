@@ -5,6 +5,7 @@ import type { DirectionId } from './directions';
 import { add, item, LITTLE, LOT, newStep, reduce, set, slower, swap, times, uncovered, work, type Edit } from './edits';
 import { grill } from './mixes';
 import { addBeside, beside, plan, way, type Rule } from './taste';
+import { weightOf } from './nutrition';
 
 /* ---------- thick ---------- */
 
@@ -14,7 +15,7 @@ const thick: Rule = d => {
     const short = d.r.totalMinutes < 65 || d.sauce !== d.cook, lid = (level: 1 | 2) => (short ? reduce(at, level * 5, level === 1 ? LITTLE : LOT, d.step('fish') && d.sauce !== d.cook ? 'לפני שהדג נכנס' : '') : uncovered(at, level === 1 ? 20 : 30));
     const mash = d.get('potato') && work('mash', 'למעוך כמה קוביות תפוח אדמה', at, 'בסוף למעוך כמה קוביות תפוח אדמה לתוך הרוטב.', 'מסמיך בלי קמח.');
     const slurry = newStep('starch', at, { verb: 'מסמיכים', time: '2 דק׳', short: 'עם {xstarch}: להמיס במעט מים קרים, לצקת פנימה ולבשל עד שמסמיך.', detailed: 'עם {xstarch}: ממיסים בכוס קטנה עם מעט מים קרים, יוצקים לתוך הרוטב הרותח ומערבבים בעדינות עוד 2 דקות.', doneWhen: 'הרוטב מצפה את הכף.' }, 'מסמיך תוך דקה, בלי טעם ובלי גושים. במים חמים הוא היה נהיה גושי.', { items: [item('starch', 'קורנפלור', Math.min(1.5, d.portions / 5), 'tbsp')] });
-    return way(plan('רוטב שנדבק מעט לכף.', lid(1)), plan('רוטב סמיך שעוטף את המנה.', lid(2), times(water, 0.75, 'פחות מים מההתחלה. בודקים באמצע שלא התייבש.'), mash || times(d.get('flour'), 1.5, 'הקמח כבר מסמיך כאן, אז רק מוסיפים ממנו.') || slurry));
+    return way(plan('רוטב שנדבק מעט לכף.', lid(1)), plan('רוטב סמיך שעוטף את המנה.', lid(2), times(water, 0.75, 'פחות מים מההתחלה. בודקים באמצע שלא התייבש.'), mash || times(d.byId('cornflour'), 1.67, 'הוא כבר מסמיך כאן, אז רק מוסיפים ממנו.') || times(d.get('flour'), 1.5, 'הקמח כבר מסמיך כאן, אז רק מוסיפים ממנו.') || slurry));
   }
   if (d.kind === 'soup') return way(plan('מרק סמיך יותר, ועדיין עם חתיכות.', work('blend', 'לטחון שליש מהמרק', at, 'בסוף לטחון שליש מהמרק בבלנדר מוט, ולערבב.', 'הירקות עצמם מסמיכים. אין צורך בקמח או בשמנת.')), plan('מרק סמיך וקטיפתי.', work('blend', 'לטחון את רוב המרק', at, 'בסוף לטחון את רוב המרק בבלנדר מוט, ולהשאיר מעט חתיכות.', 'הירקות עצמם מסמיכים. אין צורך בקמח או בשמנת.'), times(water, 0.88, 'פחות מים, ויותר טעם.')));
   if (d.kind === 'compote') return way(plan('נוזל סירופי יותר.', uncovered(d.cook, 20, 'המים מתאדים, והסירופ מתרכז.')), plan('קומפוט סמיך, כמעט כמו ריבה דלילה.', uncovered(d.cook, 30, 'המים מתאדים, והסירופ מתרכז.'), times(water, 0.75, 'פחות מים מההתחלה.')));
@@ -120,7 +121,7 @@ const quick: Rule = d => {
   if (d.kind === 'soup' && /שעה/.test(d.r.scaling[0]!.time)) { const at = d.at(d.get('potato') ?? d.get('carrot') ?? d.get('water')); return at ? saves(total - 35, 'אותו מרק.', { key: 'small', head: 'קוביות קטנות ומים רותחים', say: { step: at, text: 'לחתוך את הירקות לקוביות של 1 ס״מ, ולהרתיח את המים בקומקום.', first: true }, scaling: faster('25 דק׳'), minutes: total - 35, why: 'קובייה קטנה מתרככת בחצי מהזמן, והמים לא צריכים להתחמם בסיר.' }) : null; }
   if (d.kind === 'compote') { const at = d.r.steps[0]!.id; return saves(total - 25, 'אותו קומפוט, בחתיכות קטנות.', { key: 'small', head: 'קוביות קטנות', say: { step: at, text: 'לחתוך את הפרי לקוביות של 1 ס״מ.', first: true }, scaling: faster('35 דק׳'), minutes: total - 25, why: 'קובייה קטנה מתרככת מהר יותר. בודקים אחרי חצי שעה.' }); }
   if ((d.kind === 'pie' || d.kind === 'batter') && d.bake && total >= 60 && !d.all.some(i => /אטריות/.test(i.name)) && !['savta-maayan-cake', 'savta-birthday-cake'].includes(d.r.id)) {
-    const pie = d.kind === 'pie', long = d.r.scaling.find(s => s.upTo >= 1)!.time, hour = long.includes('שעה'), cool = d.mix === 'cake', time = pie ? (hour ? '35–40 דק׳' : '20–25 דק׳') : cool ? '25–30 דק׳' : '20–25 דק׳', less = total - (hour ? 25 : pie ? 20 : /^5/.test(long) ? 30 : 20), flour = d.get('flour')?.amount ?? 2, n = pie ? 12 : Math.round((flour * (cool ? 6 : d.every('white').some(i => i.amount > 4) ? 12 : 9)) / 6) * 6;
+    const pie = d.kind === 'pie', long = d.r.scaling.find(s => s.upTo >= 1)!.time, hour = long.includes('שעה'), cool = d.mix === 'cake', time = pie ? (hour ? '35–40 דק׳' : '20–25 דק׳') : cool ? '25–30 דק׳' : '20–25 דק׳', less = total - (hour ? 25 : pie ? 20 : /^5/.test(long) ? 30 : 20), n = pie ? 12 : Math.max(6, Math.round(weightOf(d.r) / 80)); // A cup of a muffin tin takes about 80 grams.
     const yields = pie ? '' : `בכמות הרגילה יוצאים בערך ${n}.`, full = /שלושה רבעים/, tells = (of: (s: Step) => string) => d.r.steps.some(s => full.test(of(inCups(s))));
     // Where no step says that it goes into a tin, the baking says that it goes into the cups.
     const inShort = tells(s => s.short), inDetailed = tells(s => s.detailed ?? ''), start = 'בשקעים, מלאים עד שלושה רבעים. ';

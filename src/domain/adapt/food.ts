@@ -133,7 +133,7 @@ function riceLess(d: Dish) {
   const rice = d.byId('rice'), water = d.byId('water'), salt = d.byId('salt');
   if (!rice || !water || !salt) return null;
   const level = (to: number, f: number) => [set(rice, to, 'פחות אורז, ויותר מקום לשאר.'), set(water, water.amount - (rice.amount - to) * 1.5, 'פחות אורז צריך פחות מים.'), set(salt, salt.amount * f, 'לפי כמות האורז.')];
-  return way(plan('אותה מנה, עם פחות קלוריות.', ...level(1.5, 0.75), ...fatEdits(d, 1)), plan('פחות אורז, ואותה כמות ירקות.', ...level(1, 0.625), ...fatEdits(d, 2)));
+  return way(plan('אותה מנה, עם פחות קלוריות.', ...level(rice.amount * 0.75, 0.75), ...fatEdits(d, 1)), plan('פחות אורז, ואותה כמות ירקות.', ...level(rice.amount * 0.5, 0.625), ...fatEdits(d, 2)));
 }
 
 const light: Rule = d => {

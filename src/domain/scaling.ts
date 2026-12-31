@@ -56,7 +56,8 @@ export interface Setup {
 export function setupFor(recipe: Recipe, scale: number): Setup {
   const rule = recipe.scaling.find(r => scale <= r.upTo + 1e-6) ?? recipe.scaling.at(-1)!;
   // "{n}" is written only where the work is divided, so it is never fewer than two.
-  const n = String(Math.max(2, Math.round(scale)));
+  // A tin holds a tenth more than its amount, and not a quarter: what is left over needs a tin of its own.
+  const n = String(Math.max(2, /תבניות/.test(rule.setup) ? Math.ceil(scale / 1.1 - 1e-6) : Math.round(scale)));
   const fill = (t: string) => t.replaceAll('{n}', n);
   return { setup: fill(rule.setup), time: rule.time, note: fill(rule.note ?? '') };
 }

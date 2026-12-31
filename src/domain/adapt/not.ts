@@ -114,7 +114,7 @@ export const notRule = (id: DirectionId): Rule => d => {
   if (!edits.length) return null;
   const dough = GENTLE[d.r.id];
   // Without eggs something else has to lift it, and without cocoa something else has to be its taste.
-  if (d.mix === 'cake' && edits.some(e => e.swap?.item.id === 'eggs')) edits.push(into(d, 'dry', item('soda', 'סודה לשתייה', 0.5, 'tsp'), 'ובנוסף @.', 'בלי ביצים, הסודה עוזרת לעוגה לתפוח.')!);
+  if (d.mix === 'cake' && edits.some(e => e.swap?.item.id === 'eggs')) edits.push(into(d, 'dry', item('soda', 'סודה לשתייה', 0.5, 'tsp'), 'קודם מערבבים את הקמח עם @.', 'בלי ביצים, הסודה עוזרת לעוגה לתפוח.', 'first')!);
   if (d.mix === 'cake' && id === 'nococoa' && !d.byId('vanilla')) edits.push(into(d, 'wet', item('vanilla', 'תמצית וניל', 1, 'tsp'), 'ובנוסף @.', 'נותן לעוגה טעם, במקום הקקאו.')!);
   if (id === 'nogluten' && dough) edits.push(...(dough(d).filter(Boolean) as Edit[]));
   // What may hide in a package, and nobody sees it in the name.

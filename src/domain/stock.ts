@@ -163,7 +163,7 @@ const BY_ID = new Map(STOCK.map(i => [i.id, i]));
 export const stockItem = (id: string) => BY_ID.get(id);
 export const BASICS = STOCK.filter(i => i.basic).map(i => i.id);
 /** Small things that a dish can be made without, if need be. */
-const MINOR = new Set(SHELVES.filter(s => s.id === 'herbs' || s.id === 'sauces').flatMap(s => s.items.map(i => i.id)).filter(id => !['apple', 'banana', 'orange', 'berries'].includes(id)).concat('hotpepper', 'sesame', 'seeds', 'garlic', 'ginger', 'vanilla'));
+const MINOR = new Set(SHELVES.filter(s => s.id === 'herbs' || s.id === 'sauces').flatMap(s => s.items.map(i => i.id)).filter(id => !['apple', 'banana', 'orange', 'berries'].includes(id)).concat('cornflour', 'hotpepper', 'sesame', 'seeds', 'garlic', 'ginger', 'vanilla'));
 export const isMinor = (id: string) => MINOR.has(id);
 
 /** Nobody needs to say that there is water in the tap. */

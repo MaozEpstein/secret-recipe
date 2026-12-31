@@ -45,11 +45,11 @@
           "amount": 0.5,
           "unit": "cup",
           "metric": {
-            "per": 200,
+            "per": 110,
             "unit": "גרם"
           },
           "vessel": "cup",
-          "color": "#D9E4F2"
+          "color": "#CBA06B"
         }
       ]
     },

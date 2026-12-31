@@ -128,7 +128,7 @@ describe('in the middle of cooking', () => {
 
 describe('as a cook would write it', () => {
   const build = (id: string) => { const { template, picks } = readMix(id)!; return mixRecipe(template, picks); };
-  it('gives onions alone the time that a soup of onions needs', () => expect(build('mix-soup--veg-onion--body-potato--taste-thyme').steps.find(s => s.id === 'onion')!.time).toBe('15 דק׳'));
+  it('gives onions alone the time that a soup of onions needs', () => expect(build('mix-soup--veg-onion--body-potato--taste-thyme').steps.find(s => s.id === 'onion')!.time).toBe('45 דק׳'));
   it('names the meat before the taste when there is no room for both', () => expect(build('mix-ricepot--main-ground--veg-onion--taste-turmeric--hot-paprika').title).toContain('בשר'));
   it('calls fried rice by its name', () => expect(build('mix-stirfry--main-leftchicken--veg-onion--taste-soy--grain-leftrice').title).toMatch(/^אורז מוקפץ/));
   it('mixes the starch before it goes into patties without eggs', () => {

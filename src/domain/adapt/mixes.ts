@@ -78,7 +78,7 @@ const mild: MixRule = d => {
 
 const REMIX = { step: 'join', text: 'לערבב שוב את הרוטב לפני ששופכים, כי הקורנפלור שוקע.', first: true } as const;
 /** It sinks to the bottom while everything else is fried. */
-const starchIn = (d: Dish, n: number, why: string): Edit | null => { const e = into(d, 'sauce', item('starch', 'קורנפלור', n, 'tsp'), 'ולהמיס ברוטב @.', why); return e && { ...e, more: [REMIX] }; };
+const starchIn = (d: Dish, n: number, why: string): Edit | null => { const has = d.byId('cornflour'); if (has) return set(has, has.amount + n, why); const e = into(d, 'sauce', item('starch', 'קורנפלור', n, 'tsp'), 'ולהמיס ברוטב @.', why); return e && { ...e, more: [REMIX] }; };
 
 const thick: MixRule = d => {
   const water = d.byId('water');
@@ -91,7 +91,7 @@ const thick: MixRule = d => {
     // Four cups of rice drink whatever is poured over them.
     if (d.byId('coconutmilk') || d.byId('rice')) return null;
     const starch = (n: number) => starchIn(d, n, 'ברוטב קר הוא נמס בלי גושים. במחבת הרוטב מסמיך תוך דקה.'), thin = 'כדי שהרוטב ייצא מבריק, ולא דבק.';
-    return way(plan('רוטב שמצפה את הירקות.', starch(1)), plan('רוטב מבריק וסמיך, כמו במסעדה.', starch(2), water ? set(water, water.amount + 2, thin) : into(d, 'sauce', item('water', 'מים לרוטב', 3, 'tbsp', { short: 'מים' }), 'לרוטב גם @.', thin)));
+    return way(plan('רוטב שמצפה את הירקות.', starch(1)), plan('רוטב מבריק וסמיך, כמו במסעדה.', starch(2), water ? set(water, water.amount + 1, thin) : into(d, 'sauce', item('water', 'מים לרוטב', 3, 'tbsp', { short: 'מים' }), 'לרוטב גם @.', thin)));
   }
   if (d.mix === 'soup' && d.step('blend')) { const [a, b] = two(water, 0.92, 0.83, 'פחות מים, ויותר טעם. אחרי הטחינה תמיד אפשר לדלל.'); return way(plan('מרק חלק וסמיך יותר.', a), plan('סמיך מאוד, ועדיין חלק.', b)); }
   if (d.mix === 'soup') {
@@ -130,7 +130,7 @@ const sauce: MixRule = d => {
     const wet = (n: number): Edit | null => (water ? set(water, n, 'מים, ולא עוד סויה: ככה יש יותר רוטב והוא לא מלוח.') : into(d, 'sauce', item('water', 'מים לרוטב', n, 'tbsp', { short: 'מים' }), 'לרוטב גם @.', 'מים, ולא עוד סויה: ככה יש יותר רוטב והוא לא מלוח.'));
     const starch = (n: number) => starchIn(d, n, 'כדי שהרוטב יעטוף את הירקות ולא ייצא מימי.');
     if (d.byId('rice')) return way(plan('אורז לח יותר, עם טעם בכל גרגר.', ...more(1.3), wet(water ? 4 : 2)));
-    return way(plan('יותר רוטב בכל ביס.', ...more(1.3), wet(water ? 4 : 3), starch(0.5)), plan('הרבה רוטב, גם לתוספת שליד.', times(soy, 1.25, 'רק מעט יותר, כדי שלא יהיה מלוח.'), ...more(1.6), wet(6), starch(1)));
+    return way(plan('יותר רוטב בכל ביס.', ...more(1.3), wet(water ? 5 : 3), d.byId('cornflour') ? null : starch(0.5)), plan('הרבה רוטב, גם לתוספת שליד.', times(soy, 1.25, 'רק מעט יותר, כדי שלא יהיה מלוח.'), ...more(1.6), wet(water ? 7 : 6), d.byId('cornflour') ? null : starch(1)));
   }
   if (d.mix === 'tray') {
     const all = partOf(d, 'לרוטב'), soy = d.byId('soy'), more = (f: number) => all.filter(i => !['soy', 'saucesalt', 'hot'].includes(i.id)).map(i => times(i, f, GROWS)), out = 'נשאר רוטב בתחתית התבנית.';
@@ -141,8 +141,8 @@ const sauce: MixRule = d => {
   if (d.mix === 'stew') {
     const water = d.byId('water'), salt2 = salt('salt', 1.25), rich = d.byId('paste') ?? d.byId('tomatoes') ?? d.byId('coconutmilk'), small = (water?.amount ?? 0) < 1.6, side = partOf(d, 'לצד')[0]?.name.split(' ')[0];
     const thin = 'כדי שהרוטב לא ייצא מימי.', spice = d.byId('cumin') ?? d.byId('paprika') ?? d.byId('curry') ?? d.byId('oregano');
-    return way(plan(side ? `נשאר רוטב ל${side}.` : 'נשאר רוטב לנגב עם לחם.', times(water, small ? 1.5 : 1.25, 'יותר נוזל, ואותו זמן בישול.'), times(rich, 1.25, thin)),
-      plan('המנה שוחה ברוטב. כדאי להגיש בצלחת עמוקה.', times(water, small ? 2 : 1.5, 'הרבה רוטב. כדאי לבחור כלי גדול יותר.'), times(rich, 1.5, thin), times(spice, 1.35, /^פפריקה/.test(spice?.name ?? '') ? 'שומרת על הטעם כשיש יותר נוזלים.' : 'שומר על הטעם כשיש יותר נוזלים.'), salt2));
+    return way(plan(side ? `נשאר רוטב ל${side}.` : 'נשאר רוטב לנגב עם לחם.', times(water, small ? 1.5 : 1.25, 'יותר נוזל, ואותו זמן בישול.'), times(rich, 1.25, thin), times(d.byId('cornflour'), 1.33, thin)),
+      plan('המנה שוחה ברוטב. כדאי להגיש בצלחת עמוקה.', times(water, small ? 2 : 1.5, 'הרבה רוטב. כדאי לבחור כלי גדול יותר.'), times(rich, 1.5, thin), times(d.byId('cornflour'), 1.67, thin), times(spice, 1.35, /^פפריקה/.test(spice?.name ?? '') ? 'שומרת על הטעם כשיש יותר נוזלים.' : 'שומר על הטעם כשיש יותר נוזלים.'), salt2));
   }
   return undefined;
 };
