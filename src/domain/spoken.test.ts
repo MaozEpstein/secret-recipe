@@ -55,6 +55,14 @@ describe('what is said to be left out', () => {
     // Said about somebody else's cooking, or about how it should come out.
     for (const text of ['לא יכולה לוותר על ביצים', 'לא רק ביצים', 'ביצים לא קשות', 'עוף במקום דג', 'אין בעיה עם ביצים']) expect(refusedIn(by(text)), text).toEqual({ diets: [], foods: [] });
   });
+  it('is never silent about a refusal, in any form of the verb', () => {
+    const verbs = ['לא אוכלת ', 'לא נוגע ב', 'לא מוכן לאכול ', 'לא מוכנה לגעת ב', 'הפסיק לאכול ', 'הפסיקה לאכול ', 'נגעלת מ', 'לא סובל ', 'שונאת ', 'אלרגי ל', 'נמאס לי מ', 'מתרחק מ', 'אסור לגעת ב', 'אסור להביא לגן ', 'לא מסתדרת עם ', 'נגמר לי ה'];
+    for (const verb of verbs) for (const food of ['גבינה', 'עוף', 'דגים', 'ביצים', 'חלב', 'אגוזים', 'עגבניות', 'שום', 'תפוחי אדמה', 'בשר']) {
+      const f = by(`הבן שלי ${verb}${food}`), { diets, foods } = refusedIn(f);
+      expect(diets.length + foods.length + doubts(f).length, f.text).toBeGreaterThan(0);
+    }
+    expect(labels('הילד לא נוגע בקטשופ')).toEqual(['לא הכרתי: ״קטשופ״']);
+  });
   it('asks when it is not sure, and one press is enough', () => {
     const [d] = doubts(by('יש לו תגובה לביצים'));
     expect(d?.name).toBe('ביצים');
