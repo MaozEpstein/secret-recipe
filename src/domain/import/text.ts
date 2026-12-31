@@ -15,7 +15,7 @@ const DONE = /^(?:הערות|דרגת ה?קושי|סוג המנה|טיפים?(?!
 /** What an article goes on with after the method. Among the ingredients the same words may be the name of a part. */
 const AFTER = /^(?:גרס(?:ה|ת|אות)(?![א-ת])|וריאציות|שדרוגים|שאלה|ערכים תזונתיים|רוצים |הסוד |עוד כמה |אפשרויות )/;
 /** Nobody knows the whole name, but it opens like something to eat: "אבקת מרק", "ממרח תמרים". */
-const FOOD = /^(?:אבקת|ממרח|ריבה|ריבת|זרעי|גרגרי|פתיתי|פירורי|אריזת|רוטב|תערובת|מחית|תמצית|חופן|עלי|קמח|שמן|גבינת|חבילת|שקית)(?= [א-ת])/;
+const FOOD = /^(?:אבקת|ממרח|ריבה|ריבת|זרעי|גרגרי|פתיתי|פירורי|אריזת|רוטב|תערובת|מחית|תמצית|חופן|עלי|קמח|שמן|גבינת|חבילת|שקית|קופסת|קופסה|גביע|צרור)(?= [א-ת])/;
 const SOCIAL = /עקבו|תייגו|תתייגו|שמרו את|שתפו|לינק ב|קישור ב|follow|link in bio|save this/i;
 const TIME_LINE = /^(ה?זמן|משך|סה״כ|total|prep|cook)[^:0-9]*:?\s*(.+)$/i;
 const SERVINGS = String.raw`מנות|סועדים|אנשים|פרוסות|עוגיות|חתיכות|יחידות|כוסות(?! [א-ת])|קציצות|לביבות|פנקייקים|מאפינס|קאפקייקס|לחמניות|סופגניות|פיתות|חלות|כיכרות|בורקסים|ריבועים|כדורים|צנצנות|servings|people`;
@@ -29,20 +29,26 @@ export function servingsIn(steps: string[]): string {
 }
 
 const MANY_MINUTES: Record<string, number> = { שתי: 2, שלוש: 3, ארבע: 4, חמש: 5, שש: 6, שבע: 7, שמונה: 8, תשע: 9, עשר: 10, עשרים: 20, שלושים: 30, ארבעים: 40, חמישים: 50 };
-const IN_WORDS = new RegExp(String.raw`(?<=(?:^|\s|\()(?:ו?[כבלמ]?-?))(${Object.keys(MANY_MINUTES).join('|')}) (?=דקות|שעות)`, 'g');
+const IN_WORDS = new RegExp(String.raw`(?<=(?:^|\s|\()(?:ו?[כבלמ]?-?))(${Object.keys(MANY_MINUTES).join('|')}) (?=דקות|דק(?![א-ת])|שעות)`, 'g');
 /** "כשש דקות" → "כ6 דקות", "20-15 דקות" → "15-20 דקות", "18 -15-דקות" → "15-18 דקות". */
 const inDigits = (text: string) => text.replace(IN_WORDS, (_, w: string) => `${MANY_MINUTES[w]} `)
-  .replace(/(\d+)\s*[-–]\s*(\d+)\s*-?\s*(?=דק|שעות)/g, (_, a: string, b: string) => (Number(a) > Number(b) ? `${b}-${a} ` : `${a}-${b} `));
+  .replace(/(?<=דקה)\s?(?:-|–| או )\s?שתיים(?![א-ת])/g, '–2 דקות').replace(/דקה(?=–2 דקות)/g, '1').replace(/(?<![\d.,])(\d+)\s*[-–]\s*(\d+)(?![\d.,]*[.,]\d)\s*-?\s*(?=דק|שעות)/g, (_, a: string, b: string) => (Number(a) > Number(b) ? `${b}-${a} ` : `${a}-${b} `));
 
-const DURATION = String.raw`(?:כ\s?-?\s?)?(?:\d+(?:[.,]\d+)?(?:\s*(?:-|–|עד)\s*\d+(?:[.,]\d+)?)?\s*(?:דקות|דק׳|דקה|שעות|שעה|minutes|minute|mins|min|hours|hour|hrs|hr)|שלושת רבעי שעה|חצי שעה|רבע שעה|שעתיים(?: ו(?:חצי|רבע))?|שעה(?: ו(?:חצי|רבע))?)`;
+const EXTRA = String.raw`\s?(?:ו(?:חצי|רבע|שלושת רבעי)|ו-?\s?\d+ (?:דקות|דק׳|דק(?![א-ת])))`;
+/** One length of time, as recipes write it. */
+export const LENGTH = String.raw`(?:\d+(?:[.,]\d+)?(?:\s*(?:-|–|עד)\s*\d+(?:[.,]\d+)?)?\s*(?:דקות|דק׳|דק(?![א-ת׳])|דקה|שעות|שעה|minutes|minute|mins|min|hours|hour|hrs|hr)|שלושת רבעי שעה|חצי שעה|רבע שעה|שעתיים(?:${EXTRA})?|שעה(?:${EXTRA})?)`;
+/** "חצי עד שלושת רבעי שעה", "שעה-שעתיים", "שעה עד 70 דקות": from one to the other. */
+const RANGE = new RegExp(String.raw`(?<![\p{L}\d])[כלב]?-?\s?(${LENGTH})\s*(?:-|–|עד)\s*(?:כ-?\s?)?(${LENGTH})(?![\p{L}\p{N}])`, 'gu');
 
 /** Every length of time in a text, written as this book writes it, in minutes. */
 export function durationsIn(text: string): Array<{ said: string; from: number; to: number }> {
-  return [...inDigits(text).replace(/\([^()]*\)/g, ' ').matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:ל-?|ב-?|ה-?|מ-?)?(${DURATION})(?![\\p{L}\\p{N}])`, 'giu'))].flatMap(m => {
-    const said = m[1]!.replace(/^כ\s?-?\s?/, '').replace(/\s*(?:-|–|עד)\s*(?=\d)/, '–').replace(/\s*(?:minutes?|mins?)$/i, ' דקות').replace(/\s*(?:hours?|hrs?)$/i, ' שעות').replace(/דק׳$/, 'דקות').replace(/^1 שעות$/, 'שעה');
-    const d = parseDuration(said);
-    return d ? [{ said, ...d }] : [];
-  });
+  const written = (s: string) => s.replace(/\s*(?:-|–|עד)\s*(?=\d)(?<!ו-\s*)/, '–').replace(/\s*(?:minutes?|mins?)$/i, ' דקות').replace(/\s*(?:hours?|hrs?)$/i, ' שעות').replace(/\s*דק׳?$/, ' דקות').replace(/^1 שע(?:ות|ה)$/, 'שעה').replace(/^1 דקות$/, 'דקה').replace(/(?<=שעה|שעתיים)\s?ו-?\s?(?=\d)/, ' ו-');
+  const plain = inDigits(text).replace(/\([^()]*\)/g, ' ').replace(/(?<![א-ת])(כ-?)?(חצי|רבע)(?=\s*(?:-|–|עד)\s*(?:חצי|שלושת רבעי) שעה)/g, '$2 שעה');
+  const found: Array<{ said: string; from: number; to: number }> = [];
+  const take = (said: string) => { const d = parseDuration(said); if (d) found.push({ said, ...d }); return Boolean(d); };
+  const rest = plain.replace(RANGE, (all: string, a: string, b: string) => { const from = parseDuration(written(a)), to = parseDuration(written(b)); return from && to && from.to < to.to && take(`${written(a)}–${written(b)}`) ? ' ' : all; });
+  for (const m of rest.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])(?:[לבהמ]-?)?(?:כ\\s?-?\\s?)?(${LENGTH})(?![\\p{L}\\p{N}])`, 'giu'))) take(written(m[1]!));
+  return found;
 }
 
 /** The parts of a time that a page states: "20 דקות הכנה + שעה אפייה". */
@@ -55,7 +61,13 @@ const apart = (text: string) => text
   .replace(/^(\s*[\d½¼¾⅓⅔][^\n:]*[^\n:\s]) (ל[א-ת]{3,}(?: ו?ל?[א-ת]+)?:)[ \t]*$/gm, '$1\n$2')
   .replace(/(?<=[.!?\n]|\p{Extended_Pictographic}|[^\n]{3} )[ \t]*(?<![א-ת])(?=(?:ה?(?:מצרכים|מרכיבים|חומרים)|מה צריך\??|אופן ה?הכנה|הוראות ה?הכנה|דרך ה?הכנה|איך מכינים\??)\s*:)/gu, '\n');
 
-function linesOf(text: string): Line[] {
+/** "180 מעלות חצי שעה בערך", "תנור 170 מעלות 12 דקות": nobody wrote the verb, but it is a thing to do. */
+const baking = (t: string) => (t.length < 80 && !ordersIn(t) && !taskOf(t.split(' ')[0]!) && /^(?:ב?תנור |ב-?\s?|על )?(?:חם |ב-?|על )?(?:1[2-9]|2[0-5])\d(?!\d)/.test(t) && /מעלות|°|תנור/.test(t) && durationsIn(t).length ? `אופים ${t.replace(/^(?=\d|תנור)/, m => (/^\d/.test(t) ? 'ב-' : 'ב') + m)}` : t);
+
+function linesOf(text: string, page = false): Line[] {
+  // "* " before each line is a list, and before one line only it is a remark.
+  const stars = !page && (text.match(/^\s*\*\s/gm) ?? []).length > 2;
+  if (stars) text = text.replace(/^\s*\*\s+/gm, '• ');
   return apart(text).split(/\r?\n/).flatMap(raw => {
     // A line of tags, or of names to follow, says nothing about the dish.
     const plain = tidyText(raw).replace(/(?<!\S)#\S+/g, ' ').replace(/(?!\d)\p{Extended_Pictographic}[\ufe0f\u200d\p{Emoji_Modifier}]*/gu, ' ').replace(/[*_~]{1,2}(?=\S)|(?<=\S)[*_~]{1,2}/g, '').replace(/\[[^\]]*\]/g, ' ').replace(/ {2,}/g, ' ').trim();
@@ -92,7 +104,7 @@ export function cleanTitle(raw: string): string {
 
 /** null when there is no list of ingredients in it. From a page also come advertisements and comments, so there it is stricter. */
 export function readText(text: string, title = '', page = false): Found | null {
-  const lines = linesOf(text);
+  const lines = linesOf(text, page);
   const found: Found = { title: cleanTitle(title), servings: '', minutes: null, parts: [], steps: [] };
   let mode: 'top' | 'items' | 'steps' | 'done' = 'top';
   let name = '', whole = false, idle = 0;
@@ -116,7 +128,8 @@ export function readText(text: string, title = '', page = false): Found | null {
   };
   /** "קרם לימון:" among the steps goes with what comes after it. */
   let heading = '';
-  const step = (line: string) => {
+  const step = (said: string) => {
+    const line = page ? said : baking(said);
     const t = heading ? `${heading} ${line}` : line;
     heading = '';
     // Remarks belong to what was said before them.
@@ -134,7 +147,7 @@ export function readText(text: string, title = '', page = false): Found | null {
       if (idle >= 2 && found.steps.length > 1) mode = 'done';
       return;
     }
-    if (found.steps.length) found.steps[found.steps.length - 1] += ` ${t}`; else found.steps.push(t);
+    if (found.steps.length) found.steps[found.steps.length - 1] += `${/^(?:חשוב|שימו לב|טיפ|הערה|אפשר|מומלץ|כדאי|עדיף)(?![א-ת])/.test(t) && !/[.,:;!?]$/.test(found.steps.at(-1)!) ? '.' : ''} ${t}`; else found.steps.push(t);
   };
   const hebrew = () => found.parts.some(p => p.lines.some(l => /[א-ת]/.test(l)));
   const facts = (l: Line): boolean => {
@@ -188,7 +201,10 @@ export function readText(text: string, title = '', page = false): Found | null {
       const next = lines[k + 1];
       // "אחד המתכונים האהובים עלינו" and "3 דברים שכדאי לדעת" open with a number as well.
       const near = lines.slice(k + 1, k + 4), told = isHeading(near[0] ?? l, ITEMS) || near.some(n => isHeading(n, ITEMS));
-      if (opensWithQuantity(t) && t.length < 70 && next && !told && (near.some(n => opensWithQuantity(n.text)) || readIngredient(next.text).some(i => i.check))) { mode = 'items'; if (prelude.at(-1)?.endsWith(':')) name = prelude.at(-1)!.slice(0, -1); item(t); continue; }
+      if (opensWithQuantity(t) && t.length < 70 && next && !told && (near.some(n => opensWithQuantity(n.text)) || readIngredient(next.text).some(i => i.check))) { mode = 'items'; if (prelude.at(-1)?.endsWith(':')) name = prelude.at(-1)!.slice(0, -1);
+        // "קופסת תירס" at the top of the list has no number to know it by.
+        const early = page ? [] : prelude.slice(title ? 0 : 1); while (early.length && !(FOOD.test(early[0]!) && early[0]!.split(' ').length < 6)) early.shift();
+        item(...early.filter(e => !e.endsWith(':')), t); continue; }
       if (!found.title && /\p{L}{2}/u.test(t) && !t.endsWith(':')) found.title = cleanTitle(t.split(/(?<=[.!?])\s/)[0]!);
       prelude.push(t);
       continue;

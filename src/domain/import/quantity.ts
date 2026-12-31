@@ -5,7 +5,7 @@ import { tidyText } from './words';
 
 /* How much: numbers, words for numbers, units and packages. */
 
-export const GLYPH = '[½¼¾⅓⅔⅛⅞]';
+export const GLYPH = '[½¼¾⅓⅔⅛⅞⅜⅝⅙⅕]';
 export const NUMBER = String.raw`(?:\d+(?:\s+|\s*ו-?\s*)\d+\/\d+|\d+\s*(?:ו-?\s*)?${GLYPH}|\d+\/\d+|${GLYPH}|\d+(?:[.,]\d+)?)`;
 const WORDS: Record<string, number> = {
   'שלושת רבעי': 0.75, 'שלושה רבעי': 0.75, 'שני שליש': 2 / 3, 'שני שלישי': 2 / 3, חצי: 0.5, מחצית: 0.5, רבע: 0.25, שליש: 1 / 3, שמינית: 1 / 8, אחד: 1, אחת: 1, שני: 2, שתי: 2, שניים: 2, שתיים: 2,

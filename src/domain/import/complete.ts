@@ -1,7 +1,7 @@
 import type { Found } from './found';
 import { readIngredient } from './ingredient';
-import { hasOrder } from './toForm';
 import { opensWithQuantity } from './quantity';
+import { hasOrder } from './steps';
 import { readText } from './text';
 
 /** Letters and digits alone, so that the same line is the same in both places. */
