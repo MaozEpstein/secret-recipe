@@ -5,10 +5,10 @@ import { DishRow } from '../components/Dishes';
 import { Back, Clear, Dice, Plus } from '../components/icons';
 import { Pic } from '../components/Pic';
 import { Tonight } from '../components/Tonight';
-import { SmallX } from '../components/Unfit';
+import { Leaf, SmallX } from '../components/Unfit';
 import { VesselDefs } from '../components/Vessel';
 import { useLibrary } from '../data/library';
-import { isUnfit } from '../domain/fit';
+import { isUnfit, isVegan } from '../domain/fit';
 import { ideaNote, ideasFrom, urgentNote } from '../domain/ideas';
 import { couple, suggestions, surpriseEvening } from '../domain/mix/choose';
 import { mixId, TEMPLATES, weight } from '../domain/mix/mix';
@@ -163,7 +163,7 @@ function IdeasToImprovise({ have }: { have: ReadonlySet<string> }) {
         {list.map(({ template, picks, recipe, missing, urgent }) => (
           <li key={recipe.id} style={themeStyle(recipe.category)}>
             <a href={`#/improvise/${mixId(template, picks)}`} onClick={() => forGuests(null)}>
-              <b>{chosen && weight(missing) <= 3 ? recipe.title : template.name}</b>
+              <b>{chosen && weight(missing) <= 3 ? <>{recipe.title}{isVegan(recipe) && <Leaf />}</> : template.name}</b>
               <span>{chosen && weight(missing) <= 3 ? `${recipe.kosher} · ${recipe.totalTime}` : template.blurb}</span>
               {chosen && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}
               {urgent.length > 0 && <small>{urgentNote(urgent, usual)}</small>}

@@ -18,6 +18,9 @@ const without = kept<DietId[]>('secret-recipe:without', s => strings(s).filter((
 const withoutFoods = kept<string[]>('secret-recipe:without-foods', s => strings(s).slice(0, 30));
 /** "צמחוני" and "טבעוני" are kept by themselves, so that going back to eating everything does not forget an allergy. */
 const eating = kept<EatingId>('secret-recipe:eating', s => EATING.find(e => e.id === s)?.id ?? 'all');
+/** Whether what does not suit is left out of the lists, and not only crossed out. */
+const onlyFit = kept<boolean>('secret-recipe:only-fit', s => s === true);
+export const useOnlyFit = onlyFit.use, setOnlyFit = onlyFit.set;
 export const useEating = eating.use, setEating = eating.set;
 /** Only what was marked one by one. */
 export const useMarked = without.use;

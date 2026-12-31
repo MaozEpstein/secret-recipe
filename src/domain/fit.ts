@@ -16,6 +16,12 @@ export const eatingOf = (id: EatingId) => EATING.find(e => e.id === id)!;
 /** What is in a recipe although somebody here does not eat it: "ביצים, חלב". Empty when all is well. */
 export const inside = (recipe: Recipe, diets: readonly DietId[], foods: readonly string[] = []) => [...DIETS.filter(d => diets.includes(d.id) && containsOf(recipe).has(d.id)).map(d => d.name), ...foodsIn(recipe, foods)].join(', ');
 
+/**
+ * Whether it can be promised that a recipe is vegan. More than having nothing that is known by its name: a recipe that was written down
+ * as dairy or meaty has a reason for it, also when no name tells.
+ */
+export const isVegan = (recipe: Recipe) => recipe.kosher === 'פרווה' && !inside(recipe, eatingOf('vegan').without);
+
 /** Whether one ingredient is the reason. */
 export const isUnfit = (name: string, diets: readonly DietId[], foods: readonly string[] = []) => breaksDiet(name, diets) || foods.some(w => isRefused(name, w));
 
@@ -26,6 +32,8 @@ export function readRefused(text: string): Refused {
   const out: Refused = { diets: [], foods: [], strange: [], lost: [] };
   for (const piece of text.split(/[,،;.\n]+/).map(s => s.trim().replace(/\s+/g, ' ').slice(0, 40)).filter(Boolean)) {
     const button = CHOSEN_DIETS.find(d => d.name === piece);
+    // Whoever writes chocolate means the powder in the cake as well.
+    if (/^(ה?שוקולד|שוקו)$/.test(piece)) { out.diets.push('cocoa'); continue; }
     if (button) { out.diets.push(button.id); continue; }
     // Somebody may write the whole sentence here as well: "אלרגי לביצים".
     const whole = understand(piece), said = whole.diets.length || whole.without.length || whole.noKinds.length ? whole : understand(`בלי ${piece}`);

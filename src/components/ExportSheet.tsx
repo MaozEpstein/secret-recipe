@@ -41,7 +41,8 @@ export function ExportSheet({ recipe, scale, view: shown, onClose }: Props) {
       preview = URL.createObjectURL(made.preview);
       setReady({ file: new File([made.file], fileName(recipe.title), { type: 'application/pdf' }), preview, pages: made.pages });
     }).catch((e: unknown) => { console.error(e); if (current) setSaid('לא הצלחתי להכין PDF. אפשר לשלוח בוואטסאפ או להעתיק.'); });
-    return () => { current = false; if (preview) URL.revokeObjectURL(preview); };
+    // A window that is closed at once may still be loading its picture.
+    return () => { current = false; const old = preview; if (old) setTimeout(() => URL.revokeObjectURL(old), 10_000); };
   }, [recipe, content, link]);
 
   useEffect(() => {

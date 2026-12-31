@@ -12,7 +12,8 @@ import { MAX_SCALE, MIN_SCALE } from '../domain/scaling';
 import { carryScale } from '../screens/useRecipeState';
 import { Instead, Offers, PassoverNote } from './Instead';
 import { pictureOf } from './illustrations';
-import { BigX, SmallX, useUnfit } from './Unfit';
+import { isVegan } from '../domain/fit';
+import { BigX, Leaf, SmallX, useUnfit } from './Unfit';
 
 /** The version that the dish's name opens: the last one opened here, or else the first. One that suits the settings comes before one that does not. */
 const preferred = (dish: Dish, unfit: (r: Recipe) => string): Recipe => { const fit = dish.versions.filter(v => !unfit(v)), from = fit.length ? fit : dish.versions; return from.find(v => v.id === lastVersion(dish.name)) ?? from[0]!; };
@@ -27,7 +28,7 @@ function Versions({ dish, servings }: { dish: Dish; servings: number | undefined
   if (dish.versions.length < 2) return null;
   return (
     <span className="dish-versions">
-      {dish.versions.map(v => <a key={v.id} href={`#/${v.id}`} onClick={() => { const n = scaleTo(v, servings); if (n) carryScale(v.id, n); }} aria-label={`${dish.name}, גרסת ${v.source.label}${unfit(v) ? ', לא מתאים' : ''}`}>{unfit(v) && <SmallX />}{v.source.label}</a>)}
+      {dish.versions.map(v => <a key={v.id} href={`#/${v.id}`} onClick={() => { const n = scaleTo(v, servings); if (n) carryScale(v.id, n); }} aria-label={`${dish.name}, גרסת ${v.source.label}${unfit(v) ? ', לא מתאים' : ''}`}>{unfit(v) && <SmallX />}{v.source.label}{isVegan(v) && !dish.versions.every(isVegan) && <Leaf />}</a>)}
     </span>
   );
 }
@@ -47,7 +48,7 @@ export function DishCard({ dish, look, query = '', note, servings }: Props) {
   return (
     <li className={`dish dish-${look} ${why ? 'dish-unfit' : ''}`} style={themeStyle(dish.category)}>
       <a className="dish-main" href={`#/${main.id}`} onClick={() => { if (scale) carryScale(main.id, scale); }}>
-        <span className={`dish-pic ${picture.whole ? 'dish-pic-whole' : ''}`}><img src={picture.url} alt="" />{why && <BigX />}</span>
+        <span className={`dish-pic ${picture.whole ? 'dish-pic-whole' : ''}`}><img src={picture.url} alt="" />{why && <BigX />}{dish.versions.every(isVegan) && <Leaf />}</span>
         <span className="dish-text">
           <b><Marked text={several ? dish.name : main.title} query={query} /></b>
           <small>{note === undefined ? facts : <Marked text={note || facts} query={query} />}</small>
@@ -65,7 +66,7 @@ export function DishRow({ recipe, note, ready }: { recipe: Recipe; note: string;
   return (
     <li className={`dish dish-row ${why ? 'dish-unfit' : ''}`} style={themeStyle(recipe.category)}>
       <a className="dish-main" href={`#/${recipe.id}`}>
-        <span className={`dish-pic ${picture.whole ? 'dish-pic-whole' : ''}`}><img src={picture.url} alt="" />{why && <BigX />}</span>
+        <span className={`dish-pic ${picture.whole ? 'dish-pic-whole' : ''}`}><img src={picture.url} alt="" />{why && <BigX />}{isVegan(recipe) && <Leaf />}</span>
         <span className="dish-text"><b>{recipe.title}</b><small className={ready ? 'ready' : ''}>{note}</small>{why && <small className="dish-why">לא מתאים: {why}</small>}</span>
       </a>
     </li>
@@ -115,7 +116,7 @@ function useOnceStill(wanted: boolean, still: boolean) {
   if (next !== on) setOn(next);
   return next;
 }
-export function Results({ recipes, hits, filter, later, look, onFilter, onClear }: { recipes: Recipe[]; hits: Hit[]; filter: Filter; later: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void }) {
+export function Results({ recipes, hits, filter, later, look, onFilter, onClear, hidden = 0, onShowHidden }: { recipes: Recipe[]; hits: Hit[]; filter: Filter; later: Filter; look: 'row' | 'tile'; onFilter: (f: Filter) => void; onClear: () => void; /** How many more there are that do not suit the settings. */ hidden?: number; onShowHidden?: () => void }) {
   const said = understand(filter.text), query = [said.text, ...said.tasteWords].join(' '), asks = <Asked recipes={recipes} filter={filter} onFilter={onFilter} />;
   // Typing comes first, and the ideas follow it.
   // The first letter finds nearly everything. What is on the screen comes first, and the next letter does not wait for the rest.
@@ -126,11 +127,13 @@ export function Results({ recipes, hits, filter, later, look, onFilter, onClear 
   const sameNo = later === filter || JSON.stringify(refusedIn(later)) === JSON.stringify(refusedIn(filter));
   // What was refused here is refused on the next screen as well.
   const carry = (e: MouseEvent) => { if ((e.target as Element).closest('a')) sayWithout(refusedIn(filter)); };
+  const more = hidden > 0 && <p className="asked-doubt">{hidden === 1 ? 'יש עוד מתכון אחד שלא מתאים להגדרות.' : `יש עוד ${hidden} מתכונים שלא מתאימים להגדרות.`}<button type="button" onClick={onShowHidden}>להציג עם איקס</button></p>;
   if (!count)
     return (
       <section className="results results-none" onClickCapture={carry}>
         <p role="status">{asked ? <>לא מצאתי מתכון שמתאים ל<b>״{asked}״</b>.</> : 'אין מתכון שמתאים לסינון הזה.'}</p>
         {asks}
+        {more}
         {instead && sameNo && <Instead recipes={recipes} filter={later} />}
         <button type="button" className="results-clear" onClick={onClear}>לנקות ולחזור לכל המתכונים</button>
       </section>
@@ -143,6 +146,7 @@ export function Results({ recipes, hits, filter, later, look, onFilter, onClear 
       <ul className={`dishes dishes-${look}`}>
         {shown.map(h => <DishCard key={`${h.category}/${h.name}`} dish={h} look={look} query={query} servings={said.servings} note={[CATEGORIES[h.category].name, h.reason || (h.versions.length > 1 ? `${h.versions.length} גרסאות` : h.versions[0]!.totalTime)].join(' · ')} />)}
       </ul>
+      {more}
       {/* With only a few to choose from, there is also what can be improvised. */}
       {also && sameNo && <div className="instead"><Offers filter={later} title="אפשר גם לאלתר" /></div>}
     </section>

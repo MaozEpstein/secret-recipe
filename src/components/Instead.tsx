@@ -14,6 +14,8 @@ import { tasteName } from '../domain/taste';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { DishRow } from './Dishes';
+import { Leaf } from './Unfit';
+import { isVegan } from '../domain/fit';
 
 const quoted = (words: string[]) => words.map(w => `״${w}״`).join(', ');
 
@@ -46,7 +48,7 @@ export const Offers = memo(function Offers({ filter, title, none = false }: { fi
       <ul className="mixes">
         {mixes.map(({ template, picks, recipe, missing, uses: used, by }) => (
           <li key={template.id} style={themeStyle(recipe.category)}>
-            <a href={`#/improvise/${mixId(template, picks)}`} onClick={() => { forGuests(scaleOf(recipe), Boolean(said.servings)); askFor(used); }}><b>{recipe.title}</b><span>{[recipe.kosher, recipe.totalTime, ...unsaid(recipe, used), ...by].join(' · ')}</span>{have && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}</a>
+            <a href={`#/improvise/${mixId(template, picks)}`} onClick={() => { forGuests(scaleOf(recipe), Boolean(said.servings)); askFor(used); }}><b>{recipe.title}{isVegan(recipe) && <Leaf />}</b><span>{[recipe.kosher, recipe.totalTime, ...unsaid(recipe, used), ...by].join(' · ')}</span>{have && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}</a>
           </li>
         ))}
       </ul>

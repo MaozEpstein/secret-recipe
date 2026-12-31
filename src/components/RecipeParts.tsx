@@ -7,6 +7,8 @@ import { homeMemory } from '../screens/homeMemory';
 import { Back, Magnifier, Share } from './icons';
 import { pictureOf } from './illustrations';
 import { Flash } from './Live';
+import { Leaf } from './Unfit';
+import { isVegan } from '../domain/fit';
 
 /** Splits a long title into two lines of similar length. */
 export function titleLines(title: string): string[] {
@@ -38,7 +40,7 @@ export function Title({ recipe, scale, pulse }: { recipe: Recipe; scale: number;
     <div className="title" style={{ '--chars': Math.max(5, ...lines.map(l => l.length)) } as CSSProperties}>
       <h1>{lines.map((l, i) => <span key={l}>{i > 0 && ' '}{l}</span>)}</h1>
       <p className="facts">
-        <span>{recipe.kosher}</span><span><Flash pulse={pulse}>{servingsLabel(recipe, scale)}</Flash></span><span>{recipe.totalTime}{scale > 1.5 && recipe.totalTime.length <= 10 ? ' לכמות הרגילה' : recipe.totalTime.includes(' ו-') ? '' : ' סך הכול'}</span>
+        <span>{recipe.kosher}{isVegan(recipe) && <Leaf />}</span><span><Flash pulse={pulse}>{servingsLabel(recipe, scale)}</Flash></span><span>{recipe.totalTime}{scale > 1.5 && recipe.totalTime.length <= 10 ? ' לכמות הרגילה' : recipe.totalTime.includes(' ו-') ? '' : ' סך הכול'}</span>
       </p>
     </div>
   );

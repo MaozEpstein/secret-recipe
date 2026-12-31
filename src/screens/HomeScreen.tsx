@@ -11,9 +11,9 @@ import { useUnfit } from '../components/Unfit';
 import { SendingNote } from '../components/SendingNote';
 import { useLibrary } from '../data/library';
 import { buildBook, type CategoryPage } from '../domain/book';
-import { isFiltering, NO_FILTER, quickFilters, refusedIn, search, type Filter } from '../domain/search';
+import { countOf, isFiltering, NO_FILTER, quickFilters, refusedIn, search, type Filter } from '../domain/search';
 import { stockItem } from '../domain/stock';
-import { sayWithout } from '../kitchen/tonight';
+import { sayWithout, setOnlyFit, useOnlyFit } from '../kitchen/tonight';
 import { useShopping } from '../kitchen/shopping';
 import { CATEGORIES, type CategoryId } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
@@ -23,9 +23,12 @@ import { useLayout } from './useLayout';
 /** The recipe box: every category is a card standing behind the next one. */
 export function HomeScreen({ category }: { category: CategoryId | null }) {
   const layout = useLayout();
-  const { recipes, canEdit } = useLibrary();
+  const { recipes: all, canEdit } = useLibrary();
+  const unfit = useUnfit(), fitting = useMemo(() => all.filter(r => !unfit(r)), [all, unfit]), crossed = all.length - fitting.length;
+  // What does not suit is crossed out, or left out of everything here when that was asked for.
+  const isHiding = useOnlyFit() && crossed > 0, recipes = isHiding ? fitting : all;
   const book = useMemo(() => buildBook(recipes), [recipes]);
-  const quick = useMemo(() => quickFilters(recipes), [recipes]);
+  const quick = useMemo(() => quickFilters(all), [all]);
   const isWide = layout === 'wide' || layout === 'low';
   const [filter, setFilterState] = useState<Filter>(homeMemory.filter);
   const [more, setMore] = useState(false);
@@ -40,9 +43,10 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const left = useShopping().buy.length;
   const hits = useMemo(() => (filtering ? search(recipes, filter) : []), [recipes, filter, filtering]);
 
-  const unfit = useUnfit(), crossed = useMemo(() => recipes.filter(unfit).length, [recipes, unfit]);
+  /** What the search would have found among those that are left out: it is there, and that has to be said. */
+  const leftOut = useMemo(() => (filtering && isHiding ? countOf(all, filter) - hits.reduce((n, h) => n + h.versions.length, 0) : 0), [filtering, isHiding, all, filter, hits]);
   const filled = book.filter(c => c.count);
-  const shown: CategoryPage | undefined = book.find(c => c.id === category)
+  const shown: CategoryPage | undefined = book.find(c => c.id === category && (c.count || !isHiding))
     ?? (isWide ? filled.find(c => c.id === lastCategory()) ?? filled[0] : undefined);
 
   // Coming back from a recipe restores the place; opening a card brings that card to the top.
@@ -69,14 +73,14 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
 
   const top = (
     <header className={`home-top ${canEdit ? 'home-top-edit' : ''}`}>
-      <h1><img src="/icon.svg" alt="" /><span>המתכון הסודי<small>{recipeCount(recipes.length)}{crossed > 0 && `, ${recipes.length - crossed} מתאימים`}</small></span></h1>
+      <h1><img src="/icon.svg" alt="" /><span>המתכון הסודי<small>{isHiding ? `${fitting.length} מתאימים מתוך ${all.length}` : `${recipeCount(all.length)}${crossed ? `, ${fitting.length} מתאימים` : ''}`}</small></span></h1>
       <nav className="home-tools" aria-label="כלים">
         {canEdit && <a href={shown && !filtering ? `#/new/${shown.id}` : '#/new'} className="home-new" aria-label="מתכון חדש"><Plus /></a>}
         <a href="#/history" aria-label="היסטוריה"><History /></a>
         <a href="#/settings" aria-label="הגדרות"><Gear /></a>
       </nav>
       <SendingNote />
-      <SearchBar filter={filter} quick={quick} onFilter={setFilter} onMore={() => setMore(true)} />
+      <SearchBar filter={filter} quick={quick} onFilter={setFilter} onMore={() => setMore(true)} fit={crossed ? { isOn: isHiding, toggle: () => setOnlyFit(!isHiding) } : undefined} />
       <div className="home-ways">
       <a className="home-pantry" href="#/pantry" onClick={() => { if (filtering) sayWithout(refusedIn(filter)); }}><VesselDefs /><span className="home-pantry-pics" aria-hidden="true">{['carrot', 'eggs', 'flour'].map(id => <Pic key={id} item={stockItem(id)!} size={30} />)}</span><b>מה מכינים ממה שיש?</b><Back /></a>
       <a className="home-shopping" href="#/shopping" aria-label={left ? `רשימת קניות, נשארו ${left}` : 'רשימת קניות'}><Cart />{left > 0 && <span aria-hidden="true">{left}</span>}</a>
@@ -93,7 +97,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
             <h2>
               <button type="button" className="card-tab" aria-expanded={isWide ? undefined : open} aria-current={isWide && open ? 'true' : undefined} disabled={!c.count} onClick={() => choose(c.id)}>
                 <span className={`card-name ${CATEGORIES[c.id].name.length > 16 ? 'card-name-long' : ''}`}>{CATEGORIES[c.id].name}</span>
-                <span className="card-count">{recipeCount(c.count)}</span>
+                <span className="card-count">{isHiding && !c.count ? 'אין מתאימים' : recipeCount(c.count)}</span>
                 <img src={categoryArtUrl(c.id)} alt="" />
               </button>
             </h2>
@@ -103,7 +107,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
       })}
     </div>
   );
-  const results = <Results recipes={recipes} hits={hits} filter={filter} later={asked} onFilter={setFilter} look={isWide ? 'tile' : 'row'} onClear={() => setFilter(NO_FILTER)} />;
+  const results = <Results recipes={recipes} hits={hits} filter={filter} later={asked} onFilter={setFilter} look={isWide ? 'tile' : 'row'} onClear={() => setFilter(NO_FILTER)} hidden={leftOut} onShowHidden={() => setOnlyFit(false)} />;
   const remember = () => { homeMemory.scroll = page.current?.scrollTop ?? 0; };
 
   if (isWide)
@@ -112,7 +116,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
         <aside className="home-side">{top}{cards}</aside>
         <Divider part="home" />
         <main className={`home-main ${filtering ? 'home-main-plain' : ''}`} ref={page} onScroll={remember} style={shown && !filtering ? themeStyle(shown.id) : undefined}>
-          {filtering ? results : shown ? <><h2 className="home-title">{CATEGORIES[shown.id].name}</h2><p className="home-count">{recipeCount(shown.count)}</p><DishGroups groups={shown.groups} look="tile" /></> : <p>עוד אין מתכונים.</p>}
+          {filtering ? results : shown ? <><h2 className="home-title">{CATEGORIES[shown.id].name}</h2><p className="home-count">{recipeCount(shown.count)}</p><DishGroups groups={shown.groups} look="tile" /></> : <p>{isHiding ? 'אין מתכון שמתאים להגדרות.' : 'עוד אין מתכונים.'}</p>}
         </main>
       </div>
     );

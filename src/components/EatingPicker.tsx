@@ -2,14 +2,14 @@ import { useMemo, useState } from 'react';
 import { useLibrary } from '../data/library';
 import { CHOSEN_DIETS, DIETS } from '../domain/diet';
 import { EATING, eatingOf, readRefused } from '../domain/fit';
-import { addRefused, dropFood, setEating, toggleWithout, useEating, useMarked, useStandingFoods } from '../kitchen/tonight';
+import { addRefused, dropFood, setEating, setOnlyFit, toggleWithout, useEating, useMarked, useOnlyFit, useStandingFoods } from '../kitchen/tonight';
 import { recipeCount } from './Dishes';
 import { Clear } from './icons';
-import { useUnfit } from './Unfit';
+import { Leaf, useUnfit } from './Unfit';
 
 /** How this home eats, and what somebody here must not have. Everything that does not suit it gets an X. */
 export function EatingPicker() {
-  const eating = useEating(), marked = useMarked(), foods = useStandingFoods(), unfit = useUnfit(), { recipes } = useLibrary();
+  const eating = useEating(), marked = useMarked(), foods = useStandingFoods(), unfit = useUnfit(), only = useOnlyFit(), { recipes } = useLibrary();
   const [text, setText] = useState(''), [answer, setAnswer] = useState('');
   const implied: readonly string[] = eatingOf(eating).without;
   const crossed = useMemo(() => recipes.filter(unfit).length, [recipes, unfit]);
@@ -29,9 +29,9 @@ export function EatingPicker() {
   return (
     <section className="eating">
       <h2>מה אוכלים אצלכם?</h2>
-      <p>כל מה שלא מתאים מקבל איקס: מתכונים, מצרכים ומדפים. באלתור ובתחליפים הוא לא יוצע. הבחירה נשמרת במכשיר הזה.</p>
+      <p>כל מה שלא מתאים מקבל איקס: מתכונים, מצרכים ומדפים. באלתור ובתחליפים הוא לא יוצע. הבחירה נשמרת במכשיר הזה. עלה קטן ליד מתכון אומר שהוא טבעוני.</p>
       <div className="sounds-list" role="radiogroup" aria-label="מה אוכלים">
-        {EATING.map(e => <button key={e.id} type="button" role="radio" aria-checked={eating === e.id} onClick={() => setEating(e.id)}><b>{e.name}</b><small>{e.about}</small></button>)}
+        {EATING.map(e => <button key={e.id} type="button" role="radio" aria-checked={eating === e.id} onClick={() => setEating(e.id)}><b>{e.name}{e.id === 'vegan' && <Leaf />}</b><small>{e.about}</small></button>)}
       </div>
       <h3>אלרגיות, ומה שלא אוכלים</h3>
       <div className="tonight-chips" role="group" aria-label="אלרגיות">
@@ -42,7 +42,8 @@ export function EatingPicker() {
         <input type="text" enterKeyHint="done" autoComplete="off" aria-label="משהו אחר שלא אוכלים" placeholder="משהו אחר? עגבניות, חרדל" value={text} onChange={e => { setText(e.target.value); setAnswer(''); }} />
         <button type="submit" className="main-btn" disabled={!text.trim()}>להוסיף</button>
       </form>
-      <p role="status" className="eating-said">{[answer, (eating !== 'all' || marked.length > 0 || foods.length > 0) && (crossed ? `איקס על ${recipeCount(crossed)} מתוך ${recipes.length}.` : 'כל המתכונים מתאימים.')].filter(Boolean).join(' ')}</p>
+      <p role="status" className="eating-said">{[answer, (eating !== 'all' || marked.length > 0 || foods.length > 0) && (crossed ? `${only ? 'מוסתרים' : 'איקס על'} ${recipeCount(crossed)} מתוך ${recipes.length}.` : 'כל המתכונים מתאימים.')].filter(Boolean).join(' ')}</p>
+      {crossed > 0 && <div className="tonight-chips"><button type="button" aria-pressed={only} onClick={() => setOnlyFit(!only)}>להציג רק מה שמתאים</button></div>}
       <p className="settings-small">לפי שמות המצרכים בלבד. מי שאלרגי בודק תמיד גם את האריזה.</p>
     </section>
   );

@@ -67,6 +67,51 @@ test('allergies come on top, by button or by name, and each can be taken off', a
   await expect(page.locator('.tonight summary')).toContainText('צמחוני · בלי גלוטן · בלי ביצים · בלי עגבניות');
 });
 
+test('only what suits is shown when that is asked for, and what is hidden is not denied', async ({ page }) => {
+  await page.goto('/#/');
+  const chip = page.locator('.chips').getByRole('button', { name: 'רק מה שמתאים' });
+  await expect(page.locator('.home h1 small')).toBeVisible();
+  await expect(chip).toHaveCount(0);
+  await eat(page, 'צמחוני');
+  await page.goto('/#/category/meat');
+  await expect(page.locator('.big-x').first()).toBeVisible();
+  await chip.click();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.big-x')).toHaveCount(0);
+  await expect(page.locator('.home h1 small')).toContainText('מתאימים מתוך');
+  await expect(page.locator('.card').filter({ hasText: 'בשר ועוף' })).toContainText('אין מתאימים');
+  await page.reload();
+  await expect(chip).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('.search-field input').fill('גולש בשר');
+  await expect(page.locator('.asked-doubt')).toContainText('שלא מתאי');
+  await page.getByRole('button', { name: 'להציג עם איקס' }).click();
+  await expect(page.locator('.results .big-x').first()).toBeVisible();
+  await expect(chip).toHaveAttribute('aria-pressed', 'false');
+  // The same choice stands in the settings.
+  await page.goto('/#/settings');
+  await page.locator('.eating').getByRole('button', { name: 'להציג רק מה שמתאים' }).click();
+  await expect(page.locator('.eating-said')).toContainText('מוסתרים');
+  // Eating everything hides nothing.
+  await page.getByRole('radio', { name: /^אוכלים הכול/ }).click();
+  await page.goto('/#/category/meat');
+  await expect(page.locator('.dish').first()).toBeVisible();
+  await expect(chip).toHaveCount(0);
+});
+
+test('a leaf stands on what is vegan, and only there; cocoa is an allergy as well', async ({ page }) => {
+  await page.goto('/#/category/cakes');
+  const dish = (name: string) => page.locator('.dish').filter({ hasText: name }).first();
+  await expect(dish('קומפוט חבושים').getByRole('img', { name: 'טבעוני' })).toBeVisible();
+  await expect(dish('עוגת מעין').locator('.leaf')).toHaveCount(0);
+  await dish('קומפוט חבושים').locator('.dish-main').click();
+  await expect(page.locator('.facts .leaf')).toBeVisible();
+  await page.goto('/#/settings');
+  await page.locator('.eating').getByRole('button', { name: 'בלי קקאו' }).click();
+  await page.goto('/#/category/cakes');
+  await expect(dish('עוגת מעין')).toContainText('לא מתאים: קקאו');
+  await expect(dish('קומפוט חבושים').locator('.big-x')).toHaveCount(0);
+});
+
 for (const [width, height] of SIZES)
   test(`the X fits ${width}×${height}`, async ({ page }) => {
     const found: string[] = [];
@@ -83,6 +128,10 @@ for (const [width, height] of SIZES)
     await look('salads', '#/category/salads');
     await look('cakes', '#/category/cakes');
     await look('found', '#/', () => page.locator('.search-field input').fill('קציצות'));
+    await look('vegan-recipe', '#/savta-quince-compote');
+    await look('mix', '#/improvise/mix-soup--veg-carrot-onion--body-redlentils--taste-lemon--texture-smooth');
+    await look('hidden', '#/', async () => { await page.locator('.search-field input').fill(''); await page.locator('.chips').getByRole('button', { name: 'רק מה שמתאים' }).click(); });
+    await look('hidden-found', '#/', () => page.locator('.search-field input').fill('קציצות'));
     await look('recipe', '#/savta-orange-cake');
     await look('recipe-items', '#/savta-orange-cake', () => page.getByRole('button', { name: 'מצרכים', exact: true }).first().click());
     await look('cook', '#/cook/savta-orange-cake');

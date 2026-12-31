@@ -895,3 +895,8 @@ textarea { display: block; resize: none; overflow: hidden; }
 .eating .tonight-chips { margin-block: 10px 14px; } .eating .tonight-chips .eating-own { display: inline-flex; align-items: center; gap: 7px; background: var(--ink); color: var(--sun); box-shadow: none; } .eating-own svg { width: 16px; height: 16px; }
 .eating [aria-checked='true'] { background: var(--ink); color: var(--sun); } .eating [aria-checked='true'] small { color: #fff; }
 .eating-said:not(:empty) { margin-block-start: 12px; font-weight: 500; } .eating .settings-small { margin-block-start: 6px; }
+
+/* ---------- the leaf ---------- */
+.leaf { display: inline-block; flex: none; width: 1.02em; height: 1.02em; margin-inline-start: 5px; vertical-align: -.13em; fill: none; } .leaf-body { fill: #5fae57; } .leaf-vein { stroke: #2c6b2f; stroke-width: 1.7; stroke-linecap: round; }
+.dish-pic .leaf { position: absolute; inset-block-start: 5px; inset-inline-end: 5px; width: 23px; height: 23px; margin: 0; padding: 3.5px; border-radius: 50%; background: #fff; }
+.dish-tile .dish-pic .leaf { inset-block-start: 9px; inset-inline-end: 9px; width: 30px; height: 30px; padding: 5px; }

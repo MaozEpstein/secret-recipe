@@ -3,9 +3,9 @@ import { chosenCount, type Filter, type QuickFilter } from '../domain/search';
 import { homeMemory } from '../screens/homeMemory';
 import { Clear, Magnifier, Sliders } from './icons';
 
-interface Props { filter: Filter; quick: QuickFilter[]; onFilter: (f: Filter) => void; onMore: () => void }
+interface Props { filter: Filter; quick: QuickFilter[]; onFilter: (f: Filter) => void; onMore: () => void; /** Only when something does not suit the settings. */ fit?: { isOn: boolean; toggle: () => void } }
 
-export function SearchBar({ filter, quick, onFilter, onMore }: Props) {
+export function SearchBar({ filter, quick, onFilter, onMore, fit }: Props) {
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (!homeMemory.focusSearch) return;
@@ -27,6 +27,7 @@ export function SearchBar({ filter, quick, onFilter, onMore }: Props) {
       </div>
       <div className="chips" role="group" aria-label="סינון מהיר">
         <button type="button" className="chip-more" aria-haspopup="dialog" onClick={onMore}><Sliders />סינון{chosen > 0 && <b>{chosen}</b>}</button>
+        {fit && <button type="button" aria-pressed={fit.isOn} onClick={fit.toggle}>רק מה שמתאים</button>}
         {quick.map(q => <button key={q.label} type="button" aria-pressed={q.isOn(filter)} onClick={() => onFilter(q.toggle(filter))}>{q.label}</button>)}
       </div>
     </search>

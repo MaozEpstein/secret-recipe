@@ -6,6 +6,8 @@ import { Without } from '../components/Tonight';
 import { whoSaid } from '../components/Against';
 import { Vessels, VesselDefs } from '../components/Vessel';
 import { scaleIngredient } from '../domain/amounts';
+import { isVegan } from '../domain/fit';
+import { Leaf } from '../components/Unfit';
 import { containsOf, DIETS, type DietId } from '../domain/diet';
 import { isFood } from '../domain/ask';
 import { ideaNote } from '../domain/ideas';
@@ -124,7 +126,7 @@ export function MixScreen({ id }: { id: string }) {
         <header className="mix-hero">
           <a href="#/pantry/ideas" onClick={settle}><Back /><span>כל הרעיונות</span></a>
           <h1 id="mix-name" tabIndex={-1} aria-live="polite">{recipe.title}</h1>
-          <p>{[recipe.kosher, scale > 1.5 ? timeFor(recipe, scale) : recipe.totalTime, ...[...tastesOf(recipe)].map(tasteName)].join(' · ')}</p>
+          <p>{[recipe.kosher, scale > 1.5 ? timeFor(recipe, scale) : recipe.totalTime, ...[...tastesOf(recipe)].map(tasteName)].join(' · ')}{isVegan(recipe) && <Leaf />}</p>
           <div className="mix-people" role="group" aria-label="לכמה אנשים">
             <button type="button" aria-label="פחות" disabled={scale <= MIN_SCALE} onClick={() => people(-1)}><Minus /></button>
             <b aria-live="polite">{servingsLabel(recipe, scale)}</b>

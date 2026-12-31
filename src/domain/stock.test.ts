@@ -26,7 +26,7 @@ describe('what is in a name', () => {
   const eats = (name: string) => CHOSEN_DIETS.filter(d => breaksDiet(name, [d.id])).map(d => d.id);
   it.each<[string, string[]]>([
     ['חלה', ['gluten', 'eggs']], ['אבקת מרק עוף', ['gluten', 'meat']], ['אטריות אורז', []], ['קמח ללא גלוטן', []], ['פנקו', ['gluten']], ['לבן', ['milk']], ['יין לבן', []], ['בצל לבן', []],
-    ['שוקולד לבן', ['milk', 'sugar']], ['חמאת קקאו', []], ['חלב אורז', []], ['נוטלה', ['milk', 'nuts', 'sugar']], ['שקדי מרק', ['gluten']], ['ביצי דגים', ['fish']], ['ביצי חופש', ['eggs']], ['חלבה', ['sesame', 'sugar']],
+    ['שוקולד לבן', ['milk', 'cocoa', 'sugar']], ['חמאת קקאו', ['cocoa']], ['חלב אורז', []], ['נוטלה', ['milk', 'nuts', 'cocoa', 'sugar']], ['שקדי מרק', ['gluten']], ['ביצי דגים', ['fish']], ['ביצי חופש', ['eggs']], ['חלבה', ['sesame', 'sugar']],
   ])('%s', (name, has) => expect(eats(name)).toEqual(has));
   it('knows meat from what is only shaped like it', () => {
     for (const n of ['סטייק', 'שניצל עוף', 'צלי בקר', 'קורקבנים', 'שווארמה']) expect(isMeat(n), n).toBe(true);

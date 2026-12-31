@@ -36,7 +36,7 @@ export interface Asked {
 const NUMBERS: Record<string, string> = { שתי: '2', שלוש: '3', ארבע: '4', חמש: '5', עשר: '10', עשרים: '20', שלושים: '30', ארבעים: '40', חמישים: '50' };
 /** A list of words, where "constructor" is not one of them. */
 const words = <T,>(list: Record<string, T>): Record<string, T> => Object.assign(Object.create(null) as Record<string, T>, list);
-const DIET_WORDS: Record<string, DietId> = words({ גלוטן: 'gluten', חלב: 'milk', לקטוז: 'milk', 'מוצרי חלב': 'milk', ביצים: 'eggs', ביצה: 'eggs', אגוזים: 'nuts', בוטנים: 'nuts', סוכר: 'sugar', חיטה: 'gluten', סויה: 'soy', שומשום: 'sesame', דגים: 'fish', דג: 'fish', דבש: 'honey', סומסום: 'sesame', בטנים: 'nuts', בוטני: 'nuts', גלותן: 'gluten', גלוטנים: 'gluten', גלוטו: 'gluten', חאלב: 'milk', חלבב: 'milk', ביצימ: 'eggs', ביצין: 'eggs', קשיו: 'nuts', פיסטוקים: 'nuts', פיסטוק: 'nuts', חלמונים: 'eggs', חלבונים: 'eggs', גלוטין: 'gluten', לקטוזה: 'milk', אגוז: 'nuts', בוטן: 'nuts', חמץ: 'chametz', קטניות: 'legumes', קיטניות: 'legumes', קטנית: 'legumes' });
+const DIET_WORDS: Record<string, DietId> = words({ גלוטן: 'gluten', חלב: 'milk', לקטוז: 'milk', 'מוצרי חלב': 'milk', ביצים: 'eggs', ביצה: 'eggs', אגוזים: 'nuts', בוטנים: 'nuts', סוכר: 'sugar', חיטה: 'gluten', סויה: 'soy', שומשום: 'sesame', דגים: 'fish', דג: 'fish', דבש: 'honey', קקאו: 'cocoa', סומסום: 'sesame', בטנים: 'nuts', בוטני: 'nuts', גלותן: 'gluten', גלוטנים: 'gluten', גלוטו: 'gluten', חאלב: 'milk', חלבב: 'milk', ביצימ: 'eggs', ביצין: 'eggs', קשיו: 'nuts', פיסטוקים: 'nuts', פיסטוק: 'nuts', חלמונים: 'eggs', חלבונים: 'eggs', גלוטין: 'gluten', לקטוזה: 'milk', אגוז: 'nuts', בוטן: 'nuts', חמץ: 'chametz', קטניות: 'legumes', קיטניות: 'legumes', קטנית: 'legumes' });
 /** Another word or spelling for the same thing is refused like the thing itself. */
 const FAMILY_OF: Record<string, DietId | undefined> = words({ eggs: 'eggs', milk: 'milk', sesame: 'sesame', nuts: 'nuts', almonds: 'nuts' });
 const KIND_WORDS: Record<string, KindId> = words({ בשר: 'meat', בשרי: 'meat', בשרית: 'meat', בשריים: 'meat', חלבי: 'dairy', חלבית: 'dairy', חלביים: 'dairy' });
@@ -228,7 +228,7 @@ export function understand(sentence: string): Asked {
     // "בלי פלפל חריף": without anything hot. "בלי שמנת חמוצה": without that cream.
     if (length === 2 && tasteFrom(at[k + 1]!) === 'spicy') found.noTastes.push('spicy');
     else if (taste) found.noTastes.push(taste); else if (diet) found.diets.push(diet); else if (kind) found.noKinds.push(kind); else if (way) found.noWays.push(way); else { const same = FAMILY_OF[stockIdOf(name) ?? '']; // Whoever is allergic to cashews or to cheese is asked about all of the kind.
-      const kinds = /אלרג|רגיש/.test(sentence) ? (['nuts', 'sesame', 'milk', 'eggs', 'soy', 'fish', 'gluten'] as const).filter(d => breaksDiet(name, [d])) : [];
+      const kinds = /אלרג|רגיש/.test(sentence) ? (['nuts', 'sesame', 'milk', 'eggs', 'soy', 'fish', 'gluten', 'cocoa'] as const).filter(d => breaksDiet(name, [d])) : [];
       if (same) found.diets.push(same); else if (kinds.length) found.diets.push(...kinds); else if (nearly(name)) found.diets.push(DIET_WORDS[nearly(name)!]!); else if (!isSoft(name) && !FILLER.test(name)) found.without.push(name); }
     return length;
   };
