@@ -3,6 +3,7 @@ import type { Recipe } from '../domain/recipe';
 import { Flash } from './Live';
 import { Tick } from './icons';
 import { openSubstitutes, SubstituteHint } from './SubstituteSheet';
+import { SmallX, useUnfitName } from './Unfit';
 import { usePress } from './usePress';
 import { Vessels } from './Vessel';
 
@@ -23,10 +24,10 @@ interface Props { recipe: Recipe; scale: number; pulse: number; ticked: string[]
 
 /** A press ticks an ingredient off. A long, double or right press shows what can replace it. */
 export function IngredientList({ recipe, scale, pulse, ticked, onToggle, size }: Props) {
-  const press = usePress();
+  const press = usePress(), unfit = useUnfitName();
   return (
     <div className={`items items-${size}`}>
-      <SubstituteHint />
+      {!recipe.parts.some(p => p.ingredients.some(i => unfit(i.name))) && <SubstituteHint />}
       {recipe.parts.map(part => (
         <section key={part.name}>
           <h2 className="rule">{part.name}</h2>
@@ -35,10 +36,10 @@ export function IngredientList({ recipe, scale, pulse, ticked, onToggle, size }:
               const s = scaleIngredient(i, scale);
               const on = ticked.includes(i.id);
               return (
-                <button key={i.id} type="button" className="item" aria-pressed={on} {...press(() => onToggle(i.id), () => openSubstitutes({ recipe, ingredient: i, scale }))}>
+                <button key={i.id} type="button" className={`item ${unfit(i.name) ? 'item-unfit' : ''}`} aria-pressed={on} {...press(() => onToggle(i.id), () => openSubstitutes({ recipe, ingredient: i, scale }))}>
                   <Tick on={on} />
                   <span className="item-amount"><Flash pulse={pulse}><bdi dir="ltr">{s.amount}</bdi>{s.unit && ` ${s.unit}`}</Flash></span>
-                  <span className="item-name">{s.name}</span>
+                  <span className="item-name">{unfit(i.name) && <SmallX />}{s.name}</span>
                   {(s.metric || s.roundedFrom) && <span className="item-metric">{s.roundedFrom ? isolate(`עיגלנו מ-${s.roundedFrom}`) : s.metric}</span>}
                   <Vessels ingredient={i} scaled={s} empty={on} {...VESSEL[size]} />
                 </button>

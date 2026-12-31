@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { DIETS, type DietId } from '../domain/diet';
+import { EATING, eatingOf, type EatingId } from '../domain/fit';
 import { NO_LIMITS, type Limits, type Wish } from '../domain/mix/choose';
 import { clampScale } from '../domain/scaling';
 import { stockItem } from '../domain/stock';
@@ -13,6 +14,21 @@ const strings = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string =>
 
 /** What somebody at the table does not eat. It stays until it is changed: an allergy is not only for tonight. */
 const without = kept<DietId[]>('secret-recipe:without', s => strings(s).filter((id): id is DietId => DIETS.some(d => d.id === id)));
+/** What has no button: "עגבניות". */
+const withoutFoods = kept<string[]>('secret-recipe:without-foods', s => strings(s).slice(0, 30));
+/** "צמחוני" and "טבעוני" are kept by themselves, so that going back to eating everything does not forget an allergy. */
+const eating = kept<EatingId>('secret-recipe:eating', s => EATING.find(e => e.id === s)?.id ?? 'all');
+export const useEating = eating.use, setEating = eating.set;
+/** Only what was marked one by one. */
+export const useMarked = without.use;
+/** Everything that is refused for good, by the settings. */
+export const useStandingFoods = withoutFoods.use;
+export function useStanding(): DietId[] {
+  const how = eating.use(), marked = without.use();
+  return useMemo(() => (how === 'all' ? marked : [...new Set<DietId>([...eatingOf(how).without, ...marked])]), [how, marked]);
+}
+export const addRefused = (diets: readonly DietId[], foods: readonly string[]) => { without.set([...new Set([...without.get(), ...diets])]); withoutFoods.set([...new Set([...withoutFoods.get(), ...foods])].slice(-30)); };
+export const dropFood = (food: string) => withoutFoods.set(withoutFoods.get().filter(w => w !== food));
 const HOURS_12 = 12 * 3_600_000;
 interface Said { diets: DietId[]; /** What has no button of its own: "אלרגי לעגבניות". */ foods: string[]; at: number }
 const NOTHING: Said = { diets: [], foods: [], at: 0 };
@@ -29,13 +45,18 @@ export const sayWithout = ({ diets, foods }: { diets: readonly DietId[]; foods: 
 /** An app that stays open until the next evening forgets as well. */
 const useNow = () => { useEvening(); const s = said.use(); return isFresh(s) ? s : NOTHING; };
 /** Only what was said and is not remembered for good. */
-export const useSaid = () => { const always = without.use(); return useNow().diets.filter(d => !always.includes(d)); };
-export const rememberSaid = (diets: readonly DietId[]) => { without.set([...new Set([...without.get(), ...diets])]); sayWithout({ diets: said.get().diets.filter(d => !diets.includes(d)), foods: said.get().foods }); };
-/** What a search refused and has no button. */
-export const useSaidFoods = () => useNow().foods;
+export const useSaid = () => { const always = useStanding(); return useNow().diets.filter(d => !always.includes(d)); };
+export const rememberSaid = (diets: readonly DietId[], foods: readonly string[]) => { addRefused(diets, foods); sayWithout({ diets: said.get().diets.filter(d => !diets.includes(d)), foods: said.get().foods.filter(w => !foods.includes(w)) }); };
+/** What a search refused and has no button, and is not in the settings. */
+export const useSaidFoods = () => { const always = withoutFoods.use(); return useNow().foods.filter(w => !always.includes(w)); };
+/** Everything without a button that nobody should get now. */
+export function useRefused(): string[] {
+  const always = withoutFoods.use(), now = useNow();
+  return useMemo(() => (now.foods.some(w => !always.includes(w)) ? [...new Set([...always, ...now.foods])] : always), [always, now]);
+}
 /** Everything that nobody should get now. */
 export function useWithout(): DietId[] {
-  const always = without.use(), now = useNow();
+  const always = useStanding(), now = useNow();
   return useMemo(() => (now.diets.some(d => !always.includes(d)) ? [...new Set([...always, ...now.diets])] : always), [always, now]);
 }
 export const toggleWithout = (id: DietId) => {
@@ -80,7 +101,7 @@ export const forgetTonight = () => { limits.set({}); sayWithout(); first.set({ i
 
 /** All of it together, for the chooser. */
 export function useWish(): { wish: Wish; limits: Limits; first: string[] } {
-  const diets = useWithout(), now = useLimits(), foods = useSaidFoods(), must = useFirst();
+  const diets = useWithout(), now = useLimits(), foods = useRefused(), must = useFirst();
   const ids = must.join();
   return useMemo(() => {
     const all: Limits = diets.length || foods.length || Object.keys(now).length ? { ...now, diets, foods } : NO_LIMITS, list = ids ? ids.split(',') : [];

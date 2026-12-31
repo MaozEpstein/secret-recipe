@@ -289,7 +289,7 @@ test('an allergy to something that has no button goes on to the dish as well', a
   await stocked(page);
   await search(page, 'פסטה אלרגי לעגבניות');
   await page.locator('.mixes a').first().click();
-  await expect(page.locator('.mix-spoken')).toHaveText('לפי החיפוש: בלי עגבניות.');
+  await expect(page.locator('.mix-spoken')).toHaveText('לפי החיפוש: בלי עגבניות. לזכור תמיד');
   for (let i = 0; i < 6; i++) {
     await page.getByRole('button', { name: 'הפתעה' }).click();
     await expect(page.locator('.mix-against')).toHaveCount(0);
@@ -304,6 +304,14 @@ test('an allergy to something that has no button goes on to the dish as well', a
   await page.locator('.home-pantry').click();
   await page.goto('/#/pantry/ideas');
   await expect(page.locator('.tonight summary')).toContainText('בלי ביצים');
+  // Remembered for good, it moves to the settings, and another search does not cancel it.
+  await search(page, 'פסטה אלרגי לעגבניות');
+  await page.locator('.mixes a').first().click();
+  await page.getByRole('button', { name: 'לזכור תמיד' }).click();
+  await expect(page.locator('.mix-spoken')).toHaveCount(0);
+  await search(page, 'קציצות');
+  await page.goto('/#/settings');
+  await expect(page.locator('.eating-own')).toHaveText(['בלי עגבניות']);
 });
 
 test('a sentence that may be a refusal is asked about, and one press leaves the food out', async ({ page }) => {

@@ -1,11 +1,13 @@
 import { dishName } from '../domain/book';
 import type { Recipe } from '../domain/recipe';
+import { SmallX, useUnfit } from './Unfit';
 import { carryScale } from '../screens/useRecipeState';
 
 interface Props { recipe: Recipe; versions: Recipe[]; scale: number }
 
 /** Moves between versions of one dish. The amount goes along, so that they can be compared. */
 export function VersionPicker({ recipe, versions, scale }: Props) {
+  const unfit = useUnfit();
   if (versions.length < 2) return null;
   return (
     <nav className="versions" aria-label={`גרסאות של ${dishName(recipe)}`}>
@@ -21,7 +23,7 @@ export function VersionPicker({ recipe, versions, scale }: Props) {
               // Replaced, not added: "back" returns to the book and not through every version.
               location.replace(`#/${v.id}`);
             }}
-          >{v.source.label}</a>
+          ><span>{unfit(v) && <SmallX />}{v.source.label}</span></a>
         ))}
       </span>
     </nav>

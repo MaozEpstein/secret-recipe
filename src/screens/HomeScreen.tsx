@@ -7,6 +7,7 @@ import { Pic } from '../components/Pic';
 import { VesselDefs } from '../components/Vessel';
 import { FilterSheet } from '../components/FilterSheet';
 import { SearchBar } from '../components/SearchBar';
+import { useUnfit } from '../components/Unfit';
 import { SendingNote } from '../components/SendingNote';
 import { useLibrary } from '../data/library';
 import { buildBook, type CategoryPage } from '../domain/book';
@@ -39,6 +40,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
   const left = useShopping().buy.length;
   const hits = useMemo(() => (filtering ? search(recipes, filter) : []), [recipes, filter, filtering]);
 
+  const unfit = useUnfit(), crossed = useMemo(() => recipes.filter(unfit).length, [recipes, unfit]);
   const filled = book.filter(c => c.count);
   const shown: CategoryPage | undefined = book.find(c => c.id === category)
     ?? (isWide ? filled.find(c => c.id === lastCategory()) ?? filled[0] : undefined);
@@ -67,7 +69,7 @@ export function HomeScreen({ category }: { category: CategoryId | null }) {
 
   const top = (
     <header className={`home-top ${canEdit ? 'home-top-edit' : ''}`}>
-      <h1><img src="/icon.svg" alt="" /><span>המתכון הסודי<small>{recipeCount(recipes.length)}</small></span></h1>
+      <h1><img src="/icon.svg" alt="" /><span>המתכון הסודי<small>{recipeCount(recipes.length)}{crossed > 0 && `, ${recipes.length - crossed} מתאימים`}</small></span></h1>
       <nav className="home-tools" aria-label="כלים">
         {canEdit && <a href={shown && !filtering ? `#/new/${shown.id}` : '#/new'} className="home-new" aria-label="מתכון חדש"><Plus /></a>}
         <a href="#/history" aria-label="היסטוריה"><History /></a>

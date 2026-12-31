@@ -18,7 +18,7 @@ const stepsOf = (id: string) => recipeOfId(id)!.steps;
 
 describe('two requests in one sentence', () => {
   it.each([
-    ['תבשיל צמחוני ולצליאק', ['fish', 'gluten']], ['בלי גלוטן וצמחוני', ['fish', 'gluten']], ['עוגה לאלרגיים לחלב', ['milk']], ['עוגה לרגישים לחלב', ['milk']],
+    ['תבשיל צמחוני ולצליאק', ['fish', 'gelatin', 'gluten']], ['בלי גלוטן וצמחוני', ['fish', 'gelatin', 'gluten']], ['עוגה לאלרגיים לחלב', ['milk']], ['עוגה לרגישים לחלב', ['milk']],
     ['עוגה שאין בה ביצים', ['eggs']], ['עוגה בלי: חלב, ביצים', ['eggs', 'milk']], ['יש לו אלרגיה לאגוזים', ['nuts']], ['קציצות לפסח', ['chametz']], ['כשר לפסח', ['chametz']], ['מרק בלי קטניות', ['legumes']],
   ])('%s', (say, diets) => expect([...understand(say).diets].sort()).toEqual(diets));
   it('keeps both sides of it', () => {

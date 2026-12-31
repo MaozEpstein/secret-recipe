@@ -10,6 +10,7 @@ import { Against } from '../components/Against';
 import { SaveMix } from '../components/SaveMix';
 import { openSubstitutes } from '../components/SubstituteSheet';
 import { TimerButton } from '../components/TimerButton';
+import { SmallX, useUnfitName } from '../components/Unfit';
 import { usePress } from '../components/usePress';
 import { Vessels, VesselDefs } from '../components/Vessel';
 import { useLibrary } from '../data/library';
@@ -141,7 +142,7 @@ function UsedUp({ recipe }: { recipe: Recipe }) {
 }
 
 function StepPage({ recipe, step, number, scale }: { recipe: Recipe; step: Step; number: number; scale: number }) {
-  const press = usePress();
+  const press = usePress(), unfit = useUnfitName();
   const { note, time } = setupFor(recipe, scale);
   const items = useMemo(() => {
     const ids = [...new Set(referencedIds(step.short + (step.detailed ?? '')))];
@@ -160,9 +161,9 @@ function StepPage({ recipe, step, number, scale }: { recipe: Recipe; step: Step;
             const s = scaleIngredient(i, scale);
             return (
               <li key={i.id}>
-                <button type="button" aria-label={`${s.amount} ${s.unit} ${s.name}: תחליפים`} {...press(() => {}, () => openSubstitutes({ recipe, ingredient: i, scale, cooking: true }))}>
+                <button type="button" aria-label={`${s.amount} ${s.unit} ${s.name}${unfit(i.name) ? ', לא מתאים' : ''}: תחליפים`} {...press(() => {}, () => openSubstitutes({ recipe, ingredient: i, scale, cooking: true }))}>
                   <Vessels ingredient={i} scaled={s} empty={false} cup={38} room={120} />
-                  <span><b><bdi dir="ltr">{s.amount}</bdi>{s.unit && ` ${s.unit}`}</b> {s.name}</span>
+                  <span><b><bdi dir="ltr">{s.amount}</bdi>{s.unit && ` ${s.unit}`}</b> {s.name} {unfit(i.name) && <SmallX />}</span>
                 </button>
               </li>
             );

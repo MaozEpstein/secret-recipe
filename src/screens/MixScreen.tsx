@@ -6,7 +6,7 @@ import { Without } from '../components/Tonight';
 import { whoSaid } from '../components/Against';
 import { Vessels, VesselDefs } from '../components/Vessel';
 import { scaleIngredient } from '../domain/amounts';
-import { CHOSEN_DIETS, containsOf, DIETS, type DietId } from '../domain/diet';
+import { containsOf, DIETS, type DietId } from '../domain/diet';
 import { isFood } from '../domain/ask';
 import { ideaNote } from '../domain/ideas';
 import { allowed, breaks, foodsIn, hints, isLimited, mended, surprise as another, surpriseEvening, unusual, urgentIn } from '../domain/mix/choose';
@@ -17,7 +17,7 @@ import { tasteName, tastesOf } from '../domain/taste';
 import { ANYTHING, stockItem } from '../domain/stock';
 import { improvised, rememberImprovised } from '../kitchen/improvised';
 import { hasChosen, useStock } from '../kitchen/stock';
-import { askedFor, mixScale, rememberSaid, setMixScale, useSaid, useSaidFoods, useWish } from '../kitchen/tonight';
+import { askedFor, mixScale, rememberSaid, setMixScale, useSaid, useSaidFoods, useStanding, useStandingFoods, useWish } from '../kitchen/tonight';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { useHead } from './useHead';
@@ -112,8 +112,8 @@ export function MixScreen({ id }: { id: string }) {
   };
   const people = (by: 1 | -1) => { const next = nudge(scale, by); setScale(next); setMixScale(next); };
 
-  const spoken = useSaid(), always = spoken.filter(d => CHOSEN_DIETS.some(c => c.id === d));
-  const refused = useSaidFoods().filter(isFood), told = [...spoken.map(dietName), ...refused];
+  const spoken = useSaid(), refused = useSaidFoods().filter(isFood), told = [...spoken.map(dietName), ...refused];
+  const standing = useStanding(), standingFoods = useStandingFoods();
   const against = [...diets.filter(d => containsOf(recipe).has(d)).map(dietName), ...foodsIn(recipe, foods)];
   const more = hints(t, picks, known ? stock : null, { limits }), odd = unusual(t, picks);
   const shown = recipe.parts.flatMap(p => p.ingredients).filter(i => !PLAIN.test(i.id) && i.name !== 'פלפל שחור');
@@ -134,8 +134,8 @@ export function MixScreen({ id }: { id: string }) {
         </header>
         <div className="mix-body">
           {known && <p className={`mix-missing ${missing.length ? '' : 'ready'}`} role="status">{ideaNote(missing)}</p>}
-          {told.length > 0 && <p className="mix-spoken">לפי החיפוש: {and(told.map(w => `בלי ${w}`))}.{always.length > 0 && <> <button type="button" className="more" onClick={() => rememberSaid(always)}>לזכור תמיד{always.length < told.length && `: ${and(always.map(d => `בלי ${dietName(d)}`))}`}</button></>}</p>}
-          {against.length > 0 && <p className="mix-against" role="alert">יש כאן {and(against)}, {whoSaid(recipe, diets.filter(d => !spoken.includes(d)))}. {mended(t, picks, have, diets, foods) ? <button type="button" className="more" onClick={() => without(diets)}>להתאים את המנה</button> : <a href="#/pantry/ideas">לבחור מנה אחרת</a>}</p>}
+          {told.length > 0 && <p className="mix-spoken">לפי החיפוש: {and(told.map(w => `בלי ${w}`))}.{' '}<button type="button" className="more" onClick={() => rememberSaid(spoken, refused)}>לזכור תמיד</button></p>}
+          {against.length > 0 && <p className="mix-against" role="alert">יש כאן {and(against)}, {whoSaid(recipe, standing, standingFoods)}. {mended(t, picks, have, diets, foods) ? <button type="button" className="more" onClick={() => without(diets)}>להתאים את המנה</button> : <a href="#/pantry/ideas">לבחור מנה אחרת</a>}</p>}
           {more.length > 0 && (
             <section className="mix-hints" aria-label="רעיונות להוספה">
               {more.map(h => { const slot = t.slots.find(s => s.id === h.slot)!, o = slot.options.find(x => x.id === h.id)!; const was = slot.max === 1 ? slot.options.find(x => picks[slot.id]!.includes(x.id)) : undefined; return <button key={`${h.slot}.${h.id}`} type="button" onClick={() => land(`${slot.id}.${o.id}`, () => take(slot, o))}>{!was && <Plus />}<span><b>{h.name}</b><small>{was ? `במקום ${was.name}. ` : ''}{h.text}</small></span></button>; })}

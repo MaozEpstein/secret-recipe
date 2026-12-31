@@ -5,8 +5,10 @@ import { DishRow } from '../components/Dishes';
 import { Back, Clear, Dice, Plus } from '../components/icons';
 import { Pic } from '../components/Pic';
 import { Tonight } from '../components/Tonight';
+import { SmallX } from '../components/Unfit';
 import { VesselDefs } from '../components/Vessel';
 import { useLibrary } from '../data/library';
+import { isUnfit } from '../domain/fit';
 import { ideaNote, ideasFrom, urgentNote } from '../domain/ideas';
 import { couple, suggestions, surpriseEvening } from '../domain/mix/choose';
 import { mixId, TEMPLATES, weight } from '../domain/mix/mix';
@@ -15,7 +17,7 @@ import { ANYTHING, BASICS, goneIn, readList, SHELVES, unread, stockItem, type St
 import { addStock, clearStock, hasChosen, toggleStock, useStock } from '../kitchen/stock';
 import { improvised, improvisedBefore, rememberImprovised } from '../kitchen/improvised';
 import { useEvening } from '../kitchen/today';
-import { forGuests, useUsualScale, useWish } from '../kitchen/tonight';
+import { forGuests, useStanding, useStandingFoods, useUsualScale, useWish } from '../kitchen/tonight';
 import { themeStyle } from '../theme/themeStyle';
 import { homeMemory } from './homeMemory';
 import { useLayout } from './useLayout';
@@ -51,6 +53,7 @@ export function PantryScreen({ ideas }: { ideas: boolean }) {
 const Invite = () => <div className="pantry-invite"><h2>מסמנים מה יש, ומקבלים רעיונות</h2><p>מהמתכונים שלך, וגם אלתורים לפי תבניות שעובדות.</p><IdeasToImprovise have={new Set(BASICS)} /></div>;
 
 function Shelves({ have }: { have: ReadonlySet<string> }) {
+  const diets = useStanding(), foods = useStandingFoods();
   const [text, setText] = useState('');
   const [added, setAdded] = useState('');
   const input = useRef<HTMLInputElement>(null);
@@ -75,7 +78,7 @@ function Shelves({ have }: { have: ReadonlySet<string> }) {
   const item = (i: StockItem) => (
     <li key={i.id}>
       <button type="button" className="jar" aria-pressed={have.has(i.id)} onClick={() => { toggleStock(i.id); setAdded(''); }}>
-        <span className="jar-pic"><Pic item={i} size={48} /></span><span className="jar-name">{i.name}</span>
+        <span className="jar-pic"><Pic item={i} size={48} />{isUnfit(i.name, diets, foods) && <SmallX />}</span><span className="jar-name">{i.name}</span>
       </button>
     </li>
   );

@@ -80,12 +80,12 @@ function placed(t: Template, asked: ReadonlyArray<readonly [string, string]>, tu
 }
 
 /** Dishes to improvise with what was asked for, each from another template. Every one fits everything else that was asked. */
-export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 3, diets: readonly DietId[] = []): Offer[] {
+export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 3, diets: readonly DietId[] = [], foods: readonly string[] = []): Offer[] {
   const said = understand(filter.text), kosher = filter.kosher ?? said.kosher;
   const noMeat = said.noKinds.includes('meat') || kosher === 'חלבי' || kosher === 'פרווה', noMilk = said.noKinds.includes('dairy') || kosher === 'בשרי' || kosher === 'פרווה';
   const limits: Limits = {
     diets: [...new Set<DietId>([...diets, ...filter.diets, ...said.diets, ...(noMeat ? ['meat' as const] : []), ...(noMilk ? ['milk' as const] : [])])],
-    ...((filter.maxMinutes ?? said.maxMinutes) && { minutes: Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity) }), noWays: [...filter.noWays, ...said.noWays], oneVessel: said.oneVessel, foods: said.without,
+    ...((filter.maxMinutes ?? said.maxMinutes) && { minutes: Math.min(filter.maxMinutes ?? Infinity, said.maxMinutes ?? Infinity) }), noWays: [...filter.noWays, ...said.noWays], oneVessel: said.oneVessel, foods: [...foods, ...said.without],
   };
   // Somebody who does not eat meat and asks for a schnitzel gets the same idea without it.
   const typed = readList(said.text), dish = said.text.split(/\s+/);

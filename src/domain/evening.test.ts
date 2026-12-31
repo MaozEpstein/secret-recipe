@@ -12,7 +12,7 @@ describe('how people really ask', () => {
   it.each<[string, Partial<ReturnType<typeof understand>>]>([
     ['אלרגי לביצים קציצות', { diets: ['eggs'], text: 'קציצות' }], ['אין לי ביצים קציצות', { diets: ['eggs'], text: 'קציצות' }], ['מרק ל-16', { servings: 16, text: 'מרק' }], ['פסטה לשניים', { servings: 2, text: 'פסטה' }],
     ['משהו מהיר', { maxMinutes: 30, text: '' }], ['במחבת אחת', { oneVessel: true }], ['פסטה חלבית', { kosher: 'חלבי', text: 'פסטה' }], ['עוגה נטולת גלוטן', { diets: ['gluten'], text: 'עוגה' }], ['צליאק', { diets: ['gluten'] }],
-    ['טבעוני', { noKinds: ['meat', 'dairy'], diets: ['fish', 'eggs', 'honey'] }],
+    ['טבעוני', { noKinds: ['meat', 'dairy'], diets: ['fish', 'gelatin', 'eggs', 'honey'] }],
   ])('%s', (said, asked) => expect(understand(said)).toMatchObject(asked));
   it('does not take a time for guests, nor a wish for a lack', () => {
     expect(understand('עוף ל-40 דקות').servings).toBeUndefined();

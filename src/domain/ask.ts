@@ -197,7 +197,7 @@ export function understand(sentence: string): Asked {
   rest = rest.replace(/(^|\s)בלי (כיריים|גז)(?=\s|$)/g, () => { found.noWays.push('pot', 'pan'); return ' '; });
   const kind = /(^|[^א-ת])(גבינ[הת]|שמנת|חלב|חמאה|מיונז|יוגורט) (טבעוני|צמחי)/.test(rest) ? null : rest.match(/(?:^|\s)(?<!(?:^|\s)לא )[שלה]{0,2}(טבעוני|צמחוני)(?:ת|ים|ות|ם)?(?=\s|$)/);
   if (kind) {
-    found.noKinds.push('meat'); found.diets.push('fish');
+    found.noKinds.push('meat'); found.diets.push('fish', 'gelatin');
     if (kind[1] === 'טבעוני') { found.noKinds.push('dairy'); found.diets.push('eggs', 'honey'); }
     rest = rest.replace(kind[0], ' ');
   }

@@ -1,12 +1,12 @@
 import type { Recipe } from '../domain/recipe';
 import { troublesFor } from '../domain/rescue';
-import { useSaidFoods, useWithout } from '../kitchen/tonight';
+import { useRefused, useWithout } from '../kitchen/tonight';
 import { themeStyle } from '../theme/themeStyle';
 import { useSheet } from './useSheet';
 
 /** For the moment when something goes wrong: what to do now, and not what should have been done. */
 export function RescueSheet({ recipe, onClose }: { recipe: Recipe; onClose: () => void }) {
-  const diets = useWithout(), foods = useSaidFoods();
+  const diets = useWithout(), foods = useRefused();
   return (
     <dialog className="sheet rescue-sheet" style={themeStyle(recipe.category)} aria-labelledby="rescue-title" {...useSheet(onClose)}>
       <div>

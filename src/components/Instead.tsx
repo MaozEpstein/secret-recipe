@@ -9,11 +9,10 @@ import { hasWord, type Filter } from '../domain/search';
 import { MAX_SCALE, MIN_SCALE } from '../domain/scaling';
 import { readList, stockItem } from '../domain/stock';
 import { hasChosen, useStock } from '../kitchen/stock';
-import { askFor, forGuests, useWithout } from '../kitchen/tonight';
+import { askFor, forGuests, useRefused, useWithout } from '../kitchen/tonight';
 import { tasteName } from '../domain/taste';
 import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
-import { inside } from './Against';
 import { DishRow } from './Dishes';
 
 const quoted = (words: string[]) => words.map(w => `״${w}״`).join(', ');
@@ -25,8 +24,8 @@ export const PassoverNote = () => <p>האפליקציה לא יודעת מה כ�
 
 /** Dishes to improvise with what was asked for. Beside recipes that were found it is shorter. */
 export const Offers = memo(function Offers({ filter, title, none = false }: { filter: Filter; title: string; /** Whether to say that there is nothing. */ none?: boolean }) {
-  const stock = useStock(), have = hasChosen(stock) ? stock : null, diets = useWithout();
-  const mixes = useMemo(() => offers(filter, have, 3, diets), [filter, have, diets]);
+  const stock = useStock(), have = hasChosen(stock) ? stock : null, diets = useWithout(), foods = useRefused();
+  const mixes = useMemo(() => offers(filter, have, 3, diets, foods), [filter, have, diets, foods]);
   if (!mixes.length) return none ? <p>לזה עוד אין לי תבנית לאלתור.</p> : null;
   const said = understand(filter.text);
   // Only what is in every one of them: otherwise the line would promise a dish that has it all.
@@ -57,14 +56,14 @@ export const Offers = memo(function Offers({ filter, title, none = false }: { fi
 
 /** Nothing fits, so two other ways: what is nearly right, and what can be improvised. A way that leads nowhere is not shown. */
 export const Instead = memo(function Instead({ recipes, filter }: { recipes: Recipe[]; filter: Filter }) {
-  const near = useMemo(() => nearest(recipes, filter), [recipes, filter]), diets = useWithout();
+  const near = useMemo(() => nearest(recipes, filter), [recipes, filter]);
   return (
     <div className="instead">
       {near.rows.length > 0 && (
         <section aria-labelledby="near-title">
           <h2 id="near-title">הכי קרוב מהמתכונים שלך</h2>
           {near.lost.length > 0 && <p>מתאימים לשאר החיפוש, אבל בלי {quoted(near.lost)}.</p>}
-          <ul className="dishes dishes-row">{near.rows.map(({ recipe: r, differs }) => <DishRow key={r.id} recipe={r} ready={false} note={[CATEGORIES[r.category].name, ...(differs.length ? differs : [r.totalTime]), inside(r, diets) && `יש בו ${inside(r, diets)}`].filter(Boolean).join(' · ')} />)}</ul>
+          <ul className="dishes dishes-row">{near.rows.map(({ recipe: r, differs }) => <DishRow key={r.id} recipe={r} ready={false} note={[CATEGORIES[r.category].name, ...(differs.length ? differs : [r.totalTime])].join(' · ')} />)}</ul>
         </section>
       )}
       <Offers filter={filter} title="לאלתר משהו חדש" none />

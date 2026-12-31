@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Back } from '../components/icons';
 import { ColourPicker } from '../components/ColourPicker';
+import { EatingPicker } from '../components/EatingPicker';
 import { SoundPicker } from '../components/SoundPicker';
 import { sendingText } from '../components/SendingNote';
 import { connect, disconnect, resolveConflict, send, useLibrary } from '../data/library';
@@ -146,6 +147,7 @@ export function SettingsScreen({ editing }: { editing: boolean }) {
       <a className="settings-back" href={homeMemory.hash}><Back />חזרה למתכונים</a>
       <h1>הגדרות</h1>
       {urgent && edit}
+      <EatingPicker />
       <SoundPicker />
       <ColourPicker />
       {isApple() && <AppleTimer />}

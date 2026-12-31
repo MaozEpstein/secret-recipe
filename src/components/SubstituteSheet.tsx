@@ -9,7 +9,7 @@ import { substitutesFor, type Substitute } from '../domain/substitutes';
 import { renameRecipe } from '../kitchen/shopping';
 import { hasChosen, useStock } from '../kitchen/stock';
 import { rememberSwap } from '../kitchen/swapped';
-import { useSaidFoods, useWithout } from '../kitchen/tonight';
+import { useRefused, useWithout } from '../kitchen/tonight';
 import { carryState } from '../screens/useRecipeState';
 import { themeStyle } from '../theme/themeStyle';
 import { Vessels } from './Vessel';
@@ -44,7 +44,7 @@ export function SubstituteSheet() {
 }
 
 function Sheet({ recipe, ingredient, scale, cooking }: Asked) {
-  const stock = useStock(), known = hasChosen(stock), diets = useWithout(), foods = useSaidFoods();
+  const stock = useStock(), known = hasChosen(stock), diets = useWithout(), foods = useRefused();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = dialog.current!;
