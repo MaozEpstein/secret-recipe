@@ -5,6 +5,7 @@ import { scaleIngredient } from './amounts';
 import { isDairy, isMeat } from './diet';
 import { QUARTERS } from './reading';
 import type { Ingredient, Recipe } from './recipe';
+import { recipeOfId } from './mix/mix';
 import { substitutesFor } from './substitutes';
 
 const recipe = (id: string) => recipes.find(r => r.id === id)!;
@@ -24,12 +25,12 @@ describe('substitutes', () => {
   });
   it('know what an egg does: it lifts a cake and binds a meatball', () => {
     const cake = recipe('lemon-cake');
-    expect(say(find(cake, 'eggs'), cake)[0]).toBe('¾ כוס רסק תפוחים');
+    expect(say(find(cake, 'eggs'), cake)[1]).toBe('¾ כוס רסק תפוחים');
     expect(say(item('ביצים', 2, 'piece'), recipe('meatballs'))[0]).toBe('⅓ כוס קמח חומוס + ⅓ כוס מים');
   });
   it('follow the scale, and count whole eggs as the recipe does', () => {
     const cake = recipe('lemon-cake');
-    expect(say(find(cake, 'eggs'), cake, 1.25)[0]).toBe('1 כוס רסק תפוחים');
+    expect(say(find(cake, 'eggs'), cake, 1.25)[1]).toBe('1 כוס רסק תפוחים');
   });
   it('choose a spoon or a cup by the amount', () => {
     const r = { category: 'cakes', kosher: 'פרווה' } as const;
@@ -75,6 +76,30 @@ describe('substitutes', () => {
     for (const r of recipes) for (const i of r.parts.flatMap(p => p.ingredients)) for (const scale of QUARTERS)
       for (const text of say(i, r, scale)) if (/NaN|undefined|(^|\+ )0/.test(text)) wrong.push(`${r.id} ${i.name} x${scale}: ${text}`);
     expect(wrong).toEqual([]);
+  });
+  describe('look at where the ingredient stands', () => {
+    const at = (mix: string, name: RegExp) => { const r = recipeOfId(mix)!, i = r.parts.flatMap(p => p.ingredients).find(x => name.test(x.name))!; return say(i, r).join(' / '); };
+    const book = (id: string, part: RegExp, name: RegExp) => { const r = recipe(id), i = r.parts.find(p => part.test(p.name))!.ingredients.find(x => name.test(x.name))!; return say(i, r).join(' / '); };
+    it('the bread of a toast is not crumbs, and what fries is not applesauce', () => {
+      expect(at('mix-toast--main-leftchicken--veg-pepper--way-pan', /לחם|חלה/)).not.toMatch(/פירורי/);
+      expect(at('mix-pancake--style-sweet--flour-flour--egg-egg--liquid-milk', /שמן למחבת/)).not.toMatch(/תפוחים|חמאה/);
+    });
+    it('what only eggs hold keeps its eggs', () => {
+      expect(at('mix-pancake--style-sweet--flour-groundalmonds--egg-egg--liquid-milk', /ביצים/)).toBe('');
+      expect(at('mix-almondcake--taste-orange--fat-oil', /ביצים/)).toBe('');
+      expect(at('mix-almondcake--taste-orange--fat-oil', /שקדים/)).toMatch(/טחונים/);
+    });
+    it('flour that coats is not the flour of a sauce', () => expect(at('mix-schnitzel--main-chickenbreast--coat-breadcrumbs--egg-egg--taste-mustard--way-pan', /^קמח/)).toBe('½ כוס קורנפלור'));
+    it('a cream stays a cream', () => {
+      expect(book('savta-maayan-cake', /קרם/, /ביצים/)).toMatch(/מפוסטרת/);
+      expect(book('savta-coffee-layer-cake', /קרם/, /חמאה/)).not.toMatch(/שמן/);
+      expect(book('savta-yeast-lemon-cake', /מילוי/, /לימון/)).not.toMatch(/חומץ/);
+    });
+    it('pareve bread is not offered butter', () => { const r = recipe('savta-challah'); expect(r.parts.flatMap(p => p.ingredients).filter(i => /שמן|מרגרינה/.test(i.name)).flatMap(i => say(i, r)).join()).not.toMatch(/חמאה/); });
+    it.each([['פלפל ירוק חריף', /גמבות/], ['גרעיני דלעת', /בטטה/], ['חלב מרוכז', /שיבולת/], ['חלב אורז', /בורגול/], ['חמאת קקאו', /שוקולד/], ['מלפפונים כבושים', /קולרבי/], ['קמח כוסמת', /כוסמין/], ['אטריות אורז', /ספגטי/], ['בשר טחון מהצומח', /הודו|עוף/], ['יוגורט סויה', /שמנת/]] as const)('%s is something else', (name, not) => {
+      for (const unit of ['cup', 'gram', 'piece'] as const) for (const category of CATEGORY_IDS) expect(say(item(name, 1, unit), { category, kosher: 'פרווה' }).join()).not.toMatch(not);
+    });
+    it('weighs what was weighed', () => expect(say(item('שמנת חמוצה', 600, 'gram'), { category: 'cakes', kosher: 'חלבי' })).toEqual(['600 גרם יוגורט סמיך']));
   });
   it('cover most of what the recipes use', () => {
     const all = recipes.flatMap(r => r.parts.flatMap(p => p.ingredients).filter(i => !/^(מים|מלח)/.test(i.name)).map(i => [i.name, substitutesFor(i, r, 1).length] as const));
