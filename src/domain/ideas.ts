@@ -4,7 +4,7 @@ import { fitsLimits, NO_LIMITS, urgentIn, type Limits } from './mix/choose';
 import { lacking, weight } from './mix/mix';
 import { breaksDiet } from './diet';
 import type { Ingredient, Recipe } from './recipe';
-import { isThing, itemsOf } from './search';
+import { isRefused, itemsOf } from './search';
 import { isMinor, stockIdOf, stockItem, WATER } from './stock';
 import { substitutesFor, type Substitute } from './substitutes';
 
@@ -31,7 +31,7 @@ export function ideasFrom(recipes: Recipe[], have: ReadonlySet<string>, { first 
     const missing: Ingredient[] = [], swaps: Swap[] = [];
     for (const i of lacking(recipe, have)) {
       const at = (name: string) => { const id = stockIdOf(name); return id === WATER || (id !== null && have.has(id)); };
-      const to = substitutesFor(i, recipe, 1).find(s => !s.makesDairy && !s.parts.some(p => breaksDiet(p.name, limits.diets) || limits.foods?.some(w => isThing(p.name, w))) && s.parts.every(p => at(p.name)));
+      const to = substitutesFor(i, recipe, 1).find(s => !s.makesDairy && !s.parts.some(p => breaksDiet(p.name, limits.diets) || limits.foods?.some(w => isRefused(p.name, w))) && s.parts.every(p => at(p.name)));
       if (to) swaps.push({ from: i, to }); else missing.push(i);
     }
     // A recipe that lacks five things does not save a zucchini today.

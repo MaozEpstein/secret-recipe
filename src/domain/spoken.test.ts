@@ -7,7 +7,7 @@ import { choose, diceOf, hints, mended, suggestions, surpriseEvening } from './m
 import { mixRecipe, TEMPLATES } from './mix/mix';
 import type { Recipe } from './recipe';
 import { NO_FILTER, refusedIn, search, summary } from './search';
-import { ANYTHING } from './stock';
+import { ANYTHING, STOCK, stockIdOf } from './stock';
 
 const by = (text: string) => ({ ...NO_FILTER, text });
 const labels = (text: string) => summary(by(text), recipes).map(s => s.label);
@@ -31,7 +31,7 @@ describe('what is said to be left out', () => {
     ['ביצים היא אלרגית', 'eggs'], ['ביצים בחיים לא', 'eggs'], ['ביצים גורמות לו לפריחה', 'eggs'], ['חלב = לא', 'milk'], ['בוטנים אסור בגן', 'nuts'], ['חלב לא עושה לי טוב', 'milk'], ['קשה לו עם חלב', 'milk'],
     ['הפסקתי לאכול גלוטן', 'gluten'], ['ויתרתי על סוכר', 'sugar'], ['יש לה חוסר סבילות לחלב', 'milk'], ['ביצים אין לי', 'eggs'], ['שכחתי לקנות חלב', 'milk'], ['עוגה עם 0 ביצים', 'eggs'], ['אין להוסיף אגוזים', 'nuts'],
     ['אלגרית לחלב', 'milk'], ['אלרגילביצים', 'eggs'], ['אלרגיה-ביצים', 'eggs'], ['בלי, ביצים', 'eggs'], ['בלי גלטן', 'gluten'], ['בלי לאקטוז', 'milk'], ['בלי אוגזים', 'nuts'], ['לחם גלוטן-פרי', 'gluten'],
-    ['allergy to nuts', 'nuts'], ['cake without the eggs', 'eggs'], ["she can’t eat gluten", 'gluten'], ["doesn't eat eggs", 'eggs'], ['gf pasta', 'gluten'], ['אלרגי לgluten', 'gluten'],
+    ['allergy to nuts', 'nuts'], ['cake without the eggs', 'eggs'], ["she can’t eat gluten", 'gluten'], ["doesn't eat eggs", 'eggs'], ['gf pasta', 'gluten'], ['אלרגי לgluten', 'gluten'], ['אלרגית לצ׳דר', 'milk'], ['שקדים לא', 'nuts'],
   ])('%s', (text, diet) => {
     expect(understand(text).diets).toContain(diet);
     for (const r of [...found(text).flatMap(h => h.versions), ...ideas(text).map(o => o.recipe)]) expect(containsOf(r).has(diet as 'eggs'), r.title).toBe(false);
@@ -45,6 +45,13 @@ describe('what is said to be left out', () => {
     expect(understand('בלי לחמם תנור')).toMatchObject({ ways: [], noWays: ['oven'] });
     expect(understand('בלי הרבה כלים').oneVessel).toBe(true);
   });
+  it('leaves out every thing that has a shelf, by every name of it', () => {
+    for (const item of STOCK) for (const name of item.words ?? [item.name]) {
+      const said = refusedIn(by(`אלרגי ל${name}`)), hot = understand(`אלרגי ל${name}`).noTastes.length;
+      expect(said.diets.length + said.foods.length + hot, name).toBeGreaterThan(0);
+      if (!hot && !item.id.startsWith('left') && name === (item.words ?? [item.name])[0]) for (const o of suggestions(ANYTHING, {}, { limits: said })) expect(o.recipe.parts.flatMap(p => p.ingredients.map(i => stockIdOf(i.name))), `${name}: ${o.recipe.title}`).not.toContain(item.id);
+    }
+  }, 20_000);
   it('is not stopped by any word', () => { for (const text of ['constructor', 'toString', '__proto__', 'בלי constructor', 'valueOf עם ביצים']) { expect(() => [found(text), ideas(text), labels(text)], text).not.toThrow(); } });
   it('leaves out what is not at home, and goes on to what is', () => { expect(labels('אין לי ביצים ויש לי חלב')).toEqual(['בלי ביצים']); expect(labels('אין לי בצל ויש לי גזר ואורז')).toEqual(['בלי בצל']); });
   it('carries on what has no button of its own', () => {

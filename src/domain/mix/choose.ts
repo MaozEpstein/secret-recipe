@@ -1,6 +1,6 @@
 import { breaksDiet, containsOf, type DietId } from '../diet';
 import type { Ingredient, Recipe } from '../recipe';
-import { isThing } from '../search';
+import { isRefused } from '../search';
 import { isMinor, SPOILS, stockIdOf, stockItem } from '../stock';
 import { isOneVessel, needsWay, waysOf, type WayId } from '../ways';
 import type { Option, Picks, Slot, Template } from './kit';
@@ -41,7 +41,7 @@ export interface Limits {
 export const NO_LIMITS: Limits = { diets: [] };
 export const isLimited = (l: Limits) => Boolean(l.diets.length || l.foods?.length || l.minutes || l.noWays?.length || l.oneVessel || l.cold);
 /** What was refused by name and is in the recipe. */
-export const foodsIn = (r: Recipe, foods: readonly string[] = []) => foods.filter(w => r.parts.some(p => p.ingredients.some(i => isThing(i.name, w))));
+export const foodsIn = (r: Recipe, foods: readonly string[] = []) => foods.filter(w => r.parts.some(p => p.ingredients.some(i => isRefused(i.name, w))));
 export const fitsLimits = (r: Recipe, l: Limits) => !l.diets.some(d => containsOf(r).has(d)) && !foodsIn(r, l.foods).length && r.totalMinutes <= (l.minutes ?? Infinity)
   && !l.noWays?.some(w => needsWay(r, w)) && !(l.oneVessel && !isOneVessel(r)) && !(l.cold && !waysOf(r).has('cold'));
 /** How much of it is only salt and pepper. */
@@ -49,7 +49,7 @@ export const plainOf = (t: Template, p: Picks) => t.slots.reduce((n, s) => n + s
 /** Which of the diets an option breaks by itself. */
 export const breaks = (o: Option, diets: readonly DietId[]) => diets.filter(d => needsOf(o).some(n => breaksDiet(stockItem(n)?.name ?? n, [d])));
 /** Whether nobody refused what is in an option. */
-export const allowed = ({ diets = [], foods = [] }: Partial<Limits> = {}) => (o: Option) => (!diets.length || !breaks(o, diets).length) && !(foods.length && foods.some(w => needsOf(o).some(n => isThing(stockItem(n)?.name ?? n, w))));
+export const allowed = ({ diets = [], foods = [] }: Partial<Limits> = {}) => (o: Option) => (!diets.length || !breaks(o, diets).length) && !(foods.length && foods.some(w => needsOf(o).some(n => isRefused(stockItem(n)?.name ?? n, w))));
 
 /* ---------- one filling ---------- */
 

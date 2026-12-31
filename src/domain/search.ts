@@ -104,6 +104,9 @@ export function isThing(name: string, asked: string): boolean {
   return asked.includes(' ') ? mentions(name, asked) : names(name, asked);
 }
 
+/** Whether somebody who refused it by name should not get this. What is left from yesterday is still the same thing. */
+export const isRefused = (name: string, food: string) => { const w = unquoted(food); return isThing(name, w) || (name.endsWith(' מאתמול') && isThing(name.slice(0, -7), w)); };
+
 /** Whether a text has every word of a phrase, in any form of it. Unlike the search, a mere beginning is not enough: שום is not שומשום. */
 export const mentions = (text: string, phrase: string) => {
   const words = formsOf(text);
@@ -198,7 +201,7 @@ export function missesOf(r: Recipe, filter: Filter, said = understand(filter.tex
   if ((filter.kosher && r.kosher !== filter.kosher) || (said.kosher && r.kosher !== said.kosher)) miss('never');
   if ([...filter.diets, ...said.diets].some(d => containsOf(r).has(d))) miss('never');
   if ([...filter.noWays, ...said.noWays].some(w => needsWay(r, w))) miss('never');
-  if (said.without.some(w => r.parts.some(p => p.ingredients.some(i => isThing(i.name, unquoted(w)))) || (/^דג(ים)?$/.test(w) && r.category === 'fish'))) miss('never');
+  if (said.without.some(w => r.parts.some(p => p.ingredients.some(i => isRefused(i.name, w))) || (/^דג(ים)?$/.test(w) && r.category === 'fish'))) miss('never');
   if (said.oneVessel && !isOneVessel(r)) miss('never');
   if (said.noKinds.some(k => kindOf(r)[k])) miss('never');
   if (said.noTastes.some(t => tastesOf(r).has(t))) miss('never');
@@ -309,7 +312,7 @@ export function refusedIn(f: Filter): { diets: DietId[]; foods: string[] } {
   const said = understand(f.text), kosher = said.kosher ?? f.kosher;
   const diets = [...f.diets, ...said.diets, ...said.noKinds.map(k => (k === 'meat' ? 'meat' as const : 'milk' as const)),
     ...(kosher === 'פרווה' || kosher === 'חלבי' ? ['meat' as const] : []), ...(kosher === 'פרווה' || kosher === 'בשרי' ? ['milk' as const] : [])];
-  return { diets: [...new Set<DietId>(diets)], foods: said.without.map(unquoted) };
+  return { diets: [...new Set<DietId>(diets)], foods: [...said.without, ...(said.noTastes.includes('spicy') ? ['פלפל חריף'] : [])] };
 }
 
 /** What was understood and chosen, in words, each with the filter that is left without it; null when it is a part of the text. */
