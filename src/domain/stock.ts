@@ -85,7 +85,7 @@ export const SHELVES: Shelf[] = [
   ] },
   { id: 'dry', name: 'יבשים וקופסאות', items: [
     { id: 'rice', name: 'אורז', not: ['קמח', 'חומץ', 'חלב', 'משקה', 'דפי', 'ניירות', 'אטריות', 'נודלס', 'פריכיות', 'פצפוצי', 'תפוח', 'תבלין'] },
-    { id: 'pasta', name: 'פסטה', words: ['פסטה', 'ספגטי', 'אטריות', 'פנה', 'איטריות', 'מקרוני', 'נודלס', 'פוזילי', 'ריגטוני', 'ספגטיני', 'לינגוויני', 'פטוצ׳יני', 'טליאטלה', 'פפרדלה', 'פרפלה', 'אורזו', 'קסרצ׳ה', 'אורקייטה'], not: ['אורז', 'רוטב', 'קמח', 'מי', 'מלח', 'שעועית', 'זכוכית', 'קדאיף'] },
+    { id: 'pasta', name: 'פסטה', words: ['פסטה', 'ספגטי', 'אטריות', 'פנה', 'איטריות', 'מקרוני', 'נודלס', 'פוזילי', 'ריגטוני', 'ספגטיני', 'לינגוויני', 'פטוצ׳יני', 'טליאטלה', 'פפרדלה', 'פרפלה', 'אורזו', 'קסרצ׳ה', 'אורקייטה', 'זיטי'], not: ['אורז', 'רוטב', 'קמח', 'מי', 'מלח', 'שעועית', 'זכוכית', 'קדאיף'] },
     { id: 'lasagna', name: 'דפי לזניה', words: ['לזניה'] },
     { id: 'couscous', name: 'קוסקוס', not: ['פתיתים'] },
     { id: 'bulgur', name: 'בורגול' },
@@ -251,22 +251,33 @@ function readPlain(text: string): string[] {
 const GONE = /^[ושכ]{0,2}(?:נגמר[הו]?|אזל[הו]?|סיימ(?:תי|נו)|גמר(?:תי|נו)|זרק(?:תי|נו)|אכלנו|אכלתי|השתמש(?:תי|נו)|התקלקל[הו]?|חסר(?:ה|ים|ות)?|אין|ת?להוריד|תורידו?|תורידי|להוריד|תמחקו?|תמחקי|למחוק)$/;
 /** Not at home yet, and nobody said that it was. */
 const TO_BUY = /^[ושכ]{0,2}(?:לקנות|לקנ|צריכ(?:ה|ים)|צריך|תקנה|תקני)$/;
-const HERE = /^ו?(?:אבל|יש|קנינו|קניתי|הבאתי|הבאנו|נשאר[הו]?|עם)$/;
+const HERE = /^ו?(?:אבל|יש|קנינו|קניתי|הבאתי|הבאנו|נשאר[הו]?|עם)$/, NEXT = /\s+(?=(?:ו?יש|אבל|ו?קנינו|ו?קניתי|ו?הבאתי|ו?הבאנו|ו?נשאר[הו]?|ו?צריכ(?:ה|ים)|ו?צריך|לקנות)(?:\s|$))/;
 interface Part { says: 'here' | 'gone' | 'neither'; text: string }
 const foods = (words: string[]) => readPlain(words.filter(w => !GONE.test(w) && !NOT_HERE.test(w)).join(' '));
+/** "אין חלב, ביצים ולחם": one list of what is missing, told by its last ו. "נגמר החלב, עוף וגזר" is two: the first is spoken of as known, and the others are not. */
+const asOneList = (text: string) => text.replace(/\s*[,.]\s*(?=ו?(?:קניתי|קנינו|הבאתי|הבאנו) (?:חדש|אחר)\S*\s*(?:$|[,.;\n]))/g, ' ').split(/([;.\n]+)/).map(line => {
+  const pieces = line.split(','), isNews = (p: string) => p.trim().split(/\s+/).some(w => GONE.test(w) || HERE.test(w) || TO_BUY.test(w));
+  const first = pieces[0]!.trim().split(/\s+/), rest = first.slice(1).filter(w => foods([w]).length), last = pieces.at(-1)!.trim().split(/\s+/).at(-1)!;
+  const isSame = pieces.slice(1).every(p => { const w = p.trim().split(/\s+/)[0]!; return Boolean(rest[0]?.startsWith('ה')) === w.startsWith('ה'); });
+  return pieces.length > 1 && GONE.test(first[0]!) && rest.length && !pieces.slice(1).some(isNews) && /^ו[א-ת]{2}/.test(last) && foods([last]).length && isSame ? pieces.join(' ') : line;
+}).join('');
 /** Dictation has no commas, so a word that says something new begins a part: "קנינו גזר ונגמר הבצל". At the end of a part it belongs to what came before it. */
 function partsOf(text: string): Part[] {
-  return text.split(/[,;.\n]+/).flatMap(piece => {
+  return asOneList(text).split(/[,;.\n]+/).flatMap(piece => {
     const parts: string[][] = [[]];
     const all = piece.trim().split(/\s+/).filter(Boolean);
     all.forEach((w, k) => {
       const now = parts.at(-1)!, hasFood = foods(now).length > 0;
-      const isLast = !foods(all.slice(k + 1).join(' ').split(/\s+(?=(?:ו?יש|אבל|קנינו|קניתי)(?:\s|$))/)[0]!.split(' ')).length;
-      if (hasFood && !/^ו?(?:לא|כמעט)$/.test(now.at(-1)!) && (HERE.test(w) || (GONE.test(w) && !isLast) || (/^ו?(?:לא|כמעט)$/.test(w) && (GONE.test(all[k + 1] ?? '') || HERE.test(all[k + 1] ?? '')) && !isLast))) parts.push([w]); else now.push(w);
+      const isLast = !foods(` ${all.slice(k + 1).join(' ')}`.split(NEXT)[0]!.split(' ')).length, hasNews = now.some(x => GONE.test(x));
+      // "יש מלפפונים העגבניות נגמרו": of what is here only the last is gone.
+      if (GONE.test(w) && isLast && now.length > 1 && HERE.test(now[0]!) && !hasNews && foods(now).length > 1 && !/^ו?(?:לא|כמעט)$/.test(now.at(-1)!)) { let from = now.length - 1; while (from > 1 && !foods(now.slice(from)).length) from--; if (from > 1 && foods(now.slice(from - 1)).join() !== foods(now.slice(from)).concat(foods([now[from - 1]!])).join() && foods(now.slice(from - 1)).length === 1) from--; parts.push([...now.splice(from), w]); return; }
+      if (hasFood && !/^ו?(?:לא|כמעט)$/.test(now.at(-1)!) && (HERE.test(w) || TO_BUY.test(w) || (GONE.test(w) && !isLast) || (/^ו?(?:לא|כמעט)$/.test(w) && (GONE.test(all[k + 1] ?? '') || HERE.test(all[k + 1] ?? '')) && !isLast)) || (hasNews && HERE.test(w) && !/^ו?עם$/.test(w) && !isLast)) parts.push([w]); else now.push(w);
     });
-    return parts.filter(p => p.length).map((p): Part => {
-      const said = p.join(' '), left = /(?:^|\s)(?:ו?לא|כמעט) נגמר/.test(said) || /(?:^|\s)נגמר\S*(?: \S+)? כמעט/.test(said);
+    return parts.filter(p => p.length).map((p, i, all): Part => {
+      const said = p.join(' '), next = all[i + 1], left = /(?:^|\s)(?:ו?לא|כמעט) נגמר/.test(said) || /(?:^|\s)נגמר\S*(?: \S+)? כמעט/.test(said);
       const not = /(?:^|\s)(?:ו?לא) (?:נשאר|נותר)/.test(said);
+      // "החלב נגמר וקניתי חדש", "השתמשתי בחצי מהשמנת": there is some.
+      if (next && !foods(next).length && /^ו?(?:אבל )?(?:קניתי|קנינו|הבאתי|הבאנו) (?:\S+ )?(?:חדש|עוד|אחר)/.test(next.join(' ')) || /(?:^|\s)ב?(?:חצי|רבע|שליש|קצת|חלק|מעט) (?:\S+ )?מ/.test(said) && p.some(w => GONE.test(w))) return { text: p.filter(w => !GONE.test(w)).join(' '), says: 'here' };
       return { text: p.filter(w => !GONE.test(w)).join(' ').replace(/(^|\s)(?:עוד |עדיין )?(?:לא|כמעט)(?: נשאר[הו]?| נותר[הו]?)?(?=\s|$)/g, left || not ? '$1' : '$&'), says: left ? 'here' : not || p.some(w => GONE.test(w)) && !/(?:^|\s)כי (?:נגמר|אין)/.test(said) ? 'gone' : p.some(w => TO_BUY.test(w)) || /(?:^|\s)ו?לא קנ(?:ינו|יתי)/.test(said) ? 'neither' : 'here' };
     });
   });
@@ -292,7 +303,8 @@ function farByEar(a: string, b: string, most: number): number {
   return row[b.length]!;
 }
 /** Words of every request, which are not foods when they are written by the ear. */
-const PLAIN = ['מתכון', 'מתכונים', 'משהו', 'בבקשה', 'ארוחה', 'ארוחת', 'לארוחה', 'צריך', 'צריכה', 'רוצה', 'לבשל', 'להכין', 'אפשר', 'ילדים', 'לילדים', 'אנשים', 'דקות', 'טעים', 'טעימה', 'בריא', 'קליל', 'מהיר', 'מוכן', 'לכולם', 'אוכל', 'לאכול', 'שבת', 'לשבת', 'תודה', 'שעות', 'אחרי', 'לפני', 'הכל', 'כולם', 'בוקר', 'לבוקר', 'בערב', 'לערב', 'צהריים', 'היום', 'שומן', 'פלאפל', 'לאבנה', 'חולה', 'קרוב', 'חבושים', 'מליח', 'כבשים', 'אדום', 'אדומה', 'לחים', 'שאלות', 'שימורים', 'בשימורים', 'משימורים', 'פסאטה', 'קרום', 'צלוי', 'צלויה', 'חמה', 'שווקים', 'בלאדי', 'פרוסה'];
+const PLAIN = ['מתכון', 'מתכונים', 'משהו', 'בבקשה', 'ארוחה', 'ארוחת', 'לארוחה', 'צריך', 'צריכה', 'רוצה', 'לבשל', 'להכין', 'אפשר', 'ילדים', 'לילדים', 'אנשים', 'דקות', 'טעים', 'טעימה', 'בריא', 'קליל', 'מהיר', 'מוכן', 'לכולם', 'אוכל', 'לאכול', 'שבת', 'לשבת', 'תודה', 'שעות', 'אחרי', 'לפני', 'הכל', 'כולם', 'בוקר', 'לבוקר', 'בערב', 'לערב', 'צהריים', 'היום', 'שומן', 'פלאפל', 'לאבנה', 'חולה', 'קרוב', 'חבושים', 'מליח', 'כבשים', 'אדום', 'אדומה', 'לחים', 'שאלות', 'שימורים', 'בשימורים', 'משימורים', 'פסאטה', 'קרום', 'צלוי', 'צלויה', 'חמה', 'שווקים', 'בלאדי', 'פרוסה', 'תמר', 'תמרים'];
+const isPlain = (word: string) => PLAIN.some(h => h === word || (Math.abs(h.length - word.length) < 2 && farByEar(word, h, 1) < 2));
 let heardWords: Set<string> | undefined;
 /** Without the letters that are only heard. */
 const bones = (w: string) => w.replace(/(?<=.)[אוי]/g, '').replace(/(?<=..)ה$/, '');
@@ -304,7 +316,7 @@ export const heardAs = once2((word, isRefused) => {
   heardWords ??= new Set([...STOCK.flatMap(i => i.words ?? [i.name]), 'כבושים', 'חמוצים', 'ירק', 'ירקות', 'פירות'].flatMap(n => n.replace(/׳/g, '').split(' ')).filter(w => w.length > 2));
   if (word.length < (isRefused ? 3 : 4) || heardWords.has(word) || stockIdOf(word) || STOCK.some(i => i.not?.includes(word))) return null;
   // "מטכון" is a recipe, and not something ground.
-  if (PLAIN.some(h => h === word || (Math.abs(h.length - word.length) < 2 && farByEar(word, h, 1) < 2))) return null;
+  if (isPlain(word)) return null;
   const like = (w: string): string | null => {
     const most = w.length > 5 ? 2 : 1;
     let best: string | null = null, far = most + 1;
@@ -312,7 +324,7 @@ export const heardAs = once2((word, isRefused) => {
     return best;
   };
   const m = word.match(/^(ו?[הבלמ]|ו)([א-הז-טכ-ת][א-ת]{4,})$/);
-  return like(word) ?? (m && !heardWords.has(m[2]!) && !stockIdOf(m[2]!) && like(m[2]!) ? m[1]! + like(m[2]!) : null);
+  return like(word) ?? (m && !heardWords.has(m[2]!) && !stockIdOf(m[2]!) && !isPlain(m[2]!) && like(m[2]!) ? m[1]! + like(m[2]!) : null);
 });
 
 function named(words: string[]): string | null {

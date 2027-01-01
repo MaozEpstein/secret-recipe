@@ -402,6 +402,9 @@ function named(name: string, main: string, holds: string[], core: string): Good 
   const by = stock ? BY_STOCK[stock] : undefined;
   const shelf = stock && stockItem(stock)?.name;
   if (stock && shelf && ((stock !== 'soy' || /ללא|בלי|נטול/.test(main)) && isSpecial(main, shelf) || (/ללא לקטוז|נטולת? לקטוז/.test(main) && breaksDiet(shelf, ['milk'])))) return { key: plain, name: plain, department: DEPARTMENT_OF.get(stock) ?? 'other', stock: null, sold: by?.sold ?? ANY };
+  // "שקית מרק בצל", "קופסת סרדינים בשמן זית", "חבילת וופלים בטעם לימון": a package of something else, that only has it in its name.
+  const head = plain.split(' ').filter(w => !/^(?:אחד|אחת|קרטון)$/.test(w)), two = head.slice(0, 2).join(' '), isMade = /^(?:מרק|סלט|ממרח|מעדן|רוטב|פסטו|קרמבו|תיבול|וופל|וופלים|קרקר|ביסקוויטים|טורטיות|סרדינים|משקה)$/.test(head[0]!) && !(stock && (stockItem(stock)?.words ?? [stockItem(stock)?.name ?? '']).includes(two)), isIn = holds.some(h => PACKED.test(h) || /^בקבוק/.test(h)) && stock !== null && head.length > 1 && (isMade || ![1, 2].some(n => stockIdOf(head.slice(0, n).join(' ')) === stock)) && !/^(?:פילה|דפי|גבינת|גבינה|אגוזי|פירורי|גרגרי|גרגירי|פרחי|עלי|אבקת|שימורי|שימורים|נתחי|קוביות|חזה|פלחי|רצועות|מיקס|בייבי)$/.test(head[0]!);
+  if (isIn || (holds.some(h => /^בקבוק/.test(h)) && /^מיץ /.test(plain))) return { key: plain, name: plain, department: guess(plain.split(' ')[0]!) ?? 'other', stock: null, sold: ANY };
   if (stock && by) return { key: stock, name: by.name ?? shelf!, one: by.one, department: DEPARTMENT_OF.get(stock)!, stock, sold: by.sold };
   const department = (stock && DEPARTMENT_OF.get(stock)) || guess(plain) || 'other';
   // Fresh or not, it is the same box of berries.

@@ -25,6 +25,9 @@ const unsaid = (recipe: Recipe, uses: string[]) => { const names = uses.map(id =
 
 export const PassoverNote = () => <p>האפליקציה לא יודעת מה כשר לפסח. ירד רק מה שנראה חמץ לפי השם. קטניות לפי המנהג שלכם, וכשרות לפי האריזה.</p>;
 
+/** All that is refused, kinds of dishes and ways of cooking too. */
+const refusals = (f: Filter) => { const { noDishes, noWays } = understand(f.text); return JSON.stringify([refusedIn(f), noDishes, noWays]); };
+
 /** Dishes to improvise with what was asked for. Beside recipes that were found it is shorter. */
 export const Offers = memo(function Offers({ filter: asking, title, none = false }: { filter: Filter; title: string; /** Whether to say that there is nothing. */ none?: boolean }) {
   const stock = useStock(), have = hasChosen(stock) ? stock : null, diets = useWithout(), foods = useRefused();
@@ -33,7 +36,7 @@ export const Offers = memo(function Offers({ filter: asking, title, none = false
     return { ...(mixes.length || !none ? { mixes, strange: none ? notThere(asking.text) : [] } : yield* nearOffering(asking, have, 3, diets, foods)), filter: asking, diets, foods };
   }, [asking, have, diets, foods, none]));
   // What was found for the words before these may stay for a moment, unless something else is refused now.
-  if (!ready || ready.diets !== diets || ready.foods !== foods || (ready.filter !== asking && JSON.stringify(refusedIn(ready.filter)) !== JSON.stringify(refusedIn(asking)))) return none ? <p className="instead-wait">מחפש מה אפשר לאלתר…</p> : null;
+  if (!ready || ready.diets !== diets || ready.foods !== foods || (ready.filter !== asking && refusals(ready.filter) !== refusals(asking))) return none ? <p className="instead-wait">מחפש מה אפשר לאלתר…</p> : null;
   const { mixes, strange, fastest, because, filter } = ready;
   if (!mixes.length) return none ? <p>{because ? `בכל מה שאפשר לאלתר לזה יש ${because}, אז אין לי מה להציע.` : 'לזה עוד אין לי תבנית לאלתור.'}</p> : null;
   const said = understand(filter.text);
