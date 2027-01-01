@@ -2,7 +2,7 @@ import { isDairy } from '../diet';
 import { amountText } from '../form';
 import type { Unit } from '../recipe';
 import { stockIdOf } from '../stock';
-import { isOneOf, MEASURED, NUMBER, numberOf, opensWithQuantity, PACKS, splitItems, takeQuantity, unitAt, WORD } from './quantity';
+import { GLYPH, isOneOf, MEASURED, NUMBER, numberOf, opensWithQuantity, PACKS, splitItems, takeQuantity, unitAt, WORD } from './quantity';
 import { ALMOST, GLUED, SHORT, straighten } from './straighten';
 import { areSeveral, guessAmount } from './unwritten';
 import { tidyText } from './words';
@@ -24,7 +24,7 @@ const TASTE = new RegExp(String.raw`[\s,]*(?:-|–)?\s*\(\s*${BY}\s*\)|[\s,]*(?:
 /** Written among the ingredients, and nobody eats it. */
 const NOT_FOOD = /^(?:\d+ )?(?:תבנית|תבניות|סכין|סכיני)(?![א-ת]| ביצים)|^(?:\d+(?: ?[-–] ?\d+)? )?(?:שיפוד(?:ים|י)?|קיס(?:ם|מים|מי))(?=$|[\s,(]+(?:ה?עץ|מתכת|במבוק|ברזל|נירוסטה|ארוכ|קצר|גדול|קטנ|דק|שיני|להגשה|לצלי))|^(?:\d+ )?מארז(?:ים)?$|^טבלת ה?(?:המרות|מידות)|נייר אפי|מגבת|מגבות|אלומיניום|^\d+(?: ?[-–] ?\d+)? ?(?:דקות|דק׳|שעות|שעה|מעלות)(?![א-ת])|\?$/;
 /** Said about the ingredients, and not one of them. */
-const REMARK = /^(?:אני (?:משתמש|השתמש|אוהב|ממליצ|מעדיפ|מכינ|עוש)[א-ת]*|להחליף|החליפו|במקום|לגרסה|לא ל[א-ת]{3,}|אין (?:צורך|להשתמש)|שימו לב|הערה|הערות|טיפ(?! טיפה)|חשוב|ניתן|מומלץ|כדאי|אפשר)(?![א-ת])/;
+const REMARK = /^(?:אני (?:משתמש|השתמש|אוהב|ממליצ|מעדיפ|מכינ|עוש)[א-ת]*|להחליף|החליפו|במקום|לגרסה|לא ל[א-ת]{3,}|אין (?:צורך|להשתמש)|שימו לב|הערה|הערות|טיפ(?! טיפה)|חשוב|ניתן|מומלץ|כדאי|אפשר)(?![א-ת])|(?:במרכיבים|במצרכים|ברכיבים) הבאים:?$/;
 /** "לתיבול: סוכר, מלח": what is before the colon is not a name. But "לימון: 2" is. */
 const LABEL = /^(ל(?!ימון|יים|חם|חמני|בנה|אבנה|יקר|שון|וביה|פת(?!ן))[א-ת]+(?: [א-ת]+){0,2}|תוספות|תיבול|תבלינים|ציפוי|רוטב|מלית|קישוט|הגשה):\s+(?=\S)/;
 const AMOUNT = `(?:${NUMBER}|${WORD})`, ML: Partial<Record<Unit, number>> = { cup: 240, tbsp: 15, tsp: 5, ml: 1 };
@@ -61,11 +61,19 @@ function eachOf(text: string): string[] | null {
   const said = text.replace(/\s*\((?:כ-?\s?)?\d+ ?(?:גרם|מ״ל)\)/g, '');
   if (said.includes('(')) return null;
   const all = said.split(/\s*[,+]\s+|\s+\+\s*/);
-  const own = (p: string) => { const q = takeQuantity(p.replace(/^(?:מעט|קצת)\s+/, '')); return (q?.rest && (q.quantity.unit !== 'piece' || (q.counted && stockIdOf(q.rest)))) || (/^(?:מעט|קצת)\s/.test(p) && stockIdOf(p.replace(/^\S+\s+/, ''))); };
+  const own = (p: string) => { const q = takeQuantity(p.replace(/^(?:מעט|קצת)\s+/, '')); return (isOneOf(p) && stockIdOf(p.replace(/^\S+\s+/, ''))) || (q?.rest && q.counted && isOneOf(q.rest) && stockIdOf(q.rest.replace(/^\S+\s+/, ''))) || (q?.rest && (q.quantity.unit !== 'piece' || (q.counted && stockIdOf(q.rest)))) || (/^(?:מעט|קצת)\s/.test(p) && stockIdOf(p.replace(/^\S+\s+/, ''))); };
   if (all.length < 2 || !all.every(own)) return null;
   // "2 כוסות קמח + חצי כוס לקימוח": more of the same.
   const [first] = [takeQuantity(all[0]!)?.rest ?? ''];
   return all.map((p, k) => { const rest = takeQuantity(p)?.rest ?? ''; return k && /^ל[א-ת]{4,}$/.test(rest) && !stockIdOf(rest) ? p.replace(rest, `${first} ${rest}`) : p; });
+}
+
+/** "3/4 כוס מים 2 כפות שומשום", "קוביות200 גרם חמאה": the page lost the ends of its lines. Only where each has its number and its unit, and they are of several things. */
+const ENDS = new RegExp(String.raw`(?<=[א-ת)%])(?<!(?:^|[\s(])(?:או|עד|של|עוד|ועוד|עם|על|כל|בערך|לפחות|כמעט|שהם|סה״כ|פחות|מתוך))\s*(?<![\s(]-?[ובלכמ]-?)(?=(?:\d+(?:[.,/]\d+)?|\d+ \d\/\d|${GLYPH})\s?(?:${MEASURED}|ביצים|ביצה|שיני)\s[א-ת])`, 'u');
+function unended(text: string): string[] | null {
+  if (!ENDS.test(text)) return null;
+  const all = text.split(ENDS).map(s => s.trim()).filter(Boolean), ids = all.map(p => { const q = takeQuantity(p); return q?.counted && q.rest ? stockIdOf(q.rest.replace(/\([^()]*\)?/g, ' ').split(/[,–/]/)[0]!.trim()) : null; });
+  return all.length > 1 && all.every(p => p.split('(').length === p.split(')').length && takeQuantity(p)?.rest) && ids.filter(Boolean).length > 1 && new Set(ids.filter(Boolean)).size === ids.filter(Boolean).length && ids.filter(i => !i).length < 2 ? all : null;
 }
 
 const NAME = String.raw`(?:[^\d(½¼¾⅓⅔]|\d+(?:\.\d+)?%)`, REST = String.raw`(?=$|[\s,(–-])\s*(.*)$`;
@@ -151,6 +159,8 @@ function readLine(line: string, onTop = false): ReadIngredient[] {
   // "5 קישואים מגורדים, 3 ביצים, גביע קוטג׳, 4 כפות קמח": a whole list in one line.
   const many = splitItems(clean);
   if (many.length > 2 && many.filter(opensWithQuantity).length > 2) return many.flatMap(read);
+  const ended = unended(clean);
+  if (ended) return ended.flatMap(read);
   const pair = pairIn(clean);
   if (pair) return pair.flatMap(read);
   const each = eachOf(clean);

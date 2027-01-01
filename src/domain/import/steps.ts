@@ -18,7 +18,7 @@ export const isRemark = (s: string) => REMARK.test(s);
 /* ---------- time ---------- */
 
 /** Not how long the step takes: how often to stir, or how long before something else. */
-const OFTEN = new RegExp(String.raw`(?<![א-ת])ו?(?:ב?כל|מדי) (?:כ-?\s?)?(?:${LENGTH})(?![א-ת])|(?:${LENGTH}) (?:מראש|קודם|לפני (?:ה?סוף|סיום|תום))(?![א-ת])|(?<=ל-?כל \d+ ס״מ[^.,]*)(?:${LENGTH})|(?<=(?:מוציאים|הוציאו)(?:(?! ו?מ[א-ת]+ים )[^.,])*)(?:${LENGTH})(?= לפני)`, 'g');
+const OFTEN = new RegExp(String.raw`(?<![א-ת])ו?(?:ב?כל|מדי) (?:כ-?\s?)?(?:${LENGTH})(?![א-ת])|(?:${LENGTH}) (?:מראש|קודם|לפני (?:ה?סוף|סיום|תום))(?![א-ת])|(?<=ל-?כל \d+ ס״מ[^.,]*)(?:${LENGTH})|(?<=(?<![א-ת])(?:לשמור|שומרים|שמרו|נשמר(?:ת|ים|ות)?|מחזיק(?:ה|ים|ות)?) [^.,]*(?<![א-ת])עד (?:כ-?\s?)?)(?:${LENGTH})|(?<=(?:מוציאים|הוציאו)(?:(?! ו?מ[א-ת]+ים )[^.,])*)(?:${LENGTH})(?= לפני)`, 'g');
 /** "סך הכול 5 שעות בתנור", after the times of its parts. */
 const TOTAL = new RegExp(String.raw`(?:ב?סך הכו?ל|סה״כ) (?:כ-?\s?)?(?:${LENGTH})`, 'g');
 const THEN = new RegExp(String.raw`(?<=^|[.!] )((?:לאחר|אחרי|כעבור) (?:כ-?\s?)?(?:${LENGTH})) (?=(ל[א-ת]{3,}) )`, 'g');

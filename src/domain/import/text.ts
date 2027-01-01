@@ -9,13 +9,13 @@ import { asBook, taskOf, tidyText, verbOf } from './words';
 
 /* Reads a recipe out of plain text: the words under a photo, a message, or what a page says. */
 
-const ITEMS = /^(?:ה?(?:מצרכים|מרכיבים|חומרים|רכיבים)(?![א-ת])|(?:(?:כל|אז) )?מה ש?(?:צריך|תצטרכו)|רשימת ה?(?:מצרכים|מרכיבים|קניות)|ingredients\b)/i;
-const STEPS = /^(?:אופן ה?(?:הכנה|עשייה)|ה?הכנה(?![א-ת])|הוראות|דרך ה?הכנה|שלבי ה?הכנה|איך (?:מכינים|עושים)|ה?שלבים(?![א-ת])|method\b|instructions\b|directions\b|preparation\b)/i;
+const ITEMS = /^(?:ה?(?:מצרכים|מרכיבים|חומרים|רכיבים)(?![א-ת]| את(?![א-ת]))|מצטיידים ב(?![א-ת])|מה\s*[:?]?$|(?:(?:כל|אז) )?מה ש?(?:צריך|תצטרכו)|רשימת ה?(?:מצרכים|מרכיבים|קניות)|ingredients\b)/i;
+const STEPS = /^(?:איך\s*[:?]?$|אופן ה?(?:הכנה|עשייה)|ה?הכנה(?![א-ת])|הוראות|דרך ה?הכנה|שלבי ה?הכנה|איך (?:מכינים|עושים)|ה?שלבים(?![א-ת])|method\b|instructions\b|directions\b|preparation\b)/i;
 /** Said by the site and not by the cook, wherever it stands. */
 const AD = /באפליקציה|להורדה|הניוזלטר|הירשמו|להרשמה|(?:לחצו|הקליקו|הקישו|היכנסו) (?:כאן|על)|לעוד מתכונים|מתכונים נוספים|צילו(?:ם|מים)(?: [א-ת]+){0,2}\s*:|\(צילום|קטגוריה\s*:|אולי יעניין|יכול לעניין|bottom of page|log ?in|sign up|subscribe|reader:|interactions$|all rights|מצאתם טעות|^קראו? עוד|לרשימת הקניות|לוח המרת|^בחר הכל|רשימת קניות עבור|^:?קישור ל|אל תחפשו את המתכון|צלמו את הצלחת|^כדאי להכיר|^טבלת ה?(?:המרות|מידות)|^המחיר ה|^(?:הדפסה?|הדפיסו|שמור|שלח|שתף)(?: (?:הדפס|שמור|שלח|שתף|מתכון))*$/i;
 const DONE = /^(?:הערות|דרגת ה?קושי|סוג המנה|טיפים?(?![א-ת])|שאלות|לחץ|לחצו|תגובות|בתי?אבון|אולי יעניין|המתכון הבא|המתכונים הקודמים|עוד מתכונים|הניוזלטר|notes?\b|tips?\b|enjoy\b|related\b)/i;
 /** What an article goes on with after the method. Among the ingredients the same words may be the name of a part. */
-const AFTER = /^(?:גרס(?:ה|ת|אות)(?![א-ת])|וריאציות|שדרוגים|שאלה|ערכים תזונתיים|רוצים |הסוד |עוד כמה |אפשרויות |מה (?:חשוב|כדאי|נותן|משנים|עוד) |תחליפים|ו?(?:ככה|כך) (?:זה )?נרא|ה?טיפ(?:ים)?(?: [א-תA-Za-z0-9]+){1,4}:?$)/;
+const AFTER = /^(?:גרס(?:ה|ת|אות)(?![א-ת])|וריאציות|שדרוגים|שאלה|ערכים תזונתיים|רוצים |הסוד |עוד כמה |אפשרויות |מה (?:חשוב|כדאי|נותן|משנים|עוד) |תחליפים|ו?(?:ככה|כך) (?:זה )?נרא|ה?טיפ(?:ים)?(?: [א-תA-Za-z0-9]+){1,4}:?$|מתכון ל[^:.]{3,40}:)/;
 /** "קיפולים (שעה)", "טיגון מסורתי", without a colon: what the next lines are about. */
 const STAGE = /^(?:ה?(?:כנת|אפיי?ת?ה?|ליש(?:ה|ת)|התפח(?:ה|ת)|קיפולים|טיגון|הרכב(?:ה|ת)|ציפוי|בישול|הגשה|עיצוב|צלייה|קירור)(?![א-ת])[^.,:;!?\d]{0,25}(?:\([^()]*\))?|יום (?:\d|ראשון|שני|שלישי))$/;
 /** Nobody knows the whole name, but it opens like something to eat: "אבקת מרק", "ממרח תמרים". */
@@ -30,6 +30,8 @@ const MADE_HERE = /^ה?(?:מילוי|מלית|בלילה|בלילת|תחתית|�
 const EVERY_DIET = DIETS.map(d => d.id);
 /** Somebody may buy it, or may not eat it: then it has to be in the list, or the reader has to be asked. */
 const isFood = (t: string) => !/^(?:לא|אם|כדי|כמו|זה|היא|הוא)(?![א-ת])/.test(t) && !t.replace(/\([^()]*\)?/g, ' ').split(' ').some(w => taskOf(w)) && (stockIdOf(t) !== null || (goodOf(t)?.department ?? 'other') !== 'other' || isMeat(t) || isDairy(t) || breaksDiet(t, EVERY_DIET) || (FOOD.test(t) && t.split(' ').length < 6));
+/** From the table of what is in a portion: "648 קלוריות", "46 גרם חלבון". */
+const NUTRITION = /^(?:כ-?\s?)?\d+(?:[.,]\d+)?\s?(?:(?:קלוריות|קק״ל)(?![א-ת])|(?:גרם|ג׳) (?:חלבון|חלבונים|פחמימות|שומן|שומנים|סיבים)(?: ל?(?:כל )?(?:מנה|למנה))?$)/;
 const MIND = /^(?:אפשר|ניתן|מומלץ|כדאי|עדיף|רצוי|לא|בלי)$/;
 /** What a cook may do, or should know. */
 const SAYS = /^(?:אפשר|ניתן|מומלץ|כדאי|שימו לב|חשוב|רצוי|עדיף)(?![א-ת])/;
@@ -87,6 +89,26 @@ const REPLY = /^\s*(?:(?:וואו|וואי|יאמי|יאם|אין עלייך|א�
 const messages = (text: string) => text.replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, '').replace(/\u202f/g, ' ').split(/\r?\n/)
   .map(l => l.replace(STAMP, '').replace(/\s*<\s*(?:ה?הודעה (?:זו )?נערכה|this message was edited)\s*>\s*$/i, '')).filter(l => !BY_PROGRAM.test(l) && !REPLY.test(l.replace(/\p{Extended_Pictographic}[\ufe0f\u200d\p{Emoji_Modifier}]*/gu, ' '))).join('\n');
 
+const HUNDREDS: Record<string, string> = { מאה: '100', מאתיים: '200', 'שלוש מאות': '300', 'ארבע מאות': '400', 'חמש מאות': '500', 'שש מאות': '600', 'שבע מאות': '700', 'שמונה מאות': '800' };
+/** What people send in other forms: a table ("| קמח | 2 כוסות |", "קמח;500;גרם"), steps with arrows between them, a whole list behind the name. */
+function rows(text: string): string {
+  const cells = (l: string) => { const c = /^\s*\|.*\|\s*$/.test(l) ? l.trim().slice(1, -1).split('|') : /^[^;\t]{2,40}(?:[;\t][^;\t]{1,30}){1,2}$/.test(l) && /[;\t]/.test(l) ? l.split(/[;\t]/) : []; return c.map(x => x.trim()); };
+  const lines = text.split('\n'), amount = (c: string) => takeQuantity(tidyText(c))?.counted || /^(?:כוס|כף|כפית|שקית|חבילה|קורט|ליטר|קילו)(?![א-ת])/.test(tidyText(c));
+  const table = lines.filter(l => { const c = cells(l); return c.length > 1 && c.some(amount); }).length > 2;
+  return (table ? lines.flatMap(l => {
+    const c = cells(l);
+    if (c.length < 2) return [l];
+    if (c.every(x => /^:?-*:?$/.test(x)) || (c.some(x => /^(?:ה?חומר(?:ים)?|ה?מצרך|ה?מצרכים|ה?מרכיב(?:ים)?|ה?רכיב(?:ים)?)$/.test(x)) && !c.some(amount))) return [];
+    const name = c.findIndex(x => !amount(x) && x), rest = c.filter((x, k) => k !== name && x);
+    return [name < 0 ? c.join(' ') : `${rest.join(' ')} ${c[name]}`.trim()];
+  }) : lines)
+    // "קוביות בקורנפלור > לתנור 18 דקות > מערבבים"
+    .map(l => (l.split(/\s>\s/).length > 2 ? `אופן ההכנה:\n${l.split(/\s>\s/).map((s, k) => `${k + 1}. ${s}`).join('\n')}` : l))
+    // "עוגת יוגורט - 2 יוגורט, 3 ביצים, כוס סוכר"
+    .map(l => { const m = /^([א-ת][א-ת ]{2,40}?)\s*(?:\s[–-]|:)\s+(.+)$/.exec(l), list = m ? splitItems(tidyText(m[2]!)) : []; return m && list.length > 3 && list.filter(opensWithQuantity).length > 2 ? `${m[1]}\nמצרכים:\n${list.join('\n')}\nאופן ההכנה:` : l; })
+    .join('\n').replace(/(?<![א-ת])(מאתיים|(?:(?:שלוש|ארבע|חמש|שש|שבע|שמונה) מאות)|מאה)(?= (?:גרם|גר|מ״ל|מ"ל|מל)(?![א-ת]))/g, w => HUNDREDS[w] ?? w);
+}
+
 /** A whole recipe in one paragraph: its headings go to lines of their own. "80 גרם חמאה לקרם:" has one at its end. */
 const apart = (text: string) => text
   .replace(/^(\s*[\d½¼¾⅓⅔][^\n:]*[^\n:\s]) (ל[א-ת]{3,}(?: ו?ל?[א-ת]+)?:)[ \t]*$/gm, '$1\n$2')
@@ -133,6 +155,7 @@ const isCups = (t: string) => /כוסות/.test(t) && stockIdOf(/^([^\d:]{2,30})
 /** A line of the list, whichever comes first in it: "2 ביצים", "ביצים 2", "מלח - כפית". */
 const hasAmount = (t: string) => {
   if (/^\d{1,2} ב(?:ינואר|פברואר|מרץ|אפריל|מאי|יוני|יולי|אוגוסט|ספטמבר|אוקטובר|נובמבר|דצמבר)/.test(t)) return false;
+  if (NUTRITION.test(t)) return false;
   if (/^(?:עוד |כ-?\s?)?\d[\d\s–-]*(?:מעלות|°|דקות|דק׳?(?![א-ת])|שעות|ס״מ)/.test(t)) return false;
   // "2 חלות בתבנית אחת:" is a heading.
   if (/^\d+ [^\d]*:$/.test(t) && takeQuantity(t)?.quantity.unit === 'piece') return false;
@@ -227,7 +250,7 @@ function dictated(text: string, title: string): Found | null {
 /** null when there is no list of ingredients in it. From a page also come advertisements and comments, so there it is stricter. */
 export function readText(text: string, title = '', page = false): Found | null {
   if (page) return readLines(text, title, true);
-  const plain = asBook(messages(text)), found = readLines(plain, title, false);
+  const plain = asBook(rows(messages(text))), found = readLines(plain, title, false);
   // "200 גרם שוקולד ו-150 גרם חמאה ממיסים במיקרו": amounts and orders in the same lines.
   const mixed = (found?.parts.flatMap(p => p.lines).filter(l => ordersIn(l) && /\d|[½¼¾⅓⅔]|(?<![א-ת])(?:חצי|כוס|כף|כפית)(?![א-ת])/.test(l)).length ?? 0) > 1;
   if (found?.steps.length && !mixed) return found;
@@ -355,6 +378,7 @@ function readLines(text: string, title: string, page: boolean): Found | null {
     if (page && !l.text.includes('|')) l.text = l.text.replace(/(?<=.{25})[\s(]*צילו(?:ם|מים)(?: [א-ת]+){0,2}\s*:.*$/, '');
     const t = l.text;
     if (page && (/\d{1,2}[./]\d{1,2}[./]\d{2}/.test(t) || /\?$|^(?:כך|ככה|איך|למה|האם|יכול לעניין)(?![א-ת])/.test(t)) && !isHeading(l, STEPS) && !/^(?:אז )?מה צריך\s*\?$/.test(t)) continue;
+    if (page && NUTRITION.test(t)) { if (mode === 'steps' && found.steps.length) mode = 'done'; continue; }
     if (page && AD.test(t) && !opensWithQuantity(t)) continue;
     if (SOCIAL.test(t) && !opensWithQuantity(t) && !(mode === 'steps' && opensWithVerb(t))) continue;
     if (mode === 'done') { if (found.steps.length || !isHeading(l, STEPS)) { if (found.steps.length && isHeading(l, ITEMS) && other(k + 1)) found.another = true; continue; } }
@@ -370,7 +394,9 @@ function readLines(text: string, title: string, page: boolean): Found | null {
       // "2. צלי עם ירקות", and then its own list.
       const second = list && lines[k - 1]?.numbered && !tells(before);
       const next = second ? undefined : list ? [t.replace(ITEMS, '').trim(), before].find(n => PART.test(n)) : (((t.endsWith(':') || PART.test(t)) && (!opensWithVerb(t) || t.endsWith(':'))) || named) && t.length < 40 ? t : undefined;
-      if (next && amounts(1)) { if (found.steps.at(-1) === next) found.steps.pop(); part(next.replace(/^[\s:–-]+/, ''), next === t && named && !PART.test(t)); mode = 'items'; continue; }
+      // "לירקות", and below it "טבעות בצל", "2 עגבניות", "פלפלים חריפים": a list with few numbers.
+      const few = page && next === t && PART.test(t) && t.split(' ').length < 4 && !tells(t) && (() => { const n = lines.slice(k + 1, k + 5); return n.length === 4 && n.every(x => x.text.length < 70 && !x.numbered && !tells(x.text) && !/[.:!?]$/.test(x.text)) && n.some(x => hasAmount(x.text)) && n.filter(x => hasAmount(x.text) || isFood(x.text) || isOneOf(x.text)).length > 1; })();
+      if (next && (few || amounts(1))) { if (found.steps.at(-1) === next) found.steps.pop(); part(next.replace(/^[\s:–-]+/, ''), next === t && named && !PART.test(t)); mode = 'items'; continue; }
       if (list && amounts(1)) { found.another ||= other(k + 1); mode = 'done'; continue; }
       // A list without any heading, after the method: of another recipe on the page.
       if (hasAmount(t) && !tells(t) && !before.endsWith(':') && amounts(0) && amounts(1) && !tells(lines[k + 1]?.text ?? '')) { if (found.steps.at(-1)?.endsWith(` ${before}`)) found.steps[found.steps.length - 1] = found.steps.at(-1)!.slice(0, -before.length - 1); found.another ||= other(k); mode = 'done'; continue; }
@@ -380,10 +406,13 @@ function readLines(text: string, title: string, page: boolean): Found | null {
       const label = t.replace(ITEMS, '').replace(/:.*$/, '').trim();
       facts({ ...l, text: label });
       if (mode === 'top' && found.parts.length) { found.parts = []; }
-      const serves = /^[(\s]*ל?-?\s?(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)?)\s+([א-ת]+)/.exec(label);
+      const serves = /^[(\s]*(?:ל|עבור |בשביל )?-?\s?(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)?)\s+([א-ת]+)/.exec(label);
       if (serves && !found.servings) found.servings = `${serves[1]} ${serves[2]}`;
       part(/^ל[א-ת]/.test(label) && !SERVES.test(label) ? label : '');
-      if (rest) item(...splitItems(rest));
+      // "החומרים: ל-15 לביבות. כל לביבה…"
+      const many = /^ל-?\s?(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)? (?!גרם|מ״ל|ק״ג|כוס|כפ|כף)[א-ת]{3,})(?:[.,] .*)?\.?$/.exec(rest);
+      if (many) found.servings ||= many[1]!;
+      else if (rest) item(...splitItems(rest));
       mode = 'items';
       continue;
     }
@@ -427,7 +456,7 @@ function readLines(text: string, title: string, page: boolean): Found | null {
       const before = lines[k - 1]?.text ?? '';
       // "זמן הכנה", and in the next line "1 שעה ו-30 דקות". "כמות", and then "6 פנקייקים".
       if (/^ה?זמן/.test(before) && durationsIn(t).length) { found.minutes ||= minutesIn(t); continue; }
-      const yields = /^ל-?\s?(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)? (?!גרם|מ״ל|ק״ג|כוס|כפ|כף)[א-ת]{3,})\s*:?$/.exec(t);
+      const yields = /^(?:ל|(?:כמה )?(?:יוצא(?:ים|ות)?|מתקבל(?:ים|ות)?)\s*:?\s*)-?\s?(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)? (?!גרם|מ״ל|ק״ג|כוס|כפ|כף)[א-ת]{3,})\s*(?::?$|[.,] )/.exec(t);
       if (yields) { found.servings ||= yields[1]!; continue; }
       if (/^(?:כמות|מספר מנות|מנות)\s*:?$/.test(before) && /^\d+(?:\s*[-–]\s*\d+)? [א-ת]+$/.test(t)) { found.servings ||= t; continue; }
       if (/^(?:כמות|מספר מנות|מנות|ה?זמן ה?הכנה)\s*:?$/.test(t)) continue;
@@ -435,14 +464,17 @@ function readLines(text: string, title: string, page: boolean): Found | null {
       // "לשמן אדום:" is no order to oil something, when amounts follow it.
       // "בסיום מוסיפים", and then what is added.
       // "שעועית - כוס וחצי - שהושרתה לפחות 12 שעות…": its amount stands at the head of a long line.
-      const quantity = hasAmount(t) || (t.length > 60 && /^[^\d:–-]{2,30} [–-] /.test(t) && hasAmount(t.split(/ [–-] |\s*\(/).slice(0, 2).join(' - '))), last = /^(?:ב?סוף|בסיום|לסיום|בהמשך|אחר כך)(?![א-ת])/.test(t) && t.split(' ').length < 5, head = (last || (PART.test(t) && t.split(' ').length < 4) || named || (t.endsWith(':') && t.length < 40)) && (amounts(1) || (!page && named && NAME_ONLY.test(t) && after !== undefined && !isHeading(after, STEPS) && !tells(after.text))), inline = /^([^:\d]{2,30}):\s*(.*\d.*)$/.exec(t);
+      const quantity = hasAmount(t) || (t.length > 60 && /^[^\d:–-]{2,30} [–-] /.test(t) && hasAmount(t.split(/ [–-] |\s*\(/).slice(0, 2).join(' - '))), last = /^(?:ב?סוף|בסיום|לסיום|בהמשך|אחר כך)(?![א-ת])/.test(t) && t.split(' ').length < 5, head = (last || (PART.test(t) && t.split(' ').length < 4) || (!l.bullet && !/\d/.test(t) && t.split(' ').length < 8 && (/^ל(?:בסיס|קרם|מילוי|מלית|ציפוי|בצק|רוטב|שכב[הת]|בלילה)(?![א-ת])/.test(t) || /^ה?מתכון ל[א-ת]{2}/.test(t))) || named || (t.endsWith(':') && t.length < 40)) && (amounts(1) || (!page && named && NAME_ONLY.test(t) && after !== undefined && !isHeading(after, STEPS) && !tells(after.text))), inline = /^([^:\d]{2,30}):\s*(.*\d.*)$/.exec(t);
       // The table of calories, or the other recipes of the site, between the list and the method.
       if (page && !quantity && /^ה?(?:ערכים ה?תזונתיים|ערך ה?תזונתי|(?:ה?מתכונים|ה?כתבות) (?:נוספים|דומים|חדשים|הכי|ה?נצפים))(?![א-ת])/.test(t)) { mode = 'done'; continue; }
       if (DONE.test(t) && !quantity) { if (amounts(1) && !headed && !lines.slice(k + 1, k + 4).some(n => isHeading(n, STEPS))) leave(t); else mode = 'done'; continue; }
+      // "לקישוט– פטרוזיליה/ כוסברה"
+      const top = /^(ל(?:הגשה|קישוט|עיטור|פיזור))\s?[–-]\s?(?=[א-ת]{2})(?!.*[\d:])(.{2,60})$/.exec(t);
+      if (top && !tells(top[2]!)) { item(`${top[1]}: ${top[2]}`); continue; }
       // "לציפוי: קקאו איכותי": a name and the only thing in it.
       const only = /^([^:\d]{2,30}):\s*([^\s\d][^\d]*)$/.exec(t);
       if (only && !l.numbered && (PART.test(only[1]!) || PART_WORD.test(only[1]!)) && !tells(only[2]!) && t.length < 80) { if (amounts(1)) { drop(); part(`${only[1]!}:`); item(...splitItems(only[2]!)); } else item(t); continue; }
-      if (!page && (baking(t) !== t || /^(?:את )?הכו?ל (?:[לב][א-ת]{2}|ביחד|יחד)/.test(t))) { mode = 'steps'; step(t); continue; }
+      if (!page && (baking(t) !== t || /^(?:את )?הכו?ל (?:[לב][א-ת]{2}|ביחד|יחד)/.test(t))) { mode = 'steps'; step(baking(t) !== t || tells(t) ? t : `מערבבים ${t}`); continue; }
       // "המתכון:", after the list, is how it is made.
       if (/^ה?מתכון\s*:?$/.test(t) && !amounts(1) && lines[k + 1] && tells(lines[k + 1]!.text)) { mode = 'steps'; continue; }
       // "זמן הכנה: 2 שעות"
@@ -458,8 +490,11 @@ function readLines(text: string, title: string, page: boolean): Found | null {
       // "ביצים: 4 מופרדות", "מים פושרים: כ-2 כוסות (לפי הצורך)": one thing, and not a part with its list.
       if (inline && !PART.test(t) && !PART_WORD.test(t) && takeQuantity(inline[2]!)?.counted && (stockIdOf(inline[1]!) || /^(?:[,(]|$)/.test(takeQuantity(inline[2]!)!.rest)) && splitItems(inline[2]!).filter(opensWithQuantity).length < 2 && !stockIdOf(takeQuantity(inline[2]!)?.rest.replace(/\([^()]*\)/g, '') ?? '')) { item(t); continue; }
       if (inline && takeQuantity(inline[2]!) && !/^\d/.test(t) && (inline[2]!.includes(',') || !takeQuantity(inline[2]!)!.rest === false)) { part(inline[1]!); item(...splitItems(inline[2]!)); continue; }
+      // "גרנולה, נענע, קוקוס מיובש, פירות יער": a list in one line, without any amount.
+      const row = page && !quantity && !/[.!?:\d]/.test(t) && !tells(t) ? t.split(/,\s+/) : [];
+      if (row.length > 2 && row.every(w => w.split(' ').length < 5) && row.filter(w => isFood(w)).length * 2 >= row.length) { found.parts.at(-1)?.lines.push(...row); continue; }
       // A long remark in the middle of the list.
-      if (!quantity && t.length > 60 && !/\d/.test(t) && readIngredient(t).filter(i => i.amount !== null && !i.check).length < 2) { if (!page || (!FOOTER.test(t) && t.length < 160 && found.parts.at(-1)?.lines.length)) leave(t); continue; }
+      if (!quantity && t.length > 60 && !/\d/.test(t) && readIngredient(t).filter(i => i.amount !== null && !i.check).length < 2) { if (!page || (!FOOTER.test(t) && t.length < 160 && found.parts.some(p => p.lines.length))) leave(t); continue; }
       item(...(t.length > 80 && /[,;]/.test(t) ? splitItems(t) : [t]));
       continue;
     }

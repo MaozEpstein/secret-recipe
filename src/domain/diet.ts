@@ -57,6 +57,7 @@ const has = (name: string, d: (typeof DIETS)[number]) => (d.id === 'milk' ? isDa
 const ALONE: Partial<Record<DietId, RegExp>> = { /* The sauce, when nothing else is said. */ gluten: /^(?:רוטב )?סויה(?=,(?! (?:תמרי|ללא|בלי))|$)/, sesame: /(?<![א-ת])ו?דוקה(?![א-ת])/, sugar: /(?<![א-ת])(?:סילאן|מייפל|דבש|אגבה)(?![א-ת])/, fish: /(?<![א-ת])ו?(?:פרידה|פרידות|הייק|בס|צלופח|מליח|טרוטה)(?![א-ת])/, eggs: /^אבקת חלבונ?[ןי]?ם?(?! (?:סויה|אפונה|חלב|מי גבינה))(?![א-ת])/ };
 const GLUTEN = DIETS.find(d => d.id === 'gluten')!;
 const MILK = DIETS.find(d => d.id === 'milk')!;
+const FISH = DIETS.find(d => d.id === 'fish')!;
 const PLANTS = ['סויה', 'טופו', 'שמנת', 'ארטישוק', 'דקל', 'דג', 'דגים', 'טונה', 'סלמון', 'תירס', 'חציל', 'כרובית', 'פורטובלו', 'סלק'];
 /** Words that only look like it. They are taken out, and do not decide for the whole name: "נתח בקר לצלייה" is meat, and "גבינה מחלב כבשים" is milk. */
 const NOT_MEAT = /(?<![א-ת])(?:בצלי|בצלצלי|גריל עוף|לחמני(?:ות|ה|יה) (?:ל?המבורגר|ל?נקניקיות)|(?:מלח|לבבות) (?:לבשר|לעוף|חסה|ארטישוק|דקל)|לצליי?ה|תבלין (?:ל|של |גריל )?-?(?!ו)[א-ת]+(?: עוף)?|מ?חלב (?:כבשים|כבשה|בקר)|(?:גבינה|גבינת|פטה|בולגרית|לאבנה|יוגורט) (?:(?!ו|בשר)[א-ת]+ )?(?:כבשים|כבשה|בקר))(?![א-ת])/g;
@@ -81,7 +82,7 @@ export const breaksDiet = (name: string, diets: readonly DietId[]) => DIETS.some
 const cache = new WeakMap<Recipe, Set<DietId>>();
 
 /** What the method puts in and the list forgot: sesame on a challah, the flour of a dough. */
-const TOLD: Array<[DietId, RegExp]> = [['sesame', /שומשום|(?:(?<!ה)|(?<=(?:את|עם) ה))טחינה(?! (?:גסה|דקה|בינונית))/], ['nuts', /אגוזים|אגוזי|אגוז מלך|פקאן|פקאנים|קשיו|שקדים|בוטנים|פיסטוקים|צנוברים|נוטלה/], ['eggs', /ביצה|ביצים|חלמונים|חלבונים/], ['gluten', /קמח(?! (?:ללא|שקדים|תירס|אורז|קוקוס|חומוס|תפו|כוסמת|טפיוקה))|פירורי לחם|פנקו|בצק (?:עלים|פילו)|חיטה|גריסים|בורגול|סולת/]];
+const TOLD: Array<[DietId, RegExp]> = [['sesame', /שומשום|(?:(?<!ה)|(?<=(?:את|עם) ה))טחינה(?! (?:גסה|דקה|בינונית|(?:קטנה |אחת |טובה )?של (?:ה?פלפל|ה?מלח)))/], ['nuts', /אגוזים|אגוזי|אגוז מלך|פקאן|פקאנים|קשיו|שקדים|בוטנים|פיסטוקים|צנוברים|נוטלה/], ['eggs', /ביצה|ביצים|חלמונים|חלמון|חלבונים|חלבון ה?ביצה/], ['gluten', /קמח(?! (?:ללא|שקדים|תירס|אורז|קוקוס|חומוס|תפו|כוסמת|טפיוקה))|פירורי לחם|פנקו|בצק (?:עלים|פילו)|חיטה|גריסים|בורגול|סולת/]];
 /** Not what is served beside it, and not what it is only likened to or may be replaced by. */
 const toldIn = (r: Recipe, word: RegExp) => r.steps.some(s => `${s.verb} ${s.detailed ?? s.short}`.split(/[.!?]\s*/).some(t => !/^(?:לה)?מ?גישים|^הגישו|^להגיש|^(?:ב|ל)הגשה/.test(t)
   && new RegExp(String.raw`(?<![א-ת])ו?[בלמה]?ה?(?:${word.source})(?![א-ת])`).test(t.replace(/(?<![א-ת])(?:כמו(?! כן)|במקום(?! (?:חם|חמ[יא]|קריר|מוצל|יבש|חשוך|מוגן))|אם|(?:ללא|בלי)(?! (?:ל[א-ת]{3}|הפסק))|בצורת|בגודל|ב?טעם|להחליף|[יתמ]חלי(?:ף|פו|פה)|לשדרג) [^.,]*/g, ' ').replace(/אגוזי? מוסקט|שקדי מרק|מכונת ה?טחינה|עם ה[א-ת]+ גם/g, ' '))));
@@ -94,6 +95,8 @@ export function containsOf(recipe: Recipe): Set<DietId> {
     found = new Set(DIETS.filter(d => all.some(n => has(n, d))).map(d => d.id));
     // Only for what somebody typed or brought in: the lists of the book are whole.
     if (/^own-/.test(recipe.id)) for (const [id, word] of TOLD) if (!found.has(id) && !(id === 'gluten' && all.some(n => /קמח|לחם/.test(n))) && toldIn(recipe, word)) { found.add(id); if (id === 'gluten') found.add('chametz'); }
+    // A fish pie whose fish was not read: its name and its method both know of it.
+    if (/^own-/.test(recipe.id) && !found.has('fish') && has(recipe.title, FISH) && toldIn(recipe, /דג|דגים|סלמון|טונה|דניס|לברק|אמנון|בקלה/)) found.add('fish');
     // What the recipe says about itself is stronger than the names.
     if (recipe.kosher === 'חלבי') found.add('milk');
     if (recipe.kosher === 'בשרי') found.add('meat');

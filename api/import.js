@@ -185,8 +185,8 @@ function titleOf(html) {
   return site && title.endsWith(site) && title.length > site.length + 3 ? title.slice(0, -site.length).replace(/[\s|:–—-]+$/, '') : title;
 }
 
-const HEADING = /^[^א-ת\w]*(?:ה?(?:מצרכים|מרכיבים|חומרים|רכיבים)(?![א-ת])|(?:כל )?מה ש?(?:צריך|תצטרכו)|רשימת ה?(?:מצרכים|מרכיבים|קניות)|(?:ל[א-ת]+|[א-ת]+) ?[–:-] ?ה?(?:מצרכים|מרכיבים|חומרים)|ingredients\b)/i;
-const METHOD = /^[^א-ת\w]*(?:אופן ה?(?:הכנה|עשייה)|הוראות ה?הכנה|דרך ה?הכנה|שלבי ה?הכנה|ה?הכנה\s*:?$|איך מכינים)/;
+const HEADING = /^[^א-ת\w]*(?:ה?(?:מצרכים|מרכיבים|חומרים|רכיבים)(?![א-ת]| את(?![א-ת]))|מצטיידים ב(?![א-ת])|מה\s*[:?]?$|[א-ת][א-ת ]{3,40} [–-] ?ה?(?:מצרכים|מרכיבים|חומרים|רכיבים)\s*:?$|(?:כל )?מה ש?(?:צריך|תצטרכו)|רשימת ה?(?:מצרכים|מרכיבים|קניות)|(?:ל[א-ת]+|[א-ת]+) ?[–:-] ?ה?(?:מצרכים|מרכיבים|חומרים)|ingredients\b)/i;
+const METHOD = /^[^א-ת\w]*(?:איך\s*[:?]?$|אופן ה?(?:הכנה|עשייה)|הוראות ה?הכנה|דרך ה?הכנה|שלבי ה?הכנה|ה?הכנה\s*:?$|איך מכינים)/;
 const AMOUNT = /(?:^|\s)(?:\d|[½¼¾⅓⅔]|חצי |כף |כפית |כוס |רבע )/;
 
 /** An amount with its unit: surely a line of a recipe. */
@@ -218,7 +218,10 @@ function joined(lines) {
 function pageText(lines) {
   // "מצרכים", then "בצל", "גזר", "פטריות" without amounts, and then "אופן הכנה": the two headings say it all.
   const alone = (/** @type {string} */ l, /** @type {number} */ k) => /^[^א-ת\w]*(?:אז )?(?:ה?(?:מצרכים|מרכיבים|חומרים)|מה צריך)\s*[:?]*$/.test(l) && lines.slice(k + 3, k + 45).some(x => METHOD.test(x)) && lines.slice(k + 1, k + 4).every(x => x.length < 70);
-  const from = lines.findIndex((l, k) => alone(l, k) || (HEADING.test(l) && l.length < 400 && [l, ...lines.slice(k + 1, k + 7)].filter(x => AMOUNT.test(x)).length >= 2));
+  const first = lines.findIndex((l, k) => alone(l, k) || (HEADING.test(l) && l.length < 400 && [l, ...lines.slice(k + 1, k + 7)].filter(x => AMOUNT.test(x)).length >= 2));
+  // "מה צריך?" may open a list of tools, and the food comes below it: "רכיבים לסלט:".
+  const food = first >= 0 && /מה ש?(?:צריך|תצטרכו)/.test(lines[first] ?? '') ? lines.slice(first + 1, first + 16).findIndex((l, k, near) => l.length < 60 && /^[^א-ת\w]*ה?(?:מצרכים|מרכיבים|חומרים|רכיבים)(?![א-ת])/.test(l) && near.slice(0, k).filter(x => MEASURED.test(x)).length === 0 && lines.slice(first + k + 2, first + k + 8).filter(x => AMOUNT.test(x)).length >= 2) : -1;
+  const from = first + (food < 0 ? 0 : food + 1);
   if (from < 0) {
     // No heading at all: five lines out of six that open with an amount are a list of ingredients. The line above them names the part.
     const opens = /^[^א-ת\w½¼¾⅓⅔]*(?:כ-?\s?)?(?:\d+(?:[.,/]\d+)?(?: ?[-–] ?\d+)?|[½¼¾⅓⅔]|חצי|רבע|שליש|כף|כפית|כוס|קורט|מעט)(?:\s|[½¼¾⅓⅔]|$)/;
@@ -229,7 +232,9 @@ function pageText(lines) {
     const name = lines[at - 1] ?? '';
     return ['מצרכים:', ...(name.length < 40 && /:$/.test(name) ? [name] : []), ...lines.slice(at, at + 90)].map(l => l.slice(0, 1200)).join('\n').slice(0, 14_000);
   }
-  return joined(lines.slice(from, from + 220)).slice(0, 90).map(l => l.slice(0, 1200)).join('\n').slice(0, 14_000);
+  // "לזניה מקמח עדשים – רכיבים:" is a heading, and names no part.
+  const named = / [–-] ?ה?(?:מצרכים|מרכיבים|חומרים|רכיבים)\s*:?$/.test(lines[from] ?? '') && (lines[from] ?? '').split(' ').length > 3;
+  return joined([...(named ? ['מצרכים:'] : lines.slice(from, from + 1)), ...lines.slice(from + 1, from + 220)]).slice(0, 90).map(l => l.slice(0, 1200)).join('\n').slice(0, 14_000);
 }
 
 /** What some sites put between the headings of an article only by a program, and tell in full in its description. @param {string} html */
@@ -251,25 +256,53 @@ function readArticle(html) {
   return '';
 }
 
+/** Where the list begins on the page. Its heading may be ours: then the line below it. @param {string[]} lines @param {string} text */
+const startOf = (lines, text) => { const [one, two] = text.split('\n'), at = lines.indexOf(one ?? ''); return at < 0 ? lines.indexOf(two ?? '') : at; };
+
+/** The whole time, when it stands alone in a line above the list: "קל", "60 דקות". Two such lines are of two things, and then nobody can tell. @param {string} html @param {string} text */
+function minutesAbove(html, text) {
+  const lines = linesOf(html), at = startOf(lines, text);
+  const all = at < 0 ? [] : lines.slice(Math.max(0, at - 12), at).flatMap((l, k, near) => {
+    const m = /^(?:כ-?\s?)?(?:(\d{1,3}) ?(?:דקות|דק['׳]?)|(שעה|שעתיים|\d{1,2} שעות)( וחצי| ורבע)?)$/.exec(l);
+    if (!m) return [];
+    // "זמן עבודה", and only then the number: a part of the time.
+    if (/זמן|הכנה|בישול|אפיי?ה|עבודה|המתנה/.test(near[k - 1] ?? '')) return [0];
+    return [m[1] ? Number(m[1]) : (m[2] === 'שעה' ? 60 : m[2] === 'שעתיים' ? 120 : parseInt(/** @type {string} */ (m[2]), 10) * 60) + (m[3] === ' וחצי' ? 30 : m[3] ? 15 : 0)];
+  });
+  return all.length === 1 && all[0] ? all[0] : null;
+}
+
 /** How many it is for, when that is said above the list and not in it. @param {string} html @param {string} text */
 function servingsAbove(html, text) {
-  const lines = linesOf(html), at = lines.indexOf(text.split('\n')[0] ?? '');
+  const lines = linesOf(html), at = startOf(lines, text);
   for (const l of lines.slice(Math.max(0, at - 12), Math.max(0, at)).reverse()) {
-    const m = l.length < 70 && /(?:^|[\s:-])(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)\s+(מנות|סועדים|אנשים|עוגיות|יחידות|לחמניות|סופגניות|פרוסות)(?![א-ת])/.exec(l);
+    const m = l.length < 70 && /(?:^|[\s:/–-])(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)\s+(מנות|סועדים|אנשים|עוגיות|יחידות|לחמניות|סופגניות|פרוסות)(?![א-ת])/.exec(l);
     if (m) return `${m[1]} ${m[2]}`;
+    // "מתקבלות 10 פטריות ממולאות", "יוצא: 15 סיגרים"
+    const out = l.length < 90 && /^(?:כמה )?(?:יוצא(?:ים|ות)?|מתקבל(?:ים|ות)?)\s*:?\s*(?:כ-?\s?)?(\d{1,3}(?:\s*[-–]\s*\d{1,3})?)\s+(?!גרם|ק["״]ג|מ["״]ל|כוס|דקות|שעות)([א-ת]{3,})/.exec(l);
+    if (out) return `${out[1]} ${out[2]}`;
   }
   return '';
 }
 
+/** The description is of another recipe, left there from the page that this one was copied from: another name, and not one of its lines is on the page. @param {Found} found @param {string} html @param {string} shown */
+function isStray(found, html, shown) {
+  const words = (/** @type {string} */ t) => (t.match(/[א-ת]{3,}/g) ?? []).map(w => w.replace(/^[והבלמש](?=[א-ת]{3})/, '').replace(/(?:ים|ות|ה|ת)$/, '')), bare = (/** @type {string} */ t) => t.replace(/[^א-ת\d]/g, '');
+  const title = new Set(words(titleOf(html))), lines = found.parts.flatMap(p => p.lines).map(bare).filter(l => l.length > 7);
+  if (!shown || lines.length < 3 || !title.size || !words(found.title).length || words(found.title).some(w => title.has(w))) return false;
+  const all = bare(linesOf(html).join(''));
+  return !lines.some(l => all.includes(l)) && shown.split('\n').slice(0, 20).filter(l => MEASURED.test(l)).length > 3;
+}
+
 /** @param {string} html @returns {ImportReply} */
 export function readHtml(html) {
-  const found = readData(html), shown = readPage(html);
+  const shown = readPage(html), data = readData(html), found = data && isStray(data, html, shown) ? null : data;
   // The page itself is sent as well: the description of the recipe may have only a part of it.
   if (found?.parts.length) return { found, ...(shown && { text: shown }) };
   // Some sites mark the recipe but leave its ingredients out, and show them only on the page.
   const text = shown || readArticle(html), title = (found?.title || titleOf(html)).slice(0, 200);
   const servings = found?.servings || (text && servingsAbove(html, text));
-  return text ? { title, text, ...(found && { minutes: found.minutes }), ...((found || servings) && { servings }) } : { problem: 'no-recipe', title };
+  return text ? { title, text, ...((found || minutesAbove(html, text)) && { minutes: found?.minutes || minutesAbove(html, text) }), ...((found || servings) && { servings }) } : { problem: 'no-recipe', title };
 }
 
 /** @param {unknown} address @returns {Promise<ImportReply>} */

@@ -38,7 +38,7 @@ function guessCategory(title: string, names: string[]): CategoryId | '' {
   // "פסטה ברוטב" is not a sauce, and "רוטב לפסטה" is one.
   const [guess] = GUESSES.find(([id, words]) => any(id === 'spreads' ? title.split(' ')[0]! : title, words)) ?? [];
   // "עוגת סחלב" is a cake, and "פאי בשר" is none.
-  if (any(title, ['עוגה', 'עוגת', 'עוגות'])) return 'cakes';
+  if (any(title, ['עוגה', 'עוגת', 'עוגות', 'עוגיות'])) return 'cakes';
   if (guess && !(guess === 'cakes' && names.some(isMeat))) return guess;
   // A pie may be of lemon or of meat.
   if (any(title, ['פאי', 'טארט', 'שטרודל']) && names.some(n => any(n, ['סוכר', 'שוקולד', 'סילאן', 'מייפל', 'דבש'])) && !names.some(isMeat)) return 'cakes';
@@ -56,8 +56,8 @@ function guessCategory(title: string, names: string[]): CategoryId | '' {
 /** Each row: how the steps call it, what in the list covers it, and how it is said. Only what changes who may eat it, and what no dish can do without. */
 const USED: Array<[RegExp, RegExp, string, 'dairy'?]> = [
   [/חמאה(?! ו?(?:קוקוס|בוטנים|שקדים))/, /חמאה|מרגרינה|נטורינה|מחמאה|שמן/, 'חמאה', 'dairy'], [/שמנת(?! צמחית)/, /שמנת|קרם|קצפת/, 'שמנת', 'dairy'], [/גבינה|גבינות|מוצרלה|פרמזן/, /גבינ|פטה|מוצרל|ריקוט|קוטג|פרמזן|פרמג|מסקרפ|לבנה|צ׳דר|בולגרית/, 'גבינה', 'dairy'],
-  [/ביצה|ביצים|חלמונים|חלבונים/, /ביצ|חלמון|חלמונ|חלבון|חלבונ|קציצ/, 'ביצים'], [/סוכר/, /סוכר|ממתיק|סילאן|דבש|מייפל|סוכרזית|אריתריטול/, 'סוכר'], [/קמח/, /קמח|סולת|קורנפלור|מצה/, 'קמח'],
-  [/אגוזים|בוטנים|שקדים/, /אגוז|בוטנ|שקד|פקאן|לוז|פיסטוק|קשיו/, 'אגוזים'], [/טחינה|שומשום/, /טחינ|שומשו|סומסו/, 'טחינה או שומשום'],
+  [/ביצה|ביצים|חלמונים|חלמון|חלבונים|חלבון ה?ביצה/, /ביצ|חלמון|חלמונ|חלבון|חלבונ|קציצ/, 'ביצים'], [/סוכר/, /סוכר|ממתיק|סילאן|דבש|מייפל|סוכרזית|אריתריטול/, 'סוכר'], [/קמח/, /קמח|סולת|קורנפלור|מצה/, 'קמח'],
+  [/אגוזים|בוטנים|שקדים/, /אגוז|בוטנ|שקד|פקאן|לוז|פיסטוק|קשיו/, 'אגוזים'], [/טחינה(?! (?:גסה|דקה|בינונית|(?:קטנה |אחת |טובה )?של (?:ה?פלפל|ה?מלח)))|שומשום/, /טחינ|שומשו|סומסו/, 'טחינה או שומשום'],
 ];
 /** What a cook is told to put in, and nobody was told to buy. */
 function unlisted(steps: string[], names: string[], title: string): Array<{ said: string; kind?: 'meat' | 'dairy' }> {
@@ -174,7 +174,8 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   const counted = found.servings || servingsIn(found.steps);
   if (counted && !found.servings) checks.push({ field: 'servings', text: `לקחתי מאופן ההכנה כמה יוצא: ${counted}` });
   // "8-6 מנות": written from right to left.
-  const serves = /(\d+)(?:\s*[-–]\s*(\d+))?\s*(?:\d+\s+)?([\p{L}]+)?/u.exec(tidyText(counted).replace(/(\d+)(\s*[-–]\s*)(\d+)/, (all, a: string, dash: string, b: string) => (Number(a) > Number(b) ? `${b}${dash}${a}` : all)));
+  // "לכ-250 גרם פסטה" is for how much of something, and not for how many.
+  const serves = /^\D*\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+)? ?(?:גרם|ק״ג|קילו|מ״ל|ליטר|ס״מ|דקות|שעות)(?![א-ת])/.test(tidyText(counted)) ? null : /(\d+)(?:\s*[-–]\s*(\d+))?\s*(?:\d+\s+)?([\p{L}]+)?/u.exec(tidyText(counted).replace(/(\d+)(\s*[-–]\s*)(\d+)/, (all, a: string, dash: string, b: string) => (Number(a) > Number(b) ? `${b}${dash}${a}` : all)));
   if (serves) {
     form.servings = serves[1]!;
     const word = serves[3] ?? '';
@@ -187,8 +188,13 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   const short = Boolean(found.minutes) && times.some(t => t.from > found.minutes!);
   // "אופים עד שקיסם יוצא יבש", "למקרר לכמה שעות": the longest of them has no time, and a sum of the others is far too short.
   const said = form.steps.map(s => `${s.verb} ${s.detailed}`), baked = said.findLastIndex(t => /^(?:אופים(?! עם)|(?:מכניסים|מעבירים|מחזירים) (?:[א-ת]+ ){0,3}לתנור)(?![א-ת])/.test(t) && !/נייר אפיי?ה/.test(t));
-  const open = cooking < 180 && (said.some(t => /(?:כמה|מס׳|מספר) שעות|(?:כל|למשך|מהלך|עד) ה?(?:לילה|בוקר)(?![א-ת])/.test(t) && !/ניתן|אפשר/.test(t)) || (baked >= 0 && !/דקות|שעה|שעתיים/.test(said[baked]!) && !form.steps.slice(baked).some(s => s.time)));
-  if (found.minutes && !short) form.minutes = String(found.minutes);
+  const open = cooking < 180 && (said.flatMap(t => t.split(/[.!]\s/)).some(t => /(?:כמה|מס׳|מספר) שעות|(?:כל|למשך|מהלך|עד) ה?(?:לילה|בוקר)(?![א-ת])|(?:מקרר|מקפיא) ללילה/.test(t) && !/ניתן|אפשר/.test(t))
+    // "מתפיחים עד הכפלת הנפח": an hour or two that nobody wrote.
+    || said.some(t => /(?<![א-ת])(?:מתפיחים|ל?התפחה|לתפיחה|הכפלת ה?(?:נפח|כמות))(?![א-ת])/.test(t) && !durationsIn(t).length && !/ניתן|אפשר/.test(t)) || (baked >= 0 && !/דקות|שעה|שעתיים/.test(said[baked]!) && !form.steps.slice(baked).some(s => s.time)));
+  // "30 דקות", and in the method a whole night in the oven.
+  const night = Boolean(found.minutes) && found.minutes! < 240 && said.some(t => /(?:כל|למשך|מהלך) ה?לילה(?![א-ת])/.test(t) && !/ניתן|אפשר|או (?:כל|למשך)|עדיף|רצוי|מומלץ|לילה לפני|קודם/.test(t));
+  if (night) checks.push({ field: 'minutes', text: `היה כתוב ${found.minutes} דקות, ויש שלב של לילה שלם. לא רשמתי כמה זמן זה לוקח` });
+  else if (found.minutes && !short) form.minutes = String(found.minutes);
   else if (cooking && !open) { form.minutes = String(Math.max(10, Math.ceil((cooking + 10) / 5) * 5)); checks.push({ field: 'minutes', text: short ? `היה כתוב ${found.minutes} דקות, ויש שלב ארוך יותר. חיברתי את זמני השלבים ועוד 10 דקות הכנה` : `הזמן לא היה כתוב. חיברתי את זמני השלבים ועוד 10 דקות הכנה` }); }
   else checks.push({ field: 'minutes', text: `לא היה כתוב כמה זמן זה לוקח${open && cooking ? ', ויש שלב ארוך בלי זמן' : ''}` });
 
