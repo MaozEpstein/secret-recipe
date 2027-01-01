@@ -10,10 +10,10 @@ import { isVegan } from '../domain/fit';
 import { Leaf } from '../components/Unfit';
 import { containsOf, DIETS, type DietId } from '../domain/diet';
 import { isFood } from '../domain/ask';
-import { ideaNote } from '../domain/ideas';
+import { ideaNote, lackOf } from '../domain/ideas';
 import { allowed, breaks, foodsIn, hints, isLimited, mended, surprise as another, surpriseEvening, unusual, urgentIn } from '../domain/mix/choose';
 import { HEAT } from '../domain/mix/kit';
-import { changeText, isHome, lacking, mixId, mixRecipe, needsOf, pushedOut, readMix, swapIn, toggle, type Option, type Picks, type Slot } from '../domain/mix/mix';
+import { changeText, isHome, mixId, mixRecipe, needsOf, pushedOut, readMix, swapIn, toggle, type Option, type Picks, type Slot } from '../domain/mix/mix';
 import { MAX_SCALE, MIN_SCALE, nudge, servingsLabel, timeFor } from '../domain/scaling';
 import { tasteName, tastesOf } from '../domain/taste';
 import { ANYTHING, stockItem } from '../domain/stock';
@@ -46,7 +46,7 @@ export function MixScreen({ id }: { id: string }) {
   const stock = useStock(), known = hasChosen(stock), have = known ? stock : ANYTHING;
   const { limits, first } = useWish(), { diets, foods = NO_FOODS } = limits;
   const recipe = mixRecipe(t, picks);
-  const missing = useMemo(() => lacking(recipe, stock), [recipe, stock]);
+  const { missing, swaps } = useMemo(() => lackOf(recipe, stock), [recipe, stock]);
   useHead(recipe.title, CATEGORIES[recipe.category].hero);
 
   // The address follows, so that coming back from the recipe finds the same choice. Safari refuses an address that changes too often.
@@ -138,7 +138,7 @@ export function MixScreen({ id }: { id: string }) {
           <div className="mix-table" aria-hidden="true">{shown.map(i => <Vessels key={i.id} ingredient={i} scaled={scaleIngredient(i, scale)} empty={false} cup={30} room={70} />)}</div>
         </header>
         <div className="mix-body">
-          {known && <p className={`mix-missing ${missing.length ? '' : 'ready'}`} role="status">{ideaNote(missing)}</p>}
+          {known && <p className={`mix-missing ${missing.length ? '' : 'ready'}`} role="status">{ideaNote(missing, swaps)}</p>}
           {told.length > 0 && <p className="mix-spoken">לפי החיפוש: {and(told.map(w => `בלי ${w}`))}.{' '}<button type="button" className="more" onClick={() => rememberSaid(spoken, refused)}>לזכור תמיד</button></p>}
           {against.length > 0 && <p className="mix-against" role="alert">יש כאן {and(against)}, {whoSaid(recipe, standing, standingFoods)}. {mended(t, picks, have, diets, foods) ? <button type="button" className="more" onClick={() => without(diets)}>להתאים את המנה</button> : <a href="#/pantry/ideas">לבחור מנה אחרת</a>}</p>}
           {more.length > 0 && (

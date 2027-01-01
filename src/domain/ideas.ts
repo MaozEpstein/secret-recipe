@@ -4,7 +4,7 @@ import { fitsLimits, NO_LIMITS, urgentIn, type Limits } from './mix/choose';
 import { lacking, weight } from './mix/mix';
 import { breaksDiet } from './diet';
 import type { Ingredient, Recipe } from './recipe';
-import { isRefused, itemsOf } from './search';
+import { isRefused, itemsOf, mentions } from './search';
 import { isMinor, stockIdOf, stockItem, WATER } from './stock';
 import { substitutesFor, type Substitute } from './substitutes';
 
@@ -18,6 +18,9 @@ export interface Idea {
   /** What must be used up and goes into it, with its amount. */
   urgent: Ingredient[];
 }
+
+/** Whether the dish is called by it. A spleen stew that lacks only the spleen is not nearly ready. */
+const isNamed = (r: Recipe, i: Ingredient) => { const item = stockItem(stockIdOf(i.name) ?? ''); return (item ? item.words ?? [item.name] : [i.name.split(/[\s,]/)[0]!]).some(w => w.length > 2 && mentions(r.title, w)); };
 
 /**
  * The recipes that can be made from what is at home, the most possible first. Of the versions of one dish only the best.
@@ -35,11 +38,18 @@ export function ideasFrom(recipes: Recipe[], have: ReadonlySet<string>, { first 
       if (to) swaps.push({ from: i, to }); else missing.push(i);
     }
     // A recipe that lacks five things does not save a zucchini today.
-    return [{ recipe, missing, swaps, urgent, cost: weight(missing) + swaps.length * 0.15 - (missing.length <= 3 ? 2 * urgent.length : 0), uses }];
+    return [{ recipe, missing, swaps, urgent, cost: weight(missing) + swaps.length * 0.15 + missing.filter(i => isNamed(recipe, i)).length + 0.5 * swaps.filter(s => isNamed(recipe, s.from)).length - (missing.length <= 3 ? 2 * urgent.length : 0), uses }];
   }).sort((a, b) => a.cost - b.cost || b.uses - a.uses);
 
   const seen = new Set<string>();
   return all.filter(({ recipe: r }) => { const key = `${r.category}/${dishName(r)}`; return !seen.has(key) && seen.add(key); }).map(({ recipe, missing, swaps, urgent }) => ({ recipe, missing, swaps, urgent }));
+}
+
+/** What an improvised dish lacks, and what fresh tomatoes at home do in place of a can. The suggestions count on it, so the screen has to say it. */
+export function lackOf(recipe: Recipe, have: ReadonlySet<string>): { missing: Ingredient[]; swaps: Swap[] } {
+  const all = lacking(recipe, have), swaps = !have.has('tomato') ? [] : all.filter(i => stockIdOf(i.name) === 'crushedtomatoes')
+    .flatMap(from => substitutesFor(from, recipe, 1).filter(s => s.parts.every(p => stockIdOf(p.name) === 'tomato')).slice(0, 1).map(to => ({ from, to })));
+  return { missing: all.filter(i => !swaps.some(s => s.from === i)), swaps };
 }
 
 const shortName = (i: Ingredient) => { const id = stockIdOf(i.name); return (id && stockItem(id)?.name) || i.short || i.name; };

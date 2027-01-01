@@ -9,7 +9,7 @@ import { Leaf, SmallX } from '../components/Unfit';
 import { VesselDefs } from '../components/Vessel';
 import { useLibrary } from '../data/library';
 import { isUnfit, isVegan } from '../domain/fit';
-import { ideaNote, ideasFrom, urgentNote } from '../domain/ideas';
+import { ideaNote, ideasFrom, lackOf, urgentNote } from '../domain/ideas';
 import { couple, suggestions, surpriseEvening } from '../domain/mix/choose';
 import { mixId, TEMPLATES, weight } from '../domain/mix/mix';
 import { mentions } from '../domain/search';
@@ -165,7 +165,7 @@ function IdeasToImprovise({ have }: { have: ReadonlySet<string> }) {
             <a href={`#/improvise/${mixId(template, picks)}`} onClick={() => forGuests(null)}>
               <b>{chosen && weight(missing) <= 3 ? <>{recipe.title}{isVegan(recipe) && <Leaf />}</> : template.name}</b>
               <span>{chosen && weight(missing) <= 3 ? `${recipe.kosher} · ${recipe.totalTime}` : template.blurb}</span>
-              {chosen && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing)}</small>}
+              {chosen && <small className={missing.length ? '' : 'ready'}>{ideaNote(missing, lackOf(recipe, have).swaps)}</small>}
               {urgent.length > 0 && <small>{urgentNote(urgent, usual)}</small>}
             </a>
           </li>
