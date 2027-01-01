@@ -35,7 +35,7 @@ export function Notes({ recipe, canEdit, own = false, onlyAdd = false, wanted = 
   const keep = (words: string) => (canEdit ? addNote(recipe, words) : addOwnNote(recipe.id, words));
   // Whoever writes and goes on without pressing "לשמור" did not mean to throw it away.
   const leaving = useRef(() => {});
-  useEffect(() => { leaving.current = () => { if (text?.trim()) { keepDraft(recipe.id, null); keep(text); } }; });
+  useEffect(() => { leaving.current = () => { if (text?.trim() && keep(text)) keepDraft(recipe.id, null); }; });
   useEffect(() => () => leaving.current(), []);
   // Only when it is said here and now: the same page opened again later does not ask again.
   const was = useRef(wanted);

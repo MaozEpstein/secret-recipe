@@ -2,7 +2,7 @@ import { dishOf, type Kind } from './adapt/dish';
 import { breaksDiet, containsOf, isMeat, kindOf, type DietId } from './diet';
 import { mentions } from './search';
 import { readMix } from './mix/mix';
-import type { Ingredient, Recipe } from './recipe';
+import { rootOf, type Ingredient, type Recipe } from './recipe';
 import { waysOf } from './ways';
 
 type When = (d: Facts) => boolean;
@@ -47,8 +47,8 @@ const EGG = /^ביצ(ה|ים)(?!.*(להברשה|קשות|קשה|דגים))/;
 
 function factsOf(recipe: Recipe): Facts {
   // An adapted recipe is still the dish that it was made from.
-  const { kind } = dishOf(recipe.id.includes('--fit-') ? { ...recipe, id: recipe.id.split('--fit-')[0]! } : recipe);
-  const all = recipe.parts.flatMap(p => p.ingredients), mix = readMix(recipe.id)?.template.id, ways = waysOf(recipe), setup = recipe.scaling[0]!.setup;
+  const root = rootOf(recipe), { kind } = dishOf(root === recipe.id ? recipe : { ...recipe, id: root });
+  const all = recipe.parts.flatMap(p => p.ingredients), mix = readMix(root)?.template.id, ways = waysOf(recipe), setup = recipe.scaling[0]!.setup;
   const told = recipe.steps.map(s => `${s.verb} ${s.detailed ?? s.short} ${s.doneWhen ?? ''}`), text = told.join(' ');
   const has = (re: RegExp) => all.some(i => re.test(i.name)), cups = (re: RegExp) => all.filter(i => re.test(i.name)).reduce((n, i) => n + i.amount * (VOLUME[i.unit] ?? 0), 0);
   const named = /^(אופים|צולים|מבשלים|מטגנים|מקפיצים|קולים|מערבבים|מכינים|מרכיבים|מחממים|מקציפים|טוחנים)/.exec(setup)?.[1];

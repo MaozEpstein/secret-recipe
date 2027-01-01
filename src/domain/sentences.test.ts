@@ -13,8 +13,13 @@ const refuses = (text: string) => { const s = understand(text); return [...s.die
 describe('what is refused stays refused', () => {
   it.each([
     ['עוגה בלי עקבות של אגוזים', 'nuts'], ['משהו בלי טיפה של חלב', 'milk'], ['בלי בשר עוף או דגים', 'fish'], ['פסטה בילי עגבניות', 'עגבניות'], ['מרק בלי שום בצל', 'בצל'],
+    ['לא לתת לה אגוזים', 'nuts'], ['לא מתחשק לי עוף', 'עוף'], ['לא מאכל עם אגוזים', 'nuts'], ['עוגה חפה מגלוטן', 'gluten'],
     ['בלי חלהב', 'milk'], ['הגן לא מרשה בוטנים', 'nuts'], ['תחליף לחמאה', 'חמאה'], ['קינוח אחרי בשרי', 'dairy'], ['עוף לא חזה', 'חזה עוף'],
   ])('%s', (text, what) => expect(refuses(text)).toContain(what));
+  it('"nothing with milk" is not a request for milk', () => {
+    for (const [text, kind] of [['לא בא לי משהו חלבי', 'dairy'], ['לא משהו בשרי', 'meat']] as const) { const s = understand(text); expect(s.noKinds, text).toEqual([kind]); expect(s.kosher, text).toBeFalsy(); }
+    expect(understand('בא לי משהו חלבי').kosher).toBe('חלבי'); expect(understand('מתחשק לי עוף').text).toBe('עוף');
+  });
   it('what must not be hot is not asked to be hot', () => {
     for (const text of ['עוף שלא יהיה חריף', 'אסור שיהיה חריף']) { const s = understand(text); expect(s.noTastes).toContain('spicy'); expect(s.tastes).not.toContain('spicy'); }
   });

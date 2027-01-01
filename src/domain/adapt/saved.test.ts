@@ -8,6 +8,8 @@ import { buildRecipe, toForm } from '../form';
 import { changesOf, fitted, offersOf } from './adapt';
 import type { DirectionId, Level, Picks } from './directions';
 import { dishOf } from './dish';
+import { troublesFor } from '../rescue';
+import { substitutesFor } from '../substitutes';
 
 /* A version that was kept has an id of its own, and is still the dish that it was. All of it by the functions that really save. */
 
@@ -28,6 +30,13 @@ const offers = (r: Recipe) => [...offersOf(r)].flatMap(([id, o]) => o.levels.map
 const texts = (r: Recipe) => r.steps.map(s => `${s.short} ${s.detailed ?? ''}`).join(' ');
 
 describe('a version that was kept', () => {
+  test('is helped, and has substitutes, like the improvised dish that it was', () => {
+    for (const m of mixes) {
+      const kept: Recipe = { ...m, id: 'own-kept', root: m.id };
+      expect(troublesFor(kept).map(t => t.id), m.id).toEqual(troublesFor(m).map(t => t.id));
+      for (const i of m.parts.flatMap(p => p.ingredients)) expect(substitutesFor(i, kept, 1), `${m.id} ${i.name}`).toEqual(substitutesFor(i, m, 1));
+    }
+  });
   test('knows what it was made of, also when it is adapted and kept again', () => {
     const once = keep(book('savta-beef-goulash'), ['hot', 1]), twice = keep(once, ['sour', 1]);
     expect(once.id).toMatch(/^own-/); expect(twice.id).not.toBe(once.id);

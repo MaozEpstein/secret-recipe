@@ -11,7 +11,8 @@ const PAST_KEY = 'secret-recipe:shopping-past';
 const EMPTY: Kept = { recipes: [], own: [], done: {}, need: [] };
 
 /** What was ticked belongs to a list. With nothing left on it, the next list begins clean. */
-const settled = (k: Kept): Kept => (k.recipes.length || k.own.length ? k : EMPTY);
+const settled = (k: Kept): Kept => (k.recipes.length ? k
+  : k.own.length ? { ...k, need: [], done: Object.fromEntries(Object.entries(k.done).filter(([key]) => key.startsWith('own:'))) } : EMPTY);
 
 const clean = (s: Partial<Kept> | null): Kept => settled({
   // An improvised dish that was listed by an older version has another address now.

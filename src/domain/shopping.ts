@@ -1,4 +1,5 @@
 import { grown, isolate, scaleIngredient, toFraction } from './amounts';
+import { breaksDiet, type DietId } from './diet';
 import { cupWeight } from './pantry';
 import type { Ingredient, Recipe } from './recipe';
 import { mentions } from './search';
@@ -203,6 +204,11 @@ export function goodOf(name: string): Good | null {
   return good;
 }
 
+/** What somebody buys a special package to be without: bread crumbs without gluten are not the bread crumbs of the next recipe. */
+const WITHOUT: DietId[] = ['gluten', 'milk', 'eggs', 'sugar', 'fish', 'nuts'];
+const SPECIALLY = /(^|\s)(ללא|בלי|נטול|נטולת|טבעוני|טבעונית|טבעוניים|טבעוניות|צמחי|צמחית|תחליף|סויה|קוקוס|שקדים|שיבולת)(\s|$)/;
+const isSpecial = (name: string, item: string) => SPECIALLY.test(name) && WITHOUT.some(d => breaksDiet(item, [d]) && !breaksDiet(name, [d]));
+
 function find(name: string): Good | null {
   const main = name.split(/[,:]/)[0]!;
   const special = SPECIAL.find(s => (s.words.some(w => mentions(main, w)) && (s.is?.test(main.trim()) ?? true)) || (s.name === 'גרגרי חומוס יבשים' && /חומוס/.test(name) && /יבש/.test(name)));
@@ -221,8 +227,10 @@ function find(name: string): Good | null {
   const by = stock ? BY_STOCK[stock] : undefined;
   // A package of something is counted, whatever is inside it.
   const packed = /^(חביל|קופס|שקי|פחי|שימור)/.test(name) && by?.sold !== SACHET && !(stock && PACKS[stock]);
+  const shelf = stock && SHELVES.flatMap(s => s.items).find(i => i.id === stock)?.name;
+  if (stock && shelf && ((stock !== 'soy' || /ללא|בלי|נטול/.test(main)) && isSpecial(main, shelf) || (/ללא לקטוז|נטולת? לקטוז/.test(main) && breaksDiet(shelf, ['milk'])))) return { key: plain, name: plain, department: DEPARTMENT_OF.get(stock) ?? 'other', stock: null, sold: by?.sold ?? ANY };
   if (stock && by && !packed) {
-    const item = by.name ?? SHELVES.flatMap(s => s.items).find(i => i.id === stock)!.name;
+    const item = by.name ?? shelf!;
     return { key: stock, name: item, one: by.one, department: DEPARTMENT_OF.get(stock)!, stock, sold: by.sold };
   }
   const own = plain;

@@ -1,7 +1,7 @@
 import type { CategoryId } from '../theme/categories';
 import { cupWeight, lookOf } from './pantry';
 import { breaksDiet, isDairy, isMeat, kindOf } from './diet';
-import type { Ingredient, Recipe, Unit } from './recipe';
+import { rootOf, type Ingredient, type Recipe, type Unit } from './recipe';
 import { mentions } from './search';
 import { stockIdOf, stockItem } from './stock';
 
@@ -341,7 +341,7 @@ export interface Substitute {
 
 const asIngredient = (name: string, amount: number, unit: Unit, k: number): Ingredient => ({ id: `sub-${k}`, name, amount, unit, ...lookOf(name, unit, amount) });
 
-type For = Pick<Recipe, 'category' | 'kosher'> & Partial<Pick<Recipe, 'parts' | 'id'>>;
+type For = Pick<Recipe, 'category' | 'kosher'> & Partial<Pick<Recipe, 'parts' | 'id' | 'root'>>;
 
 /** What can be used in place of an ingredient, with amounts for this scale. Empty when nothing is known to work. */
 export function substitutesFor(i: Ingredient, recipe: For, scale: number): Substitute[] {
@@ -368,7 +368,9 @@ function already(to: Ingredient, from: Ingredient, recipe: For): boolean {
 function known(i: Ingredient, recipe: For, scale: number): Array<Omit<Substitute, 'makesDairy'>> {
   if (i.substitutes?.length) return i.substitutes.map((s, k) => ({ parts: [asIngredient(s.name, s.amount * scale, s.unit, k)], note: s.note }));
   const own = recipe.parts?.find(p => p.ingredients.some(x => x.id === i.id)), part = own?.name ?? '';
-  const place: Place = { name: i.name, part, near: own?.ingredients.map(x => x.name) ?? [], all: recipe.parts?.flatMap(p => p.ingredients.map(x => x.name)) ?? [], mix: /^mix-([a-z]+)--/.exec(recipe.id ?? '')?.[1], category: recipe.category, cups: measure(i, 1, 'cup'), dairy: kindOf(recipe).dairy };
+  // A mix that was saved under a name of its own is still that mix.
+  const mix = /^mix-([a-z]+)--/.exec(recipe.id ? rootOf({ id: recipe.id, root: recipe.root }) : '')?.[1];
+  const place: Place = { name: i.name, part, near: own?.ingredients.map(x => x.name) ?? [], all: recipe.parts?.flatMap(p => p.ingredients.map(x => x.name)) ?? [], mix, category: recipe.category, cups: measure(i, 1, 'cup'), dairy: kindOf(recipe).dairy };
   const plant = PLANT.filter(w => mentions(i.name, w));
   // What is said after its name is about it, and is not it: "מלח, ועוד למי הפסטה", "6 ביצים + ביצה להברשה".
   const main = i.name.split(/[,(+]|\sאו\s/)[0]!.trim() || i.name;
@@ -377,7 +379,7 @@ function known(i: Ingredient, recipe: For, scale: number): Array<Omit<Substitute
   for (const rule of RULES) {
     // The oil of a tin of tuna, or of a paprika, is not oil that is poured.
     if ((rule.for as readonly string[]).includes('שמן') && !/(^|\s)שמן/.test(i.name)) continue;
-    if (rule.notPart?.some(w => part.includes(w)) || rule.notMix?.some(t => recipe.id?.startsWith(`mix-${t}--`))) continue;
+    if (rule.notPart?.some(w => part.includes(w)) || rule.notMix?.some(t => t === mix)) continue;
     if (rule.in && !rule.in.includes(recipe.category)) continue;
     if (plant.length && !rule.for.some(f => plant.some(w => f.includes(w)))) continue;
     // Flour of lentils is not lentils, salt for the salmon is not salmon, and eggs that are divided are still whole eggs.
