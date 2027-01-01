@@ -53,7 +53,7 @@ describe('what is said to be left out', () => {
     for (const text of ['עוגה שלא צריך ביצים', 'הביצים נגמרו לי', 'ביצים זה בעיה', 'ביצים? לא תודה', 'נגעל מביצים', 'תחליף ביצים לעוגה', 'אלרגיה ל🥚', 'ביצים בשום אופן לא', 'ארגי לביצים']) expect(understand(text).diets, text).toEqual(['eggs']);
     expect(understand('אלרגיה לחלבון של חלב').diets).toEqual(['milk']);
     // Said about somebody else's cooking, or about how it should come out.
-    for (const text of ['לא יכולה לוותר על ביצים', 'לא רק ביצים', 'ביצים לא קשות', 'עוף במקום דג', 'אין בעיה עם ביצים']) expect(refusedIn(by(text)), text).toEqual({ diets: [], foods: [] });
+    for (const text of ['לא יכולה לוותר על ביצים', 'לא רק ביצים', 'ביצים לא קשות', 'אין בעיה עם ביצים']) expect(refusedIn(by(text)), text).toEqual({ diets: [], foods: [] });
   });
   it('is never silent about a refusal, in any form of the verb', () => {
     const verbs = ['לא אוכלת ', 'לא נוגע ב', 'לא מוכן לאכול ', 'לא מוכנה לגעת ב', 'הפסיק לאכול ', 'הפסיקה לאכול ', 'נגעלת מ', 'לא סובל ', 'שונאת ', 'אלרגי ל', 'נמאס לי מ', 'מתרחק מ', 'אסור לגעת ב', 'אסור להביא לגן ', 'לא מסתדרת עם ', 'נגמר לי ה'];

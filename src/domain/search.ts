@@ -207,6 +207,7 @@ export function missesOf(r: Recipe, filter: Filter, said = understand(filter.tex
   if (said.oneVessel && !isOneVessel(r)) miss('never');
   if (said.noAlcohol && r.category === 'drinks' && containsOf(r).has('alcohol')) miss('never');
   if (said.noKinds.some(k => kindOf(r)[k])) miss('never');
+  if (said.noDishes?.some(w => contains(r.title, w))) miss('never');
   if (said.noTastes.some(t => tastesOf(r).has(t))) miss('never');
   const taste = tasteMiss(r, [...filter.tastes, ...said.tastes]);
   if (taste !== null) miss('taste', taste);
@@ -330,7 +331,7 @@ export function summary(f: Filter, recipes: Recipe[] = []): Array<{ label: strin
     ...(said.maxMinutes ? [{ label: timeLabel(said.maxMinutes), without: null }] : []),
     ...[...said.diets.map(dietName), ...said.without.filter(isThere)].map(w => ({ label: `בלי ${w}`, without: null })),
     ...said.without.filter(w => !isThere(w) && !unknowable(f.text)?.includes(w)).map(w => ({ label: `לא הכרתי: ״${w}״`, without: null, isLost: true as const })),
-    ...(/אלרג|רגיש(?:ה|ים|ות)? ל|allerg/i.test(f.text) && !said.diets.length && !said.without.length && !said.noKinds.length ? [{ label: 'לא הבנתי למה האלרגיה. אפשר לסמן ב״סינון״', without: null, isLost: true as const }] : []),
+    ...(/אלרג|רגיש(?:ה|ים|ות)? ל|allerg/i.test(f.text) && !/(?:לא|אין) \S*(?:אלרג|רגיש)/.test(f.text) && !said.diets.length && !said.without.length && !said.noKinds.length ? [{ label: 'לא הבנתי למה האלרגיה. אפשר לסמן ב״סינון״', without: null, isLost: true as const }] : []),
     ...(unknowable(f.text) ? [{ label: `״${unknowable(f.text)}״: את זה האפליקציה לא יודעת לבדוק`, without: null, isLost: true as const }] : []),
     ...(said.servings ? [{ label: `ל-${said.servings}`, without: null }] : []),
     ...(said.kosher ? [{ label: said.kosher, without: null }] : []),
@@ -338,6 +339,7 @@ export function summary(f: Filter, recipes: Recipe[] = []): Array<{ label: strin
     ...said.noKinds.map(k => ({ label: k === 'meat' ? 'בלי בשר' : 'לא חלבי', without: null })),
     ...said.tastes.map(t => ({ label: `טעם ${tasteName(t)}`, without: null })),
     ...said.noTastes.map(t => ({ label: `לא ${tasteName(t)}`, without: null })),
+    ...(said.noDishes ?? []).map(w => ({ label: `לא ${w}`, without: null })),
     ...said.ways.map(w => ({ label: wayName(w), without: null })),
     ...said.noWays.map(w => ({ label: `בלי ${avoidedName(w)}`, without: null })),
     ...(f.loved ? [{ label: 'מועדפים', without: { ...f, loved: undefined } }] : []),

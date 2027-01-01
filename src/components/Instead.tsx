@@ -27,8 +27,8 @@ export const PassoverNote = () => <p>האפליקציה לא יודעת מה כ�
 /** Dishes to improvise with what was asked for. Beside recipes that were found it is shorter. */
 export const Offers = memo(function Offers({ filter, title, none = false }: { filter: Filter; title: string; /** Whether to say that there is nothing. */ none?: boolean }) {
   const stock = useStock(), have = hasChosen(stock) ? stock : null, diets = useWithout(), foods = useRefused();
-  const { mixes, strange, fastest } = useMemo((): ReturnType<typeof nearOffers> => { const mixes = unknowable(filter.text) ? [] : offers(filter, have, 3, diets, foods); return mixes.length || !none ? { mixes, strange: none ? notThere(filter.text) : [] } : nearOffers(filter, have, 3, diets, foods); }, [filter, have, diets, foods, none]);
-  if (!mixes.length) return none ? <p>לזה עוד אין לי תבנית לאלתור.</p> : null;
+  const { mixes, strange, fastest, because } = useMemo((): ReturnType<typeof nearOffers> => { const mixes = unknowable(filter.text) ? [] : offers(filter, have, 3, diets, foods); return mixes.length || !none ? { mixes, strange: none ? notThere(filter.text) : [] } : nearOffers(filter, have, 3, diets, foods); }, [filter, have, diets, foods, none]);
+  if (!mixes.length) return none ? <p>{because ? `בכל מה שאפשר לאלתר לזה יש ${because}, אז אין לי מה להציע.` : 'לזה עוד אין לי תבנית לאלתור.'}</p> : null;
   const said = understand(filter.text);
   // Only what is in every one of them: otherwise the line would promise a dish that has it all.
   const tastes = tastesAsked(filter);

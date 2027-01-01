@@ -1,6 +1,8 @@
 import { mentions } from './search';
 
 /** The things a kitchen has, each once, however recipes call it: "קמח לבן" and "קמח לחם" are both flour. */
+const once2 = (work: (word: string, isRefused: boolean) => string | null) => { const known = new Map<string, string | null>(); return (word: string, isRefused = false) => { const key = (isRefused ? '-' : '+') + word; let found = known.get(key); if (found === undefined) known.set(key, found = work(word, isRefused)); return found; }; };
+
 export interface StockItem {
   /** Letters and digits only: it is written into the address of an improvised recipe. */
   id: string;
@@ -211,9 +213,15 @@ const OTHER: Array<[RegExp, string | null]> = [
 const NOT_HERE = /^ו?(סיימ(תי|נו)|גמר(תי|נו)|אזל[הו]?|אין|חוץ|בלי|ללא|לא|נגמר[הו]?|חסר[הו]?|ש?אלרגי(ת|ים)?|ש?רגיש(ה|ים)?)$/;
 
 /** What a typed or dictated list names: "עוף, שתי עגבניות וסוכר חום". Words that mean nothing are left out. */
-export function readList(text: string): string[] {
+export const readList = (text: string): string[] => {
+  // Most of what is read is no list with news in it.
+  if (!NEWS.test(text)) return readPlain(text);
+  return [...new Set(partsOf(text).filter(p => p.says === 'here').flatMap(p => readPlain(p.text)))];
+};
+const NEWS = /נגמר|אזל|סיימ|גמר|זרק|אכלנו|אכלתי|השתמש|התקלקל|חסר|אין|להוריד|תוריד|תמחק|למחוק|לקנות|צריכ|צריך|תקנ|לא נשאר|לא נותר|לא קנ/;
+function readPlain(text: string): string[] {
   const found = new Set<string>();
-  for (const part of text.replace(/(^|\s)(מה?שבת|מה?שישי|משלשום|מאמש|מהצהריים|מה?חג)(?=\s|$|[,.;])/g, '$1מאתמול').replace(/(\d)(?=[א-ת]{2})/g, '$1 ').split(/[,;.\n/+&|•·]+|\s-\s|(?<=[א-ת])[-־](?=[א-ת])/)) {
+  for (const part of text.replace(/(^|\s)(?:מה|ל|ב)שוק(?=\s|$)/g, '$1').replace(/[א-ת][א-ת׳']{3,}/g, w => (NOT_HERE.test(w) ? w : heardAs(w) ?? w)).replace(/(^|\s)(מה?שבת|מה?שישי|משלשום|מאמש|מהצהריים|מה?חג)(?=\s|$|[,.;])/g, '$1מאתמול').replace(/(\d)(?=[א-ת]{2})/g, '$1 ').split(/[,;.\n/+&|•·]+|\s-\s|(?<=[א-ת])[-־](?=[א-ת])/)) {
     const words = part.trim().split(/\s+/).filter(Boolean);
     let out = false;
     for (let at = 0; at < words.length;) {
@@ -239,13 +247,73 @@ export function readList(text: string): string[] {
   return [...found];
 }
 
+/** What a part of a list says about what it names, wherever in it the word stands: "נגמר החלב", "החלב נגמר", "זרקתי את התרד". */
+const GONE = /^[ושכ]{0,2}(?:נגמר[הו]?|אזל[הו]?|סיימ(?:תי|נו)|גמר(?:תי|נו)|זרק(?:תי|נו)|אכלנו|אכלתי|השתמש(?:תי|נו)|התקלקל[הו]?|חסר(?:ה|ים|ות)?|אין|ת?להוריד|תורידו?|תורידי|להוריד|תמחקו?|תמחקי|למחוק)$/;
+/** Not at home yet, and nobody said that it was. */
+const TO_BUY = /^[ושכ]{0,2}(?:לקנות|לקנ|צריכ(?:ה|ים)|צריך|תקנה|תקני)$/;
+const HERE = /^ו?(?:אבל|יש|קנינו|קניתי|הבאתי|הבאנו|נשאר[הו]?|עם)$/;
+interface Part { says: 'here' | 'gone' | 'neither'; text: string }
+const foods = (words: string[]) => readPlain(words.filter(w => !GONE.test(w) && !NOT_HERE.test(w)).join(' '));
+/** Dictation has no commas, so a word that says something new begins a part: "קנינו גזר ונגמר הבצל". At the end of a part it belongs to what came before it. */
+function partsOf(text: string): Part[] {
+  return text.split(/[,;.\n]+/).flatMap(piece => {
+    const parts: string[][] = [[]];
+    const all = piece.trim().split(/\s+/).filter(Boolean);
+    all.forEach((w, k) => {
+      const now = parts.at(-1)!, hasFood = foods(now).length > 0;
+      const isLast = !foods(all.slice(k + 1).join(' ').split(/\s+(?=(?:ו?יש|אבל|קנינו|קניתי)(?:\s|$))/)[0]!.split(' ')).length;
+      if (hasFood && !/^ו?(?:לא|כמעט)$/.test(now.at(-1)!) && (HERE.test(w) || (GONE.test(w) && !isLast) || (/^ו?(?:לא|כמעט)$/.test(w) && (GONE.test(all[k + 1] ?? '') || HERE.test(all[k + 1] ?? '')) && !isLast))) parts.push([w]); else now.push(w);
+    });
+    return parts.filter(p => p.length).map((p): Part => {
+      const said = p.join(' '), left = /(?:^|\s)(?:ו?לא|כמעט) נגמר/.test(said) || /(?:^|\s)נגמר\S*(?: \S+)? כמעט/.test(said);
+      const not = /(?:^|\s)(?:ו?לא) (?:נשאר|נותר)/.test(said);
+      return { text: p.filter(w => !GONE.test(w)).join(' ').replace(/(^|\s)(?:עוד |עדיין )?(?:לא|כמעט)(?: נשאר[הו]?| נותר[הו]?)?(?=\s|$)/g, left || not ? '$1' : '$&'), says: left ? 'here' : not || p.some(w => GONE.test(w)) && !/(?:^|\s)כי (?:נגמר|אין)/.test(said) ? 'gone' : p.some(w => TO_BUY.test(w)) || /(?:^|\s)ו?לא קנ(?:ינו|יתי)/.test(said) ? 'neither' : 'here' };
+    });
+  });
+}
+
 /** What a list says is no longer at home: "נגמר החלב", "אין יותר ביצים". What is only not wanted is not gone. */
-/** Dictation has no commas: "תפוחי אדמה ונגמר השמן". */
-const GONE_NEXT = /[,;.\n]+|\s+(?=(?:ו|אבל )?(?:כבר )?(?:נגמר[הו]?|סיימ(?:תי|נו)|גמר(?:תי|נו)|אזל[הו]?|אין|חסר[הו]?)\s)/;
-export const goneIn = (text: string) => text.split(GONE_NEXT).flatMap(p => { const m = p.trim().match(/^ו?(?:כבר )?(?:נגמר[הו]?|סיימ(?:תי|נו)|גמר(?:תי|נו)|אזל[הו]?|אין|חסר[הו]?)\s+(?:את\s+|לי\s+|לנו\s+|יותר\s+|בבית\s+|כבר\s+)*(.+)$/); return m ? readList(m[1]!.split(/\s+(?:אבל|ו?יש)(?=\s)/)[0]!) : []; });
+export const goneIn = (text: string) => partsOf(text).filter(p => p.says === 'gone').flatMap(p => readPlain(p.text));
 
 /** The parts of a list that nothing was understood from, for saying so. */
 export const unread = (text: string) => text.split(/[,;\n]+/).map(p => p.trim()).filter(p => /[א-ת]{2}/.test(p) && !p.split(/\s+/).some(w => NOT_HERE.test(w)) && !readList(p).length);
+
+/** Letters that sound the same, each pair both ways. */
+const ALIKE = /^(?:טת|תט|כק|קכ|כח|חכ|אע|עא|הא|אה|םמ|מם|ןנ|נן|ךכ|כך|ףפ|פף|ץצ|צץ)$/;
+/** How far a word is from another by the ear: a letter that sounds the same is one, and so is an א, ו or י that is heard and not always written. Any other letter is too far. */
+function farByEar(a: string, b: string, most: number): number {
+  let row: number[] = Array.from({ length: b.length + 1 }, (_, j) => (j ? 99 : 0));
+  for (let i = 1; i <= a.length; i++) {
+    const mute = /[אוי]/.test(a[i - 1]!), next = [99];
+    for (let j = 1; j <= b.length; j++) next.push(Math.min(row[j - 1]! + (a[i - 1] === b[j - 1] ? 0 : ALIKE.test(a[i - 1]! + b[j - 1]!) ? 1 : 99), row[j]! + (mute ? 1 : 99), next[j - 1]! + (/[אוי]/.test(b[j - 1]!) ? 1 : 99)));
+    row = next;
+    if (Math.min(...row) > most) return 99;
+  }
+  return row[b.length]!;
+}
+/** Words of every request, which are not foods when they are written by the ear. */
+const PLAIN = ['מתכון', 'מתכונים', 'משהו', 'בבקשה', 'ארוחה', 'ארוחת', 'לארוחה', 'צריך', 'צריכה', 'רוצה', 'לבשל', 'להכין', 'אפשר', 'ילדים', 'לילדים', 'אנשים', 'דקות', 'טעים', 'טעימה', 'בריא', 'קליל', 'מהיר', 'מוכן', 'לכולם', 'אוכל', 'לאכול', 'שבת', 'לשבת', 'תודה', 'שעות', 'אחרי', 'לפני', 'הכל', 'כולם', 'בוקר', 'לבוקר', 'בערב', 'לערב', 'צהריים', 'היום', 'שומן', 'פלאפל', 'לאבנה', 'חולה', 'קרוב', 'חבושים', 'מליח', 'כבשים', 'אדום', 'אדומה', 'לחים', 'שאלות', 'שימורים', 'בשימורים', 'משימורים', 'פסאטה', 'קרום', 'צלוי', 'צלויה', 'חמה', 'שווקים', 'בלאדי', 'פרוסה'];
+let heardWords: Set<string> | undefined;
+/** Without the letters that are only heard. */
+const bones = (w: string) => w.replace(/(?<=.)[אוי]/g, '').replace(/(?<=..)ה$/, '');
+/**
+ * The food that a word is when it is read aloud: "אדשים", "תפוכי", "תחינה". Null for a word that is right as it is, or is like nothing.
+ * What is only longer or shorter by an א, ו or י is often another word (falafel is not a pepper), so that is a guess only for what is refused.
+ */
+export const heardAs = once2((word, isRefused) => {
+  heardWords ??= new Set([...STOCK.flatMap(i => i.words ?? [i.name]), 'כבושים', 'חמוצים', 'ירק', 'ירקות', 'פירות'].flatMap(n => n.replace(/׳/g, '').split(' ')).filter(w => w.length > 2));
+  if (word.length < (isRefused ? 3 : 4) || heardWords.has(word) || stockIdOf(word) || STOCK.some(i => i.not?.includes(word))) return null;
+  // "מטכון" is a recipe, and not something ground.
+  if (PLAIN.some(h => h === word || (Math.abs(h.length - word.length) < 2 && farByEar(word, h, 1) < 2))) return null;
+  const like = (w: string): string | null => {
+    const most = w.length > 5 ? 2 : 1;
+    let best: string | null = null, far = most + 1;
+    for (const h of heardWords!) if (Math.abs(h.length - w.length) <= most && (h[0] === w[0] || ALIKE.test(w[0]! + h[0]!)) && (isRefused || bones(h) !== bones(w))) { const d = farByEar(w, h, most); if (d < far) { far = d; best = h; } }
+    return best;
+  };
+  const m = word.match(/^(ו?[הבלמ]|ו)([א-הז-טכ-ת][א-ת]{4,})$/);
+  return like(word) ?? (m && !heardWords.has(m[2]!) && !stockIdOf(m[2]!) && like(m[2]!) ? m[1]! + like(m[2]!) : null);
+});
 
 function named(words: string[]): string | null {
   const phrase = words.join(' ');
