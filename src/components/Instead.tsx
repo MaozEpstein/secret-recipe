@@ -1,11 +1,11 @@
-import { memo, useMemo } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 import { ideaNote } from '../domain/ideas';
-import { nearest, nearOffers, notThere, offers, tastesAsked } from '../domain/instead';
+import { nearest, nearOffering, notThere, offering, tastesAsked, type NearOffers } from '../domain/instead';
 import { understand, unknowable } from '../domain/ask';
 import { isDairy, isMeat } from '../domain/diet';
 import { mixId, timeText } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
-import { hasWord, type Filter } from '../domain/search';
+import { hasWord, refusedIn, type Filter } from '../domain/search';
 import { MAX_SCALE, MIN_SCALE } from '../domain/scaling';
 import { readList, stockItem } from '../domain/stock';
 import { hasChosen, useStock } from '../kitchen/stock';
@@ -15,6 +15,7 @@ import { CATEGORIES } from '../theme/categories';
 import { themeStyle } from '../theme/themeStyle';
 import { DishRow } from './Dishes';
 import { Leaf } from './Unfit';
+import { usePieces } from './usePieces';
 import { isVegan } from '../domain/fit';
 
 const quoted = (words: string[]) => words.map(w => `״${w}״`).join(', ');
@@ -25,9 +26,15 @@ const unsaid = (recipe: Recipe, uses: string[]) => { const names = uses.map(id =
 export const PassoverNote = () => <p>האפליקציה לא יודעת מה כשר לפסח. ירד רק מה שנראה חמץ לפי השם. קטניות לפי המנהג שלכם, וכשרות לפי האריזה.</p>;
 
 /** Dishes to improvise with what was asked for. Beside recipes that were found it is shorter. */
-export const Offers = memo(function Offers({ filter, title, none = false }: { filter: Filter; title: string; /** Whether to say that there is nothing. */ none?: boolean }) {
+export const Offers = memo(function Offers({ filter: asking, title, none = false }: { filter: Filter; title: string; /** Whether to say that there is nothing. */ none?: boolean }) {
   const stock = useStock(), have = hasChosen(stock) ? stock : null, diets = useWithout(), foods = useRefused();
-  const { mixes, strange, fastest, because } = useMemo((): ReturnType<typeof nearOffers> => { const mixes = unknowable(filter.text) ? [] : offers(filter, have, 3, diets, foods); return mixes.length || !none ? { mixes, strange: none ? notThere(filter.text) : [] } : nearOffers(filter, have, 3, diets, foods); }, [filter, have, diets, foods, none]);
+  const ready = usePieces(useCallback(function* (): Generator<void, NearOffers & { filter: Filter; diets: typeof diets; foods: typeof foods }> {
+    const mixes = unknowable(asking.text) ? [] : yield* offering(asking, have, 3, diets, foods);
+    return { ...(mixes.length || !none ? { mixes, strange: none ? notThere(asking.text) : [] } : yield* nearOffering(asking, have, 3, diets, foods)), filter: asking, diets, foods };
+  }, [asking, have, diets, foods, none]));
+  // What was found for the words before these may stay for a moment, unless something else is refused now.
+  if (!ready || ready.diets !== diets || ready.foods !== foods || (ready.filter !== asking && JSON.stringify(refusedIn(ready.filter)) !== JSON.stringify(refusedIn(asking)))) return none ? <p className="instead-wait">מחפש מה אפשר לאלתר…</p> : null;
+  const { mixes, strange, fastest, because, filter } = ready;
   if (!mixes.length) return none ? <p>{because ? `בכל מה שאפשר לאלתר לזה יש ${because}, אז אין לי מה להציע.` : 'לזה עוד אין לי תבנית לאלתור.'}</p> : null;
   const said = understand(filter.text);
   // Only what is in every one of them: otherwise the line would promise a dish that has it all.

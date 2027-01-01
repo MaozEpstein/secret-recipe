@@ -1,6 +1,7 @@
 import { breaksDiet, DIETS, isMeat, type DietId } from './diet';
 import { parseDuration } from './duration';
 import { mentions } from './search';
+import { once } from './once';
 import { heardAs, stockIdOf, stockItem } from './stock';
 import { isNameWithTaste, tasteFrom, type TasteId } from './taste';
 import { wayFrom, type WayId } from './ways';
@@ -110,7 +111,7 @@ const core = (word: string, next?: string) => {
 const isKnown = (name: string) => Boolean(DIET_WORDS[name] ?? KIND_WORDS[name] ?? stockIdOf(name)) || PLAIN_NAMES.test(name);
 
 /** Liver and tongue have no shelf, and are in the lists of what people leave out. Only for what is refused: many of them are also names of dishes. */
-const isListed = (name: string) => name.length > 2 && !/^(צלי|כתף|שריר|סול|קוד|פול|לוז|שאור|ציטי|מוסר|פרידה|נסיכה|טוסט|בצק|פילו|מצה)$/.test(name) && DIETS.some(d => breaksDiet(name, [d.id]));
+const isListed = once((name: string) => name.length > 2 && !/^(צלי|כתף|שריר|סול|קוד|פול|לוז|שאור|ציטי|מוסר|פרידה|נסיכה|טוסט|בצק|פילו|מצה)$/.test(name) && DIETS.some(d => breaksDiet(name, [d.id])));
 
 /** Whether anything at all is known by this name; "בלי פחמימות" leaves nothing out, and that has to be said. */
 export const isFood = (name: string) => isKnown(name) || isListed(name) || isKnown(name.split(' ')[0]!);

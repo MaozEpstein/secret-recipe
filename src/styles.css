@@ -871,6 +871,7 @@ textarea { display: block; resize: none; overflow: hidden; }
 /* ---------- nothing found: two other ways ---------- */
 .results-none { padding-block-start: 20px; }
 .instead { text-align: start; }
+.instead-wait { margin-block: 26px; font-size: 16px; color: var(--ink-soft); animation: wait-seen .2s .3s both; } @keyframes wait-seen { from { opacity: 0; } }
 .instead section { margin-block-start: 26px; }
 .instead h2 { font-size: 23px; line-height: 1.2; font-weight: 600; color: var(--ink); }
 .instead section > p { margin-block-start: 2px; font-size: 16px; color: var(--ink-soft); }

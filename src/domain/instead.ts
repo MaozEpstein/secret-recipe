@@ -79,8 +79,12 @@ function placed(t: Template, asked: ReadonlyArray<readonly [string, string]>, tu
   return picks;
 }
 
+export function whole<T>(work: Generator<void, T>): T { for (;;) { const step = work.next(); if (step.done) return step.value; } }
+
 /** Dishes to improvise with what was asked for, each from another template. Every one fits everything else that was asked. */
-export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 3, diets: readonly DietId[] = [], foods: readonly string[] = [], said: Asked = understand(filter.text)): Offer[] {
+export const offers = (...asked: Parameters<typeof offering>): Offer[] => whole(offering(...asked));
+/** The same a little at a time, one template after the other: on a phone all of it together would stop the screen for seconds. */
+export function* offering(filter: Filter, have: ReadonlySet<string> | null, most = 3, diets: readonly DietId[] = [], foods: readonly string[] = [], said: Asked = understand(filter.text)): Generator<void, Offer[]> {
   const kosher = filter.kosher ?? said.kosher;
   const noMeat = said.noKinds.includes('meat') || kosher === 'חלבי' || kosher === 'פרווה', noMilk = said.noKinds.includes('dairy') || kosher === 'בשרי' || kosher === 'פרווה';
   const limits: Limits = {
@@ -106,7 +110,8 @@ export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 
   const rest: Filter = { ...filter, with: [], tags: [] };
   const vegetables = spoken.some(w => hasWord('ירקות', w) || w === 'תוספת');
 
-  return TEMPLATES.filter(t => !said.noDishes?.some(w => [t.name, ...(CALLED[t.id] ?? [])].some(n => hasWord(n, w)))).flatMap((template): Array<Offer & { score: number }> => {
+  const possible = TEMPLATES.filter(t => !said.noDishes?.some(w => [t.name, ...(CALLED[t.id] ?? [])].some(n => hasWord(n, w))));
+  const best = (template: Template): Array<Offer & { score: number }> => {
     const isNamed = (nothing && meal.includes(template.id)) || spoken.filter(w => !wanted.some(id => id.startsWith('left') && hasWord(stockItem(id)!.name, w))).some(w => [w, w.replace(/ת$/, 'ה'), ...(/^[בל].{3}/.test(w) ? [w.slice(1)] : [])].some(x => [template.name, ...(CALLED[template.id] ?? [])].some(n => hasWord(n, x))));
     const asked = template.slots.flatMap(s => s.options.filter(o => mayHave(o) && (needsOf(o).some(n => wanted.includes(n) || wanted.some(w => LIKE[w]?.includes(n) && !s.options.some(x => needsOf(x).includes(w)))) || words.some(w => hasWord(o.name, w)))).map(o => [s.id, o.id] as const));
     if (!isNamed && !asked.length && !anything) return [];
@@ -136,7 +141,10 @@ export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 
       if (near) consider(near, k);
     }
     return best ? [best] : [];
-  }).sort((a, b) => b.score - a.score || (have ? used(b.recipe, have) - used(a.recipe, have) : 0)).slice(0, most).map(({ score: _, ...offer }) => offer);
+  };
+  const found: Array<Offer & { score: number }> = [];
+  for (const t of possible) { found.push(...best(t)); yield; }
+  return found.sort((a, b) => b.score - a.score || (have ? used(b.recipe, have) - used(a.recipe, have) : 0)).slice(0, most).map(({ score: _, ...offer }) => offer);
 }
 
 const isDishWord = (w: string) => Object.hasOwn(MADE_OF, w) || w === 'תוספת' || hasWord('ירקות', w) || MEALS.some(([say]) => say.test(w)) || TEMPLATES.some(t => hasWord(t.name, w) || (CALLED[t.id] ?? []).some(n => hasWord(n, w)) || t.slots.some(s => s.options.some(o => hasWord(o.name, w))));
@@ -152,7 +160,9 @@ const TIMES = [10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, 120, 180];
  * When nothing can be improvised for all that was asked: what comes nearest, and what was given up for it.
  * Only a word that says nothing here, or the time, is ever given up. Never a refusal.
  */
-export function nearOffers(filter: Filter, have: ReadonlySet<string> | null, most = 3, diets: readonly DietId[] = [], foods: readonly string[] = []): { mixes: Offer[]; strange: string[]; fastest?: number; /** Every dish of this kind here has it: "שמן". */ because?: string } {
+export interface NearOffers { mixes: Offer[]; strange: string[]; fastest?: number; /** Every dish of this kind here has it: "שמן". */ because?: string }
+export const nearOffers = (...asked: Parameters<typeof nearOffering>): NearOffers => whole(nearOffering(...asked));
+export function* nearOffering(filter: Filter, have: ReadonlySet<string> | null, most = 3, diets: readonly DietId[] = [], foods: readonly string[] = []): Generator<void, NearOffers> {
   const said = understand(filter.text), all = said.text.split(/\s+/).filter(Boolean);
   if (unknowable(filter.text)) return { mixes: [], strange: [] };
   const strange = strangeIn(said);
@@ -162,19 +172,19 @@ export function nearOffers(filter: Filter, have: ReadonlySet<string> | null, mos
   const isRefusing = said.diets.length + said.without.length + said.noKinds.length + said.noTastes.length + said.noWays.length > 0, asks = filter.text.trim().split(/\s+/).filter(w => !isSoft(w)), isDish = (w: string) => asks[0]?.replace(/[^\p{L}\p{N}]/gu, '') === w.replace(/[^\p{L}\p{N}]/gu, '') && (asks.length === 1 || /^(?:ו?בלי|ללא|עם|שאין|חלבי|בשרי|פרווה|ל-?\d|ב-?\d)/.test(asks[1]!));
   const firm = (isRefusing && !strange.some(isDish)) || kept.some(w => !isSoft(w)) || filter.with.length > 0 || tastesAsked(filter).length > 0 || /משהו|משו|ארוח|אוכל|מה /.test(filter.text);
   const less: Asked = { ...said, text: kept.join(' ') };
-  if (strange.length && firm) { const mixes = offers(filter, have, most, diets, foods, less); if (mixes.length) return { mixes, strange }; }
+  if (strange.length && firm) { const mixes = yield* offering(filter, have, most, diets, foods, less); if (mixes.length) return { mixes, strange }; }
   const limit = filter.maxMinutes ?? said.maxMinutes;
   if (limit && (firm || !strange.length)) {
     // A dish that was named comes first. When none was, the quickest of all come.
     const named = kept.some(w => !isSoft(w)) || filter.with.length > 0;
-    const mixes = offers({ ...filter, maxMinutes: undefined }, have, named ? most : TEMPLATES.length, diets, foods, { ...less, maxMinutes: undefined }).sort((a, b) => (named ? 0 : a.recipe.totalMinutes - b.recipe.totalMinutes)).slice(0, most);
+    const mixes = (yield* offering({ ...filter, maxMinutes: undefined }, have, named ? most : TEMPLATES.length, diets, foods, { ...less, maxMinutes: undefined })).sort((a, b) => (named ? 0 : a.recipe.totalMinutes - b.recipe.totalMinutes)).slice(0, most);
     // The best are not the quickest: the same dish may be quicker with something else in it.
     const quickest = (found: Offer[]) => Math.min(...found.map(m => m.recipe.totalMinutes)), most0 = quickest(mixes);
     // What can be made in 20 minutes can be made in 30, so the first limit that gives something is found by halves.
     const times = TIMES.filter(t => t > limit && t < most0);
     let from = 0, to = mixes.length ? times.length : 0, best: Offer[] | null = null;
     while (from < to) {
-      const k = (from + to) >> 1, t = times[k]!, quick = offers({ ...filter, maxMinutes: t }, have, most, diets, foods, { ...less, maxMinutes: t });
+      const k = (from + to) >> 1, t = times[k]!, quick = yield* offering({ ...filter, maxMinutes: t }, have, most, diets, foods, { ...less, maxMinutes: t });
       if (quick.length) { best = quick; to = k; } else from = k + 1;
     }
     if (best) return { mixes: best, strange, fastest: quickest(best) };
@@ -182,6 +192,6 @@ export function nearOffers(filter: Filter, have: ReadonlySet<string> | null, mos
   }
   // The one thing without which nothing is left. It is only said, and never offered.
   const refused = [...said.without.map(w => ({ name: w, less: { ...less, without: said.without.filter(x => x !== w) } })), ...said.diets.map(d => ({ name: dietName(d), less: { ...less, diets: said.diets.filter(x => x !== d) } }))];
-  if (firm && refused.length < 5) for (const r of refused) if (offers(filter, have, 1, diets, foods, r.less).length) return { mixes: [], strange, because: r.name };
+  if (firm && refused.length < 5) for (const r of refused) if ((yield* offering(filter, have, 1, diets, foods, r.less)).length) return { mixes: [], strange, because: r.name };
   return { mixes: [], strange };
 }

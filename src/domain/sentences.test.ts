@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { understand, unknowable } from './ask';
 import { recipes as RECIPES } from '../data';
-import { nearOffers, notThere, offers } from './instead';
+import { nearOffering, nearOffers, notThere, offers } from './instead';
 import { NO_FILTER, search, summary } from './search';
 import { goneIn, readList } from './stock';
 
@@ -61,4 +61,11 @@ describe('when nothing fits, it says what was given up', () => {
     for (const text of ['קטוגני', 'דל נתרן', 'אוכל לתינוק', 'אני בהריון']) { expect(unknowable(text)).not.toBeNull(); expect(near(text).mixes).toEqual([]); expect(summary(ask(text)).some(s => s.label.includes('לא יודעת לבדוק'))).toBe(true); }
     expect(unknowable('עוף עם אורז')).toBeNull();
   });
+});
+
+it('works in small pieces, so that the screen of a phone does not stop', () => {
+  const work = nearOffering(ask('משהו מלוח לשניים בעשר דקות בלי גבינה'), null);
+  let pieces = 0;
+  while (!work.next().done) pieces++;
+  expect(pieces).toBeGreaterThan(20);
 });
