@@ -27,7 +27,7 @@ function Joining() {
   const go = async () => { setState('busy'); setState(await join()); };
   return (
     <>
-      <p>רשימת הקניות, מה שיש בבית, המועדפים, מה שהכנת וההגדרות של מה שלא אוכלים יכולים להיות אותו דבר בטלפון, באייפד ובמחשב.</p>
+      <p>רשימת הקניות, מה שיש בבית, המועדפים, התמונות, מה שהכנת וההגדרות של מה שלא אוכלים יכולים להיות אותו דבר בטלפון, באייפד ובמחשב.</p>
       <ol className="settings-steps">
         <li>פעם אחת: <a href={NEW_REPOSITORY} target="_blank" rel="noreferrer">פותחים מאגר פרטי בגיטהאב</a>. הטופס כבר ממולא, ורק לוחצים <b dir="ltr">Create repository</b>.</li>
         <li>פעם אחת: <a href={MY_KEYS} target="_blank" rel="noreferrer">נכנסים למפתח בגיטהאב</a>, לוחצים <b dir="ltr">Edit</b>, ותחת <b dir="ltr">Repository access</b> מוסיפים את <b dir="ltr">secret-recipe-private</b>.</li>
@@ -63,7 +63,7 @@ export function MyDevices() {
   return (
     <section>
       <h2>אותן רשימות בכל המכשירים</h2>
-      {!canEdit ? <p>רשימת הקניות, המועדפים ומה שיש בבית נשמרים במכשיר הזה. כדי שיופיעו גם במכשירים האחרים שלך, מחברים קודם מפתח ב״עריכת מתכונים״.</p> : on ? <Joined /> : <Joining />}
+      {!canEdit ? <p>רשימת הקניות, המועדפים, התמונות ומה שיש בבית נשמרים במכשיר הזה. כדי שיופיעו גם במכשירים האחרים שלך, מחברים קודם מפתח ב״עריכת מתכונים״.</p> : on ? <Joined /> : <Joining />}
     </section>
   );
 }

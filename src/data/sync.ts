@@ -112,6 +112,10 @@ export const useSynced = () => { const { canEdit } = useLibrary(); return useSyn
 /** The screens hear about it the same way as when another window of the app changes something. */
 const tell = (key: string) => window.dispatchEvent(new StorageEvent('storage', { key }));
 
+/** What goes on once the lists were joined. */
+const followers = new Set<() => void>();
+export const afterSync = (f: () => void) => { followers.add(f); };
+
 /** Something was marked here and is not on its way yet. */
 let waiting = false, checked = false, retries = 0;
 let timer: ReturnType<typeof setTimeout> | undefined, due = Infinity;
@@ -153,6 +157,7 @@ async function run(justSend = false, isJoining = false): Promise<SyncFailure | n
   // The first time did not work: this device does not take part yet.
   if (isJoining && problem) { waiting = false; try { put(disk, STATE, NOTHING); } catch { /* it was not kept in the first place */ } }
   update({ ...pick(), busy: false, problem: isJoining ? null : problem, outside: isJoining ? problem : null });
+  if (!problem) followers.forEach(f => f());
   return problem;
 }
 

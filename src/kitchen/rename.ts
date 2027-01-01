@@ -1,6 +1,7 @@
 import { renameOpened } from '../data/history';
 import { renameCooked } from './cooked';
 import { renameLoved } from './loved';
+import { renamePhotos } from './photos';
 import { renameRecipe } from './shopping';
 import { renameTimers } from './timers';
 
@@ -10,5 +11,6 @@ export function renameDish(from: string, to: string) {
   renameRecipe(from, to);
   renameLoved(from, to);
   renameCooked(from, to);
+  renamePhotos(from, to);
   renameTimers(from, to);
 }

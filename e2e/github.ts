@@ -6,7 +6,7 @@ const API = 'https://api.github.com/repos/MaozEpstein/secret-recipe';
 const shaOf = (text: string) => { const data = Buffer.from(text); return createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex'); };
 
 /** The private repository that the devices of one home share. The same one is given to each of them. */
-export const privateRepository = () => ({ is: 'private' as 'missing' | 'private' | 'public', text: null as string | null, writes: 0 });
+export const privateRepository = () => ({ is: 'private' as 'missing' | 'private' | 'public', text: null as string | null, writes: 0, photos: new Map<string, Buffer>() });
 /** What is in it now. */
 export const sharedStores = (home: { text: string | null }) => (JSON.parse(home.text ?? '{"stores":{}}') as { stores: Record<string, any> }).stores;
 
@@ -51,6 +51,17 @@ export async function fakeGitHub(context: BrowserContext, { key = 'good-key', ho
     if (home.is === 'missing') return answer(404);
     const path = request.url().slice(`${API}-private`.length);
     if (path === '') return answer(200, { private: home.is === 'private' });
+    if (path.startsWith('/contents/photos/')) {
+      const name = path.slice('/contents/photos/'.length), now = home.photos.get(name), sha = now && shaOf(now.toString('base64'));
+      if (method === 'GET') return !now ? answer(404) : request.headers().accept?.includes('raw') ? route.fulfill({ status: 200, headers: { ...headers, 'Content-Type': 'application/vnd.github.raw+json' }, body: now }) : answer(200, { sha, size: now.length });
+      if (state.mode === 'readonly') return answer(403);
+      const sent = request.postDataJSON() as { content?: string; sha?: string };
+      if (sent.sha !== sha) return answer(sent.sha ? 409 : 422);
+      if (method === 'DELETE') { home.photos.delete(name); return answer(200); }
+      home.photos.set(name, Buffer.from(sent.content!, 'base64'));
+      if (state.mode === 'lost-answer') { state.mode = 'ok'; return route.abort('connectionreset'); }
+      return answer(201, { content: { sha: 'x' } });
+    }
     if (path !== '/contents/kitchen.json') return answer(500);
     if (method === 'GET') return home.text === null ? answer(404) : answer(200, { content: Buffer.from(home.text).toString('base64'), sha: shaOf(home.text) });
     if (state.mode === 'readonly') return answer(403);

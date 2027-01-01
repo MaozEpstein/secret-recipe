@@ -8,6 +8,7 @@ import { answerHow, dropCooked, HOW, markCooked, recentOf, saidOf, samePot, useC
 import { toggleLoved, useLoved } from '../kitchen/loved';
 import { Heart } from './icons';
 import { draftOf, Notes } from './Notes';
+import { AddPhoto } from './Photos';
 
 /** Whether a note about this recipe goes into the recipe. Otherwise it stays on this device. */
 export const writesInto = (recipe: Recipe, canEdit: boolean) => canEdit && !recipe.isSample && !isMix(recipe.id) && !isFit(recipe.id);
@@ -30,6 +31,7 @@ export function HowWasIt({ recipe, about, atEnd = false }: { recipe: Recipe; /**
         {made && <button type="button" onClick={() => dropCooked(made)}>לבטל</button>}
         {made?.how === 'great' && offered && <button type="button" className="how-love" aria-pressed={isLoved} onClick={() => toggleLoved(recipe.id)}><Heart on={isLoved} />{isLoved ? 'במועדפים' : 'להוסיף למועדפים'}</button>}
       </div>
+      {atEnd && <div className="how-said"><AddPhoto recipe={recipe} name="להוסיף תמונה של מה שיצא" /></div>}
       {(atEnd || made) && <Notes recipe={recipe} canEdit={writesInto(recipe, canEdit)} own after onlyAdd={!atEnd} wanted={made?.how === 'change'} />}
     </section>
   );

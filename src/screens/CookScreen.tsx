@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type TouchEvent } from 'react';
 import { Back } from '../components/icons';
-import { pictureOf } from '../components/illustrations';
+import { DonePicture } from '../components/Photos';
 import { IngredientList } from '../components/IngredientList';
 import { KeepFit, StepBody } from '../components/FitBar';
 import { HowWasIt } from '../components/HowWasIt';
@@ -110,7 +110,7 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
             <>
               <h1>בתיאבון!</h1>
               <p className="cook-text">{recipe.title} מוכן להגשה.</p>
-              <img className="cook-art" src={pictureOf(recipe).url} alt="" />
+              <DonePicture recipe={recipe} />
               <HowWasIt recipe={recipe} atEnd />
               {fit && canEdit && <><p className="cook-servings">אפשר לשמור את ההתאמה ליד המתכון המקורי.</p><KeepFit recipe={recipe} scale={scale} className="main-btn" /></>}
               {isMix(recipe.id) && !fit && canEdit && <><p className="cook-servings">אפשר לשמור את האלתור, ולשנות אחר כך מה שרוצים.</p><SaveMix recipe={recipe} scale={scale} /></>}

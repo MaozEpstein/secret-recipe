@@ -32,7 +32,8 @@ export interface Client {
 /** Exactly how the files in the repository are written, so that a change shows only what changed. */
 export const toFile = (recipe: Recipe) => `${JSON.stringify(recipe, null, 2)}\n`;
 
-const toBase64 = (text: string) => btoa(Array.from(new TextEncoder().encode(text), b => String.fromCharCode(b)).join(''));
+const bytesToBase64 = (bytes: Uint8Array) => { let text = ''; for (let k = 0; k < bytes.length; k += 8192) text += String.fromCharCode(...bytes.subarray(k, k + 8192)); return btoa(text); };
+const toBase64 = (text: string) => bytesToBase64(new TextEncoder().encode(text));
 const fromBase64 = (data: string) => new TextDecoder().decode(Uint8Array.from(atob(data.replace(/\s/g, '')), c => c.charCodeAt(0)));
 
 export function parseRecipe(text: string): Recipe | null {
@@ -40,8 +41,9 @@ export function parseRecipe(text: string): Recipe | null {
 }
 
 type Call = (method: string, path: string, body?: unknown, withKey?: string | null) => Promise<Response>;
+interface Manner { /** What to answer with. */ accept?: string; /** How long to wait for it. */ patience?: number }
 /** `isOpen`: whoever has no key may read it as well. */
-function caller(repository: string, key: string | null, isOpen: boolean): Call {
+function caller(repository: string, key: string | null, isOpen: boolean, { accept = 'application/vnd.github+json', patience = 20_000 }: Manner = {}): Call {
   return async function call(method, path, body, withKey = key) {
     let response: Response;
     try {
@@ -49,8 +51,8 @@ function caller(repository: string, key: string | null, isOpen: boolean): Call {
       response = await fetch(repository + path, {
         // The app is being put away: what was just marked still goes out. A browser takes only small ones along.
         keepalive: method === 'PUT' && text!.length < 60_000 && document.visibilityState === 'hidden',
-        method, cache: 'no-store', signal: AbortSignal.timeout(20_000),
-        headers: { Accept: 'application/vnd.github+json', ...(withKey && { Authorization: `Bearer ${withKey}` }) },
+        method, cache: 'no-store', signal: AbortSignal.timeout(patience),
+        headers: { Accept: accept, ...(withKey && { Authorization: `Bearer ${withKey}` }) },
         body: text,
       });
     } catch { throw new GitHubError('offline'); }
@@ -131,6 +133,41 @@ export function createCloud(key: string): Cloud {
     async write(shared, sha) {
       const response = await call('PUT', FILE, { message: 'Update', content: toBase64(`${JSON.stringify({ format: FORMAT, ...shared }, null, 1)}\n`), ...(sha && { sha }) });
       return ((await response.json()) as { content: { sha: string } }).content.sha;
+    },
+  };
+}
+
+/* ---------- photos ---------- */
+
+/** The photos of the same home, each in a file of its own beside the lists. */
+export interface Album {
+  put(path: string, bytes: ArrayBuffer): Promise<void>;
+  /** Null when it is not there. */
+  get(path: string): Promise<ArrayBuffer | null>;
+  remove(path: string): Promise<void>;
+}
+
+/** A photo is a thousand times heavier than a list, and a kitchen may be far from the antenna. */
+const PATIENCE = 90_000;
+
+export function createAlbum(key: string): Album {
+  const call = caller(PRIVATE_REPOSITORY, key, false, { patience: PATIENCE });
+  const bring = caller(PRIVATE_REPOSITORY, key, false, { patience: PATIENCE, accept: 'application/vnd.github.raw+json' });
+  const standing = async (path: string) => { const r = await call('GET', `/contents/${path}`); return r.status === 404 ? null : ((await r.json()) as { sha: string; size: number }); };
+  return {
+    async put(path, bytes) {
+      try { await call('PUT', `/contents/${path}`, { message: 'Photo', content: bytesToBase64(new Uint8Array(bytes)) }); } catch (e) {
+        // It may have arrived the last time, and only the answer was lost. Otherwise something else was written at the same moment.
+        if (!(e instanceof GitHubError) || e.failure !== 'changed' || (await standing(path))?.size !== bytes.byteLength) throw e;
+      }
+    },
+    async get(path) {
+      const response = await bring('GET', `/contents/${path}`);
+      return response.status === 404 ? null : response.arrayBuffer();
+    },
+    async remove(path) {
+      const file = await standing(path);
+      if (file) await call('DELETE', `/contents/${path}`, { message: 'Photo removed', sha: file.sha });
     },
   };
 }

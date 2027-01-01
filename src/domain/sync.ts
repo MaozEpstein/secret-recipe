@@ -1,6 +1,7 @@
 import { BASICS, stockItem } from './stock';
 import { DIETS } from './diet';
 import { eveningOf } from './mix/choose';
+import { isPhoto, type Photo } from './photos';
 
 /**
  * What the devices of one home know together, and how what was done on two of them becomes one. Every device keeps its own copy, and
@@ -40,13 +41,16 @@ interface Rule<T> {
   known?(x: T): boolean;
   both?(mine: T, theirs: T): T;
   newestFirst?: boolean;
+  /** What was removed stays removed, also when it was changed elsewhere meanwhile: its file is no longer there. */
+  isFinal?: true;
   tidy?(all: T[]): T[];
 }
-function mergeList<T>({ keyOf, valid, known = () => true, both = mine => mine, newestFirst, tidy = all => all }: Rule<T>, base: unknown, mine: unknown, theirs: unknown): T[] {
+function mergeList<T>({ keyOf, valid, known = () => true, both = mine => mine, newestFirst, isFinal, tidy = all => all }: Rule<T>, base: unknown, mine: unknown, theirs: unknown): T[] {
   const list = (x: unknown) => (Array.isArray(x) ? x.filter(valid) : []);
   const mapOf = (x: unknown) => new Map(list(x).map(v => [keyOf(v), v]));
   const b = mapOf(base), m = mapOf(mine), t = mapOf(theirs);
   const isThere = (v: T | undefined): v is T => v !== undefined;
+  if (isFinal) for (const k of b.keys()) if (!m.has(k) || !t.has(k)) { m.delete(k); t.delete(k); }
   const there = [...t].map(([k, v]) => (known(v) ? decide(b.get(k), m.get(k), v, both) : v)).filter(isThere);
   const here = [...m].filter(([k]) => !t.has(k)).map(([k, v]) => decide(b.get(k), v, undefined, both)).filter(isThere);
   return tidy(newestFirst ? [...here, ...there] : [...there, ...here]);
@@ -107,6 +111,8 @@ export const SHARED: Readonly<Record<string, Kind>> = {
   notes: listKind('secret-recipe:own-notes', { keyOf: n => n.id, valid: note, tidy: all => all.map((n, k) => ({ n, k })).sort((a, b) => (a.n.date === b.n.date ? a.k - b.k : a.n.date < b.n.date ? -1 : 1)).map(o => o.n).slice(-200) }),
   shopping: { key: 'secret-recipe:shopping', start: EMPTY, fits: isShopping, merge: (b, m, t) => mergeShopping(b as Shopping, m as Shopping, t as Shopping) },
   pastLists: listKind<PastList>('secret-recipe:shopping-past', { keyOf: p => String(p.at), valid: (p): p is PastList => typeof (p as Dated | null)?.at === 'number', tidy: oncePerList }),
+  // Only what is known about them. The pictures are files of their own, and no single one of them is in the way of a shopping list.
+  photos: listKind<Photo>('secret-recipe:photos', { keyOf: p => p.id, valid: isPhoto, isFinal: true, both: (a, b) => (b.main > a.main ? b : a), tidy: byTime(1000) }),
   stock: listKind('secret-recipe:stock', { ...words, known: id => Boolean(stockItem(id)) }, [...BASICS]),
   useFirst: valueKind<First>('secret-recipe:use-first', { ids: [], at: 0 }, x => Array.isArray((x as First | null)?.ids) && typeof (x as First).at === 'number', (a, b) => (b.at > a.at ? b : a)),
   // Two devices that do not agree: the one that forbids more, because the other mistake may hurt somebody.

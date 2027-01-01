@@ -7,8 +7,8 @@ import { homeMemory } from '../screens/homeMemory';
 import { toggleLoved, useLoved } from '../kitchen/loved';
 import { MadeIt } from './HowWasIt';
 import { Back, Heart, Magnifier, Share } from './icons';
-import { pictureOf } from './illustrations';
 import { Flash } from './Live';
+import { AddPhoto } from './Photos';
 import { Leaf } from './Unfit';
 import { isVegan } from '../domain/fit';
 
@@ -50,11 +50,6 @@ export function Title({ recipe, scale, pulse }: { recipe: Recipe; scale: number;
   );
 }
 
-export function Illustration({ recipe }: { recipe: Recipe }) {
-  const { url, alt } = pictureOf(recipe);
-  return <img className="art" src={url} alt={alt} />;
-}
-
 /** What it is cooked in at this scale, and what to watch for. */
 export function SetupNote({ recipe, scale, children }: { recipe: Recipe; scale: number; /** Something small at the end of the row. */ children?: ReactNode }) {
   const { setup, note } = setupFor(recipe, scale);
@@ -75,6 +70,7 @@ export function Footer({ recipe, canEdit, canReset, onReset }: { recipe: Recipe;
   return (
     <footer className="foot">
       {canEdit && <a href={`#/edit/${recipe.id}`} onClick={() => enterFrom(recipe.id)}>{recipe.isSample ? 'לערוך ולשמור כמתכון שלי' : 'עריכת המתכון'}</a>}
+      <AddPhoto recipe={recipe} />
       <MadeIt recipe={recipe} />
       <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}>מקור המתכון</button>
       {canReset && <button type="button" onClick={onReset}>להתחיל מחדש</button>}
