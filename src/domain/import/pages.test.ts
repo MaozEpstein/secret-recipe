@@ -77,7 +77,7 @@ describe('the text of a page', () => {
     const r = read('מצרכים\n2 ביצים\nכוס קמח\nהכנה\nמערבבים ביצים וקמח.\nאופים 20 דקות.\nמצרכים\n3 גזרים\nליטר מים\nהכנה\nמבשלים גזרים.');
     expect(r.items).toHaveLength(2);
     expect(r.steps).toHaveLength(2);
-    expect(r.checks).toContain('בדף יש עוד מתכון. לקחתי רק את הראשון');
+    expect(r.checks).toContain('בדף יש עוד מתכון, או עוד חלק של המתכון. לקחתי רק את הראשון');
   });
   test('what is written twice is taken once', () => {
     const once = '2 כוסות קמח תופח\nקמח תופח\n2 ביצים\n';

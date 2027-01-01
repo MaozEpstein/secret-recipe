@@ -50,7 +50,7 @@ function pairIn(text: string): [string, string] | null {
     if (/^(?:חצי|רבע|שליש|שלושת רבעי)(?![א-ת])/.test(right) && /(?<![א-ת])(?:כוס|כוסות|כף|כפות|כפית|כפיות|ליטר|קילו|ק״ג|שעה)$/.test(left)) continue;
     if (/\d\s*$/.test(left) || left.split('(').length !== left.split(')').length) continue;
     const a = takeQuantity(left), b = takeQuantity(right);
-    if (b?.rest && (b.counted || b.quantity.unit !== 'piece') && !right.startsWith('שני ') && (a ? a.rest.length > 1 : stockIdOf(left))) return [left, right];
+    if (b?.rest && !/^ל[א-ת]{4,}$/.test(b.rest) && (b.counted || b.quantity.unit !== 'piece') && !right.startsWith('שני ') && (a ? a.rest.length > 1 : stockIdOf(left))) return [left, right];
   }
   return null;
 }
@@ -63,7 +63,7 @@ function eachOf(text: string): string[] | null {
   if (held.includes('(')) return null;
   const all = held.split(/\s*[,+]\s+|\s+\+\s*/);
   const own = (p: string) => { const q = takeQuantity(p.replace(/^(?:מעט|קצת)\s+/, '')); return (isOneOf(p) && stockIdOf(p.replace(/^\S+\s+/, ''))) || (q?.rest && q.counted && isOneOf(q.rest) && stockIdOf(q.rest.replace(/^\S+\s+/, ''))) || (q?.rest && (q.quantity.unit !== 'piece' || (q.counted && stockIdOf(q.rest)))) || (/^(?:מעט|קצת)\s/.test(p) && stockIdOf(p.replace(/^\S+\s+/, ''))); };
-  if (all.length < 2 || !all.every(own)) return null;
+  if (all.length < 2 || !all.every(own) || all.slice(1).some(p => /^(?:פרוס|קצוצ|חתוכ|מאוד|מטוגנ|טרופ|מגורר|מגורד|מבושל|מרוסק)/.test(p))) return null;
   // "2 כוסות קמח + חצי כוס לקימוח": more of the same.
   const [first] = [takeQuantity(all[0]!)?.rest ?? ''];
   return all.map((p, k) => { const rest = takeQuantity(p)?.rest ?? ''; return k && /^ל[א-ת]{4,}$/.test(rest) && !stockIdOf(rest) ? p.replace(rest, `${first} ${rest}`) : p; });
@@ -115,7 +115,7 @@ function unwritten(said: string, how: Parameters<typeof guessAmount>[1]): ReadIn
   const some = (s: string) => s.replace(/^ו(?=מלח|פלפל|כמון|כורכום|פפריקה|קינמון)/, '').replace(/^(?:מעט|קצת|טיפה|טיפת|קורט|קמצוץ)\s+/, '');
   const names = said.split(/\s*[,/+.]\s*|\s+ו-?(?=[א-ת])|\s+and\s+(?=(?:\w+ )*pepper)/).map(some).map(cleanName).filter(Boolean);
   const several = areSeveral(names, !/\sו[א-ת]|\//.test(said));
-  return (several ? names : [cleanName(said)]).filter(Boolean).map(n => {
+  return (several ? names : [cleanName(some(said))]).filter(Boolean).map(n => {
     const name = pepper(n), { amount, unit, said: guessed } = guessAmount(name, how);
     return { name, amount, unit, check: `${name}: לא היה כתוב כמה${guessed ? `, רשמתי ${guessed}` : ''}` };
   });
@@ -172,6 +172,9 @@ function readLine(line: string, onTop = false): ReadIngredient[] {
   if (every) return every[2]!.split(/,\s*|\s+ו-?(?=[א-ת]{3})/).map(s => s.trim()).filter(Boolean).flatMap(s => read(`${every[1]} ${s}`));
   const ended = unended(clean);
   if (ended) return ended.flatMap(read);
+  // "2 כפות שמן זית ומלח"
+  const salted = /^((?:.*\s)?(?:שמן זית|שמן|חומץ|מיץ לימון|סוכר)) ו(מלח(?: ו-?פלפל(?: שחור)?)?)$/.exec(clean);
+  if (salted) return [salted[1]!, salted[2]!].flatMap(read);
   const pair = pairIn(clean);
   if (pair) return pair.flatMap(read);
   const each = eachOf(clean);
@@ -228,6 +231,8 @@ function measured({ quantity, rest: name }: { quantity: NonNullable<ReturnType<t
     const ofAll = /^(?:סה״כ|סך הכל|בסך הכל|total)|(?:סה״כ|סך הכל)$/.test(inside!);
     const q = takeQuantity(tidyText(inside!).replace(/^(?:סה״כ|סך הכל|בסך הכל|total)\s*/, '').replace(/\s*(?:סה״כ|סך הכל)$/, '').replace(/-(?=(?:ounce|oz)\b)/, ' '));
     if (q && q.quantity.unit !== 'piece' && q.rest && rest.replace(all, ' ').trim().startsWith(q.rest)) { rest = rest.replace(all, ' ').trim(); continue; }
+    // "550-600 מ״ל (בערך 2 ושליש עד 2 וחצי כוסות) מים"
+    if (isHeavy(u) && /^(?:בערך|שהם|שזה|כ-?)\s?(?:\d|[½¼¾]|חצי|כוס)[^()]*(?:כוס|כף|כפ)/.test(inside!)) { rest = rest.replace(all, ' ').trim(); continue; }
     // "240 מ״ל (כוס) מים", "200 מ״ל (1 מכל) שמנת": the same amount, said again.
     if (q && isHeavy(u) && (q.quantity.unit !== 'piece' ? !q.rest || /^(?:פחות|ועוד|\+|גדוש|שטוח|מחוק)/.test(q.rest) : PACKS.has(q.rest.split(' ')[0]!))) { rest = rest.replace(all, ' ').trim(); continue; }
     if (!q?.counted || q.quantity.unit === 'piece') continue;

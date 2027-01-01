@@ -33,6 +33,14 @@ for (const [verb, order, infinitive] of VERBS) {
   if (!TO_DO.has(infinitive!)) TO_DO.set(infinitive!, verb!);
 }
 for (const [verb, , infinitive] of VERBS) { const form = together(infinitive!); if (form.length > 3 && !BY_FORM.has(form)) BY_FORM.set(form, verb!); }
+/** "טוחנות", "מערבבות": where women cook together. Without those that are names of things, or are said of the food. */
+const NOT_TOLD = new Set('קולות שמות מסננות שומרות הופכות מכינות משרות מעלות מכסות מגבות זורות צפות עוטפות מצפות מאדות'.split(' '));
+const WOMEN = new Map(VERBS.map(([verb]) => [verb!.replace(/ים$/, 'ות'), verb!]).filter(([form]) => form!.length > 4 && !NOT_TOLD.has(form!)) as Array<[string, string]>);
+/** Only where a whole method is told that way: "העגבניות מתחילות להתרכך" is said of the tomatoes. */
+export const asCooks = (text: string) => {
+  const opens = text.split('\n').filter(l => WOMEN.has(/[א-ת]+/.exec(l.replace(/^[^א-ת]*(?:שלב \d+[^א-ת]*)?/, ''))?.[0] ?? '')).length;
+  return opens < 2 ? text : text.replace(/(^[^א-ת\n]*|[.!]\s+|,\s+|\sו|ואז\s+)([א-ת]{5,})(?![א-ת])/gm, (all, before: string, w: string) => (WOMEN.has(w) ? before + WOMEN.get(w) : all));
+};
 for (const [form, verb] of [['נטחן', 'טוחנים'], ['נמרח', 'מורחים'], ['ניקח', 'לוקחים'], ['ניצוק', 'יוצקים'], ['נלוש', 'לשים'], ['נשים', 'שמים']] as const) BY_FORM.set(form, verb);
 /** To one person. Only words that are nothing else: "חתוך" and "קצוץ" are also what the vegetable is. */
 const TO_ONE = 'הוסף ערבב חמם טגן אפה סנן פזר שים הנח הכנס הוצא הורד העבר הגש הרתח הנמך כסה שפוך תבל לוש טרוף המתן הסר הכן מרח'.split(' ');
