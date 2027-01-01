@@ -5,6 +5,7 @@ import { isOneOf, opensWithQuantity, splitItems, takeQuantity } from './quantity
 import { breaksDiet, DIETS, isDairy, isMeat } from '../diet';
 import { goodOf } from '../shopping';
 import { stockIdOf } from '../stock';
+import { unpraised } from './straighten';
 import { asBook, taskOf, tidyText, verbOf } from './words';
 
 /* Reads a recipe out of plain text: the words under a photo, a message, or what a page says. */
@@ -23,7 +24,7 @@ const FOOD = /^(?:אבקת|ממרח|ריבה|ריבת|זרעי|גרגרי|פתי
 /** Below the recipe: the comments, the shop, and other recipes. */
 const FOOTER = /תגוב(?:ה|ות)|אימייל|דוא״ל|דואר|ניוזלטר|כתבו לנו|טוען|פרטיות|cookie|קובצי|קבצי|שת(?:פו|ף|יתוף)|שיתוף|פייסבוק|facebook|קרא(?:ו|י)? עוד|לקריאה|כל הזכויות|עוד מתכונים|ה?מתכונים (?:נוספים|דומים|חדשים|הכי|שאהבנו)|למתכון (?:הקודם|הבא|המלא)|המתכון הבא|פוסטים|אולי (?:יעניין|תאהבו)|הצג הכו?ל|השאירו|הזן|^מתכון\s*:|https?:/i;
 /** What a part of a recipe may be called without "ל" and without a colon. */
-const PART_WORD = /^ה?(?:בצק|מילוי|מלית|קרם|רוטב|ציפוי|מרק|בלילה|תחתית|בסיס|קראמבל|שטרויזל|פירורים|גנאש|סירופ|מרינדה|קישוט|הגשה|תוספות|תוספת|קצפת|מרנג|זיגוג|תיבול|תבלינים|מעטפת|קציצות|כופתאות|קובה|קובות|שכבה|שכבת|ירקות|טופינג)(?![א-ת])/;
+const PART_WORD = /^ה?(?:בצק|מילוי|מלית|קרם|רוטב|ציפוי|מרק|בלילה|תחתית|בסיס|קרא?מבל|שטרויזל|פירורים|גנאש|סירופ|מרינדה|קישוט|הגשה|תוספות|תוספת|קצפת|מרנג|זיגוג|תיבול|תבלינים|מעטפת|קציצות|כופתאות|קובה|קובות|שכבה|שכבת|ירקות|טופינג)(?![א-ת])/;
 /** Nobody buys these: even with a food behind them they are made here. */
 const NAME_ONLY = /^ה?(?:בצק|מילוי|מלית|קרם|רוטב|ציפוי|מרק|בלילה|תחתית|בסיס|גנאש|סירופ|מרינדה|קראמבל|שטרויזל|מרנג|זיגוג)$/;
 const MADE_HERE = /^ה?(?:מילוי|מלית|בלילה|בלילת|תחתית|בסיס|קראמבל|שטרויזל|גנאש|מרינדה|זיגוג|מעטפת|שכבה|שכבת|קישוט|הגשה)(?![א-ת])|^ה?(?:בצק|קרם|רוטב|ציפוי|מרק|סירופ|תוספות|תוספת|מרנג|תיבול|קציצות|כופתאות|קובות|טופינג)$|^ה?(?:רוטב|קרם|ציפוי|סירופ|תיבול|תבלינים) ל(?!קישוט|הגשה|פיזור|דגים)[א-ת]{2,}|^ה?(?:רוטב|בצק|קרם|ציפוי|תיבול|תבלינים|מרק) ו(?:ה?)(?:רוטב|תיבול|תבלינים|קישוט|ציפוי|מילוי|הגשה|תוספות)$/;
@@ -64,7 +65,8 @@ const RANGE = new RegExp(String.raw`(?<![\p{L}\d])[כלב]?-?\s?(${LENGTH})\s*(?
 /** Every length of time in a text, written as this book writes it, in minutes. */
 export function durationsIn(text: string): Array<{ said: string; from: number; to: number }> {
   const written = (s: string) => s.replace(/\s*(?:-|–|עד)\s*(?=\d)(?<!ו-\s*)/, '–').replace(/\s*(?:minutes?|mins?)$/i, ' דקות').replace(/\s*(?:hours?|hrs?)$/i, ' שעות').replace(/\s*דק׳?$/, ' דקות').replace(/^1 שע(?:ות|ה)$/, 'שעה').replace(/^1 דקות$/, 'דקה').replace(/(?<=שעה|שעתיים)\s?ו-?\s?(?=\d)/, ' ו-');
-  const plain = inDigits(text).replace(/\([^()]*\)/g, ' ').replace(/(?<![א-ת])(כ-?)?(חצי|רבע)(?=\s*(?:-|–|עד)\s*(?:חצי|שלושת רבעי) שעה)/g, '$2 שעה');
+  // "בתנור 190 שעה": the first is how hot, and the second how long.
+  const plain = inDigits(text.replace(/(?<!\d)(1[2-9]0|1[2-9]5|2[0-5]0)(?: מעלות)?,? (?=(?:חצי |רבע )?שעה(?![א-ת])|שעתיים|שלושת רבעי)/g, '$1 מעלות, ')).replace(/\([^()]*\)/g, ' ').replace(/(?<![א-ת])(כ-?)?(חצי|רבע)(?=\s*(?:-|–|עד)\s*(?:חצי|שלושת רבעי) שעה)/g, '$2 שעה');
   const found: Array<{ said: string; from: number; to: number }> = [];
   const take = (said: string) => { const d = parseDuration(said); if (d) found.push({ said, ...d }); return Boolean(d); };
   const rest = plain.replace(RANGE, (all: string, a: string, b: string) => { const from = parseDuration(written(a)), to = parseDuration(written(b)); return from && to && from.to < to.to && take(`${written(a)}–${written(b)}`) ? ' ' : all; });
@@ -214,10 +216,12 @@ function dictated(text: string, title: string): Found | null {
   const known = () => new Set(found.parts.at(-1)!.lines.flatMap(l => readIngredient(l).map(i => stockIdOf(i.name) ?? i.name)));
   for (const [raw, own] of linesOf(text).flatMap(l => l.text.split(/(?<=[^\d\s][.!?])\s+/).map((s, _, all) => [s, all.length === 1] as const))) {
     const untitled = !found.title;
+    // "טוב אז לגולאש את צריכה קילו בשר"
+    const needs = /^(?:(?:טוב|אוקיי?|נו|אז),? )*ל(ה?[א-ת]{3,}(?: [א-ת]{3,}){0,2}?) (?:את |אתה |אתם )?(?:צריך|צריכה|צריכים|תצטרכי|תצטרך|תצטרכו)[:,]?\s+/.exec(raw);
     const intro = /^([א-ת ]{3,40}?) (?:אני )?(?:עוש(?:ה|ים)|מכינים) ?(?:את זה )?(?:ככה|כך)\s*:?\s*/.exec(raw);
-    if (!found.title) found.title = cleanTitle(intro?.[1] ?? (about(raw) || (HELLO.test(raw) || raw.length > 40 || amountsOf(raw).some(hasAmount) || tells(raw) ? '' : raw)));
+    if (!found.title) found.title = cleanTitle(intro?.[1] ?? needs?.[1]?.replace(/^ה/, '') ?? (about(raw) || (HELLO.test(raw) || raw.length > 40 || amountsOf(raw).some(hasAmount) || tells(raw) ? '' : raw)));
     if (/\?$/.test(raw)) continue;
-    let s = raw.slice(intro?.[0].length ?? 0).replace(/^(?:אז|פשוט)\s+/, '').replace(/^(?:אני (?:עושה|שמה|שם)|לוקחים|צריך|שמים)\s+(?=\S+ )/, m => (amountsOf(raw.slice(raw.indexOf(m) + m.length))[0] && hasAmount(amountsOf(raw.slice(raw.indexOf(m) + m.length))[0]!) ? '' : m));
+    let s = raw.slice((intro ?? needs)?.[0].length ?? 0).replace(/^(?:אז|פשוט)\s+/, '').replace(/^(?:אני (?:עושה|שמה|שם)|לוקחים|צריך|שמים)\s+(?=\S+ )/, m => (amountsOf(raw.slice(raw.indexOf(m) + m.length))[0] && hasAmount(amountsOf(raw.slice(raw.indexOf(m) + m.length))[0]!) ? '' : m));
     if (/(?:^|\s)(?:על כל|לכל) /.test(s) && !tells(s)) { (found.left ??= []).push(s); continue; }
     const then = /^(?:ו?אחרי זה|ו?אחר כך|ו?אז|ו?לאחר מכן)\s+/.exec(s), label = /^([א-ת]{3,}(?: [א-ת]+)?)\s*(?:\s[-–]|:)\s+(?=\S)/.exec(s);
     if (label && !stockIdOf(label[1]!) && amountsOf(s.slice(label[0].length)).filter(hasAmount).length > 1) { found.parts.push({ name: label[1]!, lines: [] }); s = s.slice(label[0].length); }
@@ -264,6 +268,16 @@ function withMethod(found: Found, text: string): Found | null {
   return steps.length && parts.flatMap(p => p.lines).filter(hasAmount).length > 1 ? { ...found, parts, steps: steps.length === 1 ? splitSteps(steps[0]!) : steps, ...(left && { left }) } : null;
 }
 
+/** Written among the things to buy, and nobody eats it. */
+const UTENSIL = /^(?:\d+ )?(?:סיר|סירים|מחבת|תבנית|תבניות|קערה|קערת|קערות|מסננת|מטרפה|מערבל|מיקסר|בלנדר|מג׳ימיקס|מעבד|מערוך|סכין|קרש|צנצנת|צנצנות|מד(?:חום|יד[הת])|כלים|שקית זילוף|שק זילוף|צנתר|מברשת|פומפיה|קולפן|נייר|חוט|מגבת|כפפות|קיסמ|שיפוד|רשת)(?![א-ת])/;
+/** A short line that only names something, and the method says what is done with it. */
+function isUsed(line: string, steps: string[]): boolean {
+  const said = line.replace(/\([^()]*\)?/g, ' ').replace(/^(?:תבלינים|תיבול)\s*:\s*/, '').replace(/\s*[–-]\s*ראו? .*$/, '').trim(), words = said.split(/[\s,]+/);
+  if (words.length > 14 || !/^[א-ת]/.test(said) || UTENSIL.test(said) || PART_WORD.test(said) || /^(?:ה[א-ת]{3}|הכנת |אולי |מצרך )/.test(said) || /[!?:]|\.$/.test(said) || tells(said) || /(?<![א-ת])(?:אני|שלי|שלנו|שלכם|אתם|במקום|אופצי[א-ת]*|אפשר|אפשרי[א-ת]*|ניתן|מומלץ|כדאי|מתכון|לפני|הכי)(?![א-ת])/.test(said)) return false;
+  const all = steps.join(' '), stem = (w: string) => w.replace(/(?:ים|ות|י|ה|ת)$/, '');
+  return words.some((w, k) => stem(w).length > 2 && (k < 2 || (k === words.length - 1 && k < 5) || isFood(w)) && !/^(?:מעט|קצת|חצי|גדול|קטן|כמה|טרי|בול|אחד|אחת|מים|של$)/.test(w) && new RegExp(`(?<![א-ת])[והבלמשכ]{0,3}${stem(w)}`).test(all));
+}
+
 function readLines(text: string, title: string, page: boolean): Found | null {
   // "כף אבקת", and "סוכר" in the next line.
   const lines = linesOf(text, page).reduce<Line[]>((all, l) => {
@@ -293,6 +307,8 @@ function readLines(text: string, title: string, page: boolean): Found | null {
   /** How a heading without a colon was written: when nothing follows it, it was one more thing in the list. */
   const written = new Map<object, string>();
   const leave = (...many: string[]) => { (found.left ??= []).push(...many); };
+  /** Lines of the list that nobody here knows, and where they stood: "עצם מח גדולה", "צבע מאכל". When the method uses them they are things to buy. */
+  const maybe: Array<{ part: Found['parts'][number]; at: number; line: string }> = [];
   /** A heading with nothing under it. */
   const empty = (p: Found['parts'][number]) => { const t = written.get(p); if (t) { if (!page || !PART.test(t)) leave(t); found.headed = found.headed?.filter(h => h !== t); } };
   const part = (n: string, guessed = false) => {
@@ -310,7 +326,7 @@ function readLines(text: string, title: string, page: boolean): Found | null {
       // A shop repeats the name as a link to its product: "כוס סוכר לבן", "סוכר לבן".
       if (page && !hasAmount(m) && found.parts.at(-1)!.lines.at(-1)?.endsWith(` ${m}`)) continue;
       if (!page || hasAmount(m) || (stockIdOf(m) && m.split(' ').length < (/^(?:מים|שמן)(?![א-ת])/.test(m) ? 12 : 8)) || readIngredient(m).some(i => i.amount) || (FOOD.test(m) && m.replace(/\s*\([^()]*\)/g, '').split(' ').length < 6)) found.parts.at(-1)!.lines.push(m);
-      else if (!/^(?:פרסומת|גלריה)/.test(m) && !FOOTER.test(m) && (/[א-ת]{2}/.test(m) || (!hebrew() && /\s/.test(m) && m.split(' ').length < 6))) leave(m);
+      else if (!/^(?:פרסומת|גלריה)/.test(m) && !FOOTER.test(m) && (/[א-ת]{2}/.test(m) || (!hebrew() && /\s/.test(m) && m.split(' ').length < 6))) { maybe.push({ part: found.parts.at(-1)!, at: found.parts.at(-1)!.lines.length, line: m }); leave(m); }
       else if (isFood(m) && m.split(' ').length < 6) leave(m);
     }
   };
@@ -453,7 +469,8 @@ function readLines(text: string, title: string, page: boolean): Found | null {
       continue;
     }
     if (mode === 'items') {
-      const before = lines[k - 1]?.text ?? '';
+      l.text = unpraised(l.text);
+      const t = l.text, before = lines[k - 1]?.text ?? '';
       // "זמן הכנה", and in the next line "1 שעה ו-30 דקות". "כמות", and then "6 פנקייקים".
       if (/^ה?זמן/.test(before) && durationsIn(t).length) { found.minutes ||= minutesIn(t); continue; }
       const yields = /^(?:ל|(?:כמה )?(?:יוצא(?:ים|ות)?|מתקבל(?:ים|ות)?)\s*:?\s*)-?\s?(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)? (?!גרם|מ״ל|ק״ג|כוס|כפ|כף)[א-ת]{3,})\s*(?::?$|[.,] )/.exec(t);
@@ -512,6 +529,8 @@ function readLines(text: string, title: string, page: boolean): Found | null {
   // "אפשר להקפיא", behind the last thing to do. What comes after that is of the page.
   const own = (t: string) => !/(?<![א-ת])(?:אני|אנחנו|שלי|שלנו|מכם|אתכם)(?![א-ת])/.test(t), last = loose.slice(0, 7).findLastIndex((t, k, all) => all.slice(0, k + 1).every(own) && ((SAYS.test(t) && all.slice(0, k).every(x => SAYS.test(x))) || (durationsIn(t).length > 0 && /אש|להבה|תנור|מבושל|בישול|להתבשל|אפי/.test(t))));
   if (found.steps.length) for (const more of loose.slice(0, last + 1)) add(more);
+  for (const { part: p, at, line } of maybe.reverse()) if (p.lines.length && isUsed(line, found.steps)) { p.lines.splice(at, 0, line.replace(/\s*[–-]\s*ראו? .*$/, '')); found.left!.splice(found.left!.lastIndexOf(line), 1); }
+  if (!found.left?.length) delete found.left;
   found.parts = found.parts.filter(p => { if (!p.lines.length) empty(p); return p.lines.length; });
   // The page holds everything twice, once for phones.
   // But the same lines under two names, "לבצק" and "למילוי", are of two things.

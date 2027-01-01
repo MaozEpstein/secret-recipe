@@ -22,12 +22,21 @@ const MAY_ADD = /^(?:אפשר|ניתן|מומלץ|רצוי|כדאי)(?: גם)?( 
 const opensWithFood = (s: string) => { const w = s.replace(/\([^()]*\)/g, ' ').trim().split(/\s+/); return w.length < 7 && !/^ל/.test(w[0]!) && [1, 2, 3].some(n => w.length >= n && stockIdOf(w.slice(0, n).join(' '))); };
 const mayAdd = (all: string, add: string | undefined, rest: string) => { const what = rest.replace(/^(?:מעט|קצת|גם) /, ''); return opensWithQuantity(rest) || (add && /^תבלין /.test(what)) || opensWithFood(what) ? `${rest} (לא חובה)` : all; };
 
+/** "בננה אחת בינונית: מעניקה מתיקות טבעית", "כוס חלב 3%: מספקת חלבון, סידן ושומן": what each thing is good for is not a part of its name. */
+export const unpraised = (line: string) => line.replace(/^([^:]{4,60}[^:\s]):\s+(?:ה?מספק|מכיל|מעניק|ה?מוסיפ|מוסיף|נותנ|נותן|תורמ|תורם|עשיר|מקור |ה?מרכיב ה|טוב[הי]? ל|יוצר|מאזנ|מאזן|מדגיש)[^\d]*$/, (all, thing: string) => (opensWithQuantity(thing) || / אחד| אחת|^(?:חופן|שקית|קורט|מעט|קצת) /.test(thing) ? thing : all));
+
 /** What sites do to a line, and is not part of the ingredient. Each row: what is found, and what is written instead. */
 const FIXES: Array<[RegExp, string | ((all: string, ...parts: string[]) => string)]> = [
   // Brackets inside brackets, twice for those that are three deep.
   ...Array.from({ length: 2 }, (): [RegExp, string] => [/\(([^()]*)\(([^()]*)\)([^()]*)\)/g, '($1, $2$3)']),
   [/\(\s*(?:,\s*)+/g, '('], [/(?:\s*,)*\s*\)/g, ')'],
   [GLUED, unglue],
+  // "מיץ מחצי לימון (לא חייב": the page lost the end.
+  [/^([^()]+)\(([^()]{2,})$/, '$1($2)'],
+  // "עלים מ-3 גבעולי תימין"
+  [rx(String.raw`^ה?עלים מ-?\s?(?:כ-?\s?)?(${NUMBER}(?:\s*[-–]\s*${NUMBER})?) (גבעולי|ענפי) (.+)$`), '$1 $2 $3 (רק העלים)'],
+  // "אגסים קלופים 8 אגסים בינוניים"
+  [/^([א-ת]{3,})((?: [א-ת]+){0,2}) (\d+) \1(?![א-ת])(.*)$/, '$3 $1$2$4'],
   // "1.1/2 כוסות", "0.25רבע כפית", "0.75שלושתרבע כוס": the same number, written in two ways without a space.
   [/^(\d{1,2})\.([1-3])\/([2-4])(?!\d)/, '$1 $2/$3'], [/^(\d*\.\d+)\s?(?:רבע|חצי|שליש|שני שליש|שלושת? ?רבעי?)(?=\s)/, '$1'],
   // "כוס ו 3/4 שמן", "2 כוסות ו-1/4 קמח": the part is of the same cup. But "כוס ו-1/2 כפית" is not.
@@ -47,6 +56,12 @@ const FIXES: Array<[RegExp, string | ((all: string, ...parts: string[]) => strin
   [/^([א-ת]{3,}(?: [א-ת]{3,})?)(?::| [–-]) (\d+(?:\s?[-–]\s?\d+)?),? ([א-ת]+ים|[א-ת]+ות)(?: היטב| דק| גס)?$/, (all, name, n, how) => (stockIdOf(name!) && !stockIdOf(how!) && takeQuantity(`${n} ${how}`)?.quantity.unit === 'piece' && !PACK_IN.test(how!) ? `${n} ${name === 'שום' ? 'שיני שום' : name}, ${how}` : all)],
   // "בצל 1 גדול"
   [/^([א-ת]{2,}(?:״א)?(?: [א-ת]+)?)(?: [–-])? (\d+) ((?:גדול|קטנ|קטן|בינוני|שלמ|שלם|אדומ|אדום|ירוק)(?:ים|ות|ה|ת)?)$/, '$2 $1 $3'],
+  // "בצל 2 מטוגן", "ביצה 1 למלית"
+  [/^([א-ת]{2,}) (\d+) ([א-ת]{3,})$/, (all, name, n, how) => (stockIdOf(name!) && !stockIdOf(how!) && takeQuantity(`${n} ${how}`)?.quantity.unit === 'piece' && !PACK_IN.test(how!) && !/^(?:דקות|מעלות|אחוז|יחיד)/.test(how!) ? `${n} ${name}, ${how}` : all)],
+  // "ביצה 1 למלית ו1 למריחה"
+  [/^([א-ת]{3,}) (\d+) (ל[א-ת]{3,}) ו-?\s?(\d+) (ל[א-ת]{3,})$/, (all, name, a, one, b, other) => (stockIdOf(name!) ? `${Number(a) + Number(b)} ${name}, ${one} ו${other}` : all)],
+  // "בננה אחת בינונית"
+  [/^([א-ת]{3,}) (?:אחת|אחד)((?: [א-ת]+)?)$/, (all, name, how) => (stockIdOf(name!) ? `1 ${name}${how}` : all)],
   // "גבינה לבנה 500 גרם 5%"
   [rx(String.raw`^([א-ת ]{3,40}) (${AMOUNT}\s*${MEASURED}) (\d+(?:\.\d+)?%)$`), '$2 $1 $3'],
   // "1/2 לימון סחוט- אפשרי"

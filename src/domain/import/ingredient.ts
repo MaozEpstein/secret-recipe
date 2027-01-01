@@ -3,7 +3,7 @@ import { amountText } from '../form';
 import type { Unit } from '../recipe';
 import { stockIdOf } from '../stock';
 import { GLYPH, isOneOf, MEASURED, NUMBER, numberOf, opensWithQuantity, PACKS, splitItems, takeQuantity, unitAt, WORD } from './quantity';
-import { ALMOST, GLUED, SHORT, straighten } from './straighten';
+import { ALMOST, GLUED, SHORT, straighten, unpraised } from './straighten';
 import { areSeveral, guessAmount } from './unwritten';
 import { tidyText } from './words';
 
@@ -24,7 +24,7 @@ const TASTE = new RegExp(String.raw`[\s,]*(?:-|–)?\s*\(\s*${BY}\s*\)|[\s,]*(?:
 /** Written among the ingredients, and nobody eats it. */
 const NOT_FOOD = /^(?:\d+ )?(?:תבנית|תבניות|סכין|סכיני)(?![א-ת]| ביצים)|^(?:\d+(?: ?[-–] ?\d+)? )?(?:שיפוד(?:ים|י)?|קיס(?:ם|מים|מי))(?=$|[\s,(]+(?:ה?עץ|מתכת|במבוק|ברזל|נירוסטה|ארוכ|קצר|גדול|קטנ|דק|שיני|להגשה|לצלי))|^(?:\d+ )?מארז(?:ים)?$|^טבלת ה?(?:המרות|מידות)|נייר אפי|מגבת|מגבות|אלומיניום|^\d+(?: ?[-–] ?\d+)? ?(?:דקות|דק׳|שעות|שעה|מעלות)(?![א-ת])|\?$/;
 /** Said about the ingredients, and not one of them. */
-const REMARK = /^(?:אני (?:משתמש|השתמש|אוהב|ממליצ|מעדיפ|מכינ|עוש)[א-ת]*|להחליף|החליפו|במקום|לגרסה|לא ל[א-ת]{3,}|אין (?:צורך|להשתמש)|שימו לב|הערה|הערות|טיפ(?! טיפה)|חשוב|ניתן|מומלץ|כדאי|אפשר)(?![א-ת])|(?:במרכיבים|במצרכים|ברכיבים) הבאים:?$/;
+const REMARK = /^(?:אני (?:משתמש|השתמש|אוהב|ממליצ|מעדיפ|מכינ|עוש)[א-ת]*|להחליף|החליפו|במקום|לגרסה|לא ל[א-ת]{3,}|אין (?:צורך|להשתמש)|שימו לב|הערה|הערות|טיפ(?! טיפה)|חשוב|ניתן|מומלץ|כדאי|אפשר)(?![א-ת])|\?\s*(?:לא|אין) (?:צריך|חייבים|חובה|צורך)|^(?:אופציה|אפשרות)(?: [א-ת]+){0,3}:|^ה[א-ת]{3,}.* ש(?:הכנו|הכנתם|הכנתן)(?![א-ת])|(?:במרכיבים|במצרכים|ברכיבים) הבאים:?$/;
 /** "לתיבול: סוכר, מלח": what is before the colon is not a name. But "לימון: 2" is. */
 const LABEL = /^(ל(?!ימון|יים|חם|חמני|בנה|אבנה|יקר|שון|וביה|פת(?!ן))[א-ת]+(?: [א-ת]+){0,2}|תוספות|תיבול|תבלינים|ציפוי|רוטב|מלית|קישוט|הגשה):\s+(?=\S)/;
 const AMOUNT = `(?:${NUMBER}|${WORD})`, ML: Partial<Record<Unit, number>> = { cup: 240, tbsp: 15, tsp: 5, ml: 1 };
@@ -58,9 +58,10 @@ function pairIn(text: string): [string, string] | null {
 /** "כפית מלח + כפית פלפל", "4 ביצים + 1 חלמון": each has its own amount. */
 function eachOf(text: string): string[] | null {
   // "כוס (200 גרם) סוכר + 2 כפות סוכר": the weight is of the cup.
-  const said = text.replace(/\s*\((?:כ-?\s?)?\d+ ?(?:גרם|מ״ל)\)/g, '');
-  if (said.includes('(')) return null;
-  const all = said.split(/\s*[,+]\s+|\s+\+\s*/);
+  // "כוס אורז (אורז אדום) + 2 כוסות מים"
+  const said = text.replace(/\s*\((?:כ-?\s?)?\d+ ?(?:גרם|מ״ל)\)/g, ''), held = /\s\+\s/.test(said) ? said.replace(/\s*\([^()\d]*\)/g, '') : said;
+  if (held.includes('(')) return null;
+  const all = held.split(/\s*[,+]\s+|\s+\+\s*/);
   const own = (p: string) => { const q = takeQuantity(p.replace(/^(?:מעט|קצת)\s+/, '')); return (isOneOf(p) && stockIdOf(p.replace(/^\S+\s+/, ''))) || (q?.rest && q.counted && isOneOf(q.rest) && stockIdOf(q.rest.replace(/^\S+\s+/, ''))) || (q?.rest && (q.quantity.unit !== 'piece' || (q.counted && stockIdOf(q.rest)))) || (/^(?:מעט|קצת)\s/.test(p) && stockIdOf(p.replace(/^\S+\s+/, ''))); };
   if (all.length < 2 || !all.every(own)) return null;
   // "2 כוסות קמח + חצי כוס לקימוח": more of the same.
@@ -76,6 +77,7 @@ function unended(text: string): string[] | null {
   return all.length > 1 && all.every(p => p.split('(').length === p.split(')').length && takeQuantity(p)?.rest) && ids.filter(Boolean).length > 1 && new Set(ids.filter(Boolean)).size === ids.filter(Boolean).length && ids.filter(i => !i).length < 2 ? all : null;
 }
 
+const even = (s: string) => s.split('(').length === s.split(')').length;
 const NAME = String.raw`(?:[^\d(½¼¾⅓⅔]|\d+(?:\.\d+)?%)`, REST = String.raw`(?=$|[\s,(–-])\s*(.*)$`;
 const SIZE = String.raw`(?:\s+(?:שטוחה|גדושה|גדולה|קטנה|שטוחות|גדושות))?`;
 const WITH_MARK = new RegExp(String.raw`^(${NAME}{2,45}?)\s*(?:\s[–-]|:)\s*((?:כ-?\s?)?(?:${AMOUNT}(?:\s(?:וחצי|ורבע))?(?:\s*(?:[-–]|עד|או)\s*${NUMBER})?\s*)?(?:${MEASURED}|שן|שיניים|שיני)(?:\s+(?:וחצי|ורבע))?)${SIZE}${REST}`, 'u');
@@ -144,7 +146,7 @@ function readLine(line: string, onTop = false): ReadIngredient[] {
   const read = (l: string) => readLine(l, onTop);
   const START = /^[^\p{L}\p{N}½¼¾⅓⅔⅛⅞(]+/u;
   // What is told after the name: "מלח לפי הטעם. השילוב הזה מעניק…"
-  const clean = straighten(tidyText(line).replace(START, '').replace(/(?<=[א-ת)]{2})\. (?=[א-ת])[^\d:]{40,}$/, ''));
+  const clean = straighten(unpraised(tidyText(line)).replace(START, '').replace(/(?<=[א-ת)]{2})\. (?=[א-ת])[^\d:]{40,}$/, ''));
   if (REMARK.test(clean)) return [];
   const ratio = RATIO.exec(clean), share = ratio && takeQuantity(clean.slice(ratio[0].length));
   if (ratio && share?.rest) { const name = cleanName(share.rest); return [{ name, amount: null, unit: share.quantity.unit, check: `${name}: היה כתוב ״${ratio[0].trim()} ${share.quantity.said}״, אז לא רשמתי כמה` }]; }
@@ -159,6 +161,15 @@ function readLine(line: string, onTop = false): ReadIngredient[] {
   // "5 קישואים מגורדים, 3 ביצים, גביע קוטג׳, 4 כפות קמח": a whole list in one line.
   const many = splitItems(clean);
   if (many.length > 2 && many.filter(opensWithQuantity).length > 2) return many.flatMap(read);
+  // "3 כפות קמח מדוללות ב-1 כוס מים", "2 כפות סילאן מדוללות ב-1/4 כוס חלב סויה": two things, and the second may be what somebody must not eat.
+  const thin = new RegExp(String.raw`^(.*\p{L}.*?),? (?:מדולל|מומס|מהול|מעורבב)[א-ת]* (?:ב|עם )-?\s?((?:${AMOUNT}\s*)?${MEASURED}\s.+)$`, 'u').exec(clean);
+  if (thin && even(thin[1]!) && takeQuantity(thin[1]!)?.rest) return [thin[1]!, thin[2]!].flatMap(read);
+  // "בצל קצוץ, לטגן עד לשקיפות בחצי כוס שמן"
+  const fried = new RegExp(String.raw`^([^,(]{2,40}), (?:לטגן|מטוגן|מטוגנים|מטוגנת|מטגנים)(?: (?!ב)[א-ת]+){0,3} ב-?\s?((?:${AMOUNT}\s*)?${MEASURED}\s(?:שמן|חמאה).*)$`, 'u').exec(clean);
+  if (fried) return [`${fried[1]!}, מטוגן`, fried[2]!].flatMap(read);
+  // "1/2 כוס מכל אחד מהעלים הבאים: סלרי, פטרוזיליה וכוסברה"
+  const every = new RegExp(String.raw`^((?:${AMOUNT}\s*)?${MEASURED}) (?:מכל אחד|מכל אחת|מכל סוג|מכל)(?: מ?ה?[א-ת]+){0,3}(?: הבאים| הבאות)?\s*:\s*(.+)$`, 'u').exec(clean);
+  if (every) return every[2]!.split(/,\s*|\s+ו-?(?=[א-ת]{3})/).map(s => s.trim()).filter(Boolean).flatMap(s => read(`${every[1]} ${s}`));
   const ended = unended(clean);
   if (ended) return ended.flatMap(read);
   const pair = pairIn(clean);
@@ -169,8 +180,8 @@ function readLine(line: string, onTop = false): ReadIngredient[] {
   const thing = clean.replace(/\([^()]*\)/g, ' ').replace(/\s*(?:לשימון|לתבנית|לריפוד|for the (?:pan|tin)).*$/, '').trim();
   if (!/\p{L}/u.test(text) || NOT_FOOD.test(thing)) return [];
   // "מיץ מ-½ לימון" is half a lemon, of which only the juice is used.
-  const fruit = new RegExp(String.raw`^(מיץ|גרידה|גרידת קליפה|קליפה|(?:גרידת|קליפת) לימון) (?:(?:סחוט|טרי|מגוררת|מגורדת|דק) )*(?:מ-?\s*|של )(?:ה?קליפה של )?(?:(${AMOUNT})\s+)?(לימון|לימונים|תפוז|תפוזים|ליים)(?:\s+(?:1|אחד|שלם|גדול|גדולים|קטן|קטנים|בינוני|בינוניים))*$`).exec(text);
-  if (fruit) return [{ name: `${fruit[3]}, רק ${fruit[1] === 'מיץ' ? 'המיץ' : 'הגרידה'}`, amount: fruit[2] ? numberOf(fruit[2]) : 1, unit: 'piece' }];
+  const fruit = new RegExp(String.raw`^(מיץ|גרידה|גרידת קליפה|קליפה|(?:גרידת|קליפת) לימון) (?:(?:סחוט|טרי|מגוררת|מגורדת|דק) )*(?:מ-?\s*|של )(?:ה?קליפה של )?(?:(${AMOUNT})\s+)?(לימון|לימונים|תפוז|תפוזים|ליים)(?:\s+(?:1|אחד|שלם|גדול|גדולים|קטן|קטנים|בינוני|בינוניים))*(?:\s*\((לא ח[^()\d]*|אופציונלי|רשות)\))?$`).exec(text);
+  if (fruit) return [{ name: `${fruit[3]}, רק ${fruit[1] === 'מיץ' ? 'המיץ' : 'הגרידה'}${fruit[4] ? ', לא חובה' : ''}`, amount: fruit[2] ? numberOf(fruit[2]) : 1, unit: 'piece' }];
   const turned = amountFirst(text);
   if (turned) return read(turned);
   const sum = sumOf(text);

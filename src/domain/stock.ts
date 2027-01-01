@@ -271,7 +271,8 @@ const asOneList = (text: string) => text.replace(/\s*[,.]\s*(?=ו?(?:קניתי|
 }).join('');
 /** Dictation has no commas, so a word that says something new begins a part: "קנינו גזר ונגמר הבצל". At the end of a part it belongs to what came before it. */
 function partsOf(text: string): Part[] {
-  return asOneList(text).split(/[,;.\n]+/).flatMap(piece => {
+  // "הביצים נגמרו וגם החלב"
+  return asOneList(text.replace(/(?<=(?:נגמר[הו]?|אזל[הו]?|התקלקל[הו]?))\s+ו?גם\s+(?=ה[א-ת]+\s*(?:$|[,.;\n]|ו?ה[א-ת]))/g, ', נגמר ')).split(/[,;.\n]+/).flatMap(piece => {
     const parts: string[][] = [[]];
     const all = piece.trim().split(/\s+/).filter(Boolean);
     all.forEach((w, k) => {

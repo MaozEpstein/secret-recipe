@@ -4,6 +4,8 @@ import { isDairy, isMeat } from '../diet';
 import { lookOf } from '../pantry';
 import type { Ingredient, Recipe } from '../recipe';
 import { mentions } from '../search';
+import { stockIdOf } from '../stock';
+import { takeQuantity } from './quantity';
 import { goodOf } from '../shopping';
 import type { Found } from './found';
 import { isOnTop, readIngredient } from './ingredient';
@@ -59,12 +61,26 @@ const USED: Array<[RegExp, RegExp, string, 'dairy'?]> = [
   [/ביצה|ביצים|חלמונים|חלמון|חלבונים|חלבון ה?ביצה/, /ביצ|חלמון|חלמונ|חלבון|חלבונ|קציצ/, 'ביצים'], [/סוכר/, /סוכר|ממתיק|סילאן|דבש|מייפל|סוכרזית|אריתריטול/, 'סוכר'], [/קמח/, /קמח|סולת|קורנפלור|מצה/, 'קמח'],
   [/אגוזים|בוטנים|שקדים/, /אגוז|בוטנ|שקד|פקאן|לוז|פיסטוק|קשיו/, 'אגוזים'], [/טחינה(?! (?:גסה|דקה|בינונית|(?:קטנה |אחת |טובה )?של (?:ה?פלפל|ה?מלח)))|שומשום/, /טחינ|שומשו|סומסו/, 'טחינה או שומשום'],
 ];
+/** Words that are nothing else, so that a dish does not lose them without a word. */
+const ONLY_TOLD: Array<[RegExp, RegExp, string]> = [
+  [/אטריות|נודלס/, /אטריות|איטריות|נודלס|פסטה|ספגטי|ראמן/, 'אטריות'], [/כוסברה/, /כוסבר|עשבי|עשב|ירוק/, 'כוסברה'], [/תרד/, /תרד|מנגולד|עלים/, 'תרד'], [/קינמון/, /קינמון/, 'קינמון'], [/שמרים/, /שמרי|שמרית|בצק|מחמצת|שאור/, 'שמרים'],
+  [/אבקת ה?אפייה|אבקת ה?אפיה/, /אפי|תופח|סודה/, 'אבקת אפייה'], [/אבקת ה?סוד?ה(?: לשתי+ה)?/, /סוד|תופח/, 'אבקת סודה'], [/אבקת ה?סוכר/, /אבקת סוכר|סוכר/, 'אבקת סוכר'], [/קוקוס/, /קוקוס/, 'קוקוס'], [/(?<!(?:מועך|מעיכת|מגרסת) )תפוחי ה?אדמה/, /תפו/, 'תפוחי אדמה'], [/עלי ה?דפנה|עלה דפנה/, /דפנה/, 'עלי דפנה'], [/פלפל אנגלי/, /אנגלי/, 'פלפל אנגלי'], [/רוטב ה?סויה/, /סויה|טריאקי|תמרי/, 'רוטב סויה'],
+];
 /** What a cook is told to put in, and nobody was told to buy. */
 function unlisted(steps: string[], names: string[], title: string): Array<{ said: string; kind?: 'meat' | 'dairy' }> {
   const vanilla = (s: string) => s.replace(/סוכר וניל/g, ' '), list = vanilla(`${names.join(' ')} ${title}`);
   const told = steps.flatMap(s => tidyText(s).split(/(?<=[.!?])\s+/)).filter(s => !isRemark(s) && hasOrder(s) && !/^(?:לה)?מ?גישים|^הגישו|^להגיש|^(?:ב|ל)הגשה/.test(s)).map(s => vanilla(s).replace(/(?<![א-ת])ל(?:צד|יד) [^.]*/g, ' ').replace(/בשר ה?(?:חציל|אבוקדו|דלעת|אבטיח|עגבני|פרי)[א-ת]*/g, ' ').replace(/אבקת (?:מרק |ציר )?עוף|מרק אבקת עוף/g, ' ').replace(/\([^()]*\)/g, ' ').replace(/(?<![א-ת])(?:או|במקום|כמו|אם|ללא|בלי|בצבע|בגודל|טעם|בטעם|עובי) [^.,]*/g, ' '));
   const uses = (word: RegExp) => told.some(s => new RegExp(String.raw`(?<![א-ת])ו?[בלמה]?ה?(?:${word.source})(?![א-ת])`).test(s));
   const all: Array<{ said: string; kind?: 'meat' | 'dairy' }> = USED.filter(([word, covers]) => !covers.test(list) && uses(word)).map(([, , said, kind]) => ({ said, ...(kind && { kind }) }));
+  for (const [word, covers, said] of ONLY_TOLD) if (!covers.test(list) && uses(word)) all.push({ said });
+  // "מוסיפים לסיר 2 עלי דפנה ו-5 גרגרי פלפל אנגלי": with an amount, so it is something to buy.
+  const have = new Set(names.map(n => stockIdOf(n)));
+  for (const s of told) for (const m of s.matchAll(/(?<![א-ת\d.,/–-])ו?-?(?=(?:\d|[½¼¾]|חצי |רבע |כף |כפית |כוס ))/g)) {
+    const q = takeQuantity(s.slice(m.index + m[0].length)), words = q?.rest.split(/[\s,]+/) ?? [], n = [1, 2].find(k => words.length >= k && stockIdOf(words.slice(0, k).join(' '))), what = n ? words.slice(0, n).join(' ') : '', id = what && stockIdOf(what);
+    if (!q || !id || have.has(id) || !/^[א-ת׳]+(?: [א-ת׳]+)?$/.test(what) || /^(?:מעלות|דקות|עליון|נוזלים|[הבלמ][א-ת]{4})|(?<![א-ת])(?:על|עם|עד)(?![א-ת])|טחינה$/.test(what) || ['water', 'oil', 'oliveoil', 'salt'].includes(id) || list.includes(what.split(' ')[0]!.replace(/(?:ים|ות|ה|ת|י)$/, ''))) continue;
+    have.add(id);
+    if (!all.some(a => a.said.slice(0, 4) === what.slice(0, 4) || stockIdOf(a.said) === id)) all.push({ said: what });
+  }
   if (!names.some(isMeat) && uses(/בשר|עוף/) && !/טבעונ|צמחונ|טופו|סויה|דג/.test(list)) all.push({ said: 'בשר', kind: 'meat' });
   return all;
 }

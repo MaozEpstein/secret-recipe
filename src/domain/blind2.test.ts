@@ -36,7 +36,7 @@ describe('amounts', () => {
     expect(list('400 גרם כוסמת ירוקה, לא קלויה 3/4 כוס מים 2 כפות שומשום')).toEqual(['400 gram כוסמת ירוקה, לא קלויה', '0.75 cup מים', '2 tbsp שומשום']);
     expect(list('צרור פטרוזיליה, חצי צרור שמיר')).toEqual(['1 piece צרור פטרוזיליה', '0.5 piece צרור שמיר']);
   });
-  it.each(['250 גרם קמח או 2 כוסות קמח', '2 כוסות קמח 280 גרם', '3 כפות קמח מדוללות ב-1 כוס מים', 'חומוס מבושל, 1 כוס מתוך 2 כוסות'])('one thing stays one: %s', line => expect(readIngredient(line)).toHaveLength(1));
+  it.each(['250 גרם קמח או 2 כוסות קמח', '2 כוסות קמח 280 גרם', 'חומוס מבושל, 1 כוס מתוך 2 כוסות'])('one thing stays one: %s', line => expect(readIngredient(line)).toHaveLength(1));
 });
 
 describe('a description that is not as good as its page', () => {

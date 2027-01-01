@@ -40,7 +40,8 @@ export function guessAmount(name: string, { toTaste = false, little = false, onT
   if (toTaste && /^(?:מים|מי|חלב|ציר|מרק|יין|שמנת)(?![א-ת])/.test(name)) return { amount: null, unit: 'piece' };
   if (toTaste) return (id && POWDERS.has(id)) || /^(?:מיץ|רוטב|חומץ|סילאן|דבש|טחינה|קטשופ|מיונז|חרדל|ריבה)(?![א-ת])/.test(name) ? spoons(1) : pinch;
   if (little) return spoons(1);
-  if (/^(?:עוף שלם|ראש|סלרי|כרפס|אבוקדו|קולורבי|שורש)(?![א-ת])/.test(name)) return { amount: 1, unit: 'piece', said: '1' };
+  if (/^צבעי? מאכל/.test(name)) return pinch;
+  if (/^(?:עצם|עוף שלם|ראש|סלרי|כרפס|אבוקדו|קולורבי|שורש)(?![א-ת])/.test(name)) return { amount: 1, unit: 'piece', said: '1' };
   // By its opening: "אבקת מרק בצל" is not an onion.
   if (id && WHOLE.has(id) && !TOPS.test(name) && WHOLE.has(stockIdOf(name.split(/[\s,]+/).slice(0, 2).join(' ')) ?? '')) return /^[א-ת]+(?:ים|ות)(?![א-ת])/.test(name) && !/^תפוחי/.test(name) ? (end ? { amount: 2, unit: 'piece', said: '2' } : { amount: null, unit: 'piece' }) : { amount: 1, unit: 'piece', said: '1' };
   if (/^(?:קליפת|גרידת|גרידה מ|קליפה מ) ?-?(?:ה?לימון|ה?תפוז)/.test(name)) return { amount: 1, unit: 'piece', said: '1' };
