@@ -64,7 +64,7 @@ export const SHELVES: Shelf[] = [
     { id: 'ground', name: 'בשר טחון', words: ['בשר טחון', 'בקר טחון', 'כבש טחון', 'הודו טחון', 'עוף טחון'], not: ['מהצומח', 'צמחי', 'טבעוני'] },
     { id: 'beef', name: 'בשר לבישול', words: ['בשר', 'בקר', 'אסאדו', 'אנטריקוט', 'צלי כתף', 'סינטה', 'שייטל', 'שפונדרה', 'אוסובוקו', 'שריר', 'אונטריב', 'בריסקט'], not: ['טחון', 'מרק', 'ציר', 'כבד', 'לשון', 'טחול', 'נקניקיות', 'קציצות', 'תבלין', 'מלח', 'מהצומח', 'גבינת'] },
     { id: 'salmon', name: 'סלמון', not: ['מלח', 'תבלין', 'ביצי'] },
-    { id: 'fish', name: 'דג לבן', words: ['דג', 'דגים', 'דניס', 'לברק', 'אמנון', 'מושט', 'בורי', 'נסיכת הנילוס', 'בקלה', 'פורל', 'קרפיון', 'לוקוס', 'הליבוט', 'מוסר', 'ברמונדי', 'הייק', 'סול', 'ברבוניות'], not: ['רוטב', 'תבלין', 'ציר', 'ביצי', 'קציצות', 'קבב', 'אצבעות', 'מלוח'] },
+    { id: 'fish', name: 'דג לבן', words: ['דג', 'דגים', 'דניס', 'לברק', 'אמנון', 'מושט', 'בורי', 'נסיכת הנילוס', 'בקלה', 'פורל', 'קרפיון', 'לוקוס', 'הליבוט', 'מוסר', 'ברמונדי', 'הייק', 'סול', 'ברבוניות'], not: ['שעועית', 'רוטב', 'תבלין', 'ציר', 'ביצי', 'קציצות', 'קבב', 'אצבעות', 'מלוח'] },
     { id: 'tuna', name: 'טונה', not: ['וון'] },
     { id: 'tofu', name: 'טופו' },
   ] },
@@ -173,13 +173,15 @@ export const WATER = 'water';
 
 const known = new Map<string, string | null>();
 
-/** What may come instead of it, or is said about it: "שמן, או חמאה", "חלב או מיץ תפוזים". "בשר בקר, טחון" is one name. */
-const ASIDE = /\s*(?:\\|,(?!\s*טחונ?[הים]{0,2}(?![א-ת]))|\(|\/|(?<=\S{2})\sאו\s)/;
+/** What may come instead of it, or is said about it: "שמן, או חמאה", "חלב או מיץ תפוזים". "בשר בקר, טחון" and "נענע, יבשה" are one name. */
+const ASIDE = /\s*(?:\\|,(?!\s*(?:טחונ?|מיובשו?ת?|יבש(?=[הוי])ו?ת?|כבושו?ת?)[הים]{0,2}(?![א-ת]))|\(|\/|(?<=\S{2})\sאו\s)/;
 /** Which item a name means; null for a name that no shelf has. What is written first decides, if it is known. */
 export function stockIdOf(name: string): string | null {
   const before = known.get(name);
   if (before !== undefined) return before;
-  const first = name.split(ASIDE)[0]!, id = (first && first !== name && stockIdOf(first)) || itemIn(name);
+  // "פלפל, שחור גרוס", "עגבניות, מרוסקות": a comma in the middle of a name. Only both halves together say which one it is.
+  const [first = '', next = ''] = name.split(ASIDE), kind = name.startsWith(`${first},`) && /^ (?!לא |בלי |ללא )[א-ת]+(?: [א-ת]+)?/.exec(next)?.[0], whole = kind && itemIn(first + kind);
+  const id = (whole && whole !== itemIn(kind) && itemIn(first) && whole) || (first && first !== name && stockIdOf(first)) || itemIn(name);
   known.set(name, id);
   return id;
 }
@@ -193,7 +195,7 @@ function itemIn(name: string): string | null {
     for (const w of item.words ?? [item.name]) if (w.length > length && mentions(said, w)) { best = item.id; length = w.length; }
   }
   // Only when nothing else fits: "טונה במים" is not water.
-  if (/^(מים|מי (ברז|עדן))([\s,]|$)/.test(name) || (!best && /^(\S+ ){0,2}מים([\s,]|$)/.test(name))) best = WATER;
+  if (/^(מים|מי (ברז|עדן))([\s,]|$)/.test(name) || (!best && /^((?!או )[^\s/]+ ){0,2}מים([\s,]|$)/.test(name))) best = WATER;
   return best;
 }
 

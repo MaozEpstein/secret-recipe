@@ -240,9 +240,12 @@ const seizes = (r: Recipe) => {
   return r.steps.some(s => /ממיסים|להמיס|נמס|אש נמוכה|מיקרוגל|במיקרו|אדים/.test(`${s.verb} ${s.detailed ?? s.short}`) && used(choc, s.short) && !used(wet, s.short));
 };
 
+/** "עוגיות ללא גלוטן" and "קציצות לפסח" are saved without flour, whoever asks. */
+const promised = (title: string): DietId[] => [...(/(?:ללא|בלי) גלוטן/.test(title) ? ['gluten' as const] : []), ...(/לפסח/.test(title) ? ['chametz' as const] : [])];
+
 /** `diets`: what somebody here does not eat. Advice to add it is not given, unless it is in the dish already. */
 export function troublesFor(recipe: Recipe, diets: readonly DietId[] = [], foods: readonly string[] = []): Trouble[] {
-  const d = factsOf(recipe), inside = containsOf(recipe), out = diets.filter(x => !inside.has(x)), { mix } = d;
+  const d = factsOf(recipe), inside = containsOf(recipe), out = [...diets, ...promised(recipe.title)].filter(x => !inside.has(x)), { mix } = d;
   const likely = (mix && ALONE[mix] !== undefined ? ALONE[mix] : LIKELY[d.kind]).split(' ');
   const fits = (t: Trouble) => (t.when?.(d) ?? true) && (t.id !== 'chocolate' || seizes(recipe));
   const own = TROUBLES.filter(t => mix && t.mix?.includes(mix) && fits(t)), rest = likely.flatMap(id => TROUBLES.filter(t => t.id === id && !(mix && t.mix) && fits(t)));

@@ -86,11 +86,15 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   const only = found.parts.map(p => ({ ...p, lines: p.lines.filter(l => { const t = tidyText(l), m = /^(?:ל-?\s?|כמות:?\s*)(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)?) (?!גרם|מ״ל|כוס|כפ|כף|ק״ג)([א-ת]{3,})[^:]*:?$/.exec(t) ?? /^(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)?) (מנות|סועדים|אנשים|עוגיות)\.?$/.exec(t); if (m && yields && !t.startsWith('ל') && !yields.startsWith(m[1]!)) return true; if (m) yields ||= `${m[1]} ${m[2]}`; return !m; }) }));
   found = { ...found, servings: yields, parts: only };
   // "לציפוי:" among the lines of the page's data is the name of what follows.
-  const parts = found.parts.flatMap(p => p.lines.reduce<Array<{ name: string; lines: string[] }>>((all, l) => {
-    const head = /^([^\d:]{2,40}|ל?-?\s?\d+ מנות)\s*:$/.exec(tidyText(l));
+  // "1. מלח", "2. 2 כפות פפריקה": the page counted its lines, and they are not amounts.
+  const plain = (lines: string[]) => (lines.length > 2 && lines.every((l, k) => l.trim().startsWith(`${k + 1}. `)) ? lines.map(l => l.trim().replace(/^\d+\. /, '')) : lines);
+  const parts = found.parts.flatMap(p => plain(p.lines).reduce<Array<{ name: string; lines: string[] }>>((all, l) => {
+    const head = /^([^\d:]{2,40}|ל?-?\s?\d+ מנות)\s*:$/.exec(tidyText(l)) ?? /^(?:ה?(?:מצרכים|מרכיבים|חומרים) )?(ל(?:הגשה|קישוט|בצק|מילוי|מלית|ציפוי|רוטב|קרם|בלילה)|(?<=(?:מצרכים|מרכיבים|חומרים) )ל[א-ת ]{3,25})\s*;?$/.exec(tidyText(l));
     if (head) all.push({ name: /מנות|מנה|^(?:ה?מצרכים|ה?מרכיבים|ה?חומרים)$/.test(head[1]!) ? '' : head[1]!, lines: [] }); else all.at(-1)!.lines.push(l);
     return all;
-  }, [{ name: p.name, lines: [] }]).filter(p => p.lines.length));
+  }, [{ name: p.name, lines: [] }]).filter(p => p.lines.length && !/^ה?ערכים ה?תזונתיים/.test(p.name)))
+    // "לבצק:" before every line of it.
+    .reduce<Array<{ name: string; lines: string[] }>>((all, p) => { const last = all.at(-1); if (last?.name && last.name === p.name) last.lines.push(...p.lines); else all.push(p); return all; }, []);
   let n = 0;
   /** Lines of the list that gave no ingredient. */
   const nothing: string[] = [];
@@ -181,9 +185,12 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   const times = form.steps.flatMap(s => durationsIn(s.time).slice(0, 1)), cooking = times.reduce((sum, t) => sum + (t.to > 3 * t.from ? t.from : t.to), 0);
   // Twenty minutes of work, and a night in water: who asks for what is ready in forty minutes should not get it.
   const short = Boolean(found.minutes) && times.some(t => t.from > found.minutes!);
+  // "אופים עד שקיסם יוצא יבש", "למקרר לכמה שעות": the longest of them has no time, and a sum of the others is far too short.
+  const said = form.steps.map(s => `${s.verb} ${s.detailed}`), baked = said.findLastIndex(t => /^(?:אופים(?! עם)|(?:מכניסים|מעבירים|מחזירים) (?:[א-ת]+ ){0,3}לתנור)(?![א-ת])/.test(t) && !/נייר אפיי?ה/.test(t));
+  const open = cooking < 180 && (said.some(t => /(?:כמה|מס׳|מספר) שעות|(?:כל|למשך|מהלך|עד) ה?(?:לילה|בוקר)(?![א-ת])/.test(t) && !/ניתן|אפשר/.test(t)) || (baked >= 0 && !/דקות|שעה|שעתיים/.test(said[baked]!) && !form.steps.slice(baked).some(s => s.time)));
   if (found.minutes && !short) form.minutes = String(found.minutes);
-  else if (cooking) { form.minutes = String(Math.max(10, Math.ceil((cooking + 10) / 5) * 5)); checks.push({ field: 'minutes', text: short ? `היה כתוב ${found.minutes} דקות, ויש שלב ארוך יותר. חיברתי את זמני השלבים ועוד 10 דקות הכנה` : `הזמן לא היה כתוב. חיברתי את זמני השלבים ועוד 10 דקות הכנה` }); }
-  else checks.push({ field: 'minutes', text: 'לא היה כתוב כמה זמן זה לוקח' });
+  else if (cooking && !open) { form.minutes = String(Math.max(10, Math.ceil((cooking + 10) / 5) * 5)); checks.push({ field: 'minutes', text: short ? `היה כתוב ${found.minutes} דקות, ויש שלב ארוך יותר. חיברתי את זמני השלבים ועוד 10 דקות הכנה` : `הזמן לא היה כתוב. חיברתי את זמני השלבים ועוד 10 דקות הכנה` }); }
+  else checks.push({ field: 'minutes', text: `לא היה כתוב כמה זמן זה לוקח${open && cooking ? ', ויש שלב ארוך בלי זמן' : ''}` });
 
   // Nothing that was in the list disappears without a word.
   const first = `amount:${items[0]?.id ?? 'i1'}`, others = [...new Set([...(found.left ?? []), ...nothing].map(tidyText))], left = others.slice(0, 5).map(l => `״${l.length > 70 ? `${l.slice(0, 70).replace(/\s+\S*$/, '')}…` : l}״`).join(', ');

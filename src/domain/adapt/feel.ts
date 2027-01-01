@@ -126,7 +126,7 @@ const crisp: Rule = d => {
       plan('פריך מאוד. לאכול מיד.', starch(Math.max(2, d.grams / 500)), potato && twice, work('hotoil', 'פחות יחידות בכל סבב', at, 'לטגן מעט בכל סבב, ולחכות דקה בין הסבבים, שהשמן יחזור לחום.', 'שמן שהתקרר מרכך במקום להפריך.'))) : null;
   }
   if (d.kind === 'pie' && d.bake) {
-    const under = grill(d, d.bake, 'החום מלמעלה מפריך את הקרום, והפנים נשאר רך.'), matzo = d.all.some(i => /^קמח מצה/.test(i.name));
+    const under = grill(d, d.bake, 'החום מלמעלה מפריך את הקרום, והפנים נשאר רך.'), matzo = /לפסח/.test(d.r.title) || d.all.some(i => /^קמח מצה/.test(i.name));
     const top = beside(d, ['egg', 'salt']), k = d.grams < 900 ? 6 : d.grams > 2200 ? 12 : 8;
     // Where only the baking step moves it into the tin, there is nothing to spread on before it.
     const from = d.r.steps.findIndex(s => s.id === d.bake), inTin = d.r.steps.slice(0, from).some(s => s.verb !== 'מחממים' && /תבנית|תבניות/.test(`${s.short} ${s.detailed ?? ''}`));

@@ -216,7 +216,9 @@ function joined(lines) {
 
 /** @param {string[]} lines */
 function pageText(lines) {
-  const from = lines.findIndex((l, k) => HEADING.test(l) && l.length < 400 && [l, ...lines.slice(k + 1, k + 7)].filter(x => AMOUNT.test(x)).length >= 2);
+  // "מצרכים", then "בצל", "גזר", "פטריות" without amounts, and then "אופן הכנה": the two headings say it all.
+  const alone = (/** @type {string} */ l, /** @type {number} */ k) => /^[^א-ת\w]*(?:אז )?(?:ה?(?:מצרכים|מרכיבים|חומרים)|מה צריך)\s*[:?]*$/.test(l) && lines.slice(k + 3, k + 45).some(x => METHOD.test(x)) && lines.slice(k + 1, k + 4).every(x => x.length < 70);
+  const from = lines.findIndex((l, k) => alone(l, k) || (HEADING.test(l) && l.length < 400 && [l, ...lines.slice(k + 1, k + 7)].filter(x => AMOUNT.test(x)).length >= 2));
   if (from < 0) {
     // No heading at all: five lines out of six that open with an amount are a list of ingredients. The line above them names the part.
     const opens = /^[^א-ת\w½¼¾⅓⅔]*(?:כ-?\s?)?(?:\d+(?:[.,/]\d+)?(?: ?[-–] ?\d+)?|[½¼¾⅓⅔]|חצי|רבע|שליש|כף|כפית|כוס|קורט|מעט)(?:\s|[½¼¾⅓⅔]|$)/;
