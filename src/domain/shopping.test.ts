@@ -115,3 +115,64 @@ describe('lists that are over', () => {
     expect(withRestored(withRestored(now, past), past)).toEqual(withRestored(now, past));
   });
 });
+
+describe('names as people write them', () => {
+  const said = (...names: string[]) => names.map(n => goodOf(n)?.name ?? null);
+  const department = (...names: string[]) => names.map(n => goodOf(n)!.department);
+  const list = (...i: Parameters<typeof of> extends [string, ...infer R] ? R : never) => amounts({ recipe: of('א', ...i), scale: 1 });
+
+  it('is not turned into another product by what stands after the comma', () =>
+    expect(said('בצק עלים, חמאה', 'מרציפן, 54% שקדים', 'סירופ מייפל, או מיץ תפוזים', 'שמן קוקוס, אפשר להחליף בשמן זית', 'שמרי בירה, או פרמזן', 'יוגורט 20 גרם חלבון')).toEqual(['בצק עלים', 'מרציפן', 'סירופ מייפל', 'שמן קוקוס', 'שמרי בירה', 'יוגורט']));
+  it('is another product when that is what the comma says', () =>
+    expect(said('שקדים, טחונים דק', 'שמרים, טריים', 'ג׳ינג׳ר, טחון', 'שוקולד, מריר 70%', 'סוכר, חום', 'פטריות פורצ׳יני, מיובשות')).toEqual(['שקדים טחונים', 'שמרים טריים', 'ג׳ינג׳ר טחון', 'שוקולד מריר', 'סוכר חום', 'פטריות פורצ׳יני מיובשות']));
+  it('is not the fruit, the grain or the seasoning that it is made of', () =>
+    expect(said('ריבת תפוזים', 'ליקר תפוזים', 'סיידר תפוחים', 'יין אורז', 'עוגת דבש', 'קמח שמרים', 'קמח תפוחי אדמה', 'צלפים בחומץ', 'מחית קארי ירוק', 'סלמון מעושן', 'מקל וניל')).toEqual(['ריבת תפוזים', 'ליקר תפוזים', 'סיידר תפוחים', 'יין אורז', 'עוגת דבש', 'קמח שמרים', 'קמח תפוחי אדמה', 'צלפים', 'מחית קארי ירוק', 'סלמון מעושן', 'מקלות וניל']));
+  it('tells a bunch from a jar', () => {
+    expect(said('ענפי תימין', 'גבעולי רוזמרין', 'ענף אורגנו', 'חופן עלי זעתר')).toEqual(['תימין טרי', 'רוזמרין טרי', 'אורגנו טרי', 'זעתר טרי']);
+    expect(said('תימין', 'תימין יבש', 'אורגנו')).toEqual(['תימין', 'תימין', 'אורגנו']);
+  });
+  it('is one line, whatever it is called', () => {
+    for (const same of [['כרשה', 'כרישה', 'גבעולי כרשה'], ['רוקט', 'ארוגולה', 'חופן עלי רוקט'], ['עלה דפנה', 'עלי דפנה'], ['תרד', 'עלי תרד', 'חבילת עלי תרד'], ['יין לבן', 'יין לבן יבש'], ['מסקרפונה', 'קופסת גבינת מסקרפונה'], ['פיתה', 'פיתות'], ['כבד עוף', 'כבדי עוף'], ['נתחי פרגיות', 'פרגיות']])
+      expect(new Set(same.map(n => goodOf(n)!.key)).size, same.join()).toBe(1);
+  });
+  it('stays apart where one does not replace the other', () => {
+    for (const apart of [['אורז', 'אורז לריזוטו', 'אורז לסושי', 'אורז מלא'], ['חומץ', 'חומץ אורז', 'חומץ בלסמי'], ['שמנת מתוקה', 'שמנת לבישול'], ['חמאה', 'חמאה מזוקקת'], ['סלרי', 'שורש סלרי'], ['פלפל שחור', 'פלפל שאטה'], ['שקדים', 'שקדים טחונים', 'שקדים פרוסים']])
+      expect(new Set(apart.map(n => goodOf(n)!.key)).size, apart.join()).toBe(apart.length);
+  });
+  it('says the kind when every recipe means the same one', () => {
+    expect(list({ name: 'אורז בסמטי', unit: 'cup' }, { name: 'שמן קנולה', unit: 'tbsp' })).toEqual({ 'אורז בסמטי': '190 גרם', 'שמן קנולה': '15 מ״ל' });
+    expect(Object.keys(amounts({ recipe: of('א', { name: 'אורז בסמטי', unit: 'cup' }), scale: 1 }, { recipe: of('ב', { name: 'אורז', unit: 'cup' }), scale: 1 }))).toEqual(['אורז']);
+  });
+  it('finds the department', () => {
+    expect(department('שרימפס', 'טקילה', 'חווייאג׳', 'למון גראס', 'ריבת תות', 'דפי ג׳לטין', 'פטריות מיובשות')).toEqual(['meat', 'drinks', 'sauces', 'greens', 'sauces', 'baking', 'dry']);
+  });
+  it('keeps the keys of lists that are already on phones', () =>
+    expect(['יין לבן', 'תרד', 'כבדי עוף', 'אורז בסמטי', 'בצל קצוץ'].map(n => goodOf(n)!.key)).toEqual(['יין לבן יבש', 'עלי תרד', 'כבד עוף', 'rice', 'onion']));
+
+  it('counts leaves, stems and handfuls as parts of a bunch', () => {
+    expect(list({ name: 'עלי נענע', amount: 20 })).toEqual({ נענע: '1 צרור' });
+    expect(list({ name: 'חופן בזיליקום', amount: 6 })).toEqual({ בזיליקום: '2 צרורות' });
+    expect(list({ name: 'ענפי תימין', amount: 4 })).toEqual({ 'תימין טרי': '1 צרור' });
+    expect(list({ name: 'צרור פטרוזיליה', amount: 2 })).toEqual({ פטרוזיליה: '2 צרורות' });
+  });
+  it('knows a clove from a head, a centimetre from a root and a loaf from a slice', () => {
+    expect(list({ name: 'שן שום', amount: 3 })).toEqual({ שום: '1 ראש' });
+    expect(list({ name: 'ס״מ ג׳ינג׳ר', amount: 4 })).toEqual({ 'שורש ג׳ינג׳ר': '1' });
+    expect(list({ name: 'חלה' })).toEqual({ חלה: '1 כיכר' });
+    expect(list({ name: 'פרוסות חלה', amount: 4 })).toEqual({ חלה: '4 פרוסות' });
+  });
+  it('buys packages', () => {
+    expect(list({ name: 'סלסילת פטריות', amount: 2 })).toEqual({ פטריות: '500 גרם' });
+    expect(list({ name: 'חבילות בישקוטים', amount: 3 })).toEqual({ בישקוטים: '3 חבילות' });
+    expect(list({ name: 'בקבוק יין לבן' })).toEqual({ 'יין לבן': '750 מ״ל' });
+    // 112 grams are left in a can without the oil.
+    expect(list({ name: 'טונה מסוננת', unit: 'gram', amount: 448 })).toEqual({ טונה: '4 קופסאות' });
+  });
+  it('takes the juice of two lemons from two lemons', () => expect(list({ name: 'קליפת לימון, מגוררת מ-2 לימונים' })).toEqual({ לימונים: '2' }));
+  it('adds salt by weight to salt by the spoon', () => expect(Object.values(list({ name: 'מלח', unit: 'gram', amount: 12 }, { name: 'מלח', unit: 'tsp', amount: 1 }))[0]).not.toContain('+'));
+  it('does not count on a whole bottle of oil at home', () => {
+    const at = (amount: number) => listOf(KEPT, [{ recipe: of('א', { name: 'שמן לטיגון עמוק', unit: 'ml', amount }), scale: 1 }], new Set(['oil']));
+    expect(at(60).home).toHaveLength(1);
+    expect(at(1200).buy).toHaveLength(1);
+  });
+});
