@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { understand, unknowable } from './ask';
 import { recipes as RECIPES } from '../data';
-import { nearOffers, offers } from './instead';
+import { nearOffers, notThere, offers } from './instead';
 import { NO_FILTER, search, summary } from './search';
 import { goneIn, readList } from './stock';
 
@@ -45,6 +45,13 @@ describe('the shelf', () => {
 });
 
 describe('when nothing fits, it says what was given up', () => {
+  it.each(['סלט', 'טונה', 'מוקפץ', 'עוף', 'תפוחי אדמה', 'בשר'])('%s: "the quickest" is the quickest', food => {
+    const { fastest, mixes } = nearOffers(ask(`${food} ב-8 דקות`), null);
+    expect(mixes.length).toBeGreaterThan(0);
+    for (let t = 10; t < fastest!; t += 5) expect(offers(ask(`${food} ב-${t} דקות`), null), `${food} ${t}`).toEqual([]);
+  });
+  it('a food that no offer can have is named', () => { expect(notThere('קינואה עם ברווז')).toEqual(['ברווז']); expect(notThere('פסטה עם עגבניות')).toEqual([]); });
+  it('what cannot be checked', () => { for (const text of ['עוף בלי פחמימות', 'קינוח לסוכרתיים', 'עוף דל נתרן']) expect(unknowable(text), text).toBeTruthy(); });
   const near = (text: string) => nearOffers(ask(text), null);
   it('a word that is not known', () => { const n = near('משהו מפונפן בלי ביצים'); expect(n.strange).toEqual(['מפונפן']); expect(n.mixes.length).toBeGreaterThan(0); });
   it('a time that is too short', () => { expect(offers(ask('פסטה ב20 דק'), null)).toEqual([]); const n = near('פסטה ב20 דק'); expect(n.fastest).toBeGreaterThan(20); expect(n.mixes[0]!.template.id).toBeTypeOf('string'); });

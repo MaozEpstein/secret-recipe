@@ -4,7 +4,7 @@ import { pictureOf } from '../components/illustrations';
 import { IngredientList } from '../components/IngredientList';
 import { KeepFit, StepBody } from '../components/FitBar';
 import { HowWasIt } from '../components/HowWasIt';
-import { Notes } from '../components/Notes';
+import { draftOf, Notes } from '../components/Notes';
 import { SetupNote } from '../components/RecipeParts';
 import { RescueSheet } from '../components/RescueSheet';
 import { Against } from '../components/Against';
@@ -49,7 +49,7 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
   const layout = useLayout();
   const { scale, ticked, toggle } = useRecipeState(recipe.id);
   const last = recipe.steps.length + 1;
-  const [page, setPage] = useState(() => loadPlace(recipe.id, last));
+  const [page, setPage] = useState(() => loadPlace(recipe.id, last) || (draftOf(recipe.id) ? last : 0));
   const [rescue, setRescue] = useState(false);
   const main = useRef<HTMLElement>(null), fit = fitOf(recipe);
   useAwake(true);
@@ -165,7 +165,7 @@ function StepPage({ recipe, step, number, scale }: { recipe: Recipe; step: Step;
             const s = scaleIngredient(i, scale);
             return (
               <li key={i.id}>
-                <button type="button" aria-label={`${s.amount} ${s.unit} ${s.name}${unfit(i.name) ? ', לא מתאים' : ''}: תחליפים`} {...press(() => {}, () => openSubstitutes({ recipe, ingredient: i, scale, cooking: true }))}>
+                <button type="button" aria-label={`${s.amount} ${s.unit} ${s.name}${unfit(i.name) ? ', לא מתאים' : ''}: תחליפים`} {...press(() => openSubstitutes({ recipe, ingredient: i, scale, cooking: true }), () => openSubstitutes({ recipe, ingredient: i, scale, cooking: true }))}>
                   <Vessels ingredient={i} scaled={s} empty={false} cup={38} room={120} />
                   <span><b><bdi dir="ltr">{s.amount}</bdi>{s.unit && ` ${s.unit}`}</b> {s.name} {unfit(i.name) && <SmallX />}</span>
                 </button>

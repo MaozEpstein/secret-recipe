@@ -141,6 +141,13 @@ export function offers(filter: Filter, have: ReadonlySet<string> | null, most = 
 
 const isDishWord = (w: string) => Object.hasOwn(MADE_OF, w) || w === 'תוספת' || hasWord('ירקות', w) || MEALS.some(([say]) => say.test(w)) || TEMPLATES.some(t => hasWord(t.name, w) || (CALLED[t.id] ?? []).some(n => hasWord(n, w)) || t.slots.some(s => s.options.some(o => hasWord(o.name, w))));
 
+/** Words that are not a food, a dish or a wish that is known here, so the offers are without them: "עוגה עם פיסטוק". */
+export const strangeIn = (said: Asked): string[] => said.text.split(/\s+/).filter(w => w.length > 1 && /\p{L}/u.test(w) && !isSoft(w) && !readList(w).length && !isDishWord(w));
+/** What was asked to be in it, "עוגה עם פיסטוק", and no offer can have. */
+export const notThere = (text: string): string[] => { const strange = strangeIn(understand(text)); return [...text.matchAll(/(?:^|\s)(?:ו?עם|שיש בו|שיש בה) ([א-ת׳']+)/g)].map(m => m[1]!).filter(w => strange.includes(w)); };
+/** Limits of time that are tried one after the other, until something can be made. */
+const TIMES = [10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 90, 120, 180];
+
 /**
  * When nothing can be improvised for all that was asked: what comes nearest, and what was given up for it.
  * Only a word that says nothing here, or the time, is ever given up. Never a refusal.
@@ -148,17 +155,26 @@ const isDishWord = (w: string) => Object.hasOwn(MADE_OF, w) || w === 'תוספת
 export function nearOffers(filter: Filter, have: ReadonlySet<string> | null, most = 3, diets: readonly DietId[] = [], foods: readonly string[] = []): { mixes: Offer[]; strange: string[]; fastest?: number } {
   const said = understand(filter.text), all = said.text.split(/\s+/).filter(Boolean);
   if (unknowable(filter.text)) return { mixes: [], strange: [] };
-  const strange = all.filter(w => w.length > 1 && /\p{L}/u.test(w) && !isSoft(w) && !readList(w).length && !isDishWord(w));
+  const strange = strangeIn(said);
   const kept = all.filter(w => !strange.includes(w));
   // With nothing left that is a food or a dish, the rest would be a guess: "פיצה" is not any dish at all.
   const firm = kept.some(w => !isSoft(w)) || filter.with.length > 0 || tastesAsked(filter).length > 0 || /משהו|משו|ארוח|אוכל|מה /.test(filter.text);
   const less: Asked = { ...said, text: kept.join(' ') };
   if (strange.length && firm) { const mixes = offers(filter, have, most, diets, foods, less); if (mixes.length) return { mixes, strange }; }
-  if ((filter.maxMinutes ?? said.maxMinutes) && (firm || !strange.length)) {
+  const limit = filter.maxMinutes ?? said.maxMinutes;
+  if (limit && (firm || !strange.length)) {
     // A dish that was named comes first. When none was, the quickest of all come.
     const named = kept.some(w => !isSoft(w)) || filter.with.length > 0;
     const mixes = offers({ ...filter, maxMinutes: undefined }, have, named ? most : TEMPLATES.length, diets, foods, { ...less, maxMinutes: undefined }).sort((a, b) => (named ? 0 : a.recipe.totalMinutes - b.recipe.totalMinutes)).slice(0, most);
-    if (mixes.length) return { mixes, strange, fastest: Math.min(...mixes.map(m => m.recipe.totalMinutes)) };
+    if (!mixes.length) return { mixes, strange };
+    // The best are not the quickest: the same dish may be quicker with something else in it.
+    const quickest = (found: Offer[]) => Math.min(...found.map(m => m.recipe.totalMinutes)), most0 = quickest(mixes);
+    for (const t of TIMES) {
+      if (t <= limit || t >= most0) continue;
+      const quick = offers({ ...filter, maxMinutes: t }, have, most, diets, foods, { ...less, maxMinutes: t });
+      if (quick.length) return { mixes: quick, strange, fastest: quickest(quick) };
+    }
+    return { mixes, strange, fastest: most0 };
   }
   return { mixes: [], strange };
 }

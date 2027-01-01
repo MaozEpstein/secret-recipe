@@ -100,6 +100,7 @@ function Editor({ id, original, category }: { id: string | null; original: Recip
     <main className="edit" style={themeStyle(theme)} ref={page}>
       <VesselDefs />
       <header className="edit-top">
+        <h1 className="unseen">{id ? 'עריכת מתכון' : 'מתכון חדש'}</h1>
         <button type="button" onClick={leave}><Back />{isChanged ? 'לצאת בלי לשמור' : 'חזרה'}</button>
         <AutoTextarea className="edit-title" aria-label="שם המתכון" placeholder="שם המתכון" value={form.title} onChange={e => set({ title: e.target.value.replace(/\n/g, ' ') })} {...field('title')} />
         {isSample && <p>זה מתכון לדוגמה. השינויים יישמרו כמתכון שלך, לידו.</p>}

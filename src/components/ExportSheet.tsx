@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { fitOf } from '../domain/adapt/adapt';
+import { useOwnNotes } from '../kitchen/cooked';
 import { useLibrary } from '../data/library';
 import { servingsLabel } from '../domain/scaling';
 import type { Recipe } from '../domain/recipe';
@@ -18,7 +20,8 @@ const canSend = (files: File[]) => matchMedia('(pointer: coarse)').matches && Bo
 const isTouch = () => matchMedia('(pointer: coarse)').matches;
 
 export function ExportSheet({ recipe, scale, view: shown, onClose }: Props) {
-  const [view, setView] = useState<View>(shown);
+  const [view, setView] = useState<View>(shown), mine = useOwnNotes(recipe.id);
+  const noted = useMemo(() => (mine.length ? { ...recipe, notes: [...(recipe.notes ?? []), ...mine] } : recipe), [recipe, mine]);
   const [withNotes, setWithNotes] = useState(false);
   const [ready, setReady] = useState<Ready | null>(null);
   /** The recipe as pictures: several for a phone, or one that a computer can copy. */
@@ -26,10 +29,10 @@ export function ExportSheet({ recipe, scale, view: shown, onClose }: Props) {
   const [said, setSaid] = useState('');
   const { changes } = useLibrary();
   // A recipe that is still only on this device has no address that others could open.
-  const isPublished = !changes.some(c => c.id === recipe.id && c.state !== 'sent');
+  const from = fitOf(recipe)?.base.id, isPublished = !changes.some(c => (c.id === recipe.id || c.id === from) && c.state !== 'sent');
   // An app that has not been updated yet knows nothing of a dish without eggs, and would open it with eggs: this address it does not open at all.
   const link = isPublished ? `${location.origin}/#/${recipe.id.includes('--egg-noegg') ? 'dish/' : ''}${recipe.id}` : undefined;
-  const content = useMemo(() => contentOf(recipe, scale, view, withNotes), [recipe, scale, view, withNotes]);
+  const content = useMemo(() => contentOf(noted, scale, view, withNotes), [noted, scale, view, withNotes]);
   const message = messageOf(content, link);
 
   // Made ahead of the press, because a phone opens its sharing window only right after one.
@@ -86,7 +89,7 @@ export function ExportSheet({ recipe, scale, view: shown, onClose }: Props) {
         <div className="export-views" role="group" aria-label="מה לשלוח">
           {VIEWS.map(v => <button key={v.id} type="button" aria-pressed={v.id === view} onClick={() => { setView(v.id); setSaid(''); }}>{v.label}</button>)}
         </div>
-        {(recipe.notes?.length ?? 0) > 0 && <label className="export-notes"><input type="checkbox" checked={withNotes} onChange={e => setWithNotes(e.target.checked)} />לצרף את ההערות שלי</label>}
+        {(noted.notes?.length ?? 0) > 0 && <label className="export-notes"><input type="checkbox" checked={withNotes} onChange={e => setWithNotes(e.target.checked)} />לצרף את ההערות שלי</label>}
         <div className="export-ways">
           <span className={`export-page ${ready ? '' : 'export-page-wait'}`} aria-hidden="true">{ready && <img src={ready.preview} alt="" />}</span>
           <div>

@@ -46,7 +46,8 @@ function readMine(disk: Disk, base: Stores | null): Stores {
 const remember = (disk: Disk, memory: Memory) => { const { on, left } = remembered(disk); put(disk, STATE, { ...memory, on, ...(left && { left }) }); };
 
 const MINUTE = 60_000;
-const MARKS = 20;
+/** By these a device knows its own writing when the answer was lost. One shopping trip of somebody else may be a hundred of them. */
+const MARKS = 300;
 
 /**
  * One round: what the others did comes in, and what was done here goes out. `justSend` skips the reading: when nobody else changed

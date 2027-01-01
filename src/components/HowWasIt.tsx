@@ -7,7 +7,7 @@ import type { Recipe } from '../domain/recipe';
 import { answerHow, dropCooked, HOW, markCooked, recentOf, saidOf, samePot, useCooked, type Cooked } from '../kitchen/cooked';
 import { toggleLoved, useLoved } from '../kitchen/loved';
 import { Heart } from './icons';
-import { Notes } from './Notes';
+import { draftOf, Notes } from './Notes';
 
 /** Whether a note about this recipe goes into the recipe. Otherwise it stays on this device. */
 export const writesInto = (recipe: Recipe, canEdit: boolean) => canEdit && !recipe.isSample && !isMix(recipe.id) && !isFit(recipe.id);
@@ -37,7 +37,9 @@ export function HowWasIt({ recipe, about, atEnd = false }: { recipe: Recipe; /**
 
 /** For whoever cooked without the cooking screen. The press itself says that it was made. */
 export function MadeIt({ recipe }: { recipe: Recipe }) {
-  const times = useCooked(recipe.id), [at, setAt] = useState<number | null>(null), made = samePot(times, at);
+  const { canEdit } = useLibrary(), times = useCooked(recipe.id);
+  // A note that was being written here when the app was closed is still here, and is seen.
+  const [at, setAt] = useState<number | null>(() => (!writesInto(recipe, canEdit) && draftOf(recipe.id) ? recentOf(times)?.at ?? null : null)), made = samePot(times, at);
   return <><button type="button" aria-expanded={Boolean(made)} onClick={() => setAt(made ? null : markCooked(recipe.id).at)}>הכנתי את זה</button>{made && <HowWasIt recipe={recipe} about={made} />}</>;
 }
 

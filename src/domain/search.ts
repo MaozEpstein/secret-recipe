@@ -329,7 +329,7 @@ export function summary(f: Filter, recipes: Recipe[] = []): Array<{ label: strin
   return [
     ...(said.maxMinutes ? [{ label: timeLabel(said.maxMinutes), without: null }] : []),
     ...[...said.diets.map(dietName), ...said.without.filter(isThere)].map(w => ({ label: `בלי ${w}`, without: null })),
-    ...said.without.filter(w => !isThere(w)).map(w => ({ label: `לא הכרתי: ״${w}״`, without: null, isLost: true as const })),
+    ...said.without.filter(w => !isThere(w) && !unknowable(f.text)?.includes(w)).map(w => ({ label: `לא הכרתי: ״${w}״`, without: null, isLost: true as const })),
     ...(/אלרג|רגיש(?:ה|ים|ות)? ל|allerg/i.test(f.text) && !said.diets.length && !said.without.length && !said.noKinds.length ? [{ label: 'לא הבנתי למה האלרגיה. אפשר לסמן ב״סינון״', without: null, isLost: true as const }] : []),
     ...(unknowable(f.text) ? [{ label: `״${unknowable(f.text)}״: את זה האפליקציה לא יודעת לבדוק`, without: null, isLost: true as const }] : []),
     ...(said.servings ? [{ label: `ל-${said.servings}`, without: null }] : []),

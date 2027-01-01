@@ -24,11 +24,15 @@ const read = (name: string) => { try { return localStorage.getItem(name); } catc
 /** Returns whether it was stored: a full or closed storage must not look like success. */
 const write = (name: string, value: string | null) => { try { if (value === null) localStorage.removeItem(name); else localStorage.setItem(name, value); return true; } catch { return false; } };
 
+/** What a newer version of the app wrote in another window, and this one cannot read. It is not shown and not sent, and never thrown away. */
+let unread: Change[] = [];
 function loadChanges(): Change[] {
   try {
-    const saved = JSON.parse(read(CHANGES) ?? '[]') as Change[];
+    const saved = dropPublished(JSON.parse(read(CHANGES) ?? '[]') as Change[], shas);
     // A recipe that this version of the app cannot read would break the screen.
-    return dropPublished(saved.filter(c => c.recipe === null || recipeSchema.safeParse(c.recipe).success), shas);
+    const isRead = (c: Change) => c.recipe === null || recipeSchema.safeParse(c.recipe).success;
+    unread = saved.filter(c => !isRead(c));
+    return saved.filter(isRead);
   } catch { return []; }
 }
 
@@ -42,7 +46,8 @@ const update = (patch: Partial<Omit<Library, 'recipes'>>) => {
   listeners.forEach(f => f());
 };
 function setChanges(changes: Change[]): boolean {
-  const stored = write(CHANGES, changes.length ? JSON.stringify(changes) : null);
+  const all = [...changes, ...unread.filter(u => !changes.some(c => c.id === u.id))];
+  const stored = write(CHANGES, all.length ? JSON.stringify(all) : null);
   update({ changes });
   return stored;
 }

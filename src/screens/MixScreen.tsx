@@ -96,14 +96,16 @@ export function MixScreen({ id }: { id: string }) {
     go(next, full ? `אפשר עד ${slot.max}, אז ${full.name} יצא.` : '');
   };
   const surprise = () => {
-    const past = [mixId(t, picks), ...improvised()], must = [...new Set([...first, ...askedFor()])].filter(id => urgentIn(recipe, [id]).length);
+    const past = [mixId(t, picks), ...improvised()], may = allowed(limits);
+    // All that this dish can take, also what an earlier surprise left out.
+    const must = [...new Set([...first, ...askedFor()])].filter(id => t.slots.some(s => s.options.some(o => needsOf(o).includes(id) && may(o))));
     const kept = must.length ? another(t, picks, have, past, { limits, first: must }) : null, p = kept ?? another(t, picks, have, past, { limits });
     if (!p) return setSaid({ text: isLimited(limits) ? 'אין כאן שילוב אחר שמתאים למה שנבחר היום.' : known ? 'לא נמצא כאן שילוב אחר ממה שיש בבית.' : 'לא נמצא כאן שילוב אחר.', elsewhere: true });
     rememberImprovised(mixId(t, p));
     const title = mixRecipe(t, p).title;
-    const lost = kept ? [] : must.filter(id => !urgentIn(mixRecipe(t, p), [id]).length).map(id => stockItem(id)!.name), but = lost.length ? ` הפעם בלי ${and(lost)}.` : '';
+    const lost = must.filter(id => !urgentIn(mixRecipe(t, p), [id]).length).map(id => stockItem(id)!.name), but = lost.length ? ` הפעם בלי ${and(lost)}.` : '';
     // The title has only two of the vegetables, so the change may be elsewhere.
-    go(p, title === recipe.title ? changeText(t, picks, p) || `נבחר: ${title}.` : `נבחר: ${title}.${but}`);
+    go(p, title === recipe.title ? `${changeText(t, picks, p) || `נבחר: ${title}.`}${but}` : `נבחר: ${title}.${but}`);
   };
   const elsewhere = () => { const s = surpriseEvening(have, [mixId(t, picks), ...improvised()], { limits, first: [...new Set([...first, ...askedFor()])] }); if (s) { rememberImprovised(s.recipe.id); location.hash = `#/improvise/${s.recipe.id}`; } else setSaid({ text: 'אין מנה אחרת שמתאימה למה שנבחר היום.' }); };
   const back = () => { const last = before.at(-1); if (!last) return; setBefore(before.slice(0, -1)); setAtLeast(''); setSaid(null); show(last); };

@@ -88,7 +88,8 @@ describe('what is said to be left out', () => {
     for (const t of TEMPLATES) { const p = mended(t, choose(t, ANYTHING), ANYTHING, [], ['עגבניות']); if (p) { expect(isIn(mixRecipe(t, p)), t.id).toBe(false); expect(hints(t, p, null, { limits }).some(h => h.name.includes('עגבני'))).toBe(false); } }
   });
   it('says so when it does not know the thing', () => {
-    expect(labels('בלי פחמימות')).toEqual(['לא הכרתי: ״פחמימות״']);
+    expect(labels('בלי פחמימות')).toEqual(['״בלי פחמימות״: את זה האפליקציה לא יודעת לבדוק']);
+    expect(labels('בלי גלאנגל')).toEqual(['לא הכרתי: ״גלאנגל״']);
     // No shelf has yeast, and recipes do.
     expect(labels('בלי שמרים')).toEqual(['בלי שמרים']);
   });

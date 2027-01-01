@@ -102,12 +102,15 @@ export function tick(row: Row, on: boolean) {
 /** It is on the shelves, but there is not enough of it. */
 export const isMissing = (key: string) => set({ need: [...kept.need, key] });
 
+/** Two devices that finish the same list must call what is left by the same name, or it would be there twice. */
+const leftId = (key: string, { recipes }: Kept) => { let h = 5381; for (const c of JSON.stringify([key, recipes.map(r => `${r.id} ${r.scale}`).sort()])) h = (h * 33 + c.charCodeAt(0)) >>> 0; return `left-${h.toString(36)}`; };
+
 /** The shopping is over: what was taken is at home now. What is left may stay for the next time. The whole list goes to the history. */
 export function finish(done: Row[], left: Row[], keep: boolean) {
   addStock([...new Set(done.map(r => r.stock).filter(s => s !== null))]);
-  const now = Date.now(), at = stamp(now);
+  const now = Date.now(), ids = new Set<string>(), idOf = (r: Row) => { let id = r.key.startsWith('own:') ? r.key.slice(4) : leftId(r.key, kept); while (ids.has(id)) id += '-'; ids.add(id); return id; };
   pasts = withPast(pasts, kept, [...done, ...left], now);
   try { localStorage.setItem(PAST_KEY, JSON.stringify(pasts)); } catch { /* private mode: it lasts until the page is closed */ }
-  set({ ...EMPTY, own: keep ? left.map((r, i) => ({ id: `${at}${i}`, text: r.name, past: now, ...(r.amount && { amount: r.amount }) })) : [] });
+  set({ ...EMPTY, own: keep ? [...left].sort((a, b) => Number(b.key.startsWith('own:')) - Number(a.key.startsWith('own:'))).map(r => ({ id: idOf(r), text: r.name, past: now, ...(r.amount && { amount: r.amount }) })) : [] });
 }
 export const restore = (past: Past) => set(withRestored(kept, past));

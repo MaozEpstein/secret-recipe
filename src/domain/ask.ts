@@ -204,7 +204,7 @@ const resaid = (text: string) => RESAID.reduce((t, [say, as]) => t.replace(say, 
   .replace(NO_GARLIC, (all, a: string, no: string, w: string) => (foodOf(w) && !w.startsWith('ו') ? a + no + ' שום , ' + w : all));
 
 /** What an app that reads only the names of foods cannot know. It is said, so that nobody trusts the list with it. */
-const UNKNOWABLE = /(?:^|\s)[שלהו]{0,2}((?:דל[תי]?|דלי|דלות) (?:ב)?(?:קלוריות|שומן|פחמימות|נתרן|מלח|סוכר)|קטוגני\S*|קיטו|דיאט\S*|בהי?ריון|לתינוק\S*|תינוק\S*|פעוט\S*|כשר לפסח)(?=[\s,.!?]|$)/;
+const UNKNOWABLE = /(?:^|\s)[שלהו]{0,2}((?:דל[תי]?|דלי|דלות) (?:ב)?(?:קלוריות|שומן|פחמימות|נתרן|מלח|סוכר)|קטוגני\S*|קיטו|דיאט\S*|בהי?ריון|לתינוק\S*|תינוק\S*|פעוט\S*|כשר לפסח|(?:בלי|ללא|אפס) פחמימ\S*|סו?כרת\S*)(?=[\s,.!?]|$)/;
 export const unknowable = (sentence: string): string | null => sentence.match(UNKNOWABLE)?.[1] ?? null;
 
 export function understand(sentence: string): Asked {

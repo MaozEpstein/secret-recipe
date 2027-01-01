@@ -112,6 +112,22 @@ describe('what may go wrong', () => {
     b.set('loved', ['z', 'x']); await b.sync(); await a.sync(); await b.sync();
     expect([...a.get<string[]>('loved')].sort()).toEqual(['x', 'z']); expect([...b.get<string[]>('loved')].sort()).toEqual(['x', 'z']);
   });
+  it('a lost answer is known also after a whole shopping trip of somebody else', async () => {
+    const gh = github(), a = device(gh), b = device(gh);
+    a.set('loved', ['x']); await a.sync(); await b.sync();
+    a.set('loved', ['milk', 'x']); gh.state.mode = 'lost'; await expect(a.sync(true)).rejects.toThrow('offline'); gh.state.mode = 'ok';
+    await b.sync(); b.set('loved', ['x']); await b.sync();
+    for (let k = 0; k < 60; k++) { b.set('loved', [`n${k}`, 'x']); await b.sync(); }
+    await a.sync(); await b.sync();
+    expect(a.get<string[]>('loved')).not.toContain('milk'); expect(b.get<string[]>('loved')).not.toContain('milk');
+  });
+  it('the same list that was finished on two devices is once in the past', async () => {
+    const gh = github(), a = device(gh), b = device(gh), list = { recipes: [{ id: 'r', scale: 1 }], own: [item('o', 'לחם')], need: [] };
+    await a.sync(); await b.sync();
+    a.set('pastLists', [{ at: NOW, ...list }]); b.set('pastLists', [{ at: NOW + 5000, ...list }, { at: NOW - 99 * HOUR, ...list }]);
+    await a.sync(); await b.sync(); await a.sync();
+    expect(a.get<Array<{ at: number }>>('pastLists').map(p => p.at)).toEqual([NOW + 5000, NOW - 99 * HOUR]); expect(b.get('pastLists')).toEqual(a.get('pastLists'));
+  });
   it('an old answer from GitHub undoes nothing', async () => {
     const gh = github(), clock = { at: NOW }, a = device(gh, clock);
     a.set('loved', ['x']); await a.sync(); a.set('loved', ['y', 'x']); await a.sync();

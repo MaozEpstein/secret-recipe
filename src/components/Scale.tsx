@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isolate, toFraction } from '../domain/amounts';
 import { MAX_SCALE, MIN_SCALE, SCALE_MARKS, markPosition, nudge, parseScale } from '../domain/scaling';
 import { Minus, Plus } from './icons';
@@ -74,7 +74,8 @@ export function ScaleBar({ scale, onScale }: Props) {
 /** Quarter steps, and a number that can be typed over. */
 export function Stepper({ scale, onScale }: Props) {
   const [draft, setDraft] = useState<string | null>(null);
-  const cancelled = useRef(false);
+  const cancelled = useRef(false), value = useRef<HTMLButtonElement>(null), byKey = useRef(false);
+  useEffect(() => { if (draft === null && byKey.current) { byKey.current = false; value.current?.focus({ preventScroll: true }); } }, [draft]);
   const finish = () => {
     const typed = draft === null || cancelled.current ? null : parseScale(draft);
     cancelled.current = false;
@@ -85,7 +86,7 @@ export function Stepper({ scale, onScale }: Props) {
     <div role="group" aria-label="שינוי הכמות" className="stepper">
       <button type="button" className="step-btn" aria-label="פחות, רבע כמות" disabled={scale <= MIN_SCALE} onClick={() => onScale(nudge(scale, -1))}><Minus /></button>
       {draft === null ? (
-        <button type="button" className="step-value" aria-label={`פי ${toFraction(scale)}. להקלדת כמות אחרת`} onClick={() => setDraft('')}>
+        <button ref={value} type="button" className="step-value" aria-label={`פי ${toFraction(scale)}. להקלדת כמות אחרת`} onClick={() => setDraft('')}>
           פי <bdi dir="ltr" aria-live="polite">{toFraction(scale)}</bdi>
         </button>
       ) : (
@@ -93,7 +94,7 @@ export function Stepper({ scale, onScale }: Props) {
           className="step-input" dir="ltr" inputMode="decimal" autoFocus aria-label="פי כמה להכין, בין חצי לארבע"
           placeholder={isolate(toFraction(scale))} value={draft}
           onChange={e => setDraft(e.target.value)} onBlur={finish}
-          onKeyDown={e => { if (e.key === 'Escape') cancelled.current = true; if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur(); }}
+          onKeyDown={e => { if (e.key === 'Escape') cancelled.current = true; if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); byKey.current = true; e.currentTarget.blur(); } }}
         />
       )}
       <button type="button" className="step-btn" aria-label="יותר, רבע כמות" disabled={scale >= MAX_SCALE} onClick={() => onScale(nudge(scale, 1))}><Plus /></button>

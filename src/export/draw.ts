@@ -136,7 +136,8 @@ async function draw(recipe: Recipe, content: Content, F: Format, link?: string):
   const TOP = HERO + 30, NEXT = EDGE + 12;
   /** Where the ingredients end on each page; the steps leave room for them. */
   const below: number[] = [];
-  const heading = (text: string, right: number, width: number, at: number) => { say(text, right, at, font(16, 600, TITLE), theme.deep); line(right - width, right, at + 6, theme.deep, 1.6); return at + 24; };
+  const headed = (text: string, width: number) => wrap([{ text, font: font(16, 600, TITLE), color: theme.deep }], width);
+  const heading = (text: string, right: number, width: number, at: number) => { const lines = headed(text, width), end = at + (lines.length - 1) * 19; write(lines, right, at, 19); line(right - width, right, end + 6, theme.deep, 1.6); return end + 24; };
   function rowOf(item: ExportItem, width: number) {
     const strong = font(12, 600), name = wrap([
       { text: `\u2066${item.amount}\u2069${item.unit && ` ${item.unit}`} `, font: strong, color: theme.deep },
@@ -149,7 +150,7 @@ async function draw(recipe: Recipe, content: Content, F: Format, link?: string):
   function drawItems(parts: Content['parts'], right: number, width: number, place: { page: number; y: number }, turn: () => { right: number }) {
     for (const part of parts) {
       open(place.page);
-      if (place.y + 24 + rowOf(part.items[0]!, width).height > BOTTOM) { right = turn().right; open(place.page); }
+      if (place.y + 5 + headed(part.name, width).length * 19 + rowOf(part.items[0]!, width).height > BOTTOM) { right = turn().right; open(place.page); }
       place.y = heading(part.name, right, width, place.y);
       for (const item of part.items) {
         const row = rowOf(item, width);

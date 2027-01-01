@@ -88,6 +88,11 @@ function mergeShopping(base: Shopping, mine: Shopping, theirs: Shopping): Shoppi
   };
 }
 
+/** The same list that was finished on two devices is one list of the past. */
+type PastList = { at: number; recipes?: Array<{ id: string; scale: number }>; own?: Array<{ text: string }> };
+const listText = (p: PastList) => JSON.stringify([(p.recipes ?? []).map(r => `${r.id} ${r.scale}`).sort(), (p.own ?? []).map(o => o.text).sort()]);
+const oncePerList = (all: PastList[]) => byTime<PastList>(20)(all.filter((p, k) => !all.some((o, j) => j !== k && Math.abs(o.at - p.at) < HOURS_12 && (o.at > p.at || (o.at === p.at && j < k)) && listText(o) === listText(p))));
+
 const STRICT = ['all', 'vegetarian', 'vegan'];
 interface First { ids: string[]; at: number }
 const note = (x: unknown): x is { id: string; date: string } => word((x as Dated | null)?.id);
@@ -101,7 +106,7 @@ export const SHARED: Readonly<Record<string, Kind>> = {
   cooked: listKind<Made>('secret-recipe:cooked', { keyOf: c => `${c.id} ${c.at}`, valid: dated, tidy: oncePerPot }),
   notes: listKind('secret-recipe:own-notes', { keyOf: n => n.id, valid: note, tidy: all => all.map((n, k) => ({ n, k })).sort((a, b) => (a.n.date === b.n.date ? a.k - b.k : a.n.date < b.n.date ? -1 : 1)).map(o => o.n).slice(-200) }),
   shopping: { key: 'secret-recipe:shopping', start: EMPTY, fits: isShopping, merge: (b, m, t) => mergeShopping(b as Shopping, m as Shopping, t as Shopping) },
-  pastLists: listKind<{ at: number }>('secret-recipe:shopping-past', { keyOf: p => String(p.at), valid: (p): p is { at: number } => typeof (p as Dated | null)?.at === 'number', tidy: byTime(20) }),
+  pastLists: listKind<PastList>('secret-recipe:shopping-past', { keyOf: p => String(p.at), valid: (p): p is PastList => typeof (p as Dated | null)?.at === 'number', tidy: oncePerList }),
   stock: listKind('secret-recipe:stock', { ...words, known: id => Boolean(stockItem(id)) }, [...BASICS]),
   useFirst: valueKind<First>('secret-recipe:use-first', { ids: [], at: 0 }, x => Array.isArray((x as First | null)?.ids) && typeof (x as First).at === 'number', (a, b) => (b.at > a.at ? b : a)),
   // Two devices that do not agree: the one that forbids more, because the other mistake may hurt somebody.

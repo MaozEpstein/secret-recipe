@@ -9,7 +9,7 @@ import { Clear, Plus } from './icons';
 const day = (date: string) => new Date(`${date}T12:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const DRAFT = 'secret-recipe:note-draft:';
-const draftOf = (id: string) => { try { return localStorage.getItem(DRAFT + id); } catch { return null; } };
+export const draftOf = (id: string) => { try { return localStorage.getItem(DRAFT + id); } catch { return null; } };
 const keepDraft = (id: string, text: string | null) => { try { if (text?.trim()) localStorage.setItem(DRAFT + id, text); else localStorage.removeItem(DRAFT + id); } catch { /* private mode: it lasts until the page is closed */ } };
 
 interface Props {
@@ -28,14 +28,14 @@ interface Props {
 export function Notes({ recipe, canEdit, own = false, onlyAdd = false, wanted = false }: Props) {
   const synced = useSynced();
   // Kept while it is being written: a phone may close the app in the middle of a word.
-  const [text, setWords] = useState<string | null>(() => ((canEdit || own) && !onlyAdd ? draftOf(recipe.id) : null));
+  const [text, setWords] = useState<string | null>(() => ((canEdit || own) && !(onlyAdd && canEdit) ? draftOf(recipe.id) : null));
   const setText = (next: string | null | ((t: string | null) => string | null)) => setWords(t => { const now = typeof next === 'function' ? next(t) : next; keepDraft(recipe.id, now); return now; });
   const [failed, setFailed] = useState(false), [saved, setSaved] = useState(false), [byHand, setByHand] = useState(false);
   const notes = recipe.notes ?? [], mine = useOwnNotes(recipe.id), canAdd = canEdit || own;
   const keep = (words: string) => (canEdit ? addNote(recipe, words) : addOwnNote(recipe.id, words));
   // Whoever writes and goes on without pressing "לשמור" did not mean to throw it away.
   const leaving = useRef(() => {});
-  useEffect(() => { leaving.current = () => { if (text?.trim() && keep(text)) keepDraft(recipe.id, null); }; });
+  useEffect(() => { leaving.current = () => { if (text?.trim() && !(onlyAdd && canEdit && draftOf(recipe.id) !== text) && keep(text)) keepDraft(recipe.id, null); }; });
   useEffect(() => () => leaving.current(), []);
   // Only when it is said here and now: the same page opened again later does not ask again.
   const was = useRef(wanted);
@@ -61,7 +61,7 @@ export function Notes({ recipe, canEdit, own = false, onlyAdd = false, wanted = 
       </>}
       {onlyAdd && saved && text === null && <p className="notes-saved" role="status">ההערה נשמרה, ותופיע בראש המתכון.</p>}
       {canAdd && (text === null
-        ? <button type="button" className="notes-add" onClick={() => { setByHand(true); setText(''); }}><Plus />הערה לפעם הבאה</button>
+        ? <button type="button" className="notes-add" onClick={() => { setByHand(true); setText(draftOf(recipe.id) ?? ''); }}><Plus />הערה לפעם הבאה</button>
         : (
           <div className="notes-form">
             <AutoTextarea autoFocus={byHand} aria-label="הערה לפעם הבאה" placeholder="למשל: פחות סוכר, 5 דקות פחות בתנור" value={text} onChange={e => setText(e.target.value)} />

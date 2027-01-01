@@ -1,7 +1,7 @@
 import { memo, useMemo } from 'react';
 import { ideaNote } from '../domain/ideas';
-import { nearest, nearOffers, offers, tastesAsked } from '../domain/instead';
-import { understand } from '../domain/ask';
+import { nearest, nearOffers, notThere, offers, tastesAsked } from '../domain/instead';
+import { understand, unknowable } from '../domain/ask';
 import { isDairy, isMeat } from '../domain/diet';
 import { mixId, timeText } from '../domain/mix/mix';
 import type { Recipe } from '../domain/recipe';
@@ -27,7 +27,7 @@ export const PassoverNote = () => <p>האפליקציה לא יודעת מה כ�
 /** Dishes to improvise with what was asked for. Beside recipes that were found it is shorter. */
 export const Offers = memo(function Offers({ filter, title, none = false }: { filter: Filter; title: string; /** Whether to say that there is nothing. */ none?: boolean }) {
   const stock = useStock(), have = hasChosen(stock) ? stock : null, diets = useWithout(), foods = useRefused();
-  const { mixes, strange, fastest } = useMemo((): ReturnType<typeof nearOffers> => { const mixes = offers(filter, have, 3, diets, foods); return mixes.length || !none ? { mixes, strange: [] } : nearOffers(filter, have, 3, diets, foods); }, [filter, have, diets, foods, none]);
+  const { mixes, strange, fastest } = useMemo((): ReturnType<typeof nearOffers> => { const mixes = unknowable(filter.text) ? [] : offers(filter, have, 3, diets, foods); return mixes.length || !none ? { mixes, strange: none ? notThere(filter.text) : [] } : nearOffers(filter, have, 3, diets, foods); }, [filter, have, diets, foods, none]);
   if (!mixes.length) return none ? <p>לזה עוד אין לי תבנית לאלתור.</p> : null;
   const said = understand(filter.text);
   // Only what is in every one of them: otherwise the line would promise a dish that has it all.
@@ -43,7 +43,7 @@ export const Offers = memo(function Offers({ filter, title, none = false }: { fi
       <h2 id="mix-title">{title}{said.servings && mixes.every(m => scaleOf(m.recipe)! >= MIN_SCALE && scaleOf(m.recipe)! <= MAX_SCALE) ? `, ל-${said.servings}` : ''}</h2>
       <p>{(uses.length > 0 || tastes.length > 0) && `${[...(uses.length ? [`עם ${uses.join(', ')}`] : []), ...(tastes.length ? [`בטעם ${tastes.map(tasteName).join(' ו')}`] : [])].join(', ')}. `}לפי תבנית ויחסים מקובלים. עוד לא נוסה.</p>
       {strange.length > 0 && <p>לא הכרתי {quoted(strange)}, אז אלה לפי שאר החיפוש.</p>}
-      {fastest && <p>מהר יותר אין לי. הכי מהר: {timeText(fastest)}.</p>}
+      {fastest && <p>אלתור מהיר יותר אין לי. הכי מהר: {timeText(fastest)}.</p>}
       {turns > 1 && <p>יותר מדי לסיר אחד. מכינים {turns} פעמים, כל פעם ל-{each}.</p>}
       {said.diets.includes('chametz') && <PassoverNote />}
       {both && <p>בשר וחלב לא מתבשלים יחד, אז בכל הצעה יש רק אחד מהם.</p>}

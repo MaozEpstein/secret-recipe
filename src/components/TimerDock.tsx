@@ -6,6 +6,7 @@ import { addMinutes, askToNotify, canNotify, pauseTimer, remaining, resumeTimer,
 import { forgetSwap } from '../kitchen/swapped';
 import { Clock } from './icons';
 import { useNow } from './useNow';
+import { keepFocus } from './useSheet';
 
 let opened: string | null = null;
 const listeners = new Set<() => void>();
@@ -45,7 +46,7 @@ function TimerSheet({ timer: t, now }: { timer: Timer; now: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [notifiable, setNotifiable] = useState(canNotify);
   const rings = t.state === 'ringing';
-  useEffect(() => { const d = dialog.current!; if (!d.open) d.showModal(); d.querySelector<HTMLElement>('.main-btn')?.focus(); return () => d.close(); }, []);
+  useEffect(() => { const d = dialog.current!, giveBack = keepFocus(); if (!d.open) d.showModal(); d.querySelector<HTMLElement>('.main-btn')?.focus(); return () => { d.close(); giveBack(); }; }, []);
   const left = remaining(t, now);
   const close = () => openTimer(null);
   return (

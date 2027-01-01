@@ -1,4 +1,4 @@
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useRef, useSyncExternalStore } from 'react';
 import { inStep, isolate, scaleIngredient } from '../domain/amounts';
 import { fitOf, fitted } from '../domain/adapt/adapt';
 import type { Ingredient, Recipe } from '../domain/recipe';
@@ -14,6 +14,7 @@ import { rememberSwap } from '../kitchen/swapped';
 import { useRefused, useWithout } from '../kitchen/tonight';
 import { carryState } from '../screens/useRecipeState';
 import { themeStyle } from '../theme/themeStyle';
+import { useSheet } from './useSheet';
 import { Vessels } from './Vessel';
 
 interface Asked { recipe: Recipe; ingredient: Ingredient; scale: number; /** In the middle of cooking: too late for another recipe, but not for another spice. */ cooking?: true }
@@ -47,16 +48,7 @@ export function SubstituteSheet() {
 
 function Sheet({ recipe, ingredient, scale, cooking }: Asked) {
   const stock = useStock(), known = hasChosen(stock), diets = useWithout(), foods = useRefused();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = dialog.current!;
-    d.showModal();
-    // Leaving the recipe with the phone's back button closes the window as well.
-    const close = () => set({ asked: null });
-    window.addEventListener('hashchange', close);
-    return () => { window.removeEventListener('hashchange', close); d.close(); };
-  }, []);
-  const close = () => set({ asked: null });
+  const close = () => set({ asked: null }), sheet = useSheet(close);
   /** Turkey breast and chicken breast are one shelf. That the one is there says nothing of the other. */
   const own = stockIdOf(ingredient.name);
   const atHome = (s: Substitute) => known && s.parts.every(p => { const id = stockIdOf(p.name); return id !== null && (id === WATER || (id !== own && stock.has(id))); });
@@ -75,7 +67,7 @@ function Sheet({ recipe, ingredient, scale, cooking }: Asked) {
     location.replace(`#/${location.hash.startsWith('#/cook/') ? 'cook/' : ''}${to.id}`);
   };
   return (
-    <dialog ref={dialog} className="sheet sub-sheet" style={themeStyle(recipe.category)} aria-labelledby="sub-title" onPointerDownCapture={() => { pressed.current = true; }} onClickCapture={e => { if (!pressed.current && e.detail !== 0) { e.preventDefault(); e.stopPropagation(); } }} onCancel={e => { e.preventDefault(); close(); }} onClick={e => { if (e.target === dialog.current) close(); }}>
+    <dialog {...sheet} className="sheet sub-sheet" style={themeStyle(recipe.category)} aria-labelledby="sub-title" onPointerDownCapture={() => { pressed.current = true; }} onClickCapture={e => { if (!pressed.current && e.detail !== 0) { e.preventDefault(); e.stopPropagation(); } else sheet.onClickCapture(e); }}>
       <div>
         <h2 id="sub-title">במקום {isolate(inStep(ingredient, scale).full)}</h2>
         {real.length > 0 && (

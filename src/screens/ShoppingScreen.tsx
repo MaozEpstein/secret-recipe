@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Back, Bin, Cart, Clear, Copy, Plus, Tick, WhatsApp } from '../components/icons';
+import { besides } from '../components/besides';
 import { Pic } from '../components/Pic';
 import { useSheet } from '../components/useSheet';
 import { VesselDefs } from '../components/Vessel';
@@ -49,7 +50,7 @@ export function ShoppingScreen() {
               <ul className="shopping-recipes">
                 {wants.map(({ recipe, scale }) => (
                   <li key={recipe.id} style={themeStyle(recipe.category)}>
-                  <a href={`#/${recipe.id}`}>{recipe.title}{wants.some(w => w.recipe !== recipe && w.recipe.title === recipe.title) && <small>{recipe.kosher}</small>}{scale !== 1 && <small>פי <bdi dir="ltr">{toFraction(scale)}</bdi></small>}</a>
+                  <a href={`#/${recipe.id}`}>{recipe.title}{wants.some(w => w.recipe !== recipe && w.recipe.title === recipe.title) && <small>{besides(recipe, wants.map(w => w.recipe))}</small>}{scale !== 1 && <small>פי <bdi dir="ltr">{toFraction(scale)}</bdi></small>}</a>
                   <button type="button" aria-label={`להסיר מהרשימה: ${recipe.title}`} onClick={() => dropRecipe(recipe.id)}><Clear /></button>
                 </li>
               ))}
@@ -91,19 +92,25 @@ export function ShoppingScreen() {
   );
 }
 
+/** The line that was pressed leaves its place. Whoever moves by the keyboard goes on from the next one. */
+function passOn(pressed: HTMLElement) {
+  const li = pressed.closest('li'), next = li?.nextElementSibling ?? li?.previousElementSibling, kind = pressed.className;
+  setTimeout(() => { if (document.activeElement === document.body) (next?.querySelector<HTMLElement>(`.${kind}`) ?? next?.querySelector('button'))?.focus({ preventScroll: true }); });
+}
+
 function Item({ row, on }: { row: Row; on: boolean }) {
   const own = row.key.startsWith('own:'), item = row.stock ? stockItem(row.stock) : undefined;
   // For one recipe its share is the whole amount, so only its name is told. An amount never moves to the next line without its recipe.
   const from = row.from.length > 1 ? row.from.map(f => `${f.title}\u00a0${f.amount.replace(/ /g, '\u00a0')}`).join('\u00a0· ') : row.from[0]?.title;
   return (
     <li>
-      <button type="button" className="aisle-row" aria-pressed={on} onClick={() => tick(row, !on)}>
+      <button type="button" className="aisle-row" aria-pressed={on} onClick={e => { passOn(e.currentTarget); tick(row, !on); }}>
         <Tick on={on} />
         <span className="aisle-name"><b>{row.name}</b>{from && !on && <small>{from}</small>}</span>
         {row.amount && <span className="aisle-amount">{row.amount}</span>}
         <span className="aisle-pic" aria-hidden="true">{item && <Pic item={item} size={34} />}</span>
       </button>
-      {own && <button type="button" className="aisle-drop" aria-label={`למחוק: ${row.name}`} onClick={() => dropOwn(row.key)}><Bin /></button>}
+      {own && <button type="button" className="aisle-drop" aria-label={`למחוק: ${row.name}`} onClick={e => { passOn(e.currentTarget); dropOwn(row.key); }}><Bin /></button>}
     </li>
   );
 }

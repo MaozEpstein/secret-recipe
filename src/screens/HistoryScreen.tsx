@@ -1,14 +1,13 @@
 import { useEffect } from 'react';
+import { besides } from '../components/besides';
 import { DishRow } from '../components/Dishes';
 import { Back, Cart } from '../components/icons';
 import { opened, SHOWN, whenText } from '../data/history';
 import { useLibrary } from '../data/library';
 import { useSynced } from '../data/sync';
 import { toFraction } from '../domain/amounts';
-import { fitOf, wantedText } from '../domain/adapt/adapt';
 import { findRecipe } from '../domain/adapt/find';
-import { apart, isMix } from '../domain/mix/mix';
-import type { Recipe } from '../domain/recipe';
+import { isMix } from '../domain/mix/mix';
 import { saidOf, useCookedLog } from '../kitchen/cooked';
 import { restore, usePastLists, useShopping } from '../kitchen/shopping';
 import { CATEGORIES } from '../theme/categories';
@@ -34,8 +33,6 @@ export function HistoryScreen({ part }: { part: Part }) {
   );
 }
 
-/** What sets a dish apart from another one with the same name in the list. */
-const besides = (r: Recipe, all: Recipe[]) => { const fit = fitOf(r); if (fit) return `מותאם: ${wantedText(fit.base, fit.wanted.picks)}`; const same = all.filter(x => x !== r && x.title === r.title); if (!same.length) return ''; const kosher = same.some(x => x.kosher !== r.kosher) ? r.kosher : ''; return [kosher, isMix(r.id) ? apart(r, same) : r.source.label].filter(Boolean).join(' · '); };
 
 function Made() {
   const { recipes } = useLibrary(), log = useCookedLog(), synced = useSynced(), now = Date.now();
@@ -56,12 +53,12 @@ function Dishes() {
 }
 
 function Lists() {
-  const all = usePastLists(), current = useShopping(), now = Date.now();
+  const all = usePastLists(), current = useShopping(), synced = useSynced(), now = Date.now();
   if (!all.length) return <p>עוד אין רשימות קודמות. כשמסיימים לקנות או מרוקנים את רשימת הקניות, היא נשמרת כאן ואפשר לשחזר אותה.</p>;
   const busy = current.buy.length + current.home.length + current.done.length > 0;
   return (
     <>
-      <p>הרשימות האחרונות מהמכשיר הזה.{busy && ' רשימה שמשחזרים מתווספת למה שכבר ברשימה עכשיו.'}</p>
+      <p>הרשימות האחרונות {synced ? 'מהמכשירים שלך' : 'מהמכשיר הזה'}.{busy && ' רשימה שמשחזרים מתווספת למה שכבר ברשימה עכשיו.'}</p>
       <ul className="past-lists">
         {all.map(({ past, wants, rows }) => (
           <li key={past.at} className="past-list">
