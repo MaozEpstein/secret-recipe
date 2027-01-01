@@ -93,9 +93,11 @@ function kindFrom(r: Recipe): Kind {
   if (/המבורגר/.test(r.title) || (named(/^(בשר|הודו).*טחון/) && named(/^(לחמני|פית)/))) return 'burger';
   if (/שניצל/.test(r.title) || (named(/^(פירורי|פנקו|קורנפלקס)/) && /טובלים|מצפים|לטבול|לצפות/.test(text) && !shaped)) return 'breaded';
   // A batter in a pan, and nothing in it that is savoury.
-  if (/פנקייק|קרפ|וופל/.test(r.title) || (!oven && has('flour') && has('egg') && named(/^(חלב|יוגורט|לבן|גבינ)/) && has('sugar') && /מטגנים|מחבת/.test(text) && !has('onion') && !has('garlic') && !has('meat') && !has('fish'))) return 'pancake';
+  if (/פנקייק|(?<!מס)קרפ|וופל/.test(r.title) || (!oven && !named(/^(?:כף |שקית )?שמרים/) && has('flour') && has('egg') && named(/^(חלב|יוגורט|לבן|גבינ)/) && has('sugar') && /מטגנים|מחבת/.test(text) && !has('onion') && !has('garlic') && !has('meat') && !has('fish'))) return 'pancake';
+  // It is in the oven all night, and it is a stew.
+  if (/חמין|צ׳ולנט|צולנט/.test(r.title) && !/מקרוני/.test(r.title)) return 'stew';
   if (/לזני/.test(r.title) || named(/לזניה/) || (oven && (named(PASTA) || named(/^קנלוני/)) && !named(/^(אטריות|נודלס)/) && !has('egg'))) return 'baked';
-  if (/מקפיצים|להקפיץ/.test(text) && !named(PASTA) && !oven) return 'pan';
+  if (/מקפיצים|להקפיץ/.test(text) && !/קציצ|כדורי|טמפורה/.test(r.title) && !named(PASTA) && !oven) return 'pan';
   if (/פירה/.test(r.title) || (/מועכים|למעוך/.test(text) && has('potato') && !oven && !has('meat') && !has('egg'))) return 'puree';
   if (/קיש/.test(r.title) && oven && has('egg')) return 'quiche';
   if (r.category === 'fish' && !oven && !ways.has('pot') && !ways.has('pan') && !ways.has('grill')) return 'salad';
@@ -104,6 +106,7 @@ function kindFrom(r: Recipe): Kind {
       if (/קומפוט|לפתן/.test(r.title)) return 'compote';
       if (/עוגיות|עוגיית|קוקיס/.test(`${r.title} ${r.servings.many}`)) return 'cookies';
       if (has('cheese') && /גבינה/.test(r.title)) return 'cheesecake';
+      if (/סופגני/.test(r.title) && named(/שמרים/)) return 'dough';
       if (!oven || !has('flour')) return 'cream';
       return /לשים|מרדדים/.test(text) ? 'dough' : /רולדה|קצפת/.test(text) ? 'cream' : 'batter';
     case 'breads': return has('cheese') && (has('paste') || has('tomato') || has('crushed')) ? 'pizza' : /ממלאים/.test(text) ? 'sandwich' : 'bread';
@@ -118,7 +121,7 @@ function kindFrom(r: Recipe): Kind {
     default: break;
   }
   if (named(PASTA) && !oven) return 'pasta';
-  if (shaped && (ways.has('pan') || all.some(isFrying)) && !has('paste') && !has('crushed')) return 'fried';
+  if (shaped && !/פשטיד/.test(r.title) && (ways.has('pan') || all.some(isFrying)) && !has('paste') && !has('crushed')) return 'fried';
   if (oven) return has('egg') && !has('meat') && !has('fish') ? (all.some(i => NAMES.flour.test(i.name) && i.unit === 'cup' && i.amount >= 1) && /מרדדים|בצק/.test(text) ? 'quiche' : 'pie') : 'tray';
   if (all.some(i => /^אורז/.test(i.name)) && r.category === 'sides') return 'rice';
   if (ways.has('pot') || has('paste') || has('crushed') || water >= 0.5) return 'stew';

@@ -106,8 +106,11 @@ export function isThing(name: string, asked: string): boolean {
   return asked.includes(' ') ? mentions(name, asked) : names(name, asked);
 }
 
+/** What goes in by one line: "שמן זית, פפריקה ופטרוזיליה להגשה". Not what may come instead. */
+const piecesOf = once((name: string): string[] => { const all = name.split(/[,(/\\]|\sו(?=[א-ת]{3})/); return all.length < 2 && !/\sאו\s/.test(name) ? [] : all.filter(p => !/^\s*או\s|אפשר|ניתן|להחליף|במקום|תחליף|יכול|טבעונ|לפסח/.test(p)).map(p => p.split(/\sאו\s/)[0]!.trim()).filter(Boolean); });
+
 /** Whether somebody who refused it by name should not get this. What is left from yesterday is still the same thing. */
-export const isRefused = (name: string, food: string) => { const w = wordsOf(food).join(' '); return isThing(name, w) || (/ מאתמול/.test(name) && isThing(name.replace(/(?: מבושל\S*)? מאתמול.*/, ''), w)) || (w === 'קוקוס' && name.includes(w)) || (w === 'בקר' && mentions(name, w) && !/כבש|חלב|גבינ/.test(name)) || (/^בצל(ים)?$/.test(w) && /(?<![א-ת])[הולב]?(שאלוט|בצל(י|צל\S*))(?![א-ת])/.test(name)) || (/^פטרי(ה|ות)$/.test(w) && /שמפיניון|פורטובלו|שימג|שיטאקי/.test(name)) || (w === 'תירס' && /תירס|קורנפלור/.test(name)); };
+export const isRefused = (name: string, food: string) => { const w = wordsOf(food).join(' '); return isThing(name, w) || piecesOf(name).some(p => isThing(p, w)) || (/ מאתמול/.test(name) && isThing(name.replace(/(?: מבושל\S*)? מאתמול.*/, ''), w)) || (w === 'קוקוס' && name.includes(w)) || (w === 'בקר' && mentions(name, w) && !/כבש|חלב|גבינ/.test(name)) || (/^בצל(ים)?$/.test(w) && /(?<![א-ת])[הולב]?(שאלוט|בצל(י|צל\S*))(?![א-ת])/.test(name)) || (/^פטרי(ה|ות)$/.test(w) && /שמפיניון|פורטובלו|שימג|שיטאקי/.test(name)) || (w === 'תירס' && /תירס|קורנפלור/.test(name)); };
 
 /** Whether a text has every word of a phrase, in any form of it. Unlike the search, a mere beginning is not enough: שום is not שומשום. */
 export const mentions = (text: string, phrase: string) => {

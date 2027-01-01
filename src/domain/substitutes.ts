@@ -19,6 +19,8 @@ interface Place {
   category: CategoryId;
   cups: number | null;
   dairy: boolean;
+  /** It is beaten by itself, and the air in it is what lifts the cake. */
+  beaten: boolean;
 }
 interface Rule {
   for: string[];
@@ -70,7 +72,7 @@ const RULES: Rule[] = [
     { parts: [{ name: 'שמן זית', cups: TBSP }], note: 'להבריש לפני האפייה. צבע עדין, בלי ברק.' }] },
   { for: ['ביצה להברשה', 'ביצה למריחה', 'ביצים להברשה', 'חלמון להברשה'], per: 'piece', with: [{ parts: [{ name: 'שמן זית', cups: TBSP }], note: 'להבריש לפני האפייה. צבע עדין, בלי ברק.' }] },
   { for: ['ביצים'], not: ['קשות', 'מבושלות', 'שליו'], when: isCream, per: 'piece', in: ['cakes'], with: [{ parts: [{ name: 'ביצה נוזלית מפוסטרת', cups: 3 * TBSP }], note: 'טוב במיוחד כשהביצה לא מבושלת. מקציפים קצת יותר זמן.' }] },
-  { for: ['ביצים'], not: ['קשות', 'מבושלות', 'שליו'], when: p => !isCream(p) && !rises(p) && hasFlour(p), per: 'piece', in: ['cakes'], with: [
+  { for: ['ביצים'], not: ['קשות', 'מבושלות', 'שליו'], when: p => !isCream(p) && !rises(p) && hasFlour(p) && !p.beaten, per: 'piece', in: ['cakes'], with: [
     { most: 3, parts: [{ name: 'זרעי פשתן טחונים', cups: TBSP }, { name: 'מים', cups: 3 * TBSP }], note: 'לערבב ולחכות 10 דקות, עד שמסמיך. נותן טעם קל של אגוזים.' },
     { most: 3, parts: [{ name: 'רסק תפוחים', cups: 1 / 4 }], note: 'יוצא לח ודחוס יותר. חצי כפית סודה לשתייה בקמח עוזרת לו לתפוח.' },
     { most: 3, parts: [{ name: 'בננה בשלה מעוכה', cups: 1 / 4 }], note: 'מוסיפה מתיקות וטעם של בננה. חצי כפית סודה לשתייה בקמח עוזרת לתפוח.' }] },
@@ -242,7 +244,7 @@ const RULES: Rule[] = [
   { for: ['גרעיני חמנייה'], per: 'cup', with: [{ parts: [{ name: 'גרעיני דלעת', cups: 1 }], note: 'גדולים ופריכים יותר.' }] },
   { for: ['שוקולד צ׳יפס'], per: 'cup', with: [{ parts: [{ name: 'שוקולד מריר קצוץ', cups: 1 }], note: 'נמס יותר, ומשאיר כיסים של שוקולד.' }] },
   { for: ['שוקולד מריר'], per: 'cup', with: [{ parts: [{ name: 'שוקולד חלב קצוץ', cups: 1 }], note: 'מתוק יותר, ומתייצב רך יותר. להפחית מעט סוכר.' }] },
-  { for: ['קקאו'], not: ['חמאת'], per: 'cup', with: [{ parts: [{ name: 'שוקולד מריר קצוץ', cups: 1.5 }], note: 'להמיס בנוזל החם. על כל 3 כפות קקאו: כף סוכר וכף שומן פחות.' }] },
+  { for: ['קקאו'], not: ['חמאת', 'פולי', 'ניבס', 'ממרח'], per: 'cup', with: [{ parts: [{ name: 'שוקולד מריר קצוץ', cups: 1.5 }], note: 'להמיס בנוזל החם. על כל 3 כפות קקאו: כף סוכר וכף שומן פחות.' }] },
 
   // What the recipes of the family's book use.
   { for: ['קמח תירס'], per: 'cup', with: [{ parts: [{ name: 'פולנטה מהירה', cups: 1 }], note: 'מתבשלת מהר. לבדוק אחרי 3–4 דקות.' }] },
@@ -256,7 +258,7 @@ const RULES: Rule[] = [
   { for: ['אורז'], not: ['אטריות', 'חומץ', 'קמח', 'מאתמול', 'מבושל', 'חלב', 'משקה', 'דפי', 'ניירות'], per: 'cup', in: ['meat', 'sides'], with: [{ parts: [{ name: 'בורגול גס', cups: 1 }], note: 'מוכן אחרי 12–15 דקות. יש בו גלוטן.' }] },
   // Bread that is soaked into a mixture, and not the bread that holds the filling.
   { for: ['חלה', 'לחם'], not: ['קמח', 'פירורי'], notMix: ['toast'], when: p => p.near.some(n => /טחון/.test(n)), per: 'piece', in: ['meat', 'sides', 'fish'], with: [{ parts: [{ name: 'פירורי לחם', cups: 1 / 3 }], note: 'שליש כוס לכל פרוסה. להוסיף כף מים, כי הם יבשים.' }] },
-  { for: ['ביסקוויטים'], per: 'gram', with: [{ parts: [{ name: 'בישקוטים', grams: 1 }], note: 'סופגים מהר מאוד. טבילה של שנייה מספיקה.' }] },
+  { for: ['ביסקוויטים'], per: 'gram', with: [{ parts: [{ name: 'בישקוטים', grams: 1 }], note: 'יש בהם ביצים. סופגים מהר מאוד, וטבילה של שנייה מספיקה.' }] },
   { for: ['מרגרינה'], per: 'cup', with: [
     { when: p => p.dairy || !p.all.some(n => /^שמרים/.test(n)), parts: [{ name: 'חמאה', cups: 1 }], note: 'אותה כמות, וטעם עשיר יותר.' },
     { when: p => !isCream(p), parts: [{ name: 'שמן קנולה', cups: 3 / 4 }], note: 'שלושה רבעים מהכמות. בצק פריך ייצא רך יותר.' },
@@ -341,7 +343,7 @@ export interface Substitute {
 
 const asIngredient = (name: string, amount: number, unit: Unit, k: number): Ingredient => ({ id: `sub-${k}`, name, amount, unit, ...lookOf(name, unit, amount) });
 
-type For = Pick<Recipe, 'category' | 'kosher'> & Partial<Pick<Recipe, 'parts' | 'id' | 'root'>>;
+type For = Pick<Recipe, 'category' | 'kosher'> & Partial<Pick<Recipe, 'parts' | 'steps' | 'id' | 'root'>>;
 
 /** What can be used in place of an ingredient, with amounts for this scale. Empty when nothing is known to work. */
 export function substitutesFor(i: Ingredient, recipe: For, scale: number): Substitute[] {
@@ -365,12 +367,15 @@ function already(to: Ingredient, from: Ingredient, recipe: For): boolean {
   return Boolean(id) && !stockItem(id!)?.basic && id !== 'water' && id !== stockIdOf(from.name) && Boolean(recipe.parts?.some(p => p.ingredients.some(x => x.id !== from.id && stockIdOf(x.name) === id)));
 }
 
+/** "מקציפים ביצים וסוכר עד שהתערובת בהירה". Butter and sugar that are beaten are another thing: there the eggs only join. */
+const isBeaten = (id: string, recipe: For) => Boolean(recipe.steps?.some(s => { const all = `${s.verb} ${s.detailed ?? s.short}`; return all.split(/[.!?]\s*/).some(t => t.includes(`{${id}`) && /קציפ|קצף|קצפ|תפיחה|בהיר/.test(t) && !/חמאה|מרגרינה/.test(t.replace(/\{[^}]*\}/g, m => recipe.parts?.flatMap(p => p.ingredients).find(x => m.startsWith(`{${x.id}`))?.name ?? ''))); }));
+
 function known(i: Ingredient, recipe: For, scale: number): Array<Omit<Substitute, 'makesDairy'>> {
   if (i.substitutes?.length) return i.substitutes.map((s, k) => ({ parts: [asIngredient(s.name, s.amount * scale, s.unit, k)], note: s.note }));
   const own = recipe.parts?.find(p => p.ingredients.some(x => x.id === i.id)), part = own?.name ?? '';
   // A mix that was saved under a name of its own is still that mix.
   const mix = /^mix-([a-z]+)--/.exec(recipe.id ? rootOf({ id: recipe.id, root: recipe.root }) : '')?.[1];
-  const place: Place = { name: i.name, part, near: own?.ingredients.map(x => x.name) ?? [], all: recipe.parts?.flatMap(p => p.ingredients.map(x => x.name)) ?? [], mix, category: recipe.category, cups: measure(i, 1, 'cup'), dairy: kindOf(recipe).dairy };
+  const place: Place = { name: i.name, part, near: own?.ingredients.map(x => x.name) ?? [], all: recipe.parts?.flatMap(p => p.ingredients.map(x => x.name)) ?? [], mix, category: recipe.category, cups: measure(i, 1, 'cup'), dairy: kindOf(recipe).dairy, beaten: isBeaten(i.id, recipe) };
   const plant = PLANT.filter(w => mentions(i.name, w));
   // What is said after its name is about it, and is not it: "מלח, ועוד למי הפסטה", "6 ביצים + ביצה להברשה".
   const main = i.name.split(/[,(+]|\sאו\s/)[0]!.trim() || i.name;

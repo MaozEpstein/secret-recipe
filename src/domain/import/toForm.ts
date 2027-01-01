@@ -33,6 +33,8 @@ const SIDES = ['אורז', 'פסטה', 'ספגטי', 'קוסקוס', 'בורגו
 const any = (text: string, words: string[]) => words.some(w => mentions(text, w));
 
 function guessCategory(title: string, names: string[]): CategoryId | '' {
+  // "רוטב לסלט" is no salad.
+  if (/^(?:רוטב|ממרח|מטבל|ויניגרט) /.test(title)) return 'spreads';
   // "פסטה ברוטב" is not a sauce, and "רוטב לפסטה" is one.
   const [guess] = GUESSES.find(([id, words]) => any(id === 'spreads' ? title.split(' ')[0]! : title, words)) ?? [];
   // "עוגת סחלב" is a cake, and "פאי בשר" is none.
@@ -176,9 +178,11 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
     if (serves[2]) checks.push({ field: 'servings', text: `היה כתוב ${serves[1]}–${serves[2]} ${form.servingsMany}, רשמתי ${serves[1]}` });
   } else checks.push({ field: 'servings', text: 'לא היה כתוב כמה יוצא, רשמתי 4 מנות' });
 
-  const cooking = form.steps.reduce((sum, s) => sum + (durationsIn(s.time)[0]?.to ?? 0), 0);
-  if (found.minutes) form.minutes = String(found.minutes);
-  else if (cooking) { form.minutes = String(Math.max(10, Math.ceil((cooking + 10) / 5) * 5)); checks.push({ field: 'minutes', text: `הזמן לא היה כתוב. חיברתי את זמני השלבים ועוד 10 דקות הכנה` }); }
+  const times = form.steps.flatMap(s => durationsIn(s.time).slice(0, 1)), cooking = times.reduce((sum, t) => sum + (t.to > 3 * t.from ? t.from : t.to), 0);
+  // Twenty minutes of work, and a night in water: who asks for what is ready in forty minutes should not get it.
+  const short = Boolean(found.minutes) && times.some(t => t.from > found.minutes!);
+  if (found.minutes && !short) form.minutes = String(found.minutes);
+  else if (cooking) { form.minutes = String(Math.max(10, Math.ceil((cooking + 10) / 5) * 5)); checks.push({ field: 'minutes', text: short ? `היה כתוב ${found.minutes} דקות, ויש שלב ארוך יותר. חיברתי את זמני השלבים ועוד 10 דקות הכנה` : `הזמן לא היה כתוב. חיברתי את זמני השלבים ועוד 10 דקות הכנה` }); }
   else checks.push({ field: 'minutes', text: 'לא היה כתוב כמה זמן זה לוקח' });
 
   // Nothing that was in the list disappears without a word.

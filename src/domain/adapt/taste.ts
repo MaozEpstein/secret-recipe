@@ -41,6 +41,9 @@ const sauceIn = (d: Dish, step: string) => d.all.find(i => (d.kind === 'pizza' ?
 /** "@" stands for the thing itself. */
 export const into = (d: Dish, at: string | undefined, i: Ingredient, text: string, why: string, first?: 'first'): Edit | null => { const e = at && d.step(at) ? add(i, at, text.replace('@', `{${i.id}}`), why, (text.startsWith('לרוטב') ? sauceIn(d, at) : undefined) ?? lastIn(d, at)) : null; return e && first ? { ...e, say: { ...e.say!, first: true } } : e; };
 
+/** Salted water that something is boiled in and that is then poured away takes the taste with it. */
+const isPouredAway = (d: Dish, at: string | undefined) => { const k = d.r.steps.findIndex(s => s.id === at), say = (n: number) => { const s = d.r.steps[n]; return s ? `${s.verb} ${s.detailed ?? s.short}` : ''; }; return Boolean(d.typed) && k >= 0 && (/במסננת/.test(say(k)) || d.kind !== 'soup' && /סיר/.test(say(k)) && /מים|מי /.test(say(k)) && /רתיחה|מרתיחים|רותחים|מבשלים/.test(say(k)) && /מסננ|סוננ|לסנן/.test([say(k), say(k + 1), say(k + 2)].join(' '))); };
+
 /** Where something comes in, beside one of those. */
 export function beside(d: Dish, roles: Array<keyof typeof NAMES>, part?: string): { step: string; text: string; near: string } | null {
   const known = PLACES[d.mix ?? '']?.find(s => d.step(s));
@@ -48,7 +51,7 @@ export function beside(d: Dish, roles: Array<keyof typeof NAMES>, part?: string)
   // Where a stew has a sauce of its own, the taste belongs there, and not in the water that the meat is boiled in.
   const own = part ?? (d.kind === 'stew' && d.r.parts.length > 1 ? 'רוטב' : undefined), inPart = (x: Ingredient) => !own || d.r.parts.some(p => p.name.includes(own) && p.ingredients.includes(x));
   for (const only of own && !part ? [true, false] : [Boolean(part)]) for (const role of roles) {
-    const i = d.every(role).find(x => !only || inPart(x));
+    const i = d.every(role).find(x => (!only || inPart(x)) && !isPouredAway(d, d.at(x)) && !(role === 'oil' && d.typed && /מחממים|מטגנים|לטגן/.test(`${d.step(d.at(x))?.verb} ${d.step(d.at(x))?.short}`)));
     const step = i && d.at(i);
 
     if (i && step) return { step, text: WITH.find(w => w[0] === role)?.[1] ?? 'ובנוסף', near: i.id };
@@ -319,7 +322,7 @@ const mild: Rule = d => {
   const peppery = pepper && pepper.unit === 'tsp' && pepper.amount / d.portions >= 0.14, [g1, g2] = two(g, 0.67, 0.4, 'פחות שום, ועדיין מרגישים אותו.'), sours = acid.map(i => two(i, 0.67, 0.5, 'פחות חמיצות, והמנה נשארת רעננה.'));
   if (!heat.length && !acid.length && !raw && !peppery) return way(plan('טעם שום עדין יותר.', times(g, 0.5, 'פחות שום, ועדיין מרגישים אותו.')));
   return way(plan('פחות עוקץ, ואותה מנה.', ...heat.map(i => times(i, 0.5, 'חצי מהחריפות, והריח נשאר.')), !heat.length && faint(pepper, 0.5, 'הפלפל הוא מה שעוקץ כאן.'), !heat.length && strongGarlic && g1, ...sours.map(s => s[0])),
-    plan('טעם עדין ונעים. מתאים גם לילדים קטנים.',
+    plan(d.all.some(i => !heat.includes(i) && /חריפ|חריף|[צ][׳']ילי|סחוג|ה?ריסה|פלפלצ|קאיין|שאטה|[גח][׳']?לפ?ניו|טבסקו|סרירצ/.test(i.name) && !/(?:לא|בלי|ללא) חריפ?ף?/.test(i.name)) || heat.some(i => i.unit !== 'piece' && i.unit !== 'pinch' && i.amount * (i.unit === 'tbsp' ? 3 : 1) * 0.25 / d.portions > 0.1) ? 'עדין בהרבה, ועדיין מעט חריף.' : 'טעם עדין ונעים. מתאים גם לילדים קטנים.',
       ...heat.map(i => (i.unit === 'piece' ? sweetPepper(d, i) : times(i, 0.25, 'נשאר רק ריח של התבלין.'))),
       faint(pepper, 0.25, 'כמעט בלי. מי שרוצה מוסיף בצלחת.'), strongGarlic ? g2 ?? g1 : null, ...sours.map(s => s[1] ?? s[0]), raw && times(raw, 0.5, 'בצל חי הוא חריף. חצי ממנו מספיק.')));
 };

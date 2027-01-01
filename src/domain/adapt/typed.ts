@@ -145,7 +145,8 @@ const OWN_KINDS: Partial<Record<Dish['kind'], (d: Dish) => Answers>> = { breaded
 /** Vegetables that lie around something that is baked. */
 function around(d: Dish): Answer {
   const s = d.bake ?? d.cook, k = d.r.steps.findIndex(x => x.id === s), prev = d.r.steps[Math.max(0, k - 1)], under = k > 1 && says(prev, /מכסים|לכסות|מכוסה/), at = s && (under ? d.r.steps[k - 2]! : prev!).id, long = d.r.totalMinutes >= 55, p = d.portions;
-  if (!at || !s) return null;
+  // Nothing lies around a pot, or around what is baked in foil.
+  if (!at || !s || !d.r.steps.some(x => /תבנית|תבניות|מגש/.test(x.detailed ?? x.short))) return null;
   const what = (n: number) => (long ? item('carrots', 'גזרים במקלות', n * p / 2, 'piece', { singular: 'גזר במקלות', short: 'גזרים', shortSingular: 'גזר' }) : item('cherry', 'עגבניות שרי', n * p / 4, 'cup'));
   const put = (n: number) => { const i = what(n); return newStep('around', at, under ? { verb: 'מפזרים', short: `{${i.id}} בתבנית, בשכבה אחת.`, detailed: `{${i.id}} בכל התבנית, בשכבה אחת, לפני שמכסים.`, doneWhen: 'הירק מפוזר בכל התבנית.' } : { verb: 'מפזרים', short: `{${i.id}} מסביב, בשכבה אחת.`, detailed: `{${i.id}} מסביב, בשכבה אחת, ומערבבים אותם במעט מהרוטב או השמן שבתבנית.`, doneWhen: 'הירק מסביב ולא מתחת.' }, long ? 'מתרככים באותו זמן, וסופגים את הרוטב.' : 'מתרככות בדיוק בזמן הזה, ומוסיפות עסיסיות.', { items: [i] }); };
   return () => way(plan('תוספת ירק באותה תבנית.', put(1)), plan('ארוחה שלמה בתבנית אחת.', put(2)));

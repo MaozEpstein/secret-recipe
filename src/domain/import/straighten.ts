@@ -71,6 +71,7 @@ const FIXES: Array<[RegExp, string | ((all: string, ...parts: string[]) => strin
   [/,?\s*\$\d+(?:\.\d+)?(?=\))/g, ''], [/\s*\(\)/g, ''],
   // "½1 כוסות", "1/3 1 כוסות": the page drew the fraction on the other side.
   [rx(String.raw`(^|\()\s*(${GLYPH}|\d\/\d)\s?(\d{1,2})(?=\s+(?:${MANY})(?![\p{L}]))`), '$1$3 $2'],
+  [/^(\d\/\d)\s([1-9])(?=\s(?:כוס|כף|כפית)\s)/, '$2 $1'], [/^([1-9])-?([¼½¾])\1(?=\s)/, '$1 $2'],
   [rx(String.raw`^((?:${MANY}|כוס|כף|כפית)\s.+?)\s(\d\/\d)\s(\d{1,2})$`), '$1 $3 $2'],
   // "2 and 1/4", "1+1/4", "1-1/2"
   [/^(\d+) (?:and|&) (?=\d\/\d|[½¼¾⅓⅔⅛])/i, '$1 '], [rx(String.raw`^(\d+)\s*(?:\+\s*|-)(?=\d\/\d|${GLYPH})`), '$1 '],

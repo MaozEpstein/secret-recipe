@@ -53,7 +53,7 @@ export const SHELVES: Shelf[] = [
     { id: 'dill', name: 'שמיר', not: ['יבש', 'מיובש'] },
     { id: 'mint', name: 'נענע', not: ['יבשה', 'מיובשת'] },
     { id: 'basil', name: 'בזיליקום', not: ['יבש', 'מיובש'] },
-    { id: 'apple', name: 'תפוח', words: ['תפוח', 'תפוחי עץ'], not: ['אדמה', 'רסק', 'חומץ', 'מיץ'] },
+    { id: 'apple', name: 'תפוח', words: ['תפוח', 'תפוחי עץ'], not: ['אדמה', 'קמח', 'רסק', 'חומץ', 'מיץ'] },
     { id: 'banana', name: 'בננה' },
     { id: 'orange', name: 'תפוז' },
     { id: 'berries', name: 'פירות יער', words: ['פירות יער', 'תותים', 'אוכמניות', 'פטל'] },
@@ -118,9 +118,9 @@ export const SHELVES: Shelf[] = [
     { id: 'bakingpowder', name: 'אבקת אפייה' },
     { id: 'bakingsoda', name: 'סודה לשתייה' },
     { id: 'yeast', name: 'שמרים' },
-    { id: 'cocoa', name: 'קקאו', not: ['חמאת'] },
+    { id: 'cocoa', name: 'קקאו', not: ['חמאת', 'פולי', 'ניבס', 'ממרח'] },
     { id: 'chocolate', name: 'שוקולד', not: ['ממרח', 'השחר', 'פודינג', 'מעדן', 'ביסקוויטים', 'עוגיות'] },
-    { id: 'cornflour', name: 'קורנפלור', words: ['קורנפלור', 'עמילן', 'קמח תפוחי אדמה'] },
+    { id: 'cornflour', name: 'קורנפלור', words: ['קורנפלור', 'עמילן', 'קמח תפוחי אדמה', 'קמח תפוח אדמה', 'קמח תפו״ח'] },
     { id: 'coconut', name: 'קוקוס', not: ['קרם', 'חלב', 'שמן', 'סוכר', 'קמח', 'מי', 'משקה', 'יוגורט', 'שמנת', 'אמינוס', 'אגוז'] },
     { id: 'vanilla', name: 'וניל', words: ['וניל'], not: ['גלידת', 'פודינג'] },
   ] },
@@ -173,10 +173,17 @@ export const WATER = 'water';
 
 const known = new Map<string, string | null>();
 
-/** Which item a name means; null for a name that no shelf has. */
+/** What may come instead of it, or is said about it: "שמן, או חמאה", "חלב או מיץ תפוזים". "בשר בקר, טחון" is one name. */
+const ASIDE = /\s*(?:\\|,(?!\s*טחונ?[הים]{0,2}(?![א-ת]))|\(|\/|(?<=\S{2})\sאו\s)/;
+/** Which item a name means; null for a name that no shelf has. What is written first decides, if it is known. */
 export function stockIdOf(name: string): string | null {
   const before = known.get(name);
   if (before !== undefined) return before;
+  const first = name.split(ASIDE)[0]!, id = (first && first !== name && stockIdOf(first)) || itemIn(name);
+  known.set(name, id);
+  return id;
+}
+function itemIn(name: string): string | null {
   let best: string | null = null, length = 0;
   // A teaspoon is not a pita.
   const said = name.replace(/(?<![א-ת])כפי(?:ת|ות)(?![א-ת])/g, ' ');
@@ -187,7 +194,6 @@ export function stockIdOf(name: string): string | null {
   }
   // Only when nothing else fits: "טונה במים" is not water.
   if (/^(מים|מי (ברז|עדן))([\s,]|$)/.test(name) || (!best && /^(\S+ ){0,2}מים([\s,]|$)/.test(name))) best = WATER;
-  known.set(name, best);
   return best;
 }
 

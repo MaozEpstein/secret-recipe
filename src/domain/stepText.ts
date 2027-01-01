@@ -22,6 +22,8 @@ export function referencedIds(text: string): string[] {
 }
 
 /** An amount that somebody wrote in words does not follow the scale, and is not multiplied for them: it may be for each piece. */
+/** A spoon to work with, and the palm of a hand. */
+const TOOL = /(?<![א-ת])(?:(?:בעזרת|באמצעות|תחתית(?: של)?) (?:כוס|כף|כפית)|ו?(?:עם )?כף (?:היד|מחוררת|מסננת|חורים|עיגולים|גלידה)|(?:מערבבים|מכסים|ו?עם) (?:ב|עם )?כף (?=כדי|מכסים|ומ|את ))(?![א-ת])/g;
 const WRITTEN = /(\d|[½¼¾⅓⅔]|חצי|רבע|שליש|שתי|שני|שלוש|ארבע|חמש)[ -]*(כוס|כוסות|כף|כפות|כפית|כפיות|גרם|מ״ל|ליטר|ק״ג|ביצים)(?![א-ת])|(?<![א-ת])ו?(כוס|כף|כפית)( וחצי| ורבע)? (?!עץ|גדולה|קטנה|אחרי|בכל|אחת אחרי)[א-ת]/;
 /** What has to be said under a step when the amount is not the usual one. */
 export function stepAsides(recipe: Recipe, step: Recipe['steps'][number], text: string, scale: number): string[] {
@@ -30,7 +32,7 @@ export function stepAsides(recipe: Recipe, step: Recipe['steps'][number], text: 
   const eggs = referencedIds(text).flatMap(id => { const i = all.find(x => x.id === id); return i && at(id) === step.id ? [exactEgg(i, scale)] : []; }).filter(Boolean);
   // The app's own recipes are written with references, and what is written in words there is meant to stay.
   const own = recipe.id.startsWith('own-') && !/^(אלתור|גרסה)/.test(recipe.source.story ?? '');
-  const written = own && text.replace(TOKEN, '').split(/[.?!]/).some(s => WRITTEN.test(s) && !/לכל |כל אח|של כ?-?\d|בגובה/.test(s));
+  const written = own && text.replace(TOKEN, '').replace(TOOL, ' ').split(/[.?!]/).some(s => WRITTEN.test(s) && !/לכל |כל אח|של כ?-?\d|בגובה/.test(s));
   return [...new Set(eggs), ...(written ? ['הכמות שכתובה בשלב הזה היא למתכון הרגיל.'] : [])];
 }
 
