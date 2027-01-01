@@ -8,7 +8,7 @@ import { goodOf } from '../shopping';
 import type { Found } from './found';
 import { isOnTop, readIngredient } from './ingredient';
 import { oneOf, placer, shortName } from './places';
-import { doneWhenOf, hasOrder, openStep, READY, shorten, stepsOf, timeOf } from './steps';
+import { doneWhenOf, hasOrder, isRemark, onlyAfter, openStep, READY, shorten, stepsOf, timeOf } from './steps';
 import { cleanTitle, durationsIn, servingsIn } from './text';
 import { tidyText } from './words';
 
@@ -24,7 +24,7 @@ const GUESSES: Array<[CategoryId, string[]]> = [
   ['soups', ['מרק', 'soup']],
   ['drinks', ['משקה', 'שייק', 'לימונדה', 'סמודי', 'סחלב', 'קוקטייל', 'שוקו']],
   ['cakes', ['עוגה', 'עוגת', 'עוגיות', 'עוגיה', 'קינוח', 'בראוניז', 'מאפינס', 'קרמבל', 'מוס', 'גלידה', 'פנקייק', 'פנקייקים', 'וופל', 'סופגניות', 'טירמיסו', 'פבלובה', 'רולדה', 'קאפקייקס', 'פודינג', 'מלבי', 'פנקוטה', 'אלפחורס', 'מקרון', 'מקרונים', 'חיתוכיות', 'טראפלס', 'ארטיק', 'cake', 'cookies']],
-  ['breads', ['לחם', 'חלה', 'חלות', 'פיתות', 'פיתה', 'פוקאצ׳ה', 'פוקצ׳ה', 'לחמניות', 'לחמנייה', 'מאפים', 'פיתה', 'באגט', 'בגט', 'בורקס', 'פיצה', 'מאפה', 'ג׳בטה', 'מופלטה', 'bread']],
+  ['breads', ['לחם', 'חלה', 'חלות', 'פיתות', 'פיתה', 'פוקאצ׳ה', 'פוקצ׳ה', 'לחמניות', 'לחמנייה', 'מאפים', 'פיתה', 'באגט', 'בגט', 'בורקס', 'פיצה', 'מאפה', 'ג׳בטה', 'מופלטה', 'סמבוסק', 'סמבוסה', 'bread']],
   ['salads', ['סלט', 'salad']],
   ['spreads', ['ממרח', 'רוטב', 'מטבל', 'ריבה', 'ריבת', 'חרוסת', 'צ׳אטני', 'ויניגרט', 'חמוצים', 'סחוג', 'חומוס', 'פסטו', 'לאבנה', 'sauce']],
 ];
@@ -35,7 +35,9 @@ const any = (text: string, words: string[]) => words.some(w => mentions(text, w)
 function guessCategory(title: string, names: string[]): CategoryId | '' {
   // "פסטה ברוטב" is not a sauce, and "רוטב לפסטה" is one.
   const [guess] = GUESSES.find(([id, words]) => any(id === 'spreads' ? title.split(' ')[0]! : title, words)) ?? [];
-  if (guess) return guess;
+  // "עוגת סחלב" is a cake, and "פאי בשר" is none.
+  if (any(title, ['עוגה', 'עוגת', 'עוגות'])) return 'cakes';
+  if (guess && !(guess === 'cakes' && names.some(isMeat))) return guess;
   // A pie may be of lemon or of meat.
   if (any(title, ['פאי', 'טארט', 'שטרודל']) && names.some(n => any(n, ['סוכר', 'שוקולד', 'סילאן', 'מייפל', 'דבש'])) && !names.some(isMeat)) return 'cakes';
   // "בקלות" (easily) is spelled like cods.
@@ -45,6 +47,24 @@ function guessCategory(title: string, names: string[]): CategoryId | '' {
   if (any(title, ['קציצות', 'המבורגר', 'לביבות', 'חצילים', 'ירקות', 'כרובית', 'תבשיל', 'מאק אנד צ׳יז', 'מק אנד צ׳יז'])) return names.some(isDairy) ? 'dairy' : 'sides';
   if (names.some(n => any(n, FISH))) return 'fish';
   return names.some(isDairy) ? 'dairy' : '';
+}
+
+/* ---------- what the method uses and the list does not have ---------- */
+
+/** Each row: how the steps call it, what in the list covers it, and how it is said. Only what changes who may eat it, and what no dish can do without. */
+const USED: Array<[RegExp, RegExp, string, 'dairy'?]> = [
+  [/חמאה(?! ו?(?:קוקוס|בוטנים|שקדים))/, /חמאה|מרגרינה|נטורינה|מחמאה|שמן/, 'חמאה', 'dairy'], [/שמנת(?! צמחית)/, /שמנת|קרם|קצפת/, 'שמנת', 'dairy'], [/גבינה|גבינות|מוצרלה|פרמזן/, /גבינ|פטה|מוצרל|ריקוט|קוטג|פרמזן|פרמג|מסקרפ|לבנה|צ׳דר|בולגרית/, 'גבינה', 'dairy'],
+  [/ביצה|ביצים|חלמונים|חלבונים/, /ביצ|חלמון|חלמונ|חלבון|חלבונ|קציצ/, 'ביצים'], [/סוכר/, /סוכר|ממתיק|סילאן|דבש|מייפל|סוכרזית|אריתריטול/, 'סוכר'], [/קמח/, /קמח|סולת|קורנפלור|מצה/, 'קמח'],
+  [/אגוזים|בוטנים|שקדים/, /אגוז|בוטנ|שקד|פקאן|לוז|פיסטוק|קשיו/, 'אגוזים'], [/טחינה|שומשום/, /טחינ|שומשו|סומסו/, 'טחינה או שומשום'],
+];
+/** What a cook is told to put in, and nobody was told to buy. */
+function unlisted(steps: string[], names: string[], title: string): Array<{ said: string; kind?: 'meat' | 'dairy' }> {
+  const vanilla = (s: string) => s.replace(/סוכר וניל/g, ' '), list = vanilla(`${names.join(' ')} ${title}`);
+  const told = steps.flatMap(s => tidyText(s).split(/(?<=[.!?])\s+/)).filter(s => !isRemark(s) && hasOrder(s) && !/^(?:לה)?מ?גישים|^הגישו|^להגיש|^(?:ב|ל)הגשה/.test(s)).map(s => vanilla(s).replace(/(?<![א-ת])ל(?:צד|יד) [^.]*/g, ' ').replace(/בשר ה?(?:חציל|אבוקדו|דלעת|אבטיח|עגבני|פרי)[א-ת]*/g, ' ').replace(/אבקת (?:מרק |ציר )?עוף|מרק אבקת עוף/g, ' ').replace(/\([^()]*\)/g, ' ').replace(/(?<![א-ת])(?:או|במקום|כמו|אם|ללא|בלי|בצבע|בגודל|טעם|בטעם|עובי) [^.,]*/g, ' '));
+  const uses = (word: RegExp) => told.some(s => new RegExp(String.raw`(?<![א-ת])ו?[בלמה]?ה?(?:${word.source})(?![א-ת])`).test(s));
+  const all: Array<{ said: string; kind?: 'meat' | 'dairy' }> = USED.filter(([word, covers]) => !covers.test(list) && uses(word)).map(([, , said, kind]) => ({ said, ...(kind && { kind }) }));
+  if (!names.some(isMeat) && uses(/בשר|עוף/) && !/טבעונ|צמחונ|טופו|סויה|דג/.test(list)) all.push({ said: 'בשר', kind: 'meat' });
+  return all;
 }
 
 const SERVING_WORDS = ['מנות', 'פרוסות', 'עוגיות', 'כוסות', 'חתיכות', 'יחידות'];
@@ -70,8 +90,10 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
     return all;
   }, [{ name: p.name, lines: [] }]).filter(p => p.lines.length));
   let n = 0;
+  /** Lines of the list that gave no ingredient. */
+  const nothing: string[] = [];
   form.parts = parts.flatMap((p, k): FormPart[] => {
-    const ingredients = p.lines.flatMap(l => readIngredient(l, isOnTop(p.name))).map((i): FormIngredient => {
+    const ingredients = p.lines.flatMap(l => { const read = readIngredient(l, isOnTop(p.name)); if (!read.length && /[\p{L}\p{N}]/u.test(l) && !/^טבלת |מארז$/.test(l)) nothing.push(l); return read; }).map((i): FormIngredient => {
       const id = `i${++n}`;
       if (i.check) checks.push({ field: `amount:${id}`, text: i.check });
       if (i.amount === null) return { id, amount: '', unit: i.unit, name: i.name };
@@ -110,7 +132,8 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
     const { verb, rest, skip } = openStep(text, under);
     const { detailed, differs } = place(rest, verb, under, skip);
     for (const d of differs) checks.push({ field: `short:${id}`, text: `שלב ${form.steps.length + 1}: ״${d}״ כתוב כמילים, ולא ישתנה עם הכמות` });
-    const step: FormStep = { id, verb, time: timeOf(text), short: shorten(detailed), detailed, doneWhen: doneWhenOf(text) };
+    const time = timeOf(text);
+    const step: FormStep = { id, verb, time: time && last?.time === time && onlyAfter(text) ? '' : time, short: shorten(detailed), detailed, doneWhen: doneWhenOf(text) };
     form.steps.push(step);
   }
   if (heading && form.steps.length) form.steps.at(-1)!.detailed += ` ${heading}.`;
@@ -123,9 +146,14 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   form.category = guessCategory(form.title, names);
   const meat = names.some(isMeat), dairy = names.some(isDairy), foreign = !names.some(n => /[א-ת]/.test(n));
   const saysMeat = !meat && isMeat(form.title) && !/טבעונ|צמחונ|עדשים|טופו|סויה/.test(form.title);
-  form.kosher = foreign || saysMeat || (meat && dairy) ? '' : meat ? 'בשרי' : dairy ? 'חלבי' : 'פרווה';
+  const absent = foreign ? [] : unlisted(form.steps.map(s => `${s.verb} ${s.detailed.replace(/\{\w+\}/g, ' ')}`), names, form.title);
+  // Butter that only the method knows of: then nobody can say that it is without milk.
+  const hidden = absent.filter(a => a.kind && !(a.kind === 'meat' ? meat : dairy));
+  if (absent.length) checks.push({ field: `amount:${items[0]?.id ?? 'i1'}`, text: `בשלבים כתוב ${absent.map(a => a.said).join(', ')}, ובמצרכים לא מצאתי. כדאי לבדוק שהרשימה שלמה` });
+  form.kosher = foreign || saysMeat || (meat && dairy) || hidden.length ? '' : meat ? 'בשרי' : dairy ? 'חלבי' : 'פרווה';
   if (foreign) checks.push({ field: 'kosher', text: 'המתכון לא בעברית, אז לא בחרתי כשרות' });
   else if (saysMeat) checks.push({ field: 'kosher', text: 'בשם כתוב בשר, ובמצרכים לא מצאתי בשר. כדאי לבדוק שכל המצרכים כאן' });
+  else if (hidden.length) checks.push({ field: 'kosher', text: `${hidden.map(a => a.said).join(' ו')} כתוב רק בשלבים, אז לא בחרתי כשרות` });
   else if (!form.kosher) checks.push({ field: 'kosher', text: 'יש במצרכים גם בשר וגם חלב, אז לא בחרתי כשרות' });
   const strange = form.kosher === 'פרווה' ? names.filter(n => !goodOf(n)?.stock && goodOf(n)?.department === 'other') : [];
   if (strange.length) checks.push({ field: 'kosher', text: `לא הכרתי ${strange.slice(0, 3).map(n => `״${n}״`).join(', ')}. כדאי לבדוק שהמתכון באמת פרווה` });
@@ -152,9 +180,11 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   else checks.push({ field: 'minutes', text: 'לא היה כתוב כמה זמן זה לוקח' });
 
   // Nothing that was in the list disappears without a word.
-  const first = `amount:${items[0]?.id ?? 'i1'}`, left = [...new Set(found.left ?? [])].slice(0, 4).map(l => `״${tidyText(l)}״`).join(', ');
-  if (left) checks.push({ field: first, text: `לא הכנסתי שורות שלא נראו כמו מצרכים: ${left}` });
-  if (found.another) checks.push({ field: 'title', text: 'בדף יש עוד מתכון. לקחתי רק את הראשון' });
+  const first = `amount:${items[0]?.id ?? 'i1'}`, others = [...new Set([...(found.left ?? []), ...nothing].map(tidyText))], left = others.slice(0, 5).map(l => `״${l.length > 70 ? `${l.slice(0, 70).replace(/\s+\S*$/, '')}…` : l}״`).join(', ');
+  if (left) checks.push({ field: first, text: `לא הכנסתי שורות שלא נראו כמו מצרכים: ${left}${others.length > 5 ? `, ועוד ${others.length - 5}` : ''}` });
+  if (found.told) checks.push({ field: first, text: 'המתכון היה כתוב ברצף, בלי רשימה. כדאי לעבור על המצרכים ולבדוק שהכול כאן' });
+  // "5 מתכונים לקוקטייל חם"
+  if (found.another || /(?<!\d)(?:[2-9]|\d\d) (?:מתכונים|מתכוני)(?![א-ת])/.test(found.title)) checks.push({ field: 'title', text: 'בדף יש עוד מתכון. לקחתי רק את הראשון' });
 
   // What stops saving comes first.
   const missing = (c: Problem) => Number(/^לא (?:מצאתי|ידעתי)|: לא היה כתוב כמה$|^לא היה כתוב כמה זמן|לא בחרתי/.test(c.text));

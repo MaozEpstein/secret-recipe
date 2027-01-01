@@ -42,6 +42,12 @@ export const MEASURED = String.raw`(?:כוס|כוסות|כף|כפות|כפית|�
 /** Packages. They stay in the name, unless their weight is written beside them. */
 export const PACKS = new Set('סלסלה סלסלת סלסלות חבילה חבילת חבילות שקית שקיות קופסה קופסא קופסת קופסאות קופסאת פחית פחיות גביע גביעי גביעים מיכל מיכלי מיכלים מכל מכלי מכלים חפיסה חפיסת חפיסות שרוול שרוולי שרוולים שקיק שקיקים טבלה טבלת טבלאות קרטון מכולה מכולות תיק צנצנת צנצנות בקבוק צרור צרורות חופן אגודה אגודת can cans package packages pack bunch handful'.split(' '));
 
+/** One of them, when no number is written: "חבילת פסטה", "ענף סלרי", "מקל קינמון". */
+const ONE = /^(?:סלסל[הת]|חביל[הת]|שקית|קופס[הת]|קופסא|קופסאת|פחית|גביע|מי?כל|חפיס[הת]|שרוול|שקיק|טבל[הת]|תיק|צנצנת|בקבוק|צרור|חופן|אגוד[הת]|ענף|גבעול|עלה|מקל|חתיכת|חתיכה|פרוסת|פרוסה|קוביית)(?= (?:של )?[א-ת]{2})/;
+/** What is counted by it when it comes after the name: "כוסברה חצי צרור", "סלרי - 3 גבעולים". */
+const COUNTED = [...PACKS, 'פרוסות', 'פרוסה', 'חתיכות', 'חתיכה', 'ענפים', 'ענף', 'גבעולים', 'גבעול', 'נתחים', 'נתח', 'עלים', 'עלה', 'ראשים', 'ראש', 'מקלות', 'מקל'];
+export const COUNTED_BY = `(?:${COUNTED.sort((a, b) => b.length - a.length).join('|')})`;
+
 export interface Quantity { amount: number; unit: Unit; /** The other end of "2-3". */ to?: number; /** How it was written. */ said: string }
 
 export const numberOf = (s: string) => WORDS[s] ?? parseAmount(s.replace(/\s*ו-?\s*/, ' ').replace(new RegExp(String.raw`\s+(?=${GLYPH})`), '').trim());
@@ -77,7 +83,8 @@ export function takeQuantity(text: string): { quantity: Quantity; counted: boole
 
 /** Whether a part of a list, which has no amount, is an ingredient of its own: "סלסלת פטריות", but not "קצוצות דק". */
 export const standsAlone = (piece: string) => PACKS.has(piece.split(' ')[0]!) || (piece.replace(/\s*[\d(].*$/, '').split(' ').length < 5 && stockIdOf(piece) !== null && !/^(?:או|בלי|ללא|כולל|רצוי|עדיף|עם|לא|קצוצ|קצוץ|חתוכ|פרוס|מגורר|כתוש|טחונ|טחון|מומס)/.test(piece));
-export const opensWithQuantity = (line: string) => { const q = takeQuantity(tidyText(line)); return Boolean(q && q.rest); };
+export const isOneOf = (line: string) => ONE.test(line);
+export const opensWithQuantity = (line: string) => { const t = tidyText(line), q = takeQuantity(t); return Boolean(q ? q.rest : isOneOf(t) && t.split(' ').length < 9); };
 
 /** Splits "2 ביצים, כוס סוכר (200 גרם), מלח" but keeps "בצל, קצוץ דק" together. */
 export function splitItems(text: string): string[] {

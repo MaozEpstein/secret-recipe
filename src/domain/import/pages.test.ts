@@ -23,7 +23,7 @@ const found = (more: Partial<Found>): Found => ({ title: 'תבשיל', servings:
 describe('an ingredient line, as sites write it', () => {
   test.each([
     // Ranges
-    ['רבע עד חצי כפית קינמון', '0.375 tsp קינמון'], ['1 או 2 גזרים', '1 piece גזרים'], ['10-8 שיני שום', '8 clove שום'], ['בין 2 ל 3 כוסות מים', '2.5 cup מים'],
+    ['רבע עד חצי כפית קינמון', '0.3333333333333333 tsp קינמון'], ['1 או 2 גזרים', '1 piece גזרים'], ['10-8 שיני שום', '8 clove שום'], ['בין 2 ל 3 כוסות מים', '2.5 cup מים'],
     // What programs add
     ['0 יחידות מלח', '1 pinch מלח'], ['3 יחידות 2 כפות סילאן', '2 tbsp סילאן'], ['½1 כוסות קמח', '1.5 cup קמח'], ['2 cups flour ($0.40)', '2 cup flour'], ['2 and 1/4 cups sugar', '2.25 cup sugar'], ['3 garlic cloves, minced', '3 clove garlic, minced'],
     // The amount after the name

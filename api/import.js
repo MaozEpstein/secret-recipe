@@ -189,6 +189,11 @@ const HEADING = /^[^א-ת\w]*(?:ה?(?:מצרכים|מרכיבים|חומרים|�
 const METHOD = /^[^א-ת\w]*(?:אופן ה?(?:הכנה|עשייה)|הוראות ה?הכנה|דרך ה?הכנה|שלבי ה?הכנה|ה?הכנה\s*:?$|איך מכינים)/;
 const AMOUNT = /(?:^|\s)(?:\d|[½¼¾⅓⅔]|חצי |כף |כפית |כוס |רבע )/;
 
+/** An amount with its unit: surely a line of a recipe. */
+const MEASURED = /^[^א-ת\w½¼¾⅓⅔]*(?:כ-?\s?)?(?:(?:\d+(?:[.,/]\d+)?(?: ?[-–] ?\d+)?|[½¼¾⅓⅔]|חצי|רבע)\s?)?(?:כוס|כוסות|כף|כפות|כפית|כפיות|גרם|מ["״]ל|ק["״]ג|ליטר|שיני|בננות|ביצים|בצלים)(?![א-ת])/;
+/** A menu or a shop, and not a recipe. @param {string[]} lines */
+const isShop = lines => lines.filter(l => /₪|ש["״]ח/.test(l)).length > 2;
+
 /** From the heading of the ingredients on. A page has much more than its recipe, and only this much is passed on. @param {string} html */
 export const readPage = html => pageText(linesOf(html));
 
@@ -216,8 +221,8 @@ function pageText(lines) {
     // No heading at all: five lines out of six that open with an amount are a list of ingredients. The line above them names the part.
     const opens = /^[^א-ת\w½¼¾⅓⅔]*(?:כ-?\s?)?(?:\d+(?:[.,/]\d+)?(?: ?[-–] ?\d+)?|[½¼¾⅓⅔]|חצי|רבע|שליש|כף|כפית|כוס|קורט|מעט)(?:\s|[½¼¾⅓⅔]|$)/;
     const opened = (/** @type {number} */ k, /** @type {number} */ n) => lines.slice(k, k + n).filter(x => opens.test(x) && x.length < 90).length;
-    // Fewer are enough when the method follows them by its name.
-    const at = lines.findIndex((l, k) => opens.test(l) && l.length < 90 && (opened(k, 6) >= 5 || (opened(k, 5) >= 3 && lines.slice(k, k + 25).some(x => METHOD.test(x)))));
+    // Fewer are enough when the method follows them by its name, or when each of them has a unit.
+    const at = lines.findIndex((l, k) => opens.test(l) && l.length < 90 && !isShop(lines.slice(k, k + 12)) && (opened(k, 6) >= 5 || lines.slice(k, k + 3).filter(x => MEASURED.test(x)).length === 3 || (opened(k, 5) >= 3 && lines.slice(k, k + 25).some(x => METHOD.test(x)))));
     if (at < 0) return '';
     const name = lines[at - 1] ?? '';
     return ['מצרכים:', ...(name.length < 40 && /:$/.test(name) ? [name] : []), ...lines.slice(at, at + 90)].map(l => l.slice(0, 1200)).join('\n').slice(0, 14_000);

@@ -14,7 +14,7 @@ export const wordsIn = (text: string): Word[] => [...text.matchAll(/[\p{L}\p{N}�
 /** The letters that Hebrew puts before a name, when what is left is that name: "והשום" → "וה". */
 const jointOf = (word: string, name: string): string | null => {
   // "בין" is not "in wine", and "על" is not one leaf of "עלים".
-  if (verbOf(word) || /^(?:ו?ל?בין|ו?מ?על|ו?מ?דק)$/.test(word)) return null;
+  if (verbOf(word) || /^(?:ו?ל?בין|ו?מ?על|ו?מ?דק|ו?[לב]?ימים)$/.test(word)) return null;
   // "חמאה ווניל": the first letter is "and".
   if (/^וו/.test(word) && /^ו[^ו]/.test(name) && stem(word.slice(1)) === stem(name)) return 'ו';
   for (const m of ['', ...(/^(?:ו?[הבלמשכ]?ה?)(?=[א-ת]{2})/.exec(word)?.[0] ?? '').split('').map((_, k, all) => all.slice(0, k + 1).join(''))])
@@ -36,9 +36,12 @@ export function shortName(name: string, counted = false): string {
   // "חופן של שזיפים"
   const whole = name.split(',')[0]!.trim().replace(/^\S+ של (?=\S+ \S)/, '');
   if (whole.split(' ').length < 3 && !whole.includes('/')) return whole;
+  // "חמאה או שמן זית": the first of them, and not the one that is longer.
+  const either = /^([א-ת]{3,}) או /.exec(whole)?.[1];
+  if (either && stockIdOf(either)) return either;
   if (/^[a-z]/i.test(whole)) { const words = whole.split(' '); return words.length < 3 ? whole : words.filter(w => !HOW.test(w)).slice(0, 4).join(' ').replace(/ (?:or|and)$/, '') || whole; }
   // What may be taken instead of it, comes with it, or tells how good it is, is not its name.
-  const head = /^(.{3,}?)\s*(?:(?<= \S+)\/| \/|(?<=\S{3} \S+) או | עם | ללא | בלי | (?:ב?טמפרטורת|בטמפ׳|באיכות|מאיכות|בגודל|בקוביות|לפי|כ-?\d|\d+$))/.exec(whole)?.[1] ?? whole, words = head.split(' ');
+  const head = /^(.{3,}?)\s*(?:(?<= \S+)\/| \/|(?<=\S{3} \S+) או | עם | ללא | בלי | למי ש| (?:ב?טמפרטורת|בטמפ׳|באיכות|מאיכות|בגודל|בקוביות|לפי|כ-?\d|\d+$))/.exec(whole)?.[1] ?? whole, words = head.split(' ');
   if (words.length < 3) return head;
   const item = stockItem(stockIdOf(head) ?? '');
   const known = item && (item.words ?? [item.name]).filter(w => mentions(head, w)).sort((a, b) => b.length - a.length)[0];
@@ -61,7 +64,7 @@ export function shortName(name: string, counted = false): string {
 export const oneOf = (name: string): string | null => { const [first, ...rest] = name.split(' '); const one = rest.length ? PORTIONS[first!] : undefined; return one ? [one, ...rest].join(' ') : null; };
 
 /** Too little to know it by: every recipe has some sauce or mixture of its own. */
-const LOOSE = /^(?:רוטב|קרם|תערובת|מיץ|מילוי|מלית|נדיב|אבקת|תמצית|מחית|ממרח|קליפת|גרידת|זרעי|גרגרי|גרגירי|פתיתי|נטיפי|משקה|חומר|סוג)$/;
+const LOOSE = /^(?:רוטב|קרם|תערובת|מיץ|מילוי|מלית|נדיב|אבקת|תמצית|מחית|ממרח|קליפת|גרידת|זרעי|גרגרי|גרגירי|פתיתי|נטיפי|משקה|חומר|סוג|תבלין|תבלינים|עלה|עלי|עלים|ענף|ענפי|גבעול|גבעולי|חתיכת|חתיכות|מקל|ראש|קוביית|פרוסת|פרוסות|כדורי)$/;
 /** Without what was left of an amount: "3/4 כוס סוכר". */
 const plainName = (name: string) => name.replace(/^[\d\s+/½¼¾⅓⅔]+(?:(?:כוס|כוסות|כף|כפות|כפית|כפיות|גרם) )?(?=[א-ת])/, '');
 /** The names by which the steps may call it. The most exact ones first. */
@@ -72,23 +75,23 @@ function callsOf(name: string): string[] {
   const item = stockItem(stockIdOf(main) ?? '');
   const known = item ? (item.words ?? [item.name]).filter(w => mentions(main, w) && !(MADE.test(words[0]!) && !w.includes(' ') && /^(?:קליפ|גריד|רסק|ממרח|שמן|קמח|חלב|ריבת)/.test(words[0]!))) : [];
   // "חבילת פסטה" is called pasta.
-  let bare = /^(?:חביל|שקי|קופס|פחי|גביע|מיכל|צנצנ|בקבוק|צרור|חופן|אגוד|פרוס|רצוע|קובי|תערוב|עלי(?![א-ת])|גבעול|ענפ|שורש|סלסל|אריז|מארז|סל(?![א-ת]))/.test(words[0]!) ? main.split(' ').slice(1) : main.split(' ');
+  let bare = /^(?:חביל|שקי|קופס|פחי|גביע|מיכל|צנצנ|בקבוק|צרור|חופן|אגוד|פרוס|רצוע|קובי|תערוב|עלי(?![א-ת])|גבעול|ענפ|שורש|סלסל|אריז|מארז|סל(?![א-ת])|חתיכת|חתיכה|ענף|מקל|מקלות|ראש(?![א-ת])|ראשי|קוביית|נתח)/.test(words[0]!) ? main.split(' ').slice(1) : main.split(' ');
   // "צרור קטן של פטרוזיליה"
   while (bare.length > 1 && (SIZE.test(bare[0]!) || /^(?:עלי|שימורים|שימורי|נתחי)$/.test(bare[0]!))) bare = bare.slice(1);
   // "גבינת מסקרפונה" is also called "המסקרפונה", and "רוטב סויה" is "הסויה". But "שמן זית" is never "הזית".
-  const second = (/^(?:גבינת|פתיתי|זרעי|גרגרי|גרגירי|רוטב|מיץ)$/.test(bare[0] ?? '') || (bare[0] === 'אבקת' && !/^(?:אפי|סוכר|מרק|שום|בצל|חלב)/.test(bare[1] ?? ''))) && (bare[1] ?? '').length > 2 ? [bare[1]!] : [];
+  const second = (/^(?:גבינת|פתיתי|זרעי|גרגרי|גרגירי|רוטב|מיץ|תבלין)$/.test(bare[0] ?? '') || (bare[0] === 'אבקת' && !/^(?:אפי|סוכר|מרק|שום|בצל|חלב)/.test(bare[1] ?? ''))) && (bare[1] ?? '').length > 2 ? [bare[1]!] : [];
   return [...new Set([head, main, bare.join(' '), bare.slice(0, 2).join(' '), ...known, ...second, LOOSE.test(bare[0] ?? '') ? '' : bare[0] ?? ''])].filter(w => w.length > 1);
 }
 
 /* ---------- where it stands ---------- */
 
 /** What stands between the name and its place in the sentence, and goes away together with it: "את פרוסות ה…". */
-const AROUND = /^(?:את|פרוסות|רצועות|קוביות|חתיכות|קרעי|עלי|פרחי|שיני|נתחי|חצאי|כל)$/;
+const AROUND = /^(?:את|כדורי|פרוסות|רצועות|קוביות|חתיכות|קרעי|עלי|פרחי|שיני|נתחי|חצאי|כל)$/;
 /** Only a share of it is meant, so its whole amount must not be written here. */
 const PART_OF = /^[ובלה]?(?:מחצית|חצי|רבע|שליש|שאר|יתרת|יתר|מרבית|רוב|שארית|שכבת|מ?כמות)$/, MEASURE = /^(?:כוס|כוסות|כף|כפות|כפית|כפיות|גרם|מ״ל|קורט)$/;
 const SHARE = /^[ובלה]?ה?(?:מחצית|חצי|רבע|שליש|שני שליש|שאר|שאריות|יתרת|יתר|מעט|קצת|עוד|מרבית|רוב|שארית|טיפת|טיפה|טיפ|חלק|פרוסת|חתיכת|קוביית|קורט|קמצוץ|שכבת|פלח)$/;
 /** What the recipe has made by now, and not the thing itself: "ממרח האגוזים", "רוטב העגבניות", "בלילת הביצים". */
-const OTHER = /^[ובלמהכ]?ה?(?:מיץ|רסק|אבקת|ממרח|חמאת|סירופ|רוטב|תמצית|ציר|מרק|זרעי|קרם|קארד|מחית|ריבת|תערובת|בלילת|בצק|מלית|מילוי|סלט|מי|קערת|בנוסח|בצבע|בטעם|בגודל|בצורת|עוגת|עוגות|עוגיות|עובי|גודל|כמות|צבע|טעם|ריח|מרקם|קצף|קציפת) $|שמן (?=זית|זיתים|קנולה|שומשום|אגוז|קוקוס|בוטנ)|קמח (?=שקד|תירס|אורז|חומוס|כוסמ|קוקוס|תפוח)|חלב (?=קוקוס|סויה|שקד|אורז)/;
+const OTHER = /^(?:תבנית|אבן) |^[ובלמהכ]?ה?(?:מיץ|רסק|אבקת|ממרח|חמאת|סירופ|רוטב|תמצית|ציר|מרק|זרעי|קרם|קארד|מחית|ריבת|תערובת|בלילת|בצק|מלית|מילוי|סלט|מי|קערת|בנוסח|בצבע|בטעם|בגודל|בצורת|עוגת|עוגות|עוגיות|עובי|גודל|כמות|צבע|טעם|ריח|מרקם|קצף|קציפת|קצוות|שולי|דפנות|כדורי|עיגולי|גוש|יחידות) $|שמן (?=זית|זיתים|קנולה|שומשום|אגוז|קוקוס|בוטנ)|קמח (?=שקד|תירס|אורז|חומוס|כוסמ|קוקוס|תפוח)|חלב (?=קוקוס|סויה|שקד|אורז)/;
 /** Places in a sentence where a name is only talked about: how it should look, why, what may be left out. */
 const ASIDE = [
   /(?<![א-ת])עד ש[^.,;]*|until [^.,;]*/g, /(?<![א-ת])(?:עד ל?קבלת|(?<!תוך )כדי|על מנת|בשביל|לקבלת|כך ש|במקום|אם|ואם|במידה|כאילו|כמו|לפי)(?![א-ת])[^.,;:)]*/g, /(?<![א-ת])לפני ש(?:(?! ו?מ[א-ת]+ים )[^.,;])*/g, /(?<![א-ת])כך ש[^.,;]*/g,
@@ -141,7 +144,7 @@ function placeOf(text: string, call: string, item: FormIngredient, taken: Array<
     const to = words[next - 1]!.end;
     if (taken.some(([a, b]) => from < b && a < to) || /[מכש]/.test(joint) || asides.some(([a, b]) => from >= a && from < b) || (!spread && greased(from))) continue;
     // Water that washes, soaks or is poured away is not the water of the list.
-    if (stockIdOf(item.name) === WATER && /שוטפ|שטפו|תחת|משרים|השרו|מסננ|סננו|מעט ה?|(?:סיר|קערת|קערה)[^.,;]{0,20}$/.test(`${/[.;]/.test(text.slice(0, from)) ? '' : verb} ${text.slice(Math.max(0, text.slice(0, from).search(/[^.;]*$/)), from)}`)) return null;
+    if (stockIdOf(item.name) === WATER && /שוטפ|שטפו|תחת|משרים|השרו|מסננ|סננו|סינון|מעט ה?|(?:סיר|קערת|קערה)[^.,;]{0,20}$/.test(`${/[.;]/.test(text.slice(0, from)) ? '' : verb} ${text.slice(Math.max(0, text.slice(0, from).search(/[^.;]*$/)), from)}`)) return null;
     let back = k - 1;
     const before = () => (back >= 0 && /^\s*$/.test(text.slice(words[back]!.end, from)) ? words[back]!.text : '');
     // "מעט מלח" is the pinch that the list says.
@@ -167,7 +170,7 @@ function placeOf(text: string, call: string, item: FormIngredient, taken: Array<
     const size = /^(?:חתיכות|קוביות|פרוסות)$/.test(before()) && /^(?:קטנ|גדול|דק)(?:ים|ות)$/.test(words[next]?.text ?? '') && /^\s+$/.test(text.slice(to, words[next]!.at));
     // "וקוביות החמאה": the "and" stays.
     while (AROUND.test(before())) { from = words[back]!.at; back--; }
-    const more = !and && /^([ובל])(?:פרוסות|רצועות|קוביות|חתיכות|עלי|פרחי|שיני|נתחי|כל|את)$/.exec(before());
+    const more = !and && /^([וב])(?:פרוסות|רצועות|קוביות|חתיכות|עלי|פרחי|שיני|נתחי|כל|את)$/.exec(before());
     if (more) { and = more[1]!; from = words[back]!.at; }
     return { from, to: size ? words[next]!.end : to, joint: and, differs, exact };
   }
@@ -200,8 +203,8 @@ export function placer(parts: FormPart[]) {
   /** The one part whose name is in these words. */
   const partIn = (words: string): number | null => {
     const said = wordsIn(words).flatMap(w => [stem(w.text), stem(w.text.replace(/^[ולב]?ה?(?=[א-ת]{3})/, ''))]);
-    const fits = partNames.flatMap((n, k) => (n.length && n.some(w => said.includes(w)) ? [k] : []));
-    return fits.length === 1 ? fits[0]! : null;
+    const fits = partNames.map(n => n.filter(w => said.includes(w)).length), most = Math.max(...fits);
+    return most && fits.filter(f => f === most).length === 1 ? fits.indexOf(most) : null;
   };
   let active = 0;
   /** Another part has something by this name too, so that the part we are in decides. */

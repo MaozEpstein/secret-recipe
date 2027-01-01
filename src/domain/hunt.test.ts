@@ -3,6 +3,7 @@ import { recipes } from '../data';
 import { isolate, scaleIngredient } from './amounts';
 import { parseDuration } from './duration';
 import { durationsIn } from './import/text';
+import { readingProblems } from './reading';
 import { parseAmount } from './scaling';
 import { goneIn } from './stock';
 
@@ -30,4 +31,10 @@ it('two whole cabbages', () => {
 });
 it('what is gone is heard without commas', () => {
   expect(goneIn('תפוחי אדמה ונגמר השמן')).toEqual(['oil']); expect(goneIn('אין לי בצל ונגמר השמן').sort()).toEqual(['oil', 'onion']); expect(goneIn('אין לי ביצים אבל יש חלב')).toEqual(['eggs']);
+});
+
+it('half a sachet may be written in a recipe', async () => {
+  const { recipes } = await import('../data'), base = recipes.find(r => r.id === 'savta-orange-cake')!;
+  const i = { id: 'half', name: 'שקית אבקת אפייה', amount: 0.5, unit: 'piece' as const };
+  expect(readingProblems({ ...base, parts: [...base.parts, { name: 'עוד', ingredients: [{ ...base.parts[0]!.ingredients[0]!, ...i }] }] })).toEqual([]);
 });

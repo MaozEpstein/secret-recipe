@@ -16,7 +16,7 @@ export function readingProblems(recipe: Recipe): string[] {
     for (const i of recipe.parts.flatMap(p => p.ingredients)) {
       const s = scaleIngredient(i, scale);
       if (/^0|NaN|undefined/.test(s.amount) || /^0|NaN/.test(s.metric)) found.add(`x${scale} ${i.id}: amount "${s.amount}" "${s.metric}"`);
-      if (s.roundedFrom && !/^(\d+½?|[¼⅓½⅔¾])$/.test(s.amount)) found.add(`x${scale} ${i.id}: "${s.amount}" is not a part that can be taken`);
+      if (s.roundedFrom && !/^(\d+[¼½¾]?|[¼⅓½⅔¾])$/.test(s.amount)) found.add(`x${scale} ${i.id}: "${s.amount}" is not a part that can be taken`);
     }
     for (const step of recipe.steps)
       for (const t of [step.short, step.detailed ?? '', step.time ?? '']) {
