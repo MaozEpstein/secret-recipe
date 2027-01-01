@@ -8,6 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 7,
   timeout: 60_000,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4174', serviceWorkers: 'block', actionTimeout: 5000, locale: 'he-IL', ...(process.env.ENGINE === 'webkit' ? { browserName: 'webkit' } : { channel: 'msedge' }) },
+  // Seven browsers that open together hold each other up for more than five seconds, before the app has done anything.
+  use: { baseURL: 'http://localhost:4174', serviceWorkers: 'block', actionTimeout: 15_000, locale: 'he-IL', ...(process.env.ENGINE === 'webkit' ? { browserName: 'webkit' } : { channel: 'msedge' }) },
   webServer: { command: 'npx vite build --mode test && npx vite preview --port 4174 --strictPort', url: 'http://localhost:4174', reuseExistingServer: false },
 });
