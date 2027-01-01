@@ -145,9 +145,12 @@ test.describe('cooking', () => {
     await page.goto('/#/cook/challah');
     const cdp = await context.newCDPSession(page);
     const swipe = async (dx: number, dy: number) => {
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 420 }] });
-      for (let k = 1; k <= 4; k++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195 + (dx * k) / 4, y: 420 + (dy * k) / 4 }] });
-      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      // All at once: a finger that waits for a slow computer between two moves is a long press.
+      await Promise.all([
+        cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 420 }] }),
+        ...[1, 2, 3, 4].map(k => cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195 + (dx * k) / 4, y: 420 + (dy * k) / 4 }] })),
+        cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }),
+      ]);
     };
     await swipe(20, -150);
     await expect(page.locator('.cook h1')).toHaveText('לפני שמתחילים');
@@ -155,6 +158,28 @@ test.describe('cooking', () => {
     await expect(page.locator('.cook-nav span')).toContainText('שלב 1');
     await swipe(-130, 5);
     await expect(page.locator('.cook h1')).toHaveText('לפני שמתחילים');
+    await context.close();
+  });
+
+  test('a swipe while the phone is busy is still a swipe, and a long press still opens the substitutes', async ({ browser }) => {
+    const context = await browser.newContext({ viewport: phone, hasTouch: true, isMobile: true });
+    const page = await context.newPage();
+    await page.goto('/#/cook/challah');
+    await expect(page.locator('.cook h1')).toHaveText('לפני שמתחילים');
+    const press = (away: number | null) => page.evaluate(async far => {
+      const item = document.querySelector('.cook .item')!, { left, top } = item.getBoundingClientRect();
+      const say = (type: string, x = 0) => item.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerType: 'touch', clientX: left + 20 + x, clientY: top + 20 }));
+      // The finger has moved, and that is told only in the next frame: right after the moment of the long press.
+      if (far !== null) setTimeout(() => requestAnimationFrame(() => say('pointermove', far)), 480);
+      say('pointerdown');
+      if (far === null) { await new Promise(done => setTimeout(done, 1000)); return; }
+      await new Promise(done => setTimeout(done, 1000));
+      say('pointerup', far);
+    }, away);
+    await press(80);
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+    await press(null);
+    await expect(page.locator('dialog[open]')).toHaveCount(1);
     await context.close();
   });
 

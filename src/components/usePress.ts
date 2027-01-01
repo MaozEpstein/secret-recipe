@@ -18,7 +18,11 @@ export function usePress() {
       done.current = false;
       if (e.pointerType === 'mouse') return;
       drop();
-      held.current = { x: e.clientX, y: e.clientY, timer: setTimeout(() => { held.current = null; done.current = true; navigator.vibrate?.(12); onMore(); }, LONG) };
+      const now = { x: e.clientX, y: e.clientY, timer: setTimeout(() => {
+        // A phone that was busy has not told yet that the finger moved on: that is heard before the next frame, and then this was a swipe.
+        requestAnimationFrame(() => { now.timer = setTimeout(() => { if (held.current !== now) return; held.current = null; done.current = true; navigator.vibrate?.(12); onMore(); }); });
+      }, LONG) };
+      held.current = now;
     },
     onPointerMove: (e: PointerEvent) => { const h = held.current; if (h && Math.hypot(e.clientX - h.x, e.clientY - h.y) > STILL) drop(); },
     onPointerUp: drop,
