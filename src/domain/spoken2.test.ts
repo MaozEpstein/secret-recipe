@@ -52,6 +52,8 @@ describe('the shelves', () => {
   it('a market is not a drumstick', () => expect(readList('חזרנו מהשוק עם עגבניות')).toEqual(['tomato']));
 });
 
+it.each(['אסור לתת לו אגוזים', 'אסור לתת לילדים אגוזים', 'אסור לתת לו שום דבר עם אגוזים', 'אסור מאכל עם אגוזים', 'אסור להכין עם אגוזים', 'חף מכל אגוזים'])('%s', q => expect(understand(q)).toMatchObject({ text: '', diets: ['nuts'] }));
+
 it('a dish that is not wanted, however it is said, and words that are not foods', () => {
   for (const q of ['לא רוצה מרק, משהו עם עדשים', 'נמאס לי ממרק', 'משהו חם, לא מרק']) expect(understand(q).noDishes, q).toEqual(['מרק']);
   expect(understand('לא רוצה עוף, רוצה מרק')).toMatchObject({ text: 'מרק', without: ['עוף'] });

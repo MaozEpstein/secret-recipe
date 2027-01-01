@@ -30,16 +30,16 @@ export function HowWasIt({ recipe, about, atEnd = false }: { recipe: Recipe; /**
         {made && <button type="button" onClick={() => dropCooked(made)}>לבטל</button>}
         {made?.how === 'great' && offered && <button type="button" className="how-love" aria-pressed={isLoved} onClick={() => toggleLoved(recipe.id)}><Heart on={isLoved} />{isLoved ? 'במועדפים' : 'להוסיף למועדפים'}</button>}
       </div>
-      {(atEnd || made) && <Notes recipe={recipe} canEdit={writesInto(recipe, canEdit)} own onlyAdd={!atEnd} wanted={made?.how === 'change'} />}
+      {(atEnd || made) && <Notes recipe={recipe} canEdit={writesInto(recipe, canEdit)} own after onlyAdd={!atEnd} wanted={made?.how === 'change'} />}
     </section>
   );
 }
 
 /** For whoever cooked without the cooking screen. The press itself says that it was made. */
 export function MadeIt({ recipe }: { recipe: Recipe }) {
-  const { canEdit } = useLibrary(), times = useCooked(recipe.id);
+  const times = useCooked(recipe.id);
   // A note that was being written here when the app was closed is still here, and is seen.
-  const [at, setAt] = useState<number | null>(() => (!writesInto(recipe, canEdit) && draftOf(recipe.id) ? recentOf(times)?.at ?? null : null)), made = samePot(times, at);
+  const [at, setAt] = useState<number | null>(() => (draftOf(recipe.id, 'after') ? recentOf(times)?.at ?? null : null)), made = samePot(times, at);
   return <><button type="button" aria-expanded={Boolean(made)} onClick={() => setAt(made ? null : markCooked(recipe.id).at)}>הכנתי את זה</button>{made && <HowWasIt recipe={recipe} about={made} />}</>;
 }
 

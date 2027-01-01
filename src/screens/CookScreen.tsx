@@ -49,7 +49,7 @@ export function CookScreen({ recipe }: { recipe: Recipe }) {
   const layout = useLayout();
   const { scale, ticked, toggle } = useRecipeState(recipe.id);
   const last = recipe.steps.length + 1;
-  const [page, setPage] = useState(() => loadPlace(recipe.id, last) || (draftOf(recipe.id) ? last : 0));
+  const [page, setPage] = useState(() => loadPlace(recipe.id, last) || (draftOf(recipe.id, 'after') ? last : 0));
   const [rescue, setRescue] = useState(false);
   const main = useRef<HTMLElement>(null), fit = fitOf(recipe);
   useAwake(true);

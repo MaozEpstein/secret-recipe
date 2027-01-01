@@ -8,9 +8,15 @@ import { Clear, Plus } from './icons';
 
 const day = (date: string) => new Date(`${date}T12:00`).toLocaleDateString('he-IL', { day: 'numeric', month: 'long', year: 'numeric' });
 
+/** What is written after the cooking has a draft of its own, so that two forms on one page never hold the same words. */
+type Place = 'top' | 'after';
 const DRAFT = 'secret-recipe:note-draft:';
-export const draftOf = (id: string) => { try { return localStorage.getItem(DRAFT + id); } catch { return null; } };
-const keepDraft = (id: string, text: string | null) => { try { if (text?.trim()) localStorage.setItem(DRAFT + id, text); else localStorage.removeItem(DRAFT + id); } catch { /* private mode: it lasts until the page is closed */ } };
+const keyOf = (id: string, place: Place) => `${DRAFT}${id}${place === 'after' ? ':after' : ''}`;
+/** The drafts that are on the screen now. Each belongs to its form, which keeps the note when it leaves: the next screen is drawn before that. */
+const onScreen = new Map<string, number>();
+/** A draft that nobody holds: the app was closed while it was being written. */
+export const draftOf = (id: string, place: Place) => { const key = keyOf(id, place); if (onScreen.get(key)) return null; try { return localStorage.getItem(key); } catch { return null; } };
+const keepDraft = (key: string, text: string | null) => { try { if (text?.trim()) localStorage.setItem(key, text); else localStorage.removeItem(key); } catch { /* private mode: it lasts until the page is closed */ } };
 
 interface Props {
   recipe: Recipe;
@@ -20,23 +26,31 @@ interface Props {
   own?: boolean;
   /** The notes are seen elsewhere on the same page. */
   onlyAdd?: boolean;
+  /** It is written after the cooking. */
+  after?: boolean;
   /** Somebody just said that there is something to change. */
   wanted?: boolean;
 }
 
 /** "Less sugar next time": seen before the cooking starts, written without opening the recipe for editing. */
-export function Notes({ recipe, canEdit, own = false, onlyAdd = false, wanted = false }: Props) {
-  const synced = useSynced();
+export function Notes({ recipe, canEdit, own = false, onlyAdd = false, after = false, wanted = false }: Props) {
+  const synced = useSynced(), place = after ? 'after' : 'top', key = keyOf(recipe.id, place);
   // Kept while it is being written: a phone may close the app in the middle of a word.
-  const [text, setWords] = useState<string | null>(() => ((canEdit || own) && !(onlyAdd && canEdit) ? draftOf(recipe.id) : null));
-  const setText = (next: string | null | ((t: string | null) => string | null)) => setWords(t => { const now = typeof next === 'function' ? next(t) : next; keepDraft(recipe.id, now); return now; });
+  const [text, setWords] = useState<string | null>(() => (canEdit || own ? draftOf(recipe.id, place) : null));
+  const setText = (next: string | null | ((t: string | null) => string | null)) => setWords(t => { const now = typeof next === 'function' ? next(t) : next; keepDraft(key, now); return now; });
   const [failed, setFailed] = useState(false), [saved, setSaved] = useState(false), [byHand, setByHand] = useState(false);
   const notes = recipe.notes ?? [], mine = useOwnNotes(recipe.id), canAdd = canEdit || own;
   const keep = (words: string) => (canEdit ? addNote(recipe, words) : addOwnNote(recipe.id, words));
   // Whoever writes and goes on without pressing "לשמור" did not mean to throw it away.
-  const leaving = useRef(() => {});
-  useEffect(() => { leaving.current = () => { if (text?.trim() && !(onlyAdd && canEdit && draftOf(recipe.id) !== text) && keep(text)) keepDraft(recipe.id, null); }; });
-  useEffect(() => () => leaving.current(), []);
+  const leaving = useRef(() => {}), form = useRef<HTMLElement>(null), isOpen = text !== null;
+  useEffect(() => {
+    if (!isOpen) return;
+    onScreen.set(key, (onScreen.get(key) ?? 0) + 1);
+    return () => { onScreen.set(key, onScreen.get(key)! - 1); };
+  }, [isOpen, key]);
+  useEffect(() => { leaving.current = () => { if (text?.trim() && keep(text)) keepDraft(key, null); }; });
+  // While developing, React leaves once for practice, and the form is still on the page.
+  useEffect(() => { const here = form.current; return () => { if (!here?.isConnected) leaving.current(); }; }, []);
   // Only when it is said here and now: the same page opened again later does not ask again.
   const was = useRef(wanted);
   useEffect(() => { if (was.current === wanted) return; was.current = wanted; if (wanted) setText(t => t ?? ''); else setText(t => (t?.trim() ? t : null)); }, [wanted]);
@@ -53,7 +67,7 @@ export function Notes({ recipe, canEdit, own = false, onlyAdd = false, wanted = 
     </p>
   );
   return (
-    <section className="notes" aria-label="הערות שלי">
+    <section ref={form} className="notes" aria-label="הערות שלי">
       {!onlyAdd && <>
         {notes.length + mine.length > 0 && <h2>לפעם הבאה</h2>}
         {notes.map(n => row(n.id, n.text, day(n.date), canEdit ? () => removeNote(recipe, n.id) : null))}
@@ -61,7 +75,7 @@ export function Notes({ recipe, canEdit, own = false, onlyAdd = false, wanted = 
       </>}
       {onlyAdd && saved && text === null && <p className="notes-saved" role="status">ההערה נשמרה, ותופיע בראש המתכון.</p>}
       {canAdd && (text === null
-        ? <button type="button" className="notes-add" onClick={() => { setByHand(true); setText(draftOf(recipe.id) ?? ''); }}><Plus />הערה לפעם הבאה</button>
+        ? <button type="button" className="notes-add" onClick={() => { setByHand(true); setText(draftOf(recipe.id, place) ?? ''); }}><Plus />הערה לפעם הבאה</button>
         : (
           <div className="notes-form">
             <AutoTextarea autoFocus={byHand} aria-label="הערה לפעם הבאה" placeholder="למשל: פחות סוכר, 5 דקות פחות בתנור" value={text} onChange={e => setText(e.target.value)} />

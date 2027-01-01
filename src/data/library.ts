@@ -88,11 +88,13 @@ export function saveRecipe(id: string, recipe: Recipe | null, opened?: Recipe | 
 
 export function addNote(recipe: Recipe, text: string): boolean {
   const note = { id: newId('n'), date: new Date().toLocaleDateString('en-CA'), text: text.trim() };
-  return saveRecipe(recipe.id, { ...recipe, notes: [...(recipe.notes ?? []), note] });
+  // As it is now: a moment ago another note may have been added to it.
+  const now = findRecipe(recipe.id) ?? recipe;
+  return saveRecipe(recipe.id, { ...now, notes: [...(now.notes ?? []), note] });
 }
 
 export function removeNote(recipe: Recipe, id: string): boolean {
-  const { notes, ...rest } = recipe;
+  const { notes, ...rest } = findRecipe(recipe.id) ?? recipe;
   const left = notes?.filter(n => n.id !== id) ?? [];
   return saveRecipe(recipe.id, left.length ? { ...rest, notes: left } : rest);
 }

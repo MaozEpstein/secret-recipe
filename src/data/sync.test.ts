@@ -128,6 +128,13 @@ describe('what may go wrong', () => {
     await a.sync(); await b.sync(); await a.sync();
     expect(a.get<Array<{ at: number }>>('pastLists').map(p => p.at)).toEqual([NOW + 5000, NOW - 99 * HOUR]); expect(b.get('pastLists')).toEqual(a.get('pastLists'));
   });
+  it('the one that finished later syncs first: what is left belongs to the same list of the past', async () => {
+    const gh = github(), a = device(gh), b = device(gh), list = { recipes: [{ id: 'r', scale: 1 }], own: [], need: [] };
+    a.set('shopping', { ...EMPTY, recipes: list.recipes }); await a.sync(); await b.sync();
+    const end = (d: typeof a, at: number) => { d.set('shopping', { ...EMPTY, own: [{ id: 'left-1', text: 'קמח', past: at }] }); d.set('pastLists', [{ at, ...list }]); };
+    end(a, NOW); end(b, NOW + 5000); await b.sync(); await a.sync(); await b.sync();
+    for (const d of [a, b]) { expect(d.get<typeof EMPTY>('shopping').own).toEqual([{ id: 'left-1', text: 'קמח', past: NOW + 5000 }]); expect(d.get<Array<{ at: number }>>('pastLists').map(p => p.at)).toEqual([NOW + 5000]); }
+  });
   it('an old answer from GitHub undoes nothing', async () => {
     const gh = github(), clock = { at: NOW }, a = device(gh, clock);
     a.set('loved', ['x']); await a.sync(); a.set('loved', ['y', 'x']); await a.sync();

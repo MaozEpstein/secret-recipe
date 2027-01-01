@@ -41,7 +41,7 @@ const names = (name: string, has: readonly string[], not: readonly string[]) =>
   // "חלב או חלב קוקוס" is milk for whoever takes the first of them.
   // A teaspoon is not a pita, although it is spelled like "as a pita".
   // "פירורי לחם, אפשר ללא גלוטן": what may come instead is another thing, and does not say what is written first.
-  name.replace(/(?<![א-ת])כפי(ת|ות)(?![א-ת])/g, ' ').split(/(?:^|[\s,(])או\s+|\/|[,(–-]\s*(?=(?:תחליף|אפשר|אפשרי|ניתן|אם|להחליף|במקום|לפסח|לגיי?רס[הת]|ל?טבעוני[םת]|ל?צמחוני[םת])(?![א-ת]))/)
+  name.replace(/(?<=תפו)"(?=א)/g, '״').replace(/(?<![א-ת])כפי(ת|ות)(?![א-ת])/g, ' ').split(/(?:^|[\s,(])או\s+|\/|[,(–-]\s*(?=(?:תחליף|אפשר|אפשרי|ניתן|אם|להחליף|במקום|לפסח|לגיי?רס[הת]|ל?טבעוני[םת]|ל?צמחוני[םת])(?![א-ת]))/)
     .some(n => {
       const rest = not.reduce((t, w) => (w.includes(' ') && !FREE.test(w) ? without(t, w) : t), n);
       // "קמח תירס, לטורטיות": what it is for, and not what it is.
@@ -52,7 +52,7 @@ const names = (name: string, has: readonly string[], not: readonly string[]) =>
 const LEBEN = /^((לבן|קרם לבן|גיל|עמק|אדם|דני)(\s+\d+%?)?|(קצפת|פירה|לבנה)(?!.*(?:צמחי|טבעוני|פרוו?ה|קוקוס))(\s.*)?)$/;
 const has = (name: string, d: (typeof DIETS)[number]) => (d.id === 'milk' ? isDairy(name) : d.id === 'meat' ? isMeat(name) : d.id === 'chametz' ? names(name, GLUTEN.has, [...GLUTEN.not, ...d.not]) : names(name, d.has, d.not) || Boolean(ALONE[d.id]?.test(name)));
 /** Words that hide in others when a letter stands before them: "בדוקה" is checked, "מפרידים" is to part. Protein powder is of milk or of eggs. */
-const ALONE: Partial<Record<DietId, RegExp>> = { sesame: /(?<![א-ת])דוקה(?![א-ת])/, sugar: /(?<![א-ת])(?:סילאן|מייפל|דבש|אגבה)(?![א-ת])/, fish: /(?<![א-ת])(?:פרידה|הייק|בס|צלופח|מליח|טרוטה)(?![א-ת])/, eggs: /^אבקת חלבונ?[ןי]?ם?(?! (?:סויה|אפונה|חלב|מי גבינה))(?![א-ת])/ };
+const ALONE: Partial<Record<DietId, RegExp>> = { sesame: /(?<![א-ת])ו?דוקה(?![א-ת])/, sugar: /(?<![א-ת])(?:סילאן|מייפל|דבש|אגבה)(?![א-ת])/, fish: /(?<![א-ת])ו?(?:פרידה|פרידות|הייק|בס|צלופח|מליח|טרוטה)(?![א-ת])/, eggs: /^אבקת חלבונ?[ןי]?ם?(?! (?:סויה|אפונה|חלב|מי גבינה))(?![א-ת])/ };
 const GLUTEN = DIETS.find(d => d.id === 'gluten')!;
 const MILK = DIETS.find(d => d.id === 'milk')!;
 const PLANTS = ['סויה', 'טופו', 'שמנת', 'ארטישוק', 'דקל', 'דג', 'דגים', 'טונה', 'סלמון', 'תירס', 'חציל', 'כרובית', 'פורטובלו', 'סלק'];
@@ -60,7 +60,7 @@ const PLANTS = ['סויה', 'טופו', 'שמנת', 'ארטישוק', 'דקל', 
 const NOT_MEAT = /(?<![א-ת])(?:בצלי|בצלצלי|גריל עוף|לחמני(?:ות|ה|יה) (?:ל?המבורגר|ל?נקניקיות)|(?:מלח|לבבות) (?:לבשר|לעוף|חסה|ארטישוק|דקל)|לצליי?ה|תבלין (?:ל|של |גריל )?-?(?!ו)[א-ת]+(?: עוף)?|מ?חלב (?:כבשים|כבשה|בקר)|(?:גבינה|גבינת|פטה|בולגרית|לאבנה|יוגורט) (?:(?!ו|בשר)[א-ת]+ )?(?:כבשים|כבשה|בקר))(?![א-ת])/g;
 const NOT_MILK = /(?<![א-ת])(?:(?:ללא|בלי) (?:מוצרי )?חלב|פיסטוק(?:ים)? חלבי(?:ם)?)(?![א-ת])|^מחלב(?= טחון|,|$)[^/]*|(?<![א-ת])(?:יוגורט|שמנת|קצפת|גבינת|מעדן) (?:סויה|קוקוס|שקדים|קשיו|אורז|טופו|שיבולת שועל)(?![א-ת])|(?<![א-ת])(?:שמנת|קצפת|קרם|גלידה|גלידת [א-ת]+)(?: (?!או)[א-ת]+)? פרוו?ה(?![א-ת])/g;
 /** Told from the name, so that it does not depend on anybody remembering to mark it. */
-export const isDairy = once(raw => { const name = raw.replace(NOT_MILK, ' '); return names(name, MILK.has, MILK.not) || LEBEN.test(name) || /(?<![א-ת])בריי(?![א-ת])/.test(name); });
+export const isDairy = once(raw => { const name = raw.replace(NOT_MILK, ' '); return names(name, MILK.has, MILK.not) || LEBEN.test(name) || /(?<![א-ת])(?<!(?:גוג[׳'’]?י|בלו|קרן|אסאי|פירות)[ -])בריי?(?![א-ת])/.test(name); });
 export const isMeat = once(name => names(name.replace(NOT_MEAT, ' '),
   ['עוף', 'הודו', 'פרגית', 'פרגיות', 'בשר', 'בקר', 'כבש', 'טלה', 'עגל', 'שוקיים', 'כרעיים', 'כנפיים', 'ירכיים', 'אסאדו', 'אנטריקוט', 'אנטרקוט', 'נקניקיות', 'נקניק', 'סלמי', 'פסטרמה', 'כבד', 'טחול', 'לבבות', 'לשון', 'קבב', 'המבורגר', 'מח עצם', 'אווז', 'ברווז', 'סטייק', 'שניצל', 'שווארמה', 'קורקבנים', 'צלעות', 'צלי', 'רוסטביף', 'מרגז', 'כתף', 'שריר', 'שפונדרה', 'שייטל', 'אוסובוקו', 'צוואר', 'סינטה', 'וייסבראטן', 'אוסו בוקו', 'פיקניה', 'ריב איי', 'בריסקט', 'זנב שור', 'אונטריב', 'פילה מדומה', 'פולקע', 'פולקעס', 'עצמות מרק', 'עצם השכם', 'קורנביף', 'צ׳וריסו', 'קבנוס', 'קבבונים', 'בייקון', 'שמאלץ', 'מוח עגל', 'מעורב ירושלמי'],
   ['צמחי', 'צמחוני', 'מהצומח', 'טבעוני', 'פרווה', 'תחליף', 'ביונד', 'טל העמק', ...PLANTS])

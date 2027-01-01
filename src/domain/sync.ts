@@ -72,12 +72,12 @@ function oncePerPot(all: Made[]): Made[] {
   return byTime<Made>(500)(kept);
 }
 
-interface Shopping { recipes: Array<{ id: string; scale: number }>; own: Array<{ id: string; text: string }>; done: Record<string, number>; need: string[] }
+interface Shopping { recipes: Array<{ id: string; scale: number }>; own: Array<{ id: string; text: string; past?: number }>; done: Record<string, number>; need: string[] }
 const isShopping = (x: unknown): x is Shopping => { const s = x as Shopping | null; return Array.isArray(s?.recipes) && Array.isArray(s.own) && Array.isArray(s.need) && Boolean(s.done) && typeof s.done === 'object' && !Array.isArray(s.done); };
 const EMPTY: Shopping = { recipes: [], own: [], done: {}, need: [] };
 function mergeShopping(base: Shopping, mine: Shopping, theirs: Shopping): Shopping {
   const recipes = mergeList<Shopping['recipes'][number]>({ keyOf: r => r.id, valid: (r): r is Shopping['recipes'][number] => word((r as Dated | null)?.id), both: (a, b) => (b.scale > a.scale ? b : a) }, base.recipes, mine.recipes, theirs.recipes);
-  const own = mergeList<Shopping['own'][number]>({ keyOf: o => o.id, valid: (o): o is Shopping['own'][number] => word((o as Dated | null)?.id) }, base.own, mine.own, theirs.own);
+  const own = mergeList<Shopping['own'][number]>({ keyOf: o => o.id, valid: (o): o is Shopping['own'][number] => word((o as Dated | null)?.id), both: (a, b) => ((b.past ?? 0) > (a.past ?? 0) ? b : a) }, base.own, mine.own, theirs.own);
   const ticks = mergeList<[string, number]>({ keyOf: d => d[0], valid: (d): d is [string, number] => Array.isArray(d), both: (a, b) => (b[1] > a[1] ? b : a) }, Object.entries(base.done), Object.entries(mine.done), Object.entries(theirs.done));
   const ids = new Set(own.map(o => `own:${o.id}`));
   return {
