@@ -120,6 +120,8 @@ export function stepsOf(written: string[]): { steps: string[]; left: string[] } 
     // "במקרר.מוציאים", "העוגה:טובלים"
     .replace(/(?<=[א-ת]{2}[׳)]?|\d{2})([.:;!?])(?=[א-ת]{2})/g, '$1 ').replace(/\s+/g, ' '))
     .replace(/(?<![א-ת])ו(?=\d)/g, 'ו-')
+    // "יש לערבב ולאפות" is "לערבב ולאפות".
+    .replace(/((?:^|[.:;]\s)(?:ב[א-ת]+ (?:[א-ת]+ )?)?)יש (?=(ל[א-ת]+))/g, (all: string, before: string, next: string) => (taskOf(next) ? before : all))
     // "אחרי שעה ורבע להוריד את המכסה": when, and then what.
     .replace(THEN, (all: string, when: string, next: string) => (next !== 'לשים' && taskOf(next) ? `${when}, ` : all))
     // "1. " before it and the number of the next one behind it.

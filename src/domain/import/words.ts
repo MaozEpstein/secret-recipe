@@ -49,7 +49,7 @@ export const verbOf = (word: string): string | null => {
 const END: Record<string, string> = { ך: 'כ', ם: 'מ', ן: 'נ', ף: 'פ', ץ: 'צ' };
 const open = (w: string) => w.replace(/[ךםןףץ]$/, c => END[c]!);
 /** The same letters are also something else: a lid, a strainer, a notebook, the month. */
-const NOT_SAID = new Set('מסננת מכסה מחברת מכינה שומרת נותנת הופכת קולה מעלה משרה מצפה תשרי תקלה תצפה מגבת'.split(' '));
+const NOT_SAID = new Set('מסננת מכסה מחברת מכינה שומרת נותנת הופכת קולה מעלה משרה מצפה תשרי תקלה תצפה מגבת מפוררת'.split(' '));
 /** "תערבבי", "תשפכו", "מטגנת": the same orders in a message to a friend. */
 const SAID = new Map<string, string>();
 for (const [verb, , infinitive] of VERBS) {

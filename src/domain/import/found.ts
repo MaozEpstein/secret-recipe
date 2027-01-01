@@ -10,6 +10,8 @@ export interface Found {
   pan?: string;
   /** Lines from the list of the page that were not taken, for saying so. */
   left?: string[];
+  /** Lines that were taken as the names of parts only because of how they open: "קרם", "בצק". */
+  headed?: string[];
   /** It was written in one breath, and the list was picked out of the sentences. */
   told?: boolean;
   /** The page goes on to another recipe, which was not taken. */

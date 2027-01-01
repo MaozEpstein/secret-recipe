@@ -147,7 +147,7 @@ function readLine(line: string, onTop = false): ReadIngredient[] {
   if (label) return splitItems(clean.slice(label[0].length)).flatMap(l => readLine(l, onTop || isOnTop(label[1]!))).map((i, _, all) => (all.length === 1 && /הגשה|קישוט|עיטור|טיגון/.test(label[1]!) && !i.name.includes(label[1]!) ? { ...i, name: `${i.name}, ${label[1]}` } : i));
   // "שייק תות: 2 בננות, 5 תותים"
   const list = /^[^\d:(]{2,40}:\s+/.exec(clean), listed = list ? splitItems(clean.slice(list[0].length)) : [];
-  if (listed.length > 1 && listed.every(opensWithQuantity)) return listed.flatMap(read);
+  if (listed.length > 1 && listed.every(opensWithQuantity) && listed.some(l => stockIdOf(l) !== null)) return listed.flatMap(read);
   // "5 קישואים מגורדים, 3 ביצים, גביע קוטג׳, 4 כפות קמח": a whole list in one line.
   const many = splitItems(clean);
   if (many.length > 2 && many.filter(opensWithQuantity).length > 2) return many.flatMap(read);

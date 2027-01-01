@@ -81,7 +81,7 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   // Ingredients.
   // "ל-30 עוגיות (2 תבניות)" among them is how many come out.
   let yields = found.servings;
-  const only = found.parts.map(p => ({ ...p, lines: p.lines.filter(l => { const t = tidyText(l), m = /^(?:ל-?\s?|כמות:?\s*)(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)?) (?!גרם|מ״ל|כוס|כפ|כף|ק״ג)([א-ת]{3,})[^:]*:?$/.exec(t) ?? /^(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)?) (מנות|סועדים|אנשים|עוגיות)\.?$/.exec(t); if (m) yields ||= `${m[1]} ${m[2]}`; return !m; }) }));
+  const only = found.parts.map(p => ({ ...p, lines: p.lines.filter(l => { const t = tidyText(l), m = /^(?:ל-?\s?|כמות:?\s*)(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)?) (?!גרם|מ״ל|כוס|כפ|כף|ק״ג)([א-ת]{3,})[^:]*:?$/.exec(t) ?? /^(?:כ-?\s?)?(\d+(?:\s*[-–]\s*\d+)?) (מנות|סועדים|אנשים|עוגיות)\.?$/.exec(t); if (m && yields && !t.startsWith('ל') && !yields.startsWith(m[1]!)) return true; if (m) yields ||= `${m[1]} ${m[2]}`; return !m; }) }));
   found = { ...found, servings: yields, parts: only };
   // "לציפוי:" among the lines of the page's data is the name of what follows.
   const parts = found.parts.flatMap(p => p.lines.reduce<Array<{ name: string; lines: string[] }>>((all, l) => {
@@ -148,12 +148,14 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   const saysMeat = !meat && isMeat(form.title) && !/טבעונ|צמחונ|עדשים|טופו|סויה/.test(form.title);
   const absent = foreign ? [] : unlisted(form.steps.map(s => `${s.verb} ${s.detailed.replace(/\{\w+\}/g, ' ')}`), names, form.title);
   // Butter that only the method knows of: then nobody can say that it is without milk.
+  const named = (found.headed ?? []).find(h => (isMeat(h) && !meat) || (isDairy(h) && !dairy));
   const hidden = absent.filter(a => a.kind && !(a.kind === 'meat' ? meat : dairy));
   if (absent.length) checks.push({ field: `amount:${items[0]?.id ?? 'i1'}`, text: `בשלבים כתוב ${absent.map(a => a.said).join(', ')}, ובמצרכים לא מצאתי. כדאי לבדוק שהרשימה שלמה` });
-  form.kosher = foreign || saysMeat || (meat && dairy) || hidden.length ? '' : meat ? 'בשרי' : dairy ? 'חלבי' : 'פרווה';
+  form.kosher = foreign || saysMeat || (meat && dairy) || hidden.length || named ? '' : meat ? 'בשרי' : dairy ? 'חלבי' : 'פרווה';
   if (foreign) checks.push({ field: 'kosher', text: 'המתכון לא בעברית, אז לא בחרתי כשרות' });
   else if (saysMeat) checks.push({ field: 'kosher', text: 'בשם כתוב בשר, ובמצרכים לא מצאתי בשר. כדאי לבדוק שכל המצרכים כאן' });
   else if (hidden.length) checks.push({ field: 'kosher', text: `${hidden.map(a => a.said).join(' ו')} כתוב רק בשלבים, אז לא בחרתי כשרות` });
+  else if (named) checks.push({ field: 'kosher', text: `״${tidyText(named)}״ נלקח ככותרת ואולי הוא מצרך, אז לא בחרתי כשרות` });
   else if (!form.kosher) checks.push({ field: 'kosher', text: 'יש במצרכים גם בשר וגם חלב, אז לא בחרתי כשרות' });
   const strange = form.kosher === 'פרווה' ? names.filter(n => !goodOf(n)?.stock && goodOf(n)?.department === 'other') : [];
   if (strange.length) checks.push({ field: 'kosher', text: `לא הכרתי ${strange.slice(0, 3).map(n => `״${n}״`).join(', ')}. כדאי לבדוק שהמתכון באמת פרווה` });
@@ -182,6 +184,8 @@ export function toImportedForm(found: Found, source: Recipe['source']): Imported
   // Nothing that was in the list disappears without a word.
   const first = `amount:${items[0]?.id ?? 'i1'}`, others = [...new Set([...(found.left ?? []), ...nothing].map(tidyText))], left = others.slice(0, 5).map(l => `״${l.length > 70 ? `${l.slice(0, 70).replace(/\s+\S*$/, '')}…` : l}״`).join(', ');
   if (left) checks.push({ field: first, text: `לא הכנסתי שורות שלא נראו כמו מצרכים: ${left}${others.length > 5 ? `, ועוד ${others.length - 5}` : ''}` });
+  const headed = [...new Set((found.headed ?? []).map(tidyText))].filter(h => form.parts.some(p => h.includes(p.name)));
+  if (headed.length) checks.push({ field: first, text: headed.length === 1 ? `״${headed[0]}״ נלקח ככותרת של חלק. אם זה מצרך, להוסיף אותו` : `${headed.map(h => `״${h}״`).join(', ')} נלקחו ככותרות של חלקים. אם אחת מהן היא מצרך, להוסיף אותה` });
   if (found.told) checks.push({ field: first, text: 'המתכון היה כתוב ברצף, בלי רשימה. כדאי לעבור על המצרכים ולבדוק שהכול כאן' });
   // "5 מתכונים לקוקטייל חם"
   if (found.another || /(?<!\d)(?:[2-9]|\d\d) (?:מתכונים|מתכוני)(?![א-ת])/.test(found.title)) checks.push({ field: 'title', text: 'בדף יש עוד מתכון. לקחתי רק את הראשון' });

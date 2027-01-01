@@ -185,3 +185,86 @@ describe('a recipe out of a chat', () => {
     expect(checks).toContain('המתכון היה כתוב ברצף');
   });
 });
+
+/* The rule for every list: a line is an ingredient, or a heading with a colon or one that was announced, or it is in the checks. */
+describe('every line of a list is accounted for', () => {
+  const FOODS = ['בצק עלים', 'בצק פילו', 'קצפת', 'קצפת צמחית', 'קרם פטיסייר', 'קרם קוקוס', 'קרם וניל', 'גנאש שוקולד', 'ציפוי שוקולד', 'רוטב פסטו', 'רוטב סויה', 'רוטב טריאקי', 'רוטב דגים', 'רוטב לסלט', 'מרק עוף', 'קציצות מוכנות', 'קובה מוכנה', 'מרנג מוכן', 'סירופ מייפל', 'ירקות קפואים', 'ירקות לקישוט', 'תבלינים', 'תבלינים לאורז', 'פירורים', 'פירורי לחם', 'תוספת שומשום', 'תיבול לדגים',
+    'בצל', 'מלח', 'פלפל שחור גרוס', 'מלח ופלפל', 'אגוזים קצוצים', 'שמנת מתוקה', 'פרמזן מגורד', 'גבינה בולגרית מפוררת', 'יין לבן חצי יבש', 'אורז', 'מים', 'שמן לטיגון', 'לבן', 'ליצ׳י', 'לינגוויני', 'לואיזה', 'לחם ישן', 'לציפוי: קקאו איכותי', 'רוטב: מיץ לימון', 'עלי לזניה (אין צורך לבשל)', 'חרדלית משובחת'];
+  const SHAPES: Record<string, (list: string[]) => string> = {
+    headed: l => `תבשיל הבית\n\nמצרכים:\n${l.join('\n')}\n\nאופן ההכנה:\nמערבבים הכול.\nאופים חצי שעה.`,
+    'without colons': l => `תבשיל הבית\nמצרכים\n${l.join('\n')}\nהכנה\n1. מערבבים הכול.\n2. אופים חצי שעה.`,
+    'without headings': l => `תבשיל הבית\n${l.join('\n')}\nמערבבים הכול.\nאופים חצי שעה.`,
+    'what to do in one line': l => `תבשיל הבית\n${l.join('\n')}\n\nיש לערבב את הכול ולאפות 40 דקות.`,
+    'as one is told': l => `תבשיל הבית\nמצרכים:\n${l.join('\n')}\nבסיר גדול לבשל את הכול 40 דקות. לקרר ולהגיש.`,
+    'orders beside amounts': l => `תבשיל הבית\n${l.join('\n')}\n200 גרם שוקולד ו-150 גרם חמאה ממיסים במיקרו\nכוס סוכר מקציפים עם הכול\nואופים חצי שעה`,
+    bullets: l => `תבשיל הבית\nמצרכים:\n${l.map(x => `• ${x}`).join('\n')}\nהכנה:\nמערבבים הכול ואופים חצי שעה.`,
+    messages: l => ['תבשיל הבית', ...l, 'תערבבי הכול ותאפי 40 דקות'].map((x, k) => `[12/03/2026, 10:${10 + k}] דנה: ${x}`).join('\n') + '\n[12/03/2026, 11:00] רות: תודה!',
+  };
+  const LIST = ['2 ביצים', '3 כפות שמן', 'כפית כמון', '100 גרם גזר'];
+  const bare = (s: string) => s.replace(/^(?:לציפוי|רוטב): |^\d* ?(?:כפות|כפית|גרם) /, '').replace(/ו(?=פלפל)|[^א-ת ]/g, ' ').trim().split(/\s+/);
+  for (const [shape, write] of Object.entries(SHAPES)) test(shape, () => {
+    const lost: string[] = [];
+    for (const food of FOODS) for (let at = 0; at <= LIST.length; at++) {
+      const r = message(write([...LIST.slice(0, at), food, ...LIST.slice(at)]));
+      const said = `${r.items.join(' ')} ${r.checks.split('\n').filter(c => /לא הכנסתי שורות|נלקח/.test(c)).join(' ')}`;
+      for (const line of [food, ...LIST]) if (!bare(line).every(w => said.includes(w) || said.includes(w.slice(0, -1)))) lost.push(`${food} @${at}: ${line}`);
+      if (shape === 'orders beside amounts' && !r.items.some(i => i.includes('סוכר'))) lost.push(`${food} @${at}: סוכר`);
+      if (/תודה/.test(r.steps.join(' '))) lost.push(`${food}: thanks`);
+    }
+    expect(lost).toEqual([]);
+  });
+});
+
+describe('a part, or something to buy', () => {
+  const list = (...lines: string[]) => message('מאפה', 'מצרכים:', ...lines, 'הכנה:', 'מערבבים הכול ואופים חצי שעה.');
+  test('what somebody may buy stays in the list, with what it does to the kosher type', () => {
+    expect(list('2 ביצים', 'בצק עלים', '3 כפות שמן', '100 גרם גזר').items).toContain(' piece בצק עלים');
+    expect(list('2 ביצים', 'קצפת', '3 כפות שמן', '100 גרם גזר').form.kosher).toBe('חלבי');
+    expect(list('2 ביצים', 'מרק עוף', '3 כפות שמן', '100 גרם גזר').form.kosher).toBe('בשרי');
+  });
+  test('a name that stands apart from the list is a heading, and the reader is asked', () => {
+    const r = list('2 כוסות קמח', '100 גרם חמאה', '', 'קרם וניל', 'כוס חלב', '2 כפות סוכר');
+    expect(r.form.parts.map(p => p.name)).toEqual(['מצרכים', 'קרם וניל']);
+    expect(r.checks).toContain('״קרם וניל״ נלקח ככותרת של חלק. אם זה מצרך, להוסיף אותו');
+  });
+  test('several headings are asked about once, and one with a colon or with ל not at all', () => {
+    expect(list('בצק', '2 כוסות קמח', '100 גרם חמאה', 'מילוי', 'כוס חלב', '2 כפות סוכר').checks).toContain('״בצק״, ״מילוי״ נלקחו ככותרות של חלקים');
+    expect(list('בצק:', '2 כוסות קמח', '100 גרם חמאה', 'למילוי', 'כוס חלב', '2 כפות סוכר').checks).not.toContain('נלקח');
+  });
+  test('a heading that may be milk leaves the kosher type open', () => {
+    const r = list('2 כוסות קמח', '3 כפות שמן', 'מילוי גבינה', 'כף סוכר', '2 ביצים');
+    expect(r.form.kosher).toBe('');
+    expect(r.checks).toContain('״מילוי גבינה״ נלקח ככותרת ואולי הוא מצרך');
+  });
+  test('the same lines under two names are two parts', () => {
+    const r = message('עוגה', 'מצרכים לבצק:', '2 כוסות קמח', '100 גרם חמאה', 'ביצה', 'מצרכים למילוי:', '2 כוסות קמח', '100 גרם חמאה', 'ביצה', 'הכנה:', 'מערבבים הכול.');
+    expect(r.form.parts.map(p => [p.name, p.ingredients.length])).toEqual([['לבצק', 3], ['למילוי', 3]]);
+  });
+});
+
+describe('a message that mixes the list with what to do', () => {
+  test('a thing in a line of its own is in the list, and what is said of the dough stays in the step', () => {
+    const r = message('לחמניות', '200 גרם קמח ו-100 גרם חמאה מערבבים', 'כוס חלב מוסיפים לאט', 'שומשום', 'הבצק צריך להיות רך', 'לא לאפות יותר מדי');
+    expect(r.items.join()).toMatch(/קמח.*חמאה.*חלב.*שומשום/);
+    expect(r.items.join()).not.toMatch(/בצק|לאפות/);
+    expect(r.steps.join(' ')).toMatch(/הבצק צריך להיות רך.*לא לאפות יותר מדי/);
+  });
+  test('"מפוררת" is how the cheese is, and no order', () => expect(message('סלט', 'מצרכים:', '2 עגבניות', '100 גרם גבינה מפוררת', 'גבינה בולגרית מפוררת (כ-8 כפות)', 'הכנה:', 'מערבבים הכול.').items).toContain('8 tbsp גבינה בולגרית מפוררת'));
+  test('"בסיום מוסיפים" among the things is a name of a part', () => {
+    const r = message('מרק', 'מצרכים', 'כוס עדשים', '2 בצלים', 'בסיום מוסיפים', 'חצי לימון', 'כף קמח', 'הכנה', '1. מבשלים הכול שעה.');
+    expect(r.form.parts.map(p => p.ingredients.length)).toEqual([2, 2]);
+  });
+  test('"יש לערבב … ולאפות" is told as all the others', () => expect(cook(['2 ביצים'], 'יש לערבב את הכול ולאפות 40 דקות.').steps[0]).toBe('מערבבים: את הכול ואופים 40 דקות.'));
+});
+
+describe('the name of the dish behind the occasion', () => {
+  test.each([['מתכון לשבת: סלט חצילים', 'סלט חצילים'], ['מתכון לחג - עוגת דבש', 'עוגת דבש'], ['המתכון של סבתא: קציצות ברוטב', 'קציצות ברוטב'], ['מתכון של דודה רותי - סלט חצילים', 'סלט חצילים']])('%s', (first, title) => {
+    const r = message(first, '2 חצילים', '4 שיני שום', '3 כפות מיונז', 'קולים את החצילים 20 דקות.', 'מערבבים הכול.');
+    expect(r.form.title).toBe(title);
+    expect(r.items).toHaveLength(3);
+  });
+  test('things that are counted right under the name are in the list', () => {
+    expect(message('תבשיל', '2 יחידות חצילים', '4 שיני שום', '3 כפות שמן', 'קולים את החצילים 20 דקות.').items).toContain('2 piece חצילים');
+    expect(message('תבשיל', '12 יחידות', '4 שיני שום', '3 כפות שמן', 'קולים את השום 2 דקות.').form.servings).toBe('12');
+  });
+});

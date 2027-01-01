@@ -32,5 +32,7 @@ export function complete(found: Found, text?: string): Found {
   const close = !exact && lines.length > 4 && shown.length >= lines.length && shown.length <= lines.length + 3 && lines.every(g => shown.some(l => alike(l, g)));
   if (!exact && !close) return facts;
   const more = named.flatMap(p => p.lines).filter(l => !own(l) && opensWithQuantity(l));
-  return close || more.length >= 2 || shown.every(own) ? { ...facts, parts, ...(page.pan && !found.pan && { pan: page.pan }) } : facts;
+  // What the description has and the list of the page has not: "תבנית מלבנית".
+  const gone = found.parts.flatMap(p => p.lines).filter(l => !/:\s*$/.test(l) && !shown.some(s => bare(s) === bare(l) || alike(s, l))), left = [...(facts.left ?? []), ...gone];
+  return close || more.length >= 2 || shown.every(own) ? { ...facts, parts, ...(left.length && { left }), ...(page.headed && { headed: page.headed }), ...(page.pan && !found.pan && { pan: page.pan }) } : facts;
 }
