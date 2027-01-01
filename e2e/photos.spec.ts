@@ -107,13 +107,15 @@ test('without a connection it waits, and goes out by itself', async ({ browser }
 test('an answer that was lost does not send it twice', async ({ browser }) => {
   const home = privateRepository(), phone = await device(browser, home);
   await phone.page.goto(`/#/${GOULASH}`); await expect(phone.page.locator('.hero .art')).toBeVisible();
-  // Only the answer about the photo itself is lost.
-  await phone.context.route(/private\/contents\/photos\/[^/]+\d\w*\.jpg$/, async route => { if (route.request().method() === 'PUT' && phone.gh.state.mode === 'ok' && !home.photos.size) phone.gh.state.mode = 'lost-answer'; await route.fallback(); });
+  // Only the answer about the photo itself is lost. It did arrive.
+  const sent: string[] = [];
+  await phone.context.route(/private\/contents\/photos\//, async route => { if (route.request().method() === 'PUT') { if (!sent.length) phone.gh.state.mode = 'lost-answer'; sent.push(route.request().url()); } await route.fallback(); });
   await add(phone.page, await picture(phone.page, 800, 600));
-  await expect.poll(() => home.photos.size).toBe(1);
+  await expect.poll(() => sent.length).toBeGreaterThan(0);
   await phone.page.evaluate(() => dispatchEvent(new Event('online'))); await turn(phone.page, 'visible');
   await expect.poll(() => sharedStores(home).photos?.length, { timeout: 20_000 }).toBe(1);
-  expect(home.photos.size).toBe(2);
+  // The large one was offered twice and the small one once, and each is there once.
+  expect(sent).toHaveLength(3); expect(new Set(sent).size).toBe(2); expect(home.photos.size).toBe(2);
   await phone.context.close();
 });
 

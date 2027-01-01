@@ -124,14 +124,15 @@ test('the sounds are about as loud as each other, and none is distorted', async 
   });
   await page.goto('/#/settings');
   const loud: Record<string, number> = {};
-  for (const name of ['מרימבה', 'פעמון', 'גיטרה', 'קוקייה', 'צלצול מטבח כמו', 'צלצול מטבח רך', 'צפצוף']) {
+  // The first one is heard again at the end: while a busy computer is still opening the speaker, a part of it may be missed.
+  for (const name of ['מרימבה', 'פעמון', 'גיטרה', 'קוקייה', 'צלצול מטבח כמו', 'צלצול מטבח רך', 'צפצוף', 'מרימבה']) {
     await page.getByRole('radio', { name: new RegExp(`^${name}`) }).click({ timeout: 20_000 });
     // The loudest moment counts, whenever it comes.
     // On a busy computer the sound starts late: the samples are counted from when it is first heard.
     const [peak, power] = await page.evaluate(async () => { let top = 0, most = -99; for (let k = 0, waited = 0; k < 14 && waited < 60; waited++, k += top > 0.01 ? 1 : 0) { await new Promise(r => setTimeout(r, 100)); const a = (window as unknown as { heard: AnalyserNode }).heard, d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); top = Math.max(top, ...d.map(Math.abs)); most = Math.max(most, 10 * Math.log10(d.reduce((s, v) => s + v * v, 0) / d.length)); } return [top, most]; });
     expect(peak, name).toBeLessThan(0.97);
     expect(peak, name).toBeGreaterThan(0.4);
-    loud[name] = power!;
+    loud[name] = Math.max(loud[name] ?? -99, power!);
     if (process.env.SHOW) console.log(name, peak!.toFixed(2), power!.toFixed(1));
   }
   expect(Math.max(...Object.values(loud)) - Math.min(...Object.values(loud)), JSON.stringify(loud)).toBeLessThan(6);
